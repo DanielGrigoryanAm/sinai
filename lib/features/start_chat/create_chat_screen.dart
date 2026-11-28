@@ -28,6 +28,7 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final barBottom = CustomAppBar.extentOf(context);
     final name = _nameController.text.trim();
 
     return BlocProvider(
@@ -37,6 +38,7 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
         child: Scaffold(
           appBar:
               const CustomAppBar(title: 'Create a chat', showBackButton: true),
+          extendBodyBehindAppBar: true,
           backgroundColor: context.colorTheme.backgroundPrimary,
           body: BlocConsumer<ChatBloc, ChatState>(
             listener: (context, state) {
@@ -56,7 +58,7 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
                   context.read<ChatBloc>().add(CreateChatEvent(name));
 
               return ListView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                padding: EdgeInsets.fromLTRB(20, barBottom + 12, 20, 32),
                 children: [
                   SettingsSection(
                     label: 'Chat name',

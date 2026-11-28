@@ -126,3 +126,39 @@ class ClipShadowPainter extends CustomPainter {
   bool shouldRepaint(ClipShadowPainter oldDelegate) =>
       oldDelegate.shape != shape;
 }
+
+/// The chat's notch: hangs from the top edge and flows into it with
+/// concave curves on both sides, like a laptop's camera notch. [top] is
+/// where the curves start; 0 hangs it from the very top.
+class NotchShape extends CustomClipper<Path> {
+  const NotchShape(this.top);
+
+  final double top;
+
+  static const fillet = 16.0;
+  static const _radius = 22.0;
+
+  @override
+  Path getClip(Size size) {
+    const f = fillet;
+    const r = _radius;
+    final w = size.width;
+    final h = size.height;
+    final t = top;
+    return Path()
+      ..moveTo(0, 0)
+      ..lineTo(0, t)
+      ..quadraticBezierTo(f, t, f, t + f)
+      ..lineTo(f, h - r)
+      ..quadraticBezierTo(f, h, f + r, h)
+      ..lineTo(w - f - r, h)
+      ..quadraticBezierTo(w - f, h, w - f, h - r)
+      ..lineTo(w - f, t + f)
+      ..quadraticBezierTo(w - f, t, w, t)
+      ..lineTo(w, 0)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(NotchShape oldClipper) => oldClipper.top != top;
+}

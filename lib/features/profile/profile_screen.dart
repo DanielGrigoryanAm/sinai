@@ -194,6 +194,7 @@ class _ProfileViewState extends State<_ProfileView> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
+    final barBottom = CustomAppBar.extentOf(context);
     final text = context.textTheme;
     final name = _nameController.text.trim();
     final canSave = name.isNotEmpty && name != _savedName && !_saving;
@@ -218,10 +219,12 @@ class _ProfileViewState extends State<_ProfileView> {
         child: Scaffold(
           appBar: const CustomAppBar(title: 'Profile', showBackButton: true),
           backgroundColor: colors.backgroundPrimary,
+          extendBodyBehindAppBar: true,
           body: SafeArea(
+            top: false,
             // Scrollable so the form stays reachable above the keyboard.
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+              padding: EdgeInsets.fromLTRB(20, barBottom + 12, 20, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

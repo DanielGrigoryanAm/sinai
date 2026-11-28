@@ -61,20 +61,19 @@ class _ColorsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
+    final barBottom = CustomAppBar.extentOf(context);
     return Scaffold(
       backgroundColor: colors.backgroundPrimary,
+      extendBodyBehindAppBar: true,
       appBar: CustomAppBar(
         title: title,
         showBackButton: true,
-        actions: [
-          TextButton(
-            onPressed: onReset,
-            child: Text('Reset', style: TextStyle(color: colors.secondary)),
-          ),
-        ],
+        actionIcon: AppIcons.refresh,
+        actionTooltip: 'Reset',
+        onAction: onReset,
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: EdgeInsets.fromLTRB(16, barBottom + 20, 16, 32),
         children: [
           for (final slot in slots) ...[
             _SlotPicker(slot: slot, onPick: (c) => onPick(slot, c)),

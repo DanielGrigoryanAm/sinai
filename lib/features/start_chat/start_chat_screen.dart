@@ -44,6 +44,7 @@ class _StartChatScreenState extends State<StartChatScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
+    final barBottom = CustomAppBar.extentOf(context);
     final code = _chatCodeController.text.trim();
 
     return BlocProvider(
@@ -52,6 +53,7 @@ class _StartChatScreenState extends State<StartChatScreen> {
         onTap: () => FocusScope.of(context).unfocus(),
         child: Scaffold(
           appBar: const CustomAppBar(title: 'New chat', showBackButton: true),
+          extendBodyBehindAppBar: true,
           backgroundColor: colors.backgroundPrimary,
           body: BlocConsumer<ChatBloc, ChatState>(
             listener: (context, state) {
@@ -69,7 +71,7 @@ class _StartChatScreenState extends State<StartChatScreen> {
               final canJoin = code.length == _codeLength && !joining;
 
               return ListView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                padding: EdgeInsets.fromLTRB(20, barBottom + 12, 20, 32),
                 children: [
                   SettingsSection(
                     label: 'Join a chat',

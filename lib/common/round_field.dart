@@ -5,39 +5,6 @@ import 'package:sinai/features/chat/widgets/edge_tab.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 
-/// The top of a screen that is mostly one field (search, a code): the
-/// chat's back tab growing out of the left edge, and [field] beside it,
-/// lined up with the tab's body.
-class EdgeFieldBar extends StatelessWidget {
-  const EdgeFieldBar({super.key, required this.field, this.onBack});
-
-  final Widget field;
-
-  /// Pops the screen when null.
-  final VoidCallback? onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          EdgeTab(
-            side: EdgeSide.left,
-            icon: AppIcons.arrowLeft,
-            tooltip: 'Back',
-            onTap: onBack ?? () => Navigator.of(context).maybePop(),
-          ),
-          const SizedBox(width: 12),
-          Expanded(child: field),
-          const SizedBox(width: 16),
-        ],
-      ),
-    );
-  }
-}
-
 /// A white rounded field as tall as the back tab, with an icon in front
 /// and a clear button once something is typed. [emptyTrailing] (say, a
 /// Paste button) takes the clear button's place while it is empty.

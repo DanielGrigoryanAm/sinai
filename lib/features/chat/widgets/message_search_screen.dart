@@ -4,6 +4,7 @@ import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'dart:async';
 import 'package:sinai/api/chats_api.dart';
+import 'package:sinai/common/custom_app_bar.dart';
 import 'package:sinai/common/round_field.dart';
 
 /// Searches a chat's messages by text. Pops with the id of the tapped
@@ -78,25 +79,25 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
 
     return Scaffold(
       backgroundColor: colors.backgroundPrimary,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            EdgeFieldBar(
-              field: RoundField(
-                controller: _query,
-                hintText: 'Search messages',
-                autofocus: true,
-                onChanged: (_) {
-                  setState(() {});
-                  _onQueryChanged();
-                },
-              ),
+      appBar:
+          const CustomAppBar(title: 'Search messages', showBackButton: true),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+            child: RoundField(
+              controller: _query,
+              hintText: 'Search messages',
+              autofocus: true,
+              onChanged: (_) {
+                setState(() {});
+                _onQueryChanged();
+              },
             ),
-            Expanded(child: _results(context)),
-          ],
-        ),
+          ),
+          Expanded(child: _results(context)),
+        ],
       ),
     );
   }

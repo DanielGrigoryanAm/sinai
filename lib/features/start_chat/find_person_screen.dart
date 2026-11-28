@@ -7,8 +7,8 @@ import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/chats_api.dart';
 import 'package:sinai/api/current_user.dart';
 import 'package:sinai/common/chat_avatar.dart';
-import 'package:sinai/common/app_icons.dart';
-import 'package:sinai/common/round_field.dart';
+import 'package:sinai/common/custom_app_bar.dart';
+import 'package:sinai/common/settings_section.dart';
 import 'package:sinai/common/toast.dart';
 import 'package:sinai/router/app_router.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
@@ -114,79 +114,66 @@ class _FindPersonScreenState extends State<FindPersonScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
+    final barBottom = CustomAppBar.extentOf(context);
     final text = context.textTheme;
     final person = _person;
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
+        appBar: const CustomAppBar(title: 'New message', showBackButton: true),
         backgroundColor: colors.backgroundPrimary,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // The same back tab and field as message search.
-              EdgeFieldBar(
-                field: RoundField(
-                  controller: _controller,
-                  hintText: 'Enter their code',
-                  icon: AppIcons.user,
-                  autofocus: true,
-                  textCapitalization: TextCapitalization.characters,
-                  textInputAction: TextInputAction.done,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
-                    LengthLimitingTextInputFormatter(_codeLength),
-                    _UpperCase(),
-                  ],
-                  onChanged: _onChanged,
-                  emptyTrailing: TextButton(
-                    onPressed: _paste,
-                    child: Text(
-                      'Paste',
-                      style: text.bodyLarge.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: colors.secondary,
-                      ),
-                    ),
+        extendBodyBehindAppBar: true,
+        // Laid out like New chat: a section with the code field in its row.
+        body: ListView(
+          padding: EdgeInsets.fromLTRB(20, barBottom + 12, 20, 32),
+          children: [
+            SettingsSection(
+              label: 'Message someone',
+              caption: 'Ask them for their code. They find it in their '
+                  'profile.',
+              rows: [
+                SettingsRow(
+                  trailing: _controller.text.isEmpty
+                      ? SettingsRowAction(label: 'Paste', onTap: _paste)
+                      : SettingsRowAction(
+                          label: 'Clear',
+                          busy: _searching,
+                          onTap: () {
+                            _controller.clear();
+                            _onChanged('');
+                          },
+                        ),
+                  child: SettingsField(
+                    controller: _controller,
+                    hintText: 'Their code',
+                    letterSpacing: 2,
+                    textCapitalization: TextCapitalization.characters,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
+                      LengthLimitingTextInputFormatter(_codeLength),
+                      _UpperCase(),
+                    ],
+                    onChanged: _onChanged,
                   ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            if (person != null)
+              _PersonCard(
+                person: person,
+                isMe: person.id == currentUserId(),
+                busy: _opening,
+                onMessage: () => _message(person),
+              )
+            else if (_notFound)
+              Text(
+                'No one has this code. Check it and try again.',
+                textAlign: TextAlign.center,
+                style: text.bodyLarge.copyWith(color: colors.textSecondary),
               ),
-              Expanded(
-                  child: ListView(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-                children: [
-                  Text(
-                    'Enter their code. They find it in their profile.',
-                    style: text.bodyLarge.copyWith(color: colors.textSecondary),
-                  ),
-                  const SizedBox(height: 24),
-                  if (_searching)
-                    Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child:
-                            CircularProgressIndicator(color: colors.secondary),
-                      ),
-                    )
-                  else if (person != null)
-                    _PersonCard(
-                      person: person,
-                      isMe: person.id == currentUserId(),
-                      busy: _opening,
-                      onMessage: () => _message(person),
-                    )
-                  else if (_notFound)
-                    Text(
-                      'No one has this code. Check it and try again.',
-                      textAlign: TextAlign.center,
-                      style:
-                          text.bodyLarge.copyWith(color: colors.textSecondary),
-                    ),
-                ],
-              )),
-            ],
-          ),
+          ],
         ),
       ),
     );

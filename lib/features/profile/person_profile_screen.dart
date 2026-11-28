@@ -46,11 +46,13 @@ class PersonProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
+    final barBottom = CustomAppBar.extentOf(context);
     final text = context.textTheme;
 
     return Scaffold(
       backgroundColor: colors.backgroundPrimary,
       appBar: const CustomAppBar(showBackButton: true),
+      extendBodyBehindAppBar: true,
       body: StreamBuilder<Map<String, dynamic>?>(
         stream: watchChat(chatCode),
         builder: (context, snapshot) {
@@ -69,7 +71,7 @@ class PersonProfileScreen extends StatelessWidget {
                   : ChatStatusController.lastSeenText(lastSeen);
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+            padding: EdgeInsets.fromLTRB(24, barBottom + 16, 24, 32),
             children: [
               Center(
                 child: GestureDetector(

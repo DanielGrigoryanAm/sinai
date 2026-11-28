@@ -87,7 +87,7 @@ class _ChatHeaderState extends State<ChatHeader> {
     final chessSize = math
         .min(
           // The notch's side margin inside its walls.
-          width - 2 * (_NotchShape.fillet + _notchInset),
+          width - 2 * (NotchShape.fillet + _notchInset),
           // Everything else in the notch: name, status and grabber.
           constraints.maxHeight / 2 - top - 105,
         )
@@ -640,7 +640,7 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final shape = _NotchShape(widget.top);
+    final shape = NotchShape(widget.top);
     final open = _open.value;
     final top = MediaQuery.paddingOf(context).top;
     // While a game is on, pulling peeks at its board; otherwise at the
@@ -673,7 +673,7 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
                 onTap: _tap,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: _NotchShape.fillet,
+                    horizontal: NotchShape.fillet,
                   ),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
@@ -790,39 +790,6 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
       ),
     );
   }
-}
-
-class _NotchShape extends CustomClipper<Path> {
-  const _NotchShape(this.top);
-
-  final double top;
-
-  static const fillet = 16.0;
-  static const _radius = 22.0;
-
-  @override
-  Path getClip(Size size) {
-    const f = fillet;
-    const r = _radius;
-    final w = size.width;
-    final h = size.height;
-    final t = top;
-    return Path()
-      ..moveTo(0, 0)
-      ..lineTo(0, t)
-      ..quadraticBezierTo(f, t, f, t + f)
-      ..lineTo(f, h - r)
-      ..quadraticBezierTo(f, h, f + r, h)
-      ..lineTo(w - f - r, h)
-      ..quadraticBezierTo(w - f, h, w - f, h - r)
-      ..lineTo(w - f, t + f)
-      ..quadraticBezierTo(w - f, t, w, t)
-      ..lineTo(w, 0)
-      ..close();
-  }
-
-  @override
-  bool shouldReclip(_NotchShape oldClipper) => oldClipper.top != top;
 }
 
 /// "Pull down for full screen" with a bar that fills as the notch is

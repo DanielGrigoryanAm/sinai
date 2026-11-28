@@ -150,6 +150,7 @@ class _PhoneScreenState extends State<PhoneScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
+    final barBottom = CustomAppBar.extentOf(context);
     final text = context.textTheme;
     final askingCode = _verificationId != null;
 
@@ -161,9 +162,11 @@ class _PhoneScreenState extends State<PhoneScreen> {
           showBackButton: true,
         ),
         backgroundColor: colors.backgroundPrimary,
+        extendBodyBehindAppBar: true,
         body: SafeArea(
+          top: false,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(30, 24, 30, 30),
+            padding: EdgeInsets.fromLTRB(30, barBottom + 24, 30, 30),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
