@@ -7,6 +7,7 @@ import 'package:flutter_callkit_incoming/entities/entities.dart';
 import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
 import 'package:http/http.dart' as http;
 import 'package:sinai/api/api_config.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// The phone's own incoming-call screen (`flutter_callkit_incoming`): full
 /// screen, even when the app is closed or the phone locked. Only for
@@ -45,19 +46,19 @@ abstract final class SystemCall {
       id: uuid(id),
       nameCaller: name.isEmpty ? 'Sinai' : name,
       appName: 'Sinai',
-      handle: video ? 'Video call' : 'Call',
+      handle: video ? l10n.videoCall : l10n.call,
       type: video ? 1 : 0,
       duration: left,
-      missedCallNotification: const NotificationParams(
+      missedCallNotification: NotificationParams(
         showNotification: true,
         isShowCallback: false,
-        subtitle: 'Missed call',
+        subtitle: l10n.callMissed,
       ),
-      callingNotification: const NotificationParams(
+      callingNotification: NotificationParams(
         showNotification: true,
         isShowCallback: true,
-        subtitle: 'Call in progress',
-        callbackText: 'Hang up',
+        subtitle: l10n.callInProgress,
+        callbackText: l10n.hangUp,
       ),
       extra: {
         'callId': id,
@@ -66,19 +67,19 @@ abstract final class SystemCall {
         'callerName': name,
         'declineToken': data['declineToken'],
       },
-      android: const AndroidParams(
+      android: AndroidParams(
         isCustomNotification: true,
         isShowLogo: false,
         ringtonePath: 'system_ringtone_default',
         backgroundColor: '#16181F',
         actionColor: '#2FB463',
         textColor: '#FFFFFF',
-        incomingCallNotificationChannelName: 'Incoming calls',
-        missedCallNotificationChannelName: 'Missed calls',
+        incomingCallNotificationChannelName: l10n.incomingCalls,
+        missedCallNotificationChannelName: l10n.missedCalls,
         isShowFullLockedScreen: true,
         isImportant: true,
-        textAccept: 'Accept',
-        textDecline: 'Decline',
+        textAccept: l10n.accept,
+        textDecline: l10n.decline,
       ),
     ));
   }

@@ -16,6 +16,7 @@ import 'package:sinai/features/chat/widgets/composer_controller.dart';
 import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 class MessageField extends StatefulWidget {
   const MessageField({
@@ -80,8 +81,7 @@ class _MessageFieldState extends State<MessageField> {
     }
     try {
       if (!await _recorder.hasPermission()) {
-        showToast('Allow microphone access to record voice messages',
-            kind: ToastKind.error);
+        showToast(l10n.allowMicForVoice, kind: ToastKind.error);
         return;
       }
 
@@ -113,7 +113,7 @@ class _MessageFieldState extends State<MessageField> {
       setState(() => _isRecording = true);
     } catch (_) {
       videoHold.value = false;
-      showToast('Could not start recording', kind: ToastKind.error);
+      showToast(l10n.couldNotStartRecording, kind: ToastKind.error);
     }
   }
 
@@ -159,7 +159,7 @@ class _MessageFieldState extends State<MessageField> {
       widget.onMessageSent?.call();
     } catch (_) {
       if (!mounted) return;
-      showToast('Could not save the recording', kind: ToastKind.error);
+      showToast(l10n.couldNotSaveRecording, kind: ToastKind.error);
     }
   }
 
@@ -254,7 +254,7 @@ class _MessageFieldState extends State<MessageField> {
                 AppIcons.addImage,
                 color: context.colorTheme.secondary,
               ),
-              title: const Text('Choose from gallery'),
+              title: Text(l10n.chooseFromGallery),
               onTap: () => Navigator.of(context).pop(ImageSource.gallery),
             ),
             ListTile(
@@ -262,7 +262,7 @@ class _MessageFieldState extends State<MessageField> {
                 AppIcons.camera,
                 color: context.colorTheme.secondary,
               ),
-              title: const Text('Take a photo'),
+              title: Text(l10n.takePhoto),
               onTap: () => Navigator.of(context).pop(ImageSource.camera),
             ),
             const SizedBox(height: 8),
@@ -274,7 +274,7 @@ class _MessageFieldState extends State<MessageField> {
 
     final room = _maxImages - _pendingImages.length;
     if (room <= 0) {
-      showToast('Up to 10 photos at a time');
+      showToast(l10n.upTo10Photos);
       return;
     }
 
@@ -311,7 +311,7 @@ class _MessageFieldState extends State<MessageField> {
       if (!mounted) return;
       setState(() => _pendingImages.addAll(added));
     } catch (_) {
-      showToast('Could not open the photo', kind: ToastKind.error);
+      showToast(l10n.couldNotOpenPhoto, kind: ToastKind.error);
     }
   }
 
@@ -331,14 +331,14 @@ class _MessageFieldState extends State<MessageField> {
         if (replyTo != null)
           _ComposerBar(
             icon: AppIcons.reply,
-            title: 'Reply to ${replyTo.senderName}',
+            title: l10n.replyTo(replyTo.senderName),
             text: replyTo.previewText,
             onClose: widget.composer.clear,
           ),
         if (editing != null)
           _ComposerBar(
             icon: AppIcons.edit,
-            title: 'Edit message',
+            title: l10n.editMessage,
             text: editing.text,
             onClose: _cancelEdit,
           ),
@@ -399,8 +399,8 @@ class _MessageFieldState extends State<MessageField> {
                       borderSide: BorderSide.none,
                     ),
                     hintText: _pendingImages.isNotEmpty && editing == null
-                        ? 'Add a caption...'
-                        : 'Message...',
+                        ? l10n.addCaption
+                        : l10n.messageHint,
                     hintStyle: context.textTheme.hintText.copyWith(
                       fontSize: 16,
                     ),
@@ -410,7 +410,7 @@ class _MessageFieldState extends State<MessageField> {
                         : Padding(
                             padding: const EdgeInsets.only(left: 5),
                             child: IconButton(
-                              tooltip: 'Attach photo',
+                              tooltip: l10n.attachPhoto,
                               icon: Icon(
                                 AppIcons.photo,
                                 size: 24,
@@ -426,7 +426,7 @@ class _MessageFieldState extends State<MessageField> {
                       padding: const EdgeInsets.only(right: 5),
                       child: canSend
                           ? IconButton(
-                              tooltip: 'Send',
+                              tooltip: l10n.send,
                               icon: Icon(
                                 AppIcons.send,
                                 size: 24,
@@ -435,7 +435,7 @@ class _MessageFieldState extends State<MessageField> {
                               onPressed: _send,
                             )
                           : IconButton(
-                              tooltip: 'Record voice message',
+                              tooltip: l10n.recordVoice,
                               icon: Icon(
                                 AppIcons.microphone,
                                 size: 24,
@@ -519,7 +519,7 @@ class _ComposerBar extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Cancel',
+            tooltip: l10n.cancel,
             icon: Icon(AppIcons.close, color: colors.textSecondary, size: 20),
             onPressed: onClose,
           ),
@@ -553,7 +553,7 @@ class _RecordingBar extends StatelessWidget {
         children: [
           const SizedBox(width: 5),
           IconButton(
-            tooltip: 'Cancel recording',
+            tooltip: l10n.cancelRecording,
             icon: Icon(AppIcons.trash, color: colors.textSecondary),
             onPressed: onCancel,
           ),
@@ -576,7 +576,7 @@ class _RecordingBar extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Recording…',
+              l10n.recording,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: context.textTheme.bodyLarge.copyWith(
@@ -585,7 +585,7 @@ class _RecordingBar extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Send voice message',
+            tooltip: l10n.sendVoice,
             icon: Icon(AppIcons.send, size: 24, color: colors.secondary),
             onPressed: onSend,
           ),
@@ -643,13 +643,13 @@ class _PendingImagePreview extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: onRemove,
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.all(4),
                   child: Icon(
                     AppIcons.close,
                     size: 14,
                     color: Colors.white,
-                    semanticLabel: 'Remove photo',
+                    semanticLabel: l10n.removePhoto,
                   ),
                 ),
               ),

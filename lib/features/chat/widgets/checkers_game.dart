@@ -2,6 +2,7 @@ import 'package:sinai/api/current_user.dart';
 import 'package:sinai/features/chat/widgets/game_store.dart';
 import 'package:flutter/material.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// One step of a move: from one square to another, maybe taking a piece.
 class CheckersStep {
@@ -337,16 +338,16 @@ class _CheckersBoardViewState extends State<CheckersBoardView> {
       status = mine == null
           ? '${game.result == 'w' ? 'White' : 'Black'} won'
           : game.result == mine
-              ? 'You won! 🎉'
-              : 'You lost';
+              ? l10n.youWon
+              : l10n.youLost;
     } else if (mine == null) {
-      status = 'Watching';
+      status = l10n.watching;
     } else if (game.turn == mine) {
-      status = game.chain != null ? 'Keep taking' : 'Your turn';
+      status = game.chain != null ? l10n.keepTaking : l10n.yourTurn;
     } else {
       status = game.black == null && game.turn == 'b'
-          ? 'Waiting for a player'
-          : 'Their turn';
+          ? l10n.waitingForPlayer
+          : l10n.theirTurn;
     }
 
     return Column(

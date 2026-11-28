@@ -16,6 +16,7 @@ import 'package:sinai/theme/theme_store.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/api/media_url.dart';
 import 'package:sinai/features/chat/widgets/watch_together.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// A single chat message: bubble with the time inside and, for other
 /// people's messages, the sender name above the first one of a run.
@@ -130,7 +131,7 @@ class MessageBubble extends StatelessWidget {
       case MessageMenuActionResult(action: MessageMenuAction.copy):
         await Clipboard.setData(ClipboardData(text: message.text));
         if (bubbleContext.mounted) {
-          showToast('Copied', kind: ToastKind.success);
+          showToast(l10n.copied, kind: ToastKind.success);
         }
       case MessageMenuActionResult(action: MessageMenuAction.edit):
         onEdit?.call();
@@ -144,7 +145,7 @@ class MessageBubble extends StatelessWidget {
   String _time(BuildContext context) {
     final time = message.createdAt;
     // The server timestamp is not known yet while the message is being sent.
-    if (time == null) return 'Sending…';
+    if (time == null) return l10n.sending;
     return MaterialLocalizations.of(context).formatTimeOfDay(
       TimeOfDay.fromDateTime(time),
       alwaysUse24HourFormat: true,
@@ -192,7 +193,7 @@ class MessageBubble extends StatelessWidget {
             isSeen ? Icons.done_all : Icons.check,
             size: 15,
             color: isSeen ? seenColor : color,
-            semanticLabel: isSeen ? 'Seen' : 'Sent',
+            semanticLabel: isSeen ? l10n.seen : l10n.sent,
           ),
       ],
     );
@@ -423,7 +424,7 @@ class MessageBubble extends StatelessWidget {
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
-                            'Forwarded from ${message.forwardedFrom}',
+                            l10n.forwardedFrom(message.forwardedFrom!),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: text.bodySmall.copyWith(
@@ -980,14 +981,13 @@ class _CallBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
-    final kind = call.video ? 'video call' : 'call';
+    final v = call.video;
     final title = switch ((call.status, isMe)) {
-      ('ended', true) => 'Outgoing $kind',
-      ('ended', false) => 'Incoming $kind',
-      ('declined', true) => 'Declined $kind',
-      ('declined', false) => 'Declined $kind',
-      (_, true) => 'Cancelled $kind',
-      (_, false) => 'Missed $kind',
+      ('ended', true) => v ? l10n.videoOutgoing : l10n.callOutgoing,
+      ('ended', false) => v ? l10n.videoIncoming : l10n.callIncoming,
+      ('declined', _) => v ? l10n.videoDeclined : l10n.callDeclined,
+      (_, true) => v ? l10n.videoCancelled : l10n.callCancelled,
+      (_, false) => v ? l10n.videoMissed : l10n.callMissed,
     };
     // Calls the user missed stand out.
     final missed = !isMe && !call.answered;
@@ -1088,7 +1088,7 @@ class _VoiceBubble extends StatelessWidget {
     try {
       await VoicePlayer.instance.toggle(message.audioUrl!);
     } catch (_) {
-      showToast('Could not play the voice message', kind: ToastKind.error);
+      showToast(l10n.couldNotPlayVoice, kind: ToastKind.error);
     }
   }
 
@@ -1146,7 +1146,7 @@ class _VoiceBubble extends StatelessWidget {
                           : PlayPauseIcon(
                               playing: isPlaying,
                               color: Colors.white,
-                              semanticLabel: isPlaying ? 'Pause' : 'Play',
+                              semanticLabel: isPlaying ? l10n.pause : l10n.play,
                             ),
                     ),
                   ),
@@ -1207,8 +1207,8 @@ class MessageDatePill extends StatelessWidget {
         .difference(DateTime(date.year, date.month, date.day))
         .inDays;
 
-    if (daysAgo <= 0) return 'Today';
-    if (daysAgo == 1) return 'Yesterday';
+    if (daysAgo <= 0) return l10n.today;
+    if (daysAgo == 1) return l10n.yesterday;
     if (date.year == now.year) return localizations.formatShortMonthDay(date);
     return localizations.formatShortDate(date);
   }
@@ -1324,13 +1324,13 @@ class _WatchTogetherButton extends StatelessWidget {
           color: const Color(0xFFFF0000),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 6,
           children: [
             Icon(AppIcons.youtube, size: 14, color: Colors.white),
             Text(
-              'Watch together',
+              l10n.watchTogether,
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 13,

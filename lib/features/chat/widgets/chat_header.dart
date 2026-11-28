@@ -16,6 +16,7 @@ import 'package:sinai/features/chat/widgets/watch_together.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/api/chat_watch.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// Chat header: the back and menu buttons are tabs growing out of the
 /// screen edges, with the chat name and status between them. Messages
@@ -215,7 +216,7 @@ class _ChatHeaderState extends State<ChatHeader> {
               EdgeTab(
                 side: EdgeSide.left,
                 icon: AppIcons.arrowLeft,
-                tooltip: 'Back',
+                tooltip: l10n.back,
                 onTap: onBack,
               ),
               const Spacer(),
@@ -226,7 +227,7 @@ class _ChatHeaderState extends State<ChatHeader> {
                 child: EdgeTab(
                   side: EdgeSide.right,
                   icon: AppIcons.search,
-                  tooltip: 'Search',
+                  tooltip: l10n.search,
                   onTap: widget.onSearch,
                 ),
               ),
@@ -622,8 +623,8 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
         mainAxisSize: MainAxisSize.min,
         spacing: 10,
         children: [
-          button('Restart', AppIcons.refresh, _restart),
-          button('Cancel', AppIcons.close, _cancel),
+          button(l10n.restart, AppIcons.refresh, _restart),
+          button(l10n.cancel, AppIcons.close, _cancel),
         ],
       ),
     );
@@ -810,7 +811,7 @@ class _FullscreenHint extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              full ? 'Opening full screen…' : 'Pull down for full screen',
+              full ? l10n.openingFullScreen : l10n.pullForFullScreen,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,

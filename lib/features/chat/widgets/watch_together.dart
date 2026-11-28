@@ -10,6 +10,7 @@ import 'package:sinai/api/chat_watch.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// The YouTube video id in a link or text, if any.
 String? youtubeId(String text) {
@@ -188,7 +189,7 @@ class _LinkFieldState extends State<_LinkField> {
     final id = youtubeId(await _clipboardLink() ?? '');
     if (!mounted) return;
     if (id == null) {
-      showToast('Copy a YouTube link first');
+      showToast(l10n.copyYoutubeFirst);
       return;
     }
     setState(() => _busy = true);
@@ -198,7 +199,7 @@ class _LinkFieldState extends State<_LinkField> {
     } catch (e) {
       debugPrint('Starting the video failed: $e');
       if (mounted) {
-        showToast('Could not start the video', kind: ToastKind.error);
+        showToast(l10n.couldNotStartVideo, kind: ToastKind.error);
       }
     }
     if (mounted) setState(() => _busy = false);
@@ -220,7 +221,7 @@ class _LinkFieldState extends State<_LinkField> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : IconButton.filled(
-                    tooltip: 'Paste',
+                    tooltip: l10n.paste,
                     onPressed: _paste,
                     style: IconButton.styleFrom(
                       backgroundColor: const Color(0xFFFF0000).withAlpha(32),
@@ -231,7 +232,7 @@ class _LinkFieldState extends State<_LinkField> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Tap to paste a YouTube link',
+            l10n.tapToPasteYoutube,
             style: TextStyle(fontSize: 12, color: colors.textSecondary),
           ),
         ],
@@ -415,7 +416,7 @@ class _WatchPlayerState extends State<_WatchPlayer> {
       children: [
         IconButton(
           visualDensity: VisualDensity.compact,
-          tooltip: playing ? 'Pause' : 'Play',
+          tooltip: playing ? l10n.pause : l10n.play,
           onPressed: _togglePlay,
           icon: PlayPauseIcon(playing: playing, color: text),
         ),
@@ -444,14 +445,14 @@ class _WatchPlayerState extends State<_WatchPlayer> {
         if (widget.fullscreen)
           IconButton(
             visualDensity: VisualDensity.compact,
-            tooltip: 'Exit full screen',
+            tooltip: l10n.exitFullScreen,
             onPressed: () => Navigator.of(context).maybePop(),
             icon: Icon(AppIcons.close, size: 18, color: text),
           )
         else
           IconButton(
             visualDensity: VisualDensity.compact,
-            tooltip: 'Stop watching',
+            tooltip: l10n.stopWatching,
             onPressed: () =>
                 WatchStore.stop(widget.chatCode).catchError((Object _) {}),
             icon: Icon(AppIcons.close, size: 18, color: text),
@@ -484,8 +485,8 @@ class _WatchPlayerState extends State<_WatchPlayer> {
                   color: Colors.black.withAlpha(170),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Text(
-                  'Tap to join',
+                child: Text(
+                  l10n.tapToJoin,
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,

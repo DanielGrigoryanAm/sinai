@@ -4,6 +4,7 @@ import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/features/chat/widgets/edge_tab.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// A white rounded field as tall as the back tab, with an icon in front
 /// and a clear button once something is typed. [emptyTrailing] (say, a
@@ -113,7 +114,7 @@ class _RoundFieldState extends State<RoundField> {
           ),
           if (!empty)
             IconButton(
-              tooltip: 'Clear',
+              tooltip: l10n.clear,
               icon: Icon(AppIcons.close, size: 18, color: colors.textSecondary),
               onPressed: _clear,
             )

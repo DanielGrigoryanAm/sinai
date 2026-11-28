@@ -6,6 +6,7 @@ import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/features/chat/widgets/edge_tab.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// The app's screen header, drawn like the chat's: the title in a notch
 /// hanging from the top edge, the back tab growing out of the left edge
@@ -139,7 +140,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                       child: EdgeTab(
                         side: EdgeSide.left,
                         icon: AppIcons.arrowLeft,
-                        tooltip: 'Back',
+                        tooltip: l10n.back,
                         // Also leaves screens opened with Navigator.push.
                         onTap: onBackPressed ??
                             () => Navigator.of(context).maybePop(),

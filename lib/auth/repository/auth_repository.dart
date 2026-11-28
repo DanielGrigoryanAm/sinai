@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// Result of asking Firebase to verify a phone number.
 sealed class PhoneCodeResult {
@@ -83,8 +84,7 @@ class AuthRepository {
     final google = GoogleSignIn.instance;
     if (defaultTargetPlatform == TargetPlatform.iOS &&
         await _setup.invokeMethod<bool>('googleSignInReady') != true) {
-      throw const PhoneAuthFailure(
-          'Google sign-in is not set up for this app yet');
+      throw PhoneAuthFailure(l10n.googleNotSetUp);
     }
     try {
       if (!_googleReady) {
@@ -96,15 +96,14 @@ class AuthRepository {
       final account = await google.authenticate();
       final idToken = account.authentication.idToken;
       if (idToken == null) {
-        throw const PhoneAuthFailure('Google did not confirm the account');
+        throw PhoneAuthFailure(l10n.googleDidNotConfirm);
       }
       return GoogleAuthProvider.credential(idToken: idToken);
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) {
         throw const SignInCancelled();
       }
-      throw PhoneAuthFailure(
-          e.description ?? 'Google sign-in is not set up for this app yet');
+      throw PhoneAuthFailure(e.description ?? l10n.googleNotSetUp);
     }
   }
 
@@ -114,31 +113,31 @@ class AuthRepository {
 
     _auth
         .verifyPhoneNumber(
-          phoneNumber: phoneNumber,
-          forceResendingToken: resendToken,
-          timeout: const Duration(seconds: 60),
-          verificationCompleted: (credential) {
-            if (!completer.isCompleted) {
-              completer.complete(PhoneAutoVerified(credential));
-            }
-          },
-          verificationFailed: (e) {
-            if (!completer.isCompleted) {
-              completer.completeError(PhoneAuthFailure(_describe(e)));
-            }
-          },
-          codeSent: (verificationId, token) {
-            if (!completer.isCompleted) {
-              completer.complete(SmsCodeSent(verificationId, token));
-            }
-          },
-          codeAutoRetrievalTimeout: (_) {},
-        )
+      phoneNumber: phoneNumber,
+      forceResendingToken: resendToken,
+      timeout: const Duration(seconds: 60),
+      verificationCompleted: (credential) {
+        if (!completer.isCompleted) {
+          completer.complete(PhoneAutoVerified(credential));
+        }
+      },
+      verificationFailed: (e) {
+        if (!completer.isCompleted) {
+          completer.completeError(PhoneAuthFailure(_describe(e)));
+        }
+      },
+      codeSent: (verificationId, token) {
+        if (!completer.isCompleted) {
+          completer.complete(SmsCodeSent(verificationId, token));
+        }
+      },
+      codeAutoRetrievalTimeout: (_) {},
+    )
         .catchError((Object e) {
       if (!completer.isCompleted) {
         completer.completeError(
           PhoneAuthFailure(
-            e is FirebaseAuthException ? _describe(e) : 'Could not send code',
+            e is FirebaseAuthException ? _describe(e) : l10n.couldNotSendCode,
           ),
         );
       }
@@ -157,7 +156,7 @@ class AuthRepository {
   /// Throws [PhoneNumberInUse] when the number has an account already.
   Future<void> link(AuthCredential credential) async {
     final user = _auth.currentUser;
-    if (user == null) throw const PhoneAuthFailure('Not signed in');
+    if (user == null) throw PhoneAuthFailure(l10n.notSignedIn);
 
     try {
       await user.linkWithCredential(credential);
@@ -180,18 +179,15 @@ class AuthRepository {
   }
 
   static String _describe(FirebaseAuthException e) => switch (e.code) {
-        'invalid-phone-number' => 'This phone number is not valid',
-        'invalid-verification-code' => 'Wrong code',
-        'invalid-verification-id' ||
-        'session-expired' =>
-          'The code has expired. Send a new one',
-        'too-many-requests' => 'Too many attempts. Try again later',
-        'quota-exceeded' => 'SMS limit reached. Try again later',
-        'network-request-failed' => 'No internet connection',
-        'operation-not-allowed' =>
-          'This way of signing in is not enabled for this app yet',
-        'user-disabled' => 'This account is turned off',
-        'provider-already-linked' => 'Already added to your account',
-        _ => e.message ?? 'Something went wrong',
+        'invalid-phone-number' => l10n.errInvalidPhone,
+        'invalid-verification-code' => l10n.errWrongCode,
+        'invalid-verification-id' || 'session-expired' => l10n.errCodeExpired,
+        'too-many-requests' => l10n.errTooManyAttempts,
+        'quota-exceeded' => l10n.errSmsLimit,
+        'network-request-failed' => l10n.errNoInternet,
+        'operation-not-allowed' => l10n.errSignInNotEnabled,
+        'user-disabled' => l10n.errAccountDisabled,
+        'provider-already-linked' => l10n.errAlreadyLinked,
+        _ => e.message ?? l10n.errSomethingWrong,
       };
 }

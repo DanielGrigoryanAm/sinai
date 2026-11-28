@@ -8,6 +8,7 @@ import 'package:sinai/router/app_router.dart';
 import 'package:sinai/theme/color_theme.dart';
 
 import 'bloc/chat_bloc.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 @RoutePage()
 class CreateChatScreen extends StatefulWidget {
@@ -36,8 +37,7 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
       child: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: Scaffold(
-          appBar:
-              const CustomAppBar(title: 'Create a chat', showBackButton: true),
+          appBar: CustomAppBar(title: l10n.createChat, showBackButton: true),
           extendBodyBehindAppBar: true,
           backgroundColor: context.colorTheme.backgroundPrimary,
           body: BlocConsumer<ChatBloc, ChatState>(
@@ -61,19 +61,18 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
                 padding: EdgeInsets.fromLTRB(20, barBottom + 12, 20, 32),
                 children: [
                   SettingsSection(
-                    label: 'Chat name',
-                    caption: 'Everyone in the chat sees it. You can change '
-                        'it later.',
+                    label: l10n.chatName,
+                    caption: l10n.chatNameCaption,
                     rows: [
                       SettingsRow(
                         trailing: SettingsRowAction(
-                          label: 'Create',
+                          label: l10n.create,
                           busy: isLoading,
                           onTap: canCreate ? create : null,
                         ),
                         child: SettingsField(
                           controller: _nameController,
-                          hintText: 'Enter chat name',
+                          hintText: l10n.enterChatName,
                           autofocus: true,
                           textCapitalization: TextCapitalization.sentences,
                           onChanged: (_) => setState(() {}),

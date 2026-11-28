@@ -29,6 +29,7 @@ import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 import 'package:sinai/router/app_router.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/features/chat/widgets/watch_together.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 @RoutePage()
 class ChatScreen extends StatelessWidget {
@@ -109,7 +110,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     while (state is MessagesLoaded &&
         !state.messages.any((m) => m.id == messageId)) {
       if (!state.hasMore) {
-        _showSnack('The original message was deleted');
+        _showSnack(l10n.originalDeleted);
         return;
       }
       final loadedCount = state.messages.length;
@@ -124,7 +125,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
             )
             .timeout(const Duration(seconds: 10));
       } catch (_) {
-        if (mounted) _showSnack('Could not load the original message');
+        if (mounted) _showSnack(l10n.couldNotLoadOriginal);
         return;
       }
       if (!mounted) return;
@@ -170,7 +171,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
       await WidgetsBinding.instance.endOfFrame;
     }
 
-    if (mounted) _showSnack('Could not find the original message');
+    if (mounted) _showSnack(l10n.couldNotFindOriginal);
   }
 
   Future<void> _openSearch() async {
@@ -209,9 +210,9 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     final bloc = context.read<ChatBloc>();
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Delete message?',
-      message: 'It will be deleted for everyone in this chat.',
-      confirmLabel: 'Delete',
+      title: l10n.deleteMessageTitle,
+      message: l10n.deleteMessageBody,
+      confirmLabel: l10n.delete,
       destructive: true,
     );
     if (!confirmed) return;
@@ -376,7 +377,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
 
                       if (state is MessagesLoaded) {
                         if (state.messages.isEmpty) {
-                          return const Center(child: Text('No messages yet'));
+                          return Center(child: Text(l10n.noMessagesYet));
                         }
 
                         final messages = state.messages;
@@ -578,7 +579,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                       ),
                                     ),
                                     Text(
-                                      'Sending…',
+                                      l10n.sending,
                                       style: TextStyle(
                                         fontSize: 13,
                                         color: context.colorTheme.textSecondary,
@@ -618,7 +619,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
               Positioned.fill(
                 child: ChatHeader(
                   chatCode: widget.chatCode,
-                  title: _liveName ?? widget.chatName ?? 'Chat',
+                  title: _liveName ?? widget.chatName ?? l10n.chat,
                   status: _status.status,
                   onBack: _handleExitToChats,
                   onInfo: _openChatInfo,
@@ -662,7 +663,7 @@ class _ToLatestButton extends StatelessWidget {
                 AppIcons.arrowDown,
                 size: 20,
                 color: colors.textPrimary,
-                semanticLabel: 'Latest messages',
+                semanticLabel: l10n.latestMessages,
               ),
             ),
           ),

@@ -7,6 +7,7 @@ import 'package:sinai/features/chat/quick_reactions_store.dart';
 import 'package:sinai/features/chat/widgets/reactions.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// What the user picked in the message menu.
 sealed class MessageMenuResult {
@@ -82,13 +83,13 @@ Future<MessageMenuResult?> showMessageMenu(
   final padding = MediaQuery.paddingOf(anchor);
 
   final actions = [
-    if (canReply) (MessageMenuAction.reply, 'Reply', AppIcons.reply, null),
+    if (canReply) (MessageMenuAction.reply, l10n.reply, AppIcons.reply, null),
     if (canForward)
-      (MessageMenuAction.forward, 'Forward', AppIcons.forward, null),
-    if (canCopy) (MessageMenuAction.copy, 'Copy', AppIcons.copy, null),
-    if (canEdit) (MessageMenuAction.edit, 'Edit', AppIcons.edit, null),
+      (MessageMenuAction.forward, l10n.forward, AppIcons.forward, null),
+    if (canCopy) (MessageMenuAction.copy, l10n.copy, AppIcons.copy, null),
+    if (canEdit) (MessageMenuAction.edit, l10n.edit, AppIcons.edit, null),
     if (canDelete)
-      (MessageMenuAction.delete, 'Delete', AppIcons.trash, _deleteColor),
+      (MessageMenuAction.delete, l10n.delete, AppIcons.trash, _deleteColor),
   ];
   final menuHeight = _reactionsRowHeight +
       (actions.isEmpty ? 0 : 1 + actions.length * _actionHeight) +
@@ -209,7 +210,7 @@ class _MenuCard extends StatelessWidget {
                             AppIcons.add,
                             size: 20,
                             color: colors.textSecondary,
-                            semanticLabel: 'More reactions',
+                            semanticLabel: l10n.moreReactions,
                           ),
                         ),
                       ),

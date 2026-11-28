@@ -8,6 +8,7 @@ import 'package:sinai/common/settings_section.dart';
 import 'package:sinai/common/toast.dart';
 import 'package:sinai/router/app_router.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// Onboarding: signs in with a Google account. The first time it makes a
 /// Sinai account; after that it brings the same one back, chats included.
@@ -47,9 +48,8 @@ class _AccountSectionState extends State<AccountSection> {
     final phone = _auth.phoneNumber;
 
     return SettingsSection(
-      label: 'Account',
-      caption: 'You sign in with this. Use it after a reinstall or on a new '
-          'phone to get your name and chats back. Only you can see it.',
+      label: l10n.account,
+      caption: l10n.accountCaption,
       rows: [
         if (FeatureFlags.googleSignIn)
           SettingsRow(
@@ -69,7 +69,7 @@ class _AccountSectionState extends State<AccountSection> {
                     await context.router.push(PhoneRoute());
                     if (mounted) setState(() {});
                   },
-            child: Text(phone ?? 'Add phone number'),
+            child: Text(phone ?? l10n.addPhoneNumber),
           ),
       ],
     );

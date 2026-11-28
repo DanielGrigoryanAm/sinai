@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/features/chat/widgets/chat_games.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// A row of small icons the notch shows when pulled down: a call and a
 /// video call (in chats of two, first), games and YouTube. Games opens a
@@ -48,21 +49,21 @@ class _NotchMenuState extends State<NotchMenu> {
                 _MenuIcon(
                   // The Uicons subsets have no solid phone.
                   icon: Icons.call_rounded,
-                  label: 'Call',
+                  label: l10n.call,
                   color: const Color(0xFF2FB463),
                   onTap: () => onCall(false),
                 ),
               if (widget.onCall case final onCall?)
                 _MenuIcon(
                   icon: Icons.videocam_rounded,
-                  label: 'Video call',
+                  label: l10n.videoCall,
                   color: const Color(0xFF2F8CE0),
                   onTap: () => onCall(true),
                 ),
               // Tapping it again folds the games away.
               _MenuIcon(
                 icon: AppIcons.games,
-                label: 'Games',
+                label: l10n.games,
                 color: const Color(0xFF7C4DFF),
                 selected: _games,
                 onTap: () => setState(() => _games = !_games),
@@ -106,19 +107,19 @@ class _NotchMenuState extends State<NotchMenu> {
                         children: [
                           _MenuIcon(
                             icon: AppIcons.chess,
-                            label: 'Chess',
+                            label: l10n.chess,
                             color: const Color(0xFF8D5524),
                             onTap: () => widget.onGame(ChatGameType.chess),
                           ),
                           _MenuIcon(
                             icon: AppIcons.ticTacToe,
-                            label: 'Tic-tac-toe',
+                            label: l10n.ticTacToe,
                             color: const Color(0xFF1E88E5),
                             onTap: () => widget.onGame(ChatGameType.ticTacToe),
                           ),
                           _MenuIcon(
                             icon: AppIcons.checkers,
-                            label: 'Checkers',
+                            label: l10n.checkers,
                             color: const Color(0xFFE53935),
                             onTap: () => widget.onGame(ChatGameType.checkers),
                           ),

@@ -1,0 +1,1966 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_de.dart';
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_hy.dart';
+import 'app_localizations_it.dart';
+import 'app_localizations_ru.dart';
+import 'app_localizations_uk.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'gen/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
+    Locale('en'),
+    Locale('es'),
+    Locale('hy'),
+    Locale('it'),
+    Locale('ru'),
+    Locale('uk')
+  ];
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @paste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get paste;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get decline;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @noConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get noConnection;
+
+  /// No description provided for @someone.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone'**
+  String get someone;
+
+  /// No description provided for @you.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get you;
+
+  /// No description provided for @online.
+  ///
+  /// In en, this message translates to:
+  /// **'online'**
+  String get online;
+
+  /// No description provided for @noName.
+  ///
+  /// In en, this message translates to:
+  /// **'No name'**
+  String get noName;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get photo;
+
+  /// No description provided for @voiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice message'**
+  String get voiceMessage;
+
+  /// No description provided for @call.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get call;
+
+  /// No description provided for @videoCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Video call'**
+  String get videoCall;
+
+  /// No description provided for @sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get sending;
+
+  /// No description provided for @chatCodeCaps.
+  ///
+  /// In en, this message translates to:
+  /// **'CHAT CODE'**
+  String get chatCodeCaps;
+
+  /// No description provided for @chatColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat colors'**
+  String get chatColors;
+
+  /// No description provided for @appColors.
+  ///
+  /// In en, this message translates to:
+  /// **'App colors'**
+  String get appColors;
+
+  /// No description provided for @noMessagesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get noMessagesYet;
+
+  /// No description provided for @newChat.
+  ///
+  /// In en, this message translates to:
+  /// **'New chat'**
+  String get newChat;
+
+  /// No description provided for @newMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'New message'**
+  String get newMessage;
+
+  /// No description provided for @createChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a chat'**
+  String get createChat;
+
+  /// No description provided for @chatName.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat name'**
+  String get chatName;
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @couldNotChangePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the photo'**
+  String get couldNotChangePhoto;
+
+  /// No description provided for @yourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn'**
+  String get yourTurn;
+
+  /// No description provided for @theirTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Their turn'**
+  String get theirTurn;
+
+  /// No description provided for @waitingForPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a player'**
+  String get waitingForPlayer;
+
+  /// No description provided for @watching.
+  ///
+  /// In en, this message translates to:
+  /// **'Watching'**
+  String get watching;
+
+  /// No description provided for @draw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get draw;
+
+  /// No description provided for @youWon.
+  ///
+  /// In en, this message translates to:
+  /// **'You won! 🎉'**
+  String get youWon;
+
+  /// No description provided for @youLost.
+  ///
+  /// In en, this message translates to:
+  /// **'You lost'**
+  String get youLost;
+
+  /// No description provided for @ticTacToe.
+  ///
+  /// In en, this message translates to:
+  /// **'Tic-tac-toe'**
+  String get ticTacToe;
+
+  /// No description provided for @pause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pause;
+
+  /// No description provided for @play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get play;
+
+  /// No description provided for @callEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Call ended'**
+  String get callEnded;
+
+  /// No description provided for @couldNotConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect'**
+  String get couldNotConnect;
+
+  /// No description provided for @connectionLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost'**
+  String get connectionLost;
+
+  /// No description provided for @declined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get declined;
+
+  /// No description provided for @canceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Canceled'**
+  String get canceled;
+
+  /// No description provided for @alreadyInCall.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already in a call'**
+  String get alreadyInCall;
+
+  /// No description provided for @typingName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is typing…'**
+  String typingName(String name);
+
+  /// No description provided for @allowPhotosToSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access to photos to save pictures'**
+  String get allowPhotosToSave;
+
+  /// No description provided for @couldNotSavePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the photo'**
+  String get couldNotSavePhoto;
+
+  /// No description provided for @chatNotFoundGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat not found'**
+  String get chatNotFoundGeneric;
+
+  /// No description provided for @waitStillSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait a moment, it is still sending'**
+  String get waitStillSending;
+
+  /// No description provided for @googleNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in is not set up for this app yet'**
+  String get googleNotSetUp;
+
+  /// No description provided for @switchAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch account?'**
+  String get switchAccountTitle;
+
+  /// No description provided for @switchAccountMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This {what} already belongs to another Sinai account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.'**
+  String switchAccountMessage(String what);
+
+  /// No description provided for @couldNotSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in. Check the internet'**
+  String get couldNotSignIn;
+
+  /// No description provided for @newVersionAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is available'**
+  String get newVersionAvailable;
+
+  /// No description provided for @update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get update;
+
+  /// No description provided for @updateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Update required'**
+  String get updateRequired;
+
+  /// No description provided for @versionNoLongerWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of Sinai no longer works. Update the app to keep chatting.'**
+  String get versionNoLongerWorks;
+
+  /// No description provided for @previewHi.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi! How are you?'**
+  String get previewHi;
+
+  /// No description provided for @previewGreat.
+  ///
+  /// In en, this message translates to:
+  /// **'Great, thanks! 😊'**
+  String get previewGreat;
+
+  /// No description provided for @googleDidNotConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Google did not confirm the account'**
+  String get googleDidNotConfirm;
+
+  /// No description provided for @couldNotSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send code'**
+  String get couldNotSendCode;
+
+  /// No description provided for @notSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get notSignedIn;
+
+  /// No description provided for @errInvalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone number is not valid'**
+  String get errInvalidPhone;
+
+  /// No description provided for @errWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong code'**
+  String get errWrongCode;
+
+  /// No description provided for @errCodeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The code has expired. Send a new one'**
+  String get errCodeExpired;
+
+  /// No description provided for @errTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again later'**
+  String get errTooManyAttempts;
+
+  /// No description provided for @errSmsLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS limit reached. Try again later'**
+  String get errSmsLimit;
+
+  /// No description provided for @errNoInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get errNoInternet;
+
+  /// No description provided for @errSignInNotEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This way of signing in is not enabled for this app yet'**
+  String get errSignInNotEnabled;
+
+  /// No description provided for @errAccountDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is turned off'**
+  String get errAccountDisabled;
+
+  /// No description provided for @errAlreadyLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Already added to your account'**
+  String get errAlreadyLinked;
+
+  /// No description provided for @errSomethingWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get errSomethingWrong;
+
+  /// No description provided for @forwardingTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarding to {title}…'**
+  String forwardingTo(String title);
+
+  /// No description provided for @forwardedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded to {title}'**
+  String forwardedTo(String title);
+
+  /// No description provided for @couldNotForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not forward'**
+  String get couldNotForward;
+
+  /// No description provided for @forwardTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward to'**
+  String get forwardTo;
+
+  /// No description provided for @checkmateWon.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkmate — you won! 🎉'**
+  String get checkmateWon;
+
+  /// No description provided for @checkmateLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkmate — you lost'**
+  String get checkmateLost;
+
+  /// No description provided for @checkYourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check! Your turn'**
+  String get checkYourTurn;
+
+  /// No description provided for @promoteTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Promote to'**
+  String get promoteTo;
+
+  /// No description provided for @keepTaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep taking'**
+  String get keepTaking;
+
+  /// No description provided for @releaseToStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Release to start'**
+  String get releaseToStart;
+
+  /// No description provided for @pullToStartGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull to start a game'**
+  String get pullToStartGame;
+
+  /// No description provided for @originalDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The original message was deleted'**
+  String get originalDeleted;
+
+  /// No description provided for @couldNotLoadOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the original message'**
+  String get couldNotLoadOriginal;
+
+  /// No description provided for @couldNotFindOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not find the original message'**
+  String get couldNotFindOriginal;
+
+  /// No description provided for @deleteMessageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete message?'**
+  String get deleteMessageTitle;
+
+  /// No description provided for @deleteMessageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be deleted for everyone in this chat.'**
+  String get deleteMessageBody;
+
+  /// No description provided for @chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get chat;
+
+  /// No description provided for @latestMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest messages'**
+  String get latestMessages;
+
+  /// No description provided for @typing.
+  ///
+  /// In en, this message translates to:
+  /// **'typing…'**
+  String get typing;
+
+  /// No description provided for @peopleTyping.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} person is typing…} other{{count} people are typing…}}'**
+  String peopleTyping(int count);
+
+  /// No description provided for @onlyYou.
+  ///
+  /// In en, this message translates to:
+  /// **'only you'**
+  String get onlyYou;
+
+  /// No description provided for @membersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} member} other{{count} members}}'**
+  String membersCount(int count);
+
+  /// No description provided for @membersOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'{members}, {online} online'**
+  String membersOnline(String members, int online);
+
+  /// No description provided for @lastSeenJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'last seen just now'**
+  String get lastSeenJustNow;
+
+  /// No description provided for @lastSeenMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'last seen {minutes} min ago'**
+  String lastSeenMinutes(int minutes);
+
+  /// No description provided for @lastSeenToday.
+  ///
+  /// In en, this message translates to:
+  /// **'last seen today at {time}'**
+  String lastSeenToday(String time);
+
+  /// No description provided for @lastSeenYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'last seen yesterday at {time}'**
+  String lastSeenYesterday(String time);
+
+  /// No description provided for @lastSeenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'last seen on {date}'**
+  String lastSeenOn(String date);
+
+  /// No description provided for @copyYoutubeFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy a YouTube link first'**
+  String get copyYoutubeFirst;
+
+  /// No description provided for @couldNotStartVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the video'**
+  String get couldNotStartVideo;
+
+  /// No description provided for @tapToPasteYoutube.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to paste a YouTube link'**
+  String get tapToPasteYoutube;
+
+  /// No description provided for @exitFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit full screen'**
+  String get exitFullScreen;
+
+  /// No description provided for @stopWatching.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop watching'**
+  String get stopWatching;
+
+  /// No description provided for @tapToJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to join'**
+  String get tapToJoin;
+
+  /// No description provided for @restart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get restart;
+
+  /// No description provided for @openingFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening full screen…'**
+  String get openingFullScreen;
+
+  /// No description provided for @pullForFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull down for full screen'**
+  String get pullForFullScreen;
+
+  /// No description provided for @reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get reply;
+
+  /// No description provided for @forward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get forward;
+
+  /// No description provided for @moreReactions.
+  ///
+  /// In en, this message translates to:
+  /// **'More reactions'**
+  String get moreReactions;
+
+  /// No description provided for @games.
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get games;
+
+  /// No description provided for @chess.
+  ///
+  /// In en, this message translates to:
+  /// **'Chess'**
+  String get chess;
+
+  /// No description provided for @checkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkers'**
+  String get checkers;
+
+  /// No description provided for @seen.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get seen;
+
+  /// No description provided for @sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get sent;
+
+  /// No description provided for @forwardedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded from {name}'**
+  String forwardedFrom(String name);
+
+  /// No description provided for @callOutgoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Outgoing call'**
+  String get callOutgoing;
+
+  /// No description provided for @callIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming call'**
+  String get callIncoming;
+
+  /// No description provided for @callDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined call'**
+  String get callDeclined;
+
+  /// No description provided for @callCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled call'**
+  String get callCancelled;
+
+  /// No description provided for @callMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed call'**
+  String get callMissed;
+
+  /// No description provided for @videoOutgoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Outgoing video call'**
+  String get videoOutgoing;
+
+  /// No description provided for @videoIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming video call'**
+  String get videoIncoming;
+
+  /// No description provided for @videoDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined video call'**
+  String get videoDeclined;
+
+  /// No description provided for @videoCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled video call'**
+  String get videoCancelled;
+
+  /// No description provided for @videoMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed video call'**
+  String get videoMissed;
+
+  /// No description provided for @couldNotPlayVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play the voice message'**
+  String get couldNotPlayVoice;
+
+  /// No description provided for @watchTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch together'**
+  String get watchTogether;
+
+  /// No description provided for @pickSlotThenEmoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a slot, then an emoji'**
+  String get pickSlotThenEmoji;
+
+  /// No description provided for @quickReactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick reactions'**
+  String get quickReactions;
+
+  /// No description provided for @savedToGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to gallery'**
+  String get savedToGallery;
+
+  /// No description provided for @notEnoughSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough storage space'**
+  String get notEnoughSpace;
+
+  /// No description provided for @saveToGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to gallery'**
+  String get saveToGallery;
+
+  /// No description provided for @removeMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String removeMemberTitle(String name);
+
+  /// No description provided for @removeMemberBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They will lose access to this chat. They can join again with its code.'**
+  String get removeMemberBody;
+
+  /// No description provided for @couldNotRemoveMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove the member'**
+  String get couldNotRemoveMember;
+
+  /// No description provided for @couldNotRenameChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not rename the chat'**
+  String get couldNotRenameChat;
+
+  /// No description provided for @changeChatPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change chat photo'**
+  String get changeChatPhoto;
+
+  /// No description provided for @renameChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename chat'**
+  String get renameChat;
+
+  /// No description provided for @copyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get copyCode;
+
+  /// No description provided for @photosAndVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos & voice messages'**
+  String get photosAndVoice;
+
+  /// No description provided for @membersCaps.
+  ///
+  /// In en, this message translates to:
+  /// **'MEMBERS · {count}'**
+  String membersCaps(int count);
+
+  /// No description provided for @deleteChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete chat'**
+  String get deleteChat;
+
+  /// No description provided for @leaveChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave chat'**
+  String get leaveChat;
+
+  /// No description provided for @member.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get member;
+
+  /// No description provided for @nameYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String nameYou(String name);
+
+  /// No description provided for @removeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String removeName(String name);
+
+  /// No description provided for @shareChatText.
+  ///
+  /// In en, this message translates to:
+  /// **'Join my chat \"{name}\" in Sinai. Chat code: {code}'**
+  String shareChatText(String name, String code);
+
+  /// No description provided for @chatReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chat is ready'**
+  String get chatReady;
+
+  /// No description provided for @shareCodeToInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this code to invite others'**
+  String get shareCodeToInvite;
+
+  /// No description provided for @enterChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Chat'**
+  String get enterChat;
+
+  /// No description provided for @searchMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Search messages'**
+  String get searchMessages;
+
+  /// No description provided for @couldNotSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not search'**
+  String get couldNotSearch;
+
+  /// No description provided for @checkInternetTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the internet and try again'**
+  String get checkInternetTryAgain;
+
+  /// No description provided for @searchThisChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Search this chat'**
+  String get searchThisChat;
+
+  /// No description provided for @findByWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Find any message by a word in it'**
+  String get findByWord;
+
+  /// No description provided for @nothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get nothingFound;
+
+  /// No description provided for @tryAnotherWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word'**
+  String get tryAnotherWord;
+
+  /// No description provided for @userNotAuthenticated.
+  ///
+  /// In en, this message translates to:
+  /// **'User not authenticated'**
+  String get userNotAuthenticated;
+
+  /// No description provided for @failedSaveName.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save user name'**
+  String get failedSaveName;
+
+  /// No description provided for @failedCreateChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create chat'**
+  String get failedCreateChat;
+
+  /// No description provided for @failedSendPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send the photo'**
+  String get failedSendPhoto;
+
+  /// No description provided for @failedSendVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send the voice message'**
+  String get failedSendVoice;
+
+  /// No description provided for @media.
+  ///
+  /// In en, this message translates to:
+  /// **'Media'**
+  String get media;
+
+  /// No description provided for @photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get photos;
+
+  /// No description provided for @voice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get voice;
+
+  /// No description provided for @noPhotosYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos yet'**
+  String get noPhotosYet;
+
+  /// No description provided for @noVoiceYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No voice messages yet'**
+  String get noVoiceYet;
+
+  /// No description provided for @couldNotLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load'**
+  String get couldNotLoad;
+
+  /// No description provided for @ringing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ringing…'**
+  String get ringing;
+
+  /// No description provided for @connecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get connecting;
+
+  /// No description provided for @reconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get reconnecting;
+
+  /// No description provided for @mute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get mute;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @flip.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip'**
+  String get flip;
+
+  /// No description provided for @speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get speaker;
+
+  /// No description provided for @end.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get end;
+
+  /// No description provided for @allowMicForVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access to record voice messages'**
+  String get allowMicForVoice;
+
+  /// No description provided for @couldNotStartRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start recording'**
+  String get couldNotStartRecording;
+
+  /// No description provided for @couldNotSaveRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the recording'**
+  String get couldNotSaveRecording;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get chooseFromGallery;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get takePhoto;
+
+  /// No description provided for @upTo10Photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 10 photos at a time'**
+  String get upTo10Photos;
+
+  /// No description provided for @couldNotOpenPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the photo'**
+  String get couldNotOpenPhoto;
+
+  /// No description provided for @replyTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to {name}'**
+  String replyTo(String name);
+
+  /// No description provided for @editMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit message'**
+  String get editMessage;
+
+  /// No description provided for @addCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a caption...'**
+  String get addCaption;
+
+  /// No description provided for @messageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message...'**
+  String get messageHint;
+
+  /// No description provided for @attachPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach photo'**
+  String get attachPhoto;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @recordVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Record voice message'**
+  String get recordVoice;
+
+  /// No description provided for @cancelRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel recording'**
+  String get cancelRecording;
+
+  /// No description provided for @recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording…'**
+  String get recording;
+
+  /// No description provided for @sendVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Send voice message'**
+  String get sendVoice;
+
+  /// No description provided for @joinChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a chat'**
+  String get joinChat;
+
+  /// No description provided for @joinChatCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask someone in the chat for its 6-character code.'**
+  String get joinChatCaption;
+
+  /// No description provided for @join.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get join;
+
+  /// No description provided for @chatCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat code'**
+  String get chatCode;
+
+  /// No description provided for @orMakeYourOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Or make your own'**
+  String get orMakeYourOwn;
+
+  /// No description provided for @makeOwnCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'You get a code to share with the people you want in it.'**
+  String get makeOwnCaption;
+
+  /// No description provided for @tapAgainToExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap again to exit the app.'**
+  String get tapAgainToExit;
+
+  /// No description provided for @messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get messages;
+
+  /// No description provided for @searchChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Search chats...'**
+  String get searchChats;
+
+  /// No description provided for @noChatsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats yet'**
+  String get noChatsYet;
+
+  /// No description provided for @noChatsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to start a new chat or message'**
+  String get noChatsHint;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @noChatsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats found'**
+  String get noChatsFound;
+
+  /// No description provided for @tryDifferentName.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different name or code'**
+  String get tryDifferentName;
+
+  /// No description provided for @draftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft: '**
+  String get draftLabel;
+
+  /// No description provided for @unreadMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread messages'**
+  String get unreadMessages;
+
+  /// No description provided for @unreadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} unread message} other{{count} unread messages}}'**
+  String unreadCount(int count);
+
+  /// No description provided for @theyInAnotherCall.
+  ///
+  /// In en, this message translates to:
+  /// **'They are in another call'**
+  String get theyInAnotherCall;
+
+  /// No description provided for @callsOnlyForTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls are only for chats of two'**
+  String get callsOnlyForTwo;
+
+  /// No description provided for @couldNotCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not call'**
+  String get couldNotCall;
+
+  /// No description provided for @couldNotCallMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not call: allow the microphone'**
+  String get couldNotCallMic;
+
+  /// No description provided for @answeredElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered elsewhere'**
+  String get answeredElsewhere;
+
+  /// No description provided for @allowCameraForVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the camera to show your video'**
+  String get allowCameraForVideo;
+
+  /// No description provided for @noAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer'**
+  String get noAnswer;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @accountCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in with this. Use it after a reinstall or on a new phone to get your name and chats back. Only you can see it.'**
+  String get accountCaption;
+
+  /// No description provided for @addPhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Add phone number'**
+  String get addPhoneNumber;
+
+  /// No description provided for @numberWord.
+  ///
+  /// In en, this message translates to:
+  /// **'number'**
+  String get numberWord;
+
+  /// No description provided for @numberSavedEnterName.
+  ///
+  /// In en, this message translates to:
+  /// **'Number saved. Now enter your name'**
+  String get numberSavedEnterName;
+
+  /// No description provided for @phoneAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number added'**
+  String get phoneAdded;
+
+  /// No description provided for @restoreAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore account'**
+  String get restoreAccount;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get phoneNumber;
+
+  /// No description provided for @enterCodeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code we sent to {phone}'**
+  String enterCodeSentTo(String phone);
+
+  /// No description provided for @restorePhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the number you added to your account. Your name and chats will come back.'**
+  String get restorePhoneHint;
+
+  /// No description provided for @addPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your number to keep your name and chats if you reinstall the app or change phone.'**
+  String get addPhoneHint;
+
+  /// No description provided for @onlyYouSeeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see your number.'**
+  String get onlyYouSeeNumber;
+
+  /// No description provided for @invalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid phone number'**
+  String get invalidPhone;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCode;
+
+  /// No description provided for @changeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Change number'**
+  String get changeNumber;
+
+  /// No description provided for @resendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {seconds} s'**
+  String resendIn(int seconds);
+
+  /// No description provided for @resendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get resendCode;
+
+  /// No description provided for @welcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Sinai'**
+  String get welcome;
+
+  /// No description provided for @onboardingText.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to start. Your name and chats stay with your account, on any phone.'**
+  String get onboardingText;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @couldNotOpenChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the chat'**
+  String get couldNotOpenChat;
+
+  /// No description provided for @messageSomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'Message someone'**
+  String get messageSomeone;
+
+  /// No description provided for @messageSomeoneCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask them for their code. They find it in their profile.'**
+  String get messageSomeoneCaption;
+
+  /// No description provided for @theirCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Their code'**
+  String get theirCode;
+
+  /// No description provided for @noOneHasCode.
+  ///
+  /// In en, this message translates to:
+  /// **'No one has this code. Check it and try again.'**
+  String get noOneHasCode;
+
+  /// No description provided for @thisIsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'This is you'**
+  String get thisIsYou;
+
+  /// No description provided for @message.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get message;
+
+  /// No description provided for @chooseNewPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new photo'**
+  String get chooseNewPhoto;
+
+  /// No description provided for @couldNotRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove the photo'**
+  String get couldNotRemovePhoto;
+
+  /// No description provided for @signOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutTitle;
+
+  /// No description provided for @signOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chats stay with your account. Sign in with the same Google account to get them back, or with another one.'**
+  String get signOutBody;
+
+  /// No description provided for @nameSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Name saved'**
+  String get nameSaved;
+
+  /// No description provided for @noNameYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No name yet'**
+  String get noNameYet;
+
+  /// No description provided for @yourCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Your code'**
+  String get yourCode;
+
+  /// No description provided for @yourCodeCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Others write to you by this code. Share it with people you want to talk to.'**
+  String get yourCodeCaption;
+
+  /// No description provided for @yourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get yourName;
+
+  /// No description provided for @enterYourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name'**
+  String get enterYourName;
+
+  /// No description provided for @yourNameCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Others see this name next to your new messages. Messages you already sent keep the old name.'**
+  String get yourNameCaption;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @appearanceCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors and language of the whole app. Each chat can have its own message colors: chat → Chat colors.'**
+  String get appearanceCaption;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @chatNameCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the chat sees it. You can change it later.'**
+  String get chatNameCaption;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @enterChatName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter chat name'**
+  String get enterChatName;
+
+  /// No description provided for @moveAndPinch.
+  ///
+  /// In en, this message translates to:
+  /// **'Move and pinch to fit the circle'**
+  String get moveAndPinch;
+
+  /// No description provided for @deleteChatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete chat?'**
+  String get deleteChatTitle;
+
+  /// No description provided for @leaveChatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave chat?'**
+  String get leaveChatTitle;
+
+  /// No description provided for @deleteChatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" and all its messages will be deleted for everyone. This can\'t be undone.'**
+  String deleteChatBody(String title);
+
+  /// No description provided for @leaveChatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will leave \"{title}\". You can join again with its code.'**
+  String leaveChatBody(String title);
+
+  /// No description provided for @leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leave;
+
+  /// No description provided for @incomingCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming calls'**
+  String get incomingCalls;
+
+  /// No description provided for @missedCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed calls'**
+  String get missedCalls;
+
+  /// No description provided for @callInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Call in progress'**
+  String get callInProgress;
+
+  /// No description provided for @hangUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Hang up'**
+  String get hangUp;
+
+  /// No description provided for @slotAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent'**
+  String get slotAccent;
+
+  /// No description provided for @slotAccentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Buttons, highlights, online status'**
+  String get slotAccentHint;
+
+  /// No description provided for @slotBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get slotBackground;
+
+  /// No description provided for @slotBackgroundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind chats and messages'**
+  String get slotBackgroundHint;
+
+  /// No description provided for @slotCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get slotCards;
+
+  /// No description provided for @slotCardsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubbles, fields and sheets'**
+  String get slotCardsHint;
+
+  /// No description provided for @slotMyMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'My messages'**
+  String get slotMyMessages;
+
+  /// No description provided for @slotMyMessagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubbles of your own messages'**
+  String get slotMyMessagesHint;
+
+  /// No description provided for @slotText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get slotText;
+
+  /// No description provided for @slotTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message text and titles in this chat'**
+  String get slotTextHint;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'As on the phone'**
+  String get languageSystem;
+
+  /// No description provided for @languageCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'The language of the app. Messages are not translated.'**
+  String get languageCaption;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) => <String>[
+        'de',
+        'en',
+        'es',
+        'hy',
+        'it',
+        'ru',
+        'uk'
+      ].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'de':
+      return AppLocalizationsDe();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'hy':
+      return AppLocalizationsHy();
+    case 'it':
+      return AppLocalizationsIt();
+    case 'ru':
+      return AppLocalizationsRu();
+    case 'uk':
+      return AppLocalizationsUk();
+  }
+
+  throw FlutterError(
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
+}

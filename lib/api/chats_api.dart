@@ -7,6 +7,7 @@ import 'package:sinai/api/api_config.dart';
 import 'package:sinai/api/local_cache.dart';
 import 'package:sinai/features/chat/models/chat_message_model.dart';
 import 'package:sinai/features/chats/models/chat_summary.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// Someone found by their personal code.
 class Person {
@@ -50,8 +51,7 @@ class ChatsApi {
   }
 
   static const _chatsCache = 'chats';
-  static String _messagesCache(String code) =>
-      'messages_${code.toUpperCase()}';
+  static String _messagesCache(String code) => 'messages_${code.toUpperCase()}';
 
   List<ChatSummary> _summaries(List list) {
     final me = _api.userId;
@@ -101,7 +101,10 @@ class ChatsApi {
     List<ChatMessage> messages, {
     int keep = 60,
   }) {
-    final sent = [for (final m in messages) if (!m.isLocal) m];
+    final sent = [
+      for (final m in messages)
+        if (!m.isLocal) m
+    ];
     final newest = sent.length > keep ? sent.sublist(sent.length - keep) : sent;
     return LocalCache.instance.write(
       _messagesCache(code),
@@ -120,7 +123,7 @@ class ChatsApi {
   /// The person with this personal code; throws [ApiException] 404 when
   /// there is no one.
   Future<Person> person(String code) async => Person.fromJson(await _api
-      .get('/v1/users/${Uri.encodeComponent(code.trim().toUpperCase())}')
+          .get('/v1/users/${Uri.encodeComponent(code.trim().toUpperCase())}')
       as Map<String, dynamic>);
 
   /// Opens the one-to-one chat with the person with this personal code
@@ -147,7 +150,8 @@ class ChatsApi {
       _api.patch(_chat(code), {'name': name});
 
   /// Owner only: uploads [bytes] and makes them the chat's picture.
-  Future<void> setPhoto(String code, Uint8List bytes, String contentType) async {
+  Future<void> setPhoto(
+      String code, Uint8List bytes, String contentType) async {
     final key = await upload(code,
         kind: 'avatar', contentType: contentType, bytes: bytes);
     await _api.patch(_chat(code), {'photoUrl': key});
@@ -203,15 +207,15 @@ class ChatsApi {
   /// The chat's photos (`image`) or voice messages (`voice`), newest
   /// first.
   Future<List<ChatMessage>> media(String code, String kind) async {
-    final list = await _api.get(
-        '${_chat(code)}/media', {'kind': kind, 'limit': '300'}) as List;
+    final list = await _api
+        .get('${_chat(code)}/media', {'kind': kind, 'limit': '300'}) as List;
     return [for (final raw in list) message(raw as Map<String, dynamic>)];
   }
 
   /// Messages whose text contains [query], newest first.
   Future<List<ChatMessage>> search(String code, String query) async {
-    final list = await _api.get('${_chat(code)}/messages/search',
-        {'q': query, 'limit': '100'}) as List;
+    final list = await _api.get(
+        '${_chat(code)}/messages/search', {'q': query, 'limit': '100'}) as List;
     return [for (final raw in list) message(raw as Map<String, dynamic>)];
   }
 
@@ -291,7 +295,8 @@ class ChatsApi {
           ? ReplyPreview(
               messageId: reply['id'] as String,
               senderName: (reply['senderName'] as String?) ?? '',
-              text: _preview(reply['text'] as String?, reply['kind'] as String?),
+              text:
+                  _preview(reply['text'] as String?, reply['kind'] as String?),
             )
           : null,
       isEdited: m['editedAt'] != null,
@@ -304,9 +309,9 @@ class ChatsApi {
   static String _preview(String? text, String? kind) {
     if (text != null && text.isNotEmpty) return text;
     return switch (kind) {
-      'image' => 'Photo',
-      'voice' => 'Voice message',
-      'call' => 'Call',
+      'image' => l10n.photo,
+      'voice' => l10n.voiceMessage,
+      'call' => l10n.call,
       _ => '',
     };
   }

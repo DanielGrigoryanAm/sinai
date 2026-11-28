@@ -6,6 +6,7 @@ import 'package:sinai/features/account/account_options.dart';
 import 'package:sinai/gen/assets.gen.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// First start: the only way in is signing in. Google makes a Sinai
 /// account the first time and brings the same one back after that.
@@ -33,7 +34,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final text = context.textTheme;
     return Scaffold(
       appBar: CustomAppBar(
-        title: 'Welcome to Sinai',
+        title: l10n.welcome,
       ),
       backgroundColor: colors.backgroundPrimary,
       body: Padding(
@@ -58,14 +59,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             SizedBox(height: 20),
             Text(
-              'Sign in to start. Your name and chats stay with your '
-              'account, on any phone.',
+              l10n.onboardingText,
               textAlign: TextAlign.center,
               style: text.bodyLarge.copyWith(color: colors.textSecondary),
             ),
             SizedBox(height: 20),
             CustomButton.primary(
-              text: 'Continue with Google',
+              text: l10n.continueWithGoogle,
               isLoading: _busy,
               onTap: _busy ? null : _google,
             ),

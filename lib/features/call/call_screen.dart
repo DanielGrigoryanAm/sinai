@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:sinai/common/chat_avatar.dart';
 import 'package:sinai/features/call/call_service.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// Lays the call over the whole app: full screen, or folded into a bar at
 /// the top so the chats can be used meanwhile. Sits above the navigator,
@@ -69,14 +70,13 @@ const _red = Color(0xFFE5484D);
 
 /// "Calling…", "02:13" and the like, under the name.
 String _statusText(CallState call, DateTime now) => switch (call.phase) {
-      CallPhase.outgoing => 'Ringing…',
-      CallPhase.incoming =>
-        call.video ? 'Incoming video call' : 'Incoming call',
-      CallPhase.connecting => 'Connecting…',
+      CallPhase.outgoing => l10n.ringing,
+      CallPhase.incoming => call.video ? l10n.videoIncoming : l10n.callIncoming,
+      CallPhase.connecting => l10n.connecting,
       CallPhase.active => call.reconnecting
-          ? 'Reconnecting…'
+          ? l10n.reconnecting
           : _duration(now.difference(call.connectedAt ?? now)),
-      CallPhase.ended => call.endText ?? 'Call ended',
+      CallPhase.ended => call.endText ?? l10n.callEnded,
     };
 
 String _duration(Duration d) {
@@ -257,7 +257,7 @@ class _CallScreen extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           _LabeledButton(
-            label: 'Decline',
+            label: l10n.decline,
             child: _RoundButton(
               icon: Icons.call_end_rounded,
               color: _red,
@@ -265,7 +265,7 @@ class _CallScreen extends StatelessWidget {
             ),
           ),
           _LabeledButton(
-            label: 'Accept',
+            label: l10n.accept,
             child: _RoundButton(
               icon: call.video ? Icons.videocam_rounded : Icons.call_rounded,
               color: _green,
@@ -295,26 +295,26 @@ class _CallScreen extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             toggle(
-              'Mute',
+              l10n.mute,
               call.muted ? Icons.mic_off_rounded : Icons.mic_rounded,
               call.muted,
               calls.toggleMute,
             ),
             toggle(
-              'Camera',
+              l10n.camera,
               call.camera ? Icons.videocam_rounded : Icons.videocam_off_rounded,
               call.camera,
               calls.toggleCamera,
             ),
             if (call.camera)
               toggle(
-                'Flip',
+                l10n.flip,
                 Icons.flip_camera_ios_rounded,
                 false,
                 calls.flipCamera,
               ),
             toggle(
-              'Speaker',
+              l10n.speaker,
               Icons.volume_up_rounded,
               call.speaker,
               calls.toggleSpeaker,
@@ -323,7 +323,7 @@ class _CallScreen extends StatelessWidget {
         ),
         const SizedBox(height: 28),
         _LabeledButton(
-          label: over ? 'Close' : 'End',
+          label: over ? l10n.close : l10n.end,
           child: _RoundButton(
             icon: over ? Icons.close_rounded : Icons.call_end_rounded,
             color: _red,
@@ -355,7 +355,7 @@ class _CallBar extends StatelessWidget {
         alignment: Alignment.center,
         child: _Ticker(
           builder: (context, now) => Text(
-            '${call.peerName.isEmpty ? 'Call' : call.peerName} · ${_statusText(call, now)}',
+            '${call.peerName.isEmpty ? l10n.call : call.peerName} · ${_statusText(call, now)}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(

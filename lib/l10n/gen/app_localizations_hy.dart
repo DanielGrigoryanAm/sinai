@@ -1,0 +1,1007 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Armenian (`hy`).
+class AppLocalizationsHy extends AppLocalizations {
+  AppLocalizationsHy([String locale = 'hy']) : super(locale);
+
+  @override
+  String get cancel => 'Չեղարկել';
+
+  @override
+  String get save => 'Պահպանել';
+
+  @override
+  String get delete => 'Ջնջել';
+
+  @override
+  String get close => 'Փակել';
+
+  @override
+  String get back => 'Հետ';
+
+  @override
+  String get clear => 'Մաքրել';
+
+  @override
+  String get paste => 'Տեղադրել';
+
+  @override
+  String get reset => 'Վերակայել';
+
+  @override
+  String get copy => 'Պատճենել';
+
+  @override
+  String get copied => 'Պատճենված է';
+
+  @override
+  String get share => 'Կիսվել';
+
+  @override
+  String get edit => 'Խմբագրել';
+
+  @override
+  String get done => 'Պատրաստ է';
+
+  @override
+  String get remove => 'Հեռացնել';
+
+  @override
+  String get signIn => 'Մուտք գործել';
+
+  @override
+  String get signOut => 'Դուրս գալ';
+
+  @override
+  String get accept => 'Ընդունել';
+
+  @override
+  String get decline => 'Մերժել';
+
+  @override
+  String get search => 'Որոնում';
+
+  @override
+  String get noConnection => 'Կապ չկա';
+
+  @override
+  String get someone => 'Ինչ-որ մեկը';
+
+  @override
+  String get you => 'Դուք';
+
+  @override
+  String get online => 'ցանցում է';
+
+  @override
+  String get noName => 'Առանց անվան';
+
+  @override
+  String get today => 'Այսօր';
+
+  @override
+  String get yesterday => 'Երեկ';
+
+  @override
+  String get photo => 'Լուսանկար';
+
+  @override
+  String get voiceMessage => 'Ձայնային հաղորդագրություն';
+
+  @override
+  String get call => 'Զանգ';
+
+  @override
+  String get videoCall => 'Տեսազանգ';
+
+  @override
+  String get sending => 'Ուղարկվում է…';
+
+  @override
+  String get chatCodeCaps => 'ԶՐՈՒՅՑԻ ԿՈԴ';
+
+  @override
+  String get chatColors => 'Զրույցի գույներ';
+
+  @override
+  String get appColors => 'Հավելվածի գույներ';
+
+  @override
+  String get noMessagesYet => 'Հաղորդագրություններ դեռ չկան';
+
+  @override
+  String get newChat => 'Նոր զրույց';
+
+  @override
+  String get newMessage => 'Նոր հաղորդագրություն';
+
+  @override
+  String get createChat => 'Ստեղծել զրույց';
+
+  @override
+  String get chatName => 'Զրույցի անվանում';
+
+  @override
+  String get profile => 'Պրոֆիլ';
+
+  @override
+  String get removePhoto => 'Հեռացնել լուսանկարը';
+
+  @override
+  String get couldNotChangePhoto => 'Չհաջողվեց փոխել լուսանկարը';
+
+  @override
+  String get yourTurn => 'Ձեր քայլն է';
+
+  @override
+  String get theirTurn => 'Մրցակցի քայլն է';
+
+  @override
+  String get waitingForPlayer => 'Սպասում ենք խաղացողի';
+
+  @override
+  String get watching => 'Դուք դիտում եք';
+
+  @override
+  String get draw => 'Ոչ-ոքի';
+
+  @override
+  String get youWon => 'Դուք հաղթեցիք! 🎉';
+
+  @override
+  String get youLost => 'Դուք պարտվեցիք';
+
+  @override
+  String get ticTacToe => 'Խաչ ու զրո';
+
+  @override
+  String get pause => 'Դադար';
+
+  @override
+  String get play => 'Նվագարկել';
+
+  @override
+  String get callEnded => 'Զանգն ավարտվեց';
+
+  @override
+  String get couldNotConnect => 'Չհաջողվեց միանալ';
+
+  @override
+  String get connectionLost => 'Կապը կորավ';
+
+  @override
+  String get declined => 'Մերժված է';
+
+  @override
+  String get canceled => 'Չեղարկված է';
+
+  @override
+  String get alreadyInCall => 'Դուք արդեն զանգի մեջ եք';
+
+  @override
+  String typingName(String name) {
+    return '$name-ը գրում է…';
+  }
+
+  @override
+  String get allowPhotosToSave =>
+      'Թույլատրեք լուսանկարների հասանելիությունը՝ նկարները պահելու համար';
+
+  @override
+  String get couldNotSavePhoto => 'Չհաջողվեց պահել լուսանկարը';
+
+  @override
+  String get chatNotFoundGeneric => 'Զրույցը չի գտնվել';
+
+  @override
+  String get waitStillSending => 'Մի պահ, դեռ ուղարկվում է';
+
+  @override
+  String get googleNotSetUp =>
+      'Google-ով մուտքը դեռ կարգավորված չէ այս հավելվածի համար';
+
+  @override
+  String get switchAccountTitle => 'Փոխե՞լ հաշիվը';
+
+  @override
+  String switchAccountMessage(String what) {
+    return 'Այս $what-ն արդեն պատկանում է Sinai-ի մեկ այլ հաշվի։ Դրանով մուտք գործելը կփոխարինի ձեր ներկայիս հաշիվն այս հեռախոսում, և դրա զրույցներն այստեղ այլևս հասանելի չեն լինի։';
+  }
+
+  @override
+  String get couldNotSignIn => 'Չհաջողվեց մուտք գործել։ Ստուգեք ինտերնետը';
+
+  @override
+  String get newVersionAvailable => 'Հասանելի է նոր տարբերակ';
+
+  @override
+  String get update => 'Թարմացնել';
+
+  @override
+  String get updateRequired => 'Անհրաժեշտ է թարմացում';
+
+  @override
+  String get versionNoLongerWorks =>
+      'Sinai-ի այս տարբերակն այլևս չի աշխատում։ Թարմացրեք հավելվածը՝ զրուցելը շարունակելու համար։';
+
+  @override
+  String get previewHi => 'Բարև։ Ինչպե՞ս ես';
+
+  @override
+  String get previewGreat => 'Հիանալի, շնորհակալություն։ 😊';
+
+  @override
+  String get googleDidNotConfirm => 'Google-ը չհաստատեց հաշիվը';
+
+  @override
+  String get couldNotSendCode => 'Չհաջողվեց ուղարկել կոդը';
+
+  @override
+  String get notSignedIn => 'Դուք մուտք չեք գործել';
+
+  @override
+  String get errInvalidPhone => 'Այս հեռախոսահամարն անվավեր է';
+
+  @override
+  String get errWrongCode => 'Սխալ կոդ';
+
+  @override
+  String get errCodeExpired => 'Կոդի ժամկետն անցել է։ Ուղարկեք նորը';
+
+  @override
+  String get errTooManyAttempts => 'Չափազանց շատ փորձեր։ Փորձեք ավելի ուշ';
+
+  @override
+  String get errSmsLimit => 'SMS-ների սահմանաչափը սպառված է։ Փորձեք ավելի ուշ';
+
+  @override
+  String get errNoInternet => 'Ինտերնետ կապ չկա';
+
+  @override
+  String get errSignInNotEnabled =>
+      'Մուտքի այս եղանակը դեռ միացված չէ այս հավելվածի համար';
+
+  @override
+  String get errAccountDisabled => 'Այս հաշիվն անջատված է';
+
+  @override
+  String get errAlreadyLinked => 'Արդեն ավելացված է ձեր հաշվին';
+
+  @override
+  String get errSomethingWrong => 'Ինչ-որ բան սխալ գնաց';
+
+  @override
+  String forwardingTo(String title) {
+    return 'Վերահասցեավորվում է «$title»…';
+  }
+
+  @override
+  String forwardedTo(String title) {
+    return 'Վերահասցեավորվեց «$title»';
+  }
+
+  @override
+  String get couldNotForward => 'Չհաջողվեց վերահասցեավորել';
+
+  @override
+  String get forwardTo => 'Վերահասցեավորել';
+
+  @override
+  String get checkmateWon => 'Մատ — դուք հաղթեցիք! 🎉';
+
+  @override
+  String get checkmateLost => 'Մատ — դուք պարտվեցիք';
+
+  @override
+  String get checkYourTurn => 'Շախ։ Ձեր քայլն է';
+
+  @override
+  String get promoteTo => 'Փոխակերպել';
+
+  @override
+  String get keepTaking => 'Շարունակեք վերցնել';
+
+  @override
+  String get releaseToStart => 'Բաց թողեք՝ սկսելու համար';
+
+  @override
+  String get pullToStartGame => 'Քաշեք՝ խաղ սկսելու համար';
+
+  @override
+  String get originalDeleted => 'Սկզբնական հաղորդագրությունը ջնջված է';
+
+  @override
+  String get couldNotLoadOriginal =>
+      'Չհաջողվեց բեռնել սկզբնական հաղորդագրությունը';
+
+  @override
+  String get couldNotFindOriginal =>
+      'Չհաջողվեց գտնել սկզբնական հաղորդագրությունը';
+
+  @override
+  String get deleteMessageTitle => 'Ջնջե՞լ հաղորդագրությունը';
+
+  @override
+  String get deleteMessageBody =>
+      'Այն կջնջվի այս զրույցի բոլոր մասնակիցների համար։';
+
+  @override
+  String get chat => 'Զրույց';
+
+  @override
+  String get latestMessages => 'Վերջին հաղորդագրությունները';
+
+  @override
+  String get typing => 'գրում է…';
+
+  @override
+  String peopleTyping(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count հոգի գրում են…',
+      one: '$count հոգի գրում է…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onlyYou => 'միայն դուք';
+
+  @override
+  String membersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count մասնակից',
+      one: '$count մասնակից',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String membersOnline(String members, int online) {
+    return '$members, $online-ը ցանցում';
+  }
+
+  @override
+  String get lastSeenJustNow => 'եղել է հենց նոր';
+
+  @override
+  String lastSeenMinutes(int minutes) {
+    return 'եղել է $minutes րոպե առաջ';
+  }
+
+  @override
+  String lastSeenToday(String time) {
+    return 'եղել է այսօր՝ $time-ին';
+  }
+
+  @override
+  String lastSeenYesterday(String time) {
+    return 'եղել է երեկ՝ $time-ին';
+  }
+
+  @override
+  String lastSeenOn(String date) {
+    return 'եղել է $date';
+  }
+
+  @override
+  String get copyYoutubeFirst => 'Նախ պատճենեք YouTube-ի հղումը';
+
+  @override
+  String get couldNotStartVideo => 'Չհաջողվեց միացնել տեսանյութը';
+
+  @override
+  String get tapToPasteYoutube => 'Հպեք՝ YouTube-ի հղումը տեղադրելու համար';
+
+  @override
+  String get exitFullScreen => 'Դուրս գալ լիաէկրան ռեժիմից';
+
+  @override
+  String get stopWatching => 'Դադարեցնել դիտումը';
+
+  @override
+  String get tapToJoin => 'Հպեք՝ միանալու համար';
+
+  @override
+  String get restart => 'Նորից';
+
+  @override
+  String get openingFullScreen => 'Բացվում է լիաէկրան…';
+
+  @override
+  String get pullForFullScreen => 'Քաշեք ներքև՝ լիաէկրանի համար';
+
+  @override
+  String get reply => 'Պատասխանել';
+
+  @override
+  String get forward => 'Վերահասցեավորել';
+
+  @override
+  String get moreReactions => 'Այլ ռեակցիաներ';
+
+  @override
+  String get games => 'Խաղեր';
+
+  @override
+  String get chess => 'Շախմատ';
+
+  @override
+  String get checkers => 'Շաշկի';
+
+  @override
+  String get seen => 'Կարդացված է';
+
+  @override
+  String get sent => 'Ուղարկված է';
+
+  @override
+  String forwardedFrom(String name) {
+    return 'Վերահասցեավորված է $name-ից';
+  }
+
+  @override
+  String get callOutgoing => 'Ելքային զանգ';
+
+  @override
+  String get callIncoming => 'Մուտքային զանգ';
+
+  @override
+  String get callDeclined => 'Մերժված զանգ';
+
+  @override
+  String get callCancelled => 'Չեղարկված զանգ';
+
+  @override
+  String get callMissed => 'Բաց թողնված զանգ';
+
+  @override
+  String get videoOutgoing => 'Ելքային տեսազանգ';
+
+  @override
+  String get videoIncoming => 'Մուտքային տեսազանգ';
+
+  @override
+  String get videoDeclined => 'Մերժված տեսազանգ';
+
+  @override
+  String get videoCancelled => 'Չեղարկված տեսազանգ';
+
+  @override
+  String get videoMissed => 'Բաց թողնված տեսազանգ';
+
+  @override
+  String get couldNotPlayVoice =>
+      'Չհաջողվեց նվագարկել ձայնային հաղորդագրությունը';
+
+  @override
+  String get watchTogether => 'Դիտել միասին';
+
+  @override
+  String get pickSlotThenEmoji => 'Ընտրեք տեղը, հետո էմոջին';
+
+  @override
+  String get quickReactions => 'Արագ ռեակցիաներ';
+
+  @override
+  String get savedToGallery => 'Պահպանվեց պատկերասրահում';
+
+  @override
+  String get notEnoughSpace => 'Բավարար տեղ չկա';
+
+  @override
+  String get saveToGallery => 'Պահել պատկերասրահում';
+
+  @override
+  String removeMemberTitle(String name) {
+    return 'Հեռացնե՞լ $name-ին';
+  }
+
+  @override
+  String get removeMemberBody =>
+      'Նա կկորցնի այս զրույցի հասանելիությունը։ Կոդով կարող է նորից միանալ։';
+
+  @override
+  String get couldNotRemoveMember => 'Չհաջողվեց հեռացնել մասնակցին';
+
+  @override
+  String get couldNotRenameChat => 'Չհաջողվեց վերանվանել զրույցը';
+
+  @override
+  String get changeChatPhoto => 'Փոխել զրույցի լուսանկարը';
+
+  @override
+  String get renameChat => 'Վերանվանել զրույցը';
+
+  @override
+  String get copyCode => 'Պատճենել կոդը';
+
+  @override
+  String get photosAndVoice => 'Լուսանկարներ և ձայնային հաղորդագրություններ';
+
+  @override
+  String membersCaps(int count) {
+    return 'ՄԱՍՆԱԿԻՑՆԵՐ · $count';
+  }
+
+  @override
+  String get deleteChat => 'Ջնջել զրույցը';
+
+  @override
+  String get leaveChat => 'Լքել զրույցը';
+
+  @override
+  String get member => 'Մասնակից';
+
+  @override
+  String nameYou(String name) {
+    return '$name (դուք)';
+  }
+
+  @override
+  String removeName(String name) {
+    return 'Հեռացնել $name-ին';
+  }
+
+  @override
+  String shareChatText(String name, String code) {
+    return 'Միացիր իմ «$name» զրույցին Sinai-ում։ Զրույցի կոդը՝ $code';
+  }
+
+  @override
+  String get chatReady => 'Ձեր զրույցը պատրաստ է';
+
+  @override
+  String get shareCodeToInvite =>
+      'Կիսվեք այս կոդով՝ ուրիշներին հրավիրելու համար';
+
+  @override
+  String get enterChat => 'Մտնել զրույց';
+
+  @override
+  String get searchMessages => 'Որոնել հաղորդագրություններ';
+
+  @override
+  String get couldNotSearch => 'Չհաջողվեց որոնել';
+
+  @override
+  String get checkInternetTryAgain => 'Ստուգեք ինտերնետը և նորից փորձեք';
+
+  @override
+  String get searchThisChat => 'Որոնել այս զրույցում';
+
+  @override
+  String get findByWord => 'Գտեք ցանկացած հաղորդագրություն դրա միջի բառով';
+
+  @override
+  String get nothingFound => 'Ոչինչ չի գտնվել';
+
+  @override
+  String get tryAnotherWord => 'Փորձեք այլ բառ';
+
+  @override
+  String get userNotAuthenticated => 'Դուք մուտք չեք գործել';
+
+  @override
+  String get failedSaveName => 'Չհաջողվեց պահել անունը';
+
+  @override
+  String get failedCreateChat => 'Չհաջողվեց ստեղծել զրույցը';
+
+  @override
+  String get failedSendPhoto => 'Չհաջողվեց ուղարկել լուսանկարը';
+
+  @override
+  String get failedSendVoice => 'Չհաջողվեց ուղարկել ձայնային հաղորդագրությունը';
+
+  @override
+  String get media => 'Մեդիա';
+
+  @override
+  String get photos => 'Լուսանկարներ';
+
+  @override
+  String get voice => 'Ձայնային';
+
+  @override
+  String get noPhotosYet => 'Լուսանկարներ դեռ չկան';
+
+  @override
+  String get noVoiceYet => 'Ձայնային հաղորդագրություններ դեռ չկան';
+
+  @override
+  String get couldNotLoad => 'Չհաջողվեց բեռնել';
+
+  @override
+  String get ringing => 'Զանգ…';
+
+  @override
+  String get connecting => 'Միացում…';
+
+  @override
+  String get reconnecting => 'Վերամիացում…';
+
+  @override
+  String get mute => 'Խլացնել';
+
+  @override
+  String get camera => 'Տեսախցիկ';
+
+  @override
+  String get flip => 'Շրջել';
+
+  @override
+  String get speaker => 'Բարձրախոս';
+
+  @override
+  String get end => 'Ավարտել';
+
+  @override
+  String get allowMicForVoice =>
+      'Թույլատրեք խոսափողի հասանելիությունը՝ ձայնային հաղորդագրություններ ձայնագրելու համար';
+
+  @override
+  String get couldNotStartRecording => 'Չհաջողվեց սկսել ձայնագրումը';
+
+  @override
+  String get couldNotSaveRecording => 'Չհաջողվեց պահել ձայնագրությունը';
+
+  @override
+  String get chooseFromGallery => 'Ընտրել պատկերասրահից';
+
+  @override
+  String get takePhoto => 'Լուսանկարել';
+
+  @override
+  String get upTo10Photos => 'Մինչև 10 լուսանկար միանգամից';
+
+  @override
+  String get couldNotOpenPhoto => 'Չհաջողվեց բացել լուսանկարը';
+
+  @override
+  String replyTo(String name) {
+    return 'Պատասխան՝ $name';
+  }
+
+  @override
+  String get editMessage => 'Խմբագրել հաղորդագրությունը';
+
+  @override
+  String get addCaption => 'Ավելացրեք մակագրություն...';
+
+  @override
+  String get messageHint => 'Հաղորդագրություն...';
+
+  @override
+  String get attachPhoto => 'Կցել լուսանկար';
+
+  @override
+  String get send => 'Ուղարկել';
+
+  @override
+  String get recordVoice => 'Ձայնագրել հաղորդագրություն';
+
+  @override
+  String get cancelRecording => 'Չեղարկել ձայնագրումը';
+
+  @override
+  String get recording => 'Ձայնագրվում է…';
+
+  @override
+  String get sendVoice => 'Ուղարկել ձայնային հաղորդագրությունը';
+
+  @override
+  String get joinChat => 'Միանալ զրույցին';
+
+  @override
+  String get joinChatCaption =>
+      'Զրույցից որևէ մեկին խնդրեք դրա 6 նիշանոց կոդը։';
+
+  @override
+  String get join => 'Միանալ';
+
+  @override
+  String get chatCode => 'Զրույցի կոդ';
+
+  @override
+  String get orMakeYourOwn => 'Կամ ստեղծեք ձերը';
+
+  @override
+  String get makeOwnCaption =>
+      'Կստանաք կոդ, որով կկիսվեք նրանց հետ, ում ուզում եք հրավիրել։';
+
+  @override
+  String get tapAgainToExit => 'Կրկին հպեք՝ հավելվածից դուրս գալու համար։';
+
+  @override
+  String get messages => 'Հաղորդագրություններ';
+
+  @override
+  String get searchChats => 'Որոնել զրույցներ...';
+
+  @override
+  String get noChatsYet => 'Զրույցներ դեռ չկան';
+
+  @override
+  String get noChatsHint =>
+      'Հպեք +՝ նոր զրույց կամ հաղորդագրություն սկսելու համար';
+
+  @override
+  String get refresh => 'Թարմացնել';
+
+  @override
+  String get noChatsFound => 'Զրույցներ չեն գտնվել';
+
+  @override
+  String get tryDifferentName => 'Փորձեք այլ անուն կամ կոդ';
+
+  @override
+  String get draftLabel => 'Սևագիր՝ ';
+
+  @override
+  String get unreadMessages => 'Չկարդացված հաղորդագրություններ';
+
+  @override
+  String unreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count չկարդացված հաղորդագրություն',
+      one: '$count չկարդացված հաղորդագրություն',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get theyInAnotherCall => 'Զրուցակիցն այլ զանգի մեջ է';
+
+  @override
+  String get callsOnlyForTwo =>
+      'Զանգերը հասանելի են միայն երկու հոգու զրույցներում';
+
+  @override
+  String get couldNotCall => 'Չհաջողվեց զանգել';
+
+  @override
+  String get couldNotCallMic => 'Չհաջողվեց զանգել. թույլատրեք խոսափողը';
+
+  @override
+  String get answeredElsewhere => 'Պատասխանվեց այլ սարքում';
+
+  @override
+  String get allowCameraForVideo =>
+      'Թույլատրեք տեսախցիկը՝ ձեր տեսանյութը ցույց տալու համար';
+
+  @override
+  String get noAnswer => 'Պատասխան չկա';
+
+  @override
+  String get account => 'Հաշիվ';
+
+  @override
+  String get accountCaption =>
+      'Դուք մուտք եք գործում սրանով։ Վերատեղադրումից հետո կամ նոր հեռախոսում սրանով կվերադառնան ձեր անունը և զրույցները։ Միայն դուք եք տեսնում։';
+
+  @override
+  String get addPhoneNumber => 'Ավելացնել հեռախոսահամար';
+
+  @override
+  String get numberWord => 'համար';
+
+  @override
+  String get numberSavedEnterName =>
+      'Համարը պահպանվեց։ Հիմա մուտքագրեք ձեր անունը';
+
+  @override
+  String get phoneAdded => 'Հեռախոսահամարն ավելացվեց';
+
+  @override
+  String get restoreAccount => 'Վերականգնել հաշիվը';
+
+  @override
+  String get phoneNumber => 'Հեռախոսահամար';
+
+  @override
+  String enterCodeSentTo(String phone) {
+    return 'Մուտքագրեք $phone համարին ուղարկված կոդը';
+  }
+
+  @override
+  String get restorePhoneHint =>
+      'Մուտքագրեք ձեր հաշվին ավելացրած համարը։ Ձեր անունը և զրույցները կվերադառնան։';
+
+  @override
+  String get addPhoneHint =>
+      'Ավելացրեք ձեր համարը, որպեսզի անունը և զրույցները պահպանվեն հավելվածը վերատեղադրելիս կամ հեռախոսը փոխելիս։';
+
+  @override
+  String get onlyYouSeeNumber => 'Ձեր համարը տեսնում եք միայն դուք։';
+
+  @override
+  String get invalidPhone => 'Անվավեր հեռախոսահամար';
+
+  @override
+  String get confirm => 'Հաստատել';
+
+  @override
+  String get sendCode => 'Ուղարկել կոդը';
+
+  @override
+  String get changeNumber => 'Փոխել համարը';
+
+  @override
+  String resendIn(int seconds) {
+    return 'Կրկին ուղարկել $seconds վ-ից';
+  }
+
+  @override
+  String get resendCode => 'Կրկին ուղարկել կոդը';
+
+  @override
+  String get welcome => 'Բարի գալուստ Sinai';
+
+  @override
+  String get onboardingText =>
+      'Մուտք գործեք՝ սկսելու համար։ Ձեր անունը և զրույցները մնում են ձեր հաշվում՝ ցանկացած հեռախոսում։';
+
+  @override
+  String get continueWithGoogle => 'Շարունակել Google-ով';
+
+  @override
+  String get couldNotOpenChat => 'Չհաջողվեց բացել զրույցը';
+
+  @override
+  String get messageSomeone => 'Գրել ինչ-որ մեկին';
+
+  @override
+  String get messageSomeoneCaption => 'Խնդրեք նրա կոդը։ Այն կա նրա պրոֆիլում։';
+
+  @override
+  String get theirCode => 'Նրա կոդը';
+
+  @override
+  String get noOneHasCode => 'Ոչ ոք չունի այս կոդը։ Ստուգեք և նորից փորձեք։';
+
+  @override
+  String get thisIsYou => 'Սա դուք եք';
+
+  @override
+  String get message => 'Գրել';
+
+  @override
+  String get chooseNewPhoto => 'Ընտրել նոր լուսանկար';
+
+  @override
+  String get couldNotRemovePhoto => 'Չհաջողվեց հեռացնել լուսանկարը';
+
+  @override
+  String get signOutTitle => 'Դուրս գա՞լ';
+
+  @override
+  String get signOutBody =>
+      'Ձեր զրույցները մնում են ձեր հաշվում։ Մուտք գործեք նույն Google հաշվով՝ դրանք վերադարձնելու համար, կամ մեկ այլ հաշվով։';
+
+  @override
+  String get nameSaved => 'Անունը պահպանվեց';
+
+  @override
+  String get noNameYet => 'Անուն դեռ չկա';
+
+  @override
+  String get yourCode => 'Ձեր կոդը';
+
+  @override
+  String get yourCodeCaption =>
+      'Ուրիշները ձեզ գրում են այս կոդով։ Կիսվեք դրանով նրանց հետ, ում հետ ուզում եք զրուցել։';
+
+  @override
+  String get yourName => 'Ձեր անունը';
+
+  @override
+  String get enterYourName => 'Մուտքագրեք ձեր անունը';
+
+  @override
+  String get yourNameCaption =>
+      'Ուրիշները տեսնում են այս անունը ձեր նոր հաղորդագրությունների կողքին։ Արդեն ուղարկվածները պահում են հին անունը։';
+
+  @override
+  String get appearance => 'Արտաքին տեսք';
+
+  @override
+  String get appearanceCaption =>
+      'Ամբողջ հավելվածի գույներն ու լեզուն։ Յուրաքանչյուր զրույց կարող է ունենալ հաղորդագրությունների իր գույները՝ զրույց → Զրույցի գույներ։';
+
+  @override
+  String get language => 'Լեզու';
+
+  @override
+  String get chatNameCaption =>
+      'Զրույցում բոլորը տեսնում են այն։ Կարող եք փոխել ավելի ուշ։';
+
+  @override
+  String get create => 'Ստեղծել';
+
+  @override
+  String get enterChatName => 'Մուտքագրեք զրույցի անվանումը';
+
+  @override
+  String get moveAndPinch =>
+      'Տեղաշարժեք և մեծացրեք՝ շրջանին հարմարեցնելու համար';
+
+  @override
+  String get deleteChatTitle => 'Ջնջե՞լ զրույցը';
+
+  @override
+  String get leaveChatTitle => 'Լքե՞լ զրույցը';
+
+  @override
+  String deleteChatBody(String title) {
+    return '«$title»-ը և դրա բոլոր հաղորդագրությունները կջնջվեն բոլորի համար։ Սա հնարավոր չէ հետարկել։';
+  }
+
+  @override
+  String leaveChatBody(String title) {
+    return 'Դուք կլքեք «$title»-ը։ Կոդով կարող եք նորից միանալ։';
+  }
+
+  @override
+  String get leave => 'Լքել';
+
+  @override
+  String get incomingCalls => 'Մուտքային զանգեր';
+
+  @override
+  String get missedCalls => 'Բաց թողնված զանգեր';
+
+  @override
+  String get callInProgress => 'Զանգ է ընթանում';
+
+  @override
+  String get hangUp => 'Ավարտել';
+
+  @override
+  String get slotAccent => 'Շեշտադրում';
+
+  @override
+  String get slotAccentHint => 'Կոճակներ, ընդգծումներ, «ցանցում» կարգավիճակ';
+
+  @override
+  String get slotBackground => 'Ֆոն';
+
+  @override
+  String get slotBackgroundHint => 'Զրույցների և հաղորդագրությունների հետևում';
+
+  @override
+  String get slotCards => 'Քարտեր';
+
+  @override
+  String get slotCardsHint => 'Պղպջակներ, դաշտեր և վահանակներ';
+
+  @override
+  String get slotMyMessages => 'Իմ հաղորդագրությունները';
+
+  @override
+  String get slotMyMessagesHint =>
+      'Ձեր սեփական հաղորդագրությունների պղպջակները';
+
+  @override
+  String get slotText => 'Տեքստ';
+
+  @override
+  String get slotTextHint =>
+      'Հաղորդագրությունների տեքստը և վերնագրերը այս զրույցում';
+
+  @override
+  String get languageSystem => 'Ինչպես հեռախոսում';
+
+  @override
+  String get languageCaption =>
+      'Հավելվածի լեզուն։ Հաղորդագրությունները չեն թարգմանվում։';
+}

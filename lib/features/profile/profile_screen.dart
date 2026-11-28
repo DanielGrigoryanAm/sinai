@@ -15,9 +15,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sinai/common/custom_app_bar.dart';
 import 'package:sinai/common/settings_section.dart';
 import 'package:sinai/features/settings/app_colors_screen.dart';
+import 'package:sinai/features/settings/language_screen.dart';
 import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 @RoutePage()
 class ProfileScreen extends StatelessWidget {
@@ -83,13 +85,13 @@ class _ProfileViewState extends State<_ProfileView> {
             children: [
               ListTile(
                 leading: Icon(AppIcons.addImage, color: colors.secondary),
-                title: const Text('Choose a new photo'),
+                title: Text(l10n.chooseNewPhoto),
                 onTap: () => Navigator.pop(context, 'pick'),
               ),
               ListTile(
                 leading: const Icon(AppIcons.trash, color: Color(0xFFDC2626)),
-                title: const Text(
-                  'Remove photo',
+                title: Text(
+                  l10n.removePhoto,
                   style: TextStyle(color: Color(0xFFDC2626)),
                 ),
                 onTap: () => Navigator.pop(context, 'remove'),
@@ -112,7 +114,7 @@ class _ProfileViewState extends State<_ProfileView> {
       if (mounted) setState(() => _photoUrl = me.photoUrl);
     } catch (e) {
       debugPrint('Changing the profile photo failed: $e');
-      showToast('Could not change the photo', kind: ToastKind.error);
+      showToast(l10n.couldNotChangePhoto, kind: ToastKind.error);
     } finally {
       if (mounted) setState(() => _uploadingPhoto = false);
     }
@@ -125,7 +127,7 @@ class _ProfileViewState extends State<_ProfileView> {
       if (mounted) setState(() => _photoUrl = null);
     } catch (e) {
       debugPrint('Removing the profile photo failed: $e');
-      showToast('Could not remove the photo', kind: ToastKind.error);
+      showToast(l10n.couldNotRemovePhoto, kind: ToastKind.error);
     } finally {
       if (mounted) setState(() => _uploadingPhoto = false);
     }
@@ -134,10 +136,9 @@ class _ProfileViewState extends State<_ProfileView> {
   Future<void> _signOut() async {
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Sign out?',
-      message: 'Your chats stay with your account. Sign in with the same '
-          'Google account to get them back, or with another one.',
-      confirmLabel: 'Sign out',
+      title: l10n.signOutTitle,
+      message: l10n.signOutBody,
+      confirmLabel: l10n.signOut,
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -207,7 +208,7 @@ class _ProfileViewState extends State<_ProfileView> {
             _saving = false;
             _savedName = state.name;
           });
-          showToast('Name saved', kind: ToastKind.success);
+          showToast(l10n.nameSaved, kind: ToastKind.success);
         }
         if (state is ChatError) {
           setState(() => _saving = false);
@@ -217,7 +218,7 @@ class _ProfileViewState extends State<_ProfileView> {
       child: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: Scaffold(
-          appBar: const CustomAppBar(title: 'Profile', showBackButton: true),
+          appBar: CustomAppBar(title: l10n.profile, showBackButton: true),
           backgroundColor: colors.backgroundPrimary,
           extendBodyBehindAppBar: true,
           body: SafeArea(
@@ -239,7 +240,7 @@ class _ProfileViewState extends State<_ProfileView> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    _savedName.isEmpty ? 'No name yet' : _savedName,
+                    _savedName.isEmpty ? l10n.noNameYet : _savedName,
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -249,14 +250,13 @@ class _ProfileViewState extends State<_ProfileView> {
                   ),
                   const SizedBox(height: 28),
                   SettingsSection(
-                    label: 'Your code',
+                    label: l10n.yourCode,
                     rows: [_CodeRow(code: _code)],
-                    caption: 'Others write to you by this code. Share it '
-                        'with people you want to talk to.',
+                    caption: l10n.yourCodeCaption,
                   ),
                   const SizedBox(height: 24),
                   SettingsSection(
-                    label: 'Your name',
+                    label: l10n.yourName,
                     rows: [
                       SettingsRow(
                         trailing: _saving
@@ -271,7 +271,7 @@ class _ProfileViewState extends State<_ProfileView> {
                                 ? GestureDetector(
                                     onTap: () => _save(name),
                                     child: Text(
-                                      'Save',
+                                      l10n.save,
                                       style: text.bodyLarge.copyWith(
                                         fontWeight: FontWeight.w700,
                                         color: colors.secondary,
@@ -293,7 +293,7 @@ class _ProfileViewState extends State<_ProfileView> {
                           },
                           decoration: InputDecoration(
                             isDense: true,
-                            hintText: 'Enter your name',
+                            hintText: l10n.enterYourName,
                             hintStyle: text.bodyLarge
                                 .copyWith(color: colors.textSecondary),
                             border: InputBorder.none,
@@ -301,15 +301,12 @@ class _ProfileViewState extends State<_ProfileView> {
                         ),
                       ),
                     ],
-                    caption: 'Others see this name next to your new '
-                        'messages. Messages you already sent keep the old '
-                        'name.',
+                    caption: l10n.yourNameCaption,
                   ),
                   const SizedBox(height: 24),
                   SettingsSection(
-                    label: 'Appearance',
-                    caption: 'Colors of the whole app. Each chat can have '
-                        'its own message colors: chat → Chat colors.',
+                    label: l10n.appearance,
+                    caption: l10n.appearanceCaption,
                     rows: [
                       SettingsRow(
                         leading: const Icon(AppIcons.palette),
@@ -323,7 +320,37 @@ class _ProfileViewState extends State<_ProfileView> {
                             builder: (_) => const AppColorsScreen(),
                           ),
                         ),
-                        child: const Text('App colors'),
+                        child: Text(l10n.appColors),
+                      ),
+                      SettingsRow(
+                        leading: const Icon(Icons.language_rounded),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              LocaleStore.instance.value == null
+                                  ? l10n.languageSystem
+                                  : appLanguages
+                                      .firstWhere((l) =>
+                                          l.code == LocaleStore.instance.value)
+                                      .name,
+                              style: text.bodySmall
+                                  .copyWith(color: colors.textSecondary),
+                            ),
+                            const SizedBox(width: 6),
+                            Icon(
+                              AppIcons.arrowRight,
+                              size: 18,
+                              color: colors.textSecondary,
+                            ),
+                          ],
+                        ),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const LanguageScreen(),
+                          ),
+                        ),
+                        child: Text(l10n.language),
                       ),
                     ],
                   ),
@@ -347,7 +374,7 @@ class _ProfileViewState extends State<_ProfileView> {
                                 ),
                               )
                             : null,
-                        child: const Text('Sign out'),
+                        child: Text(l10n.signOut),
                       ),
                     ],
                   ),

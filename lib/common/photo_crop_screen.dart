@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:sinai/common/photo_compress.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// Picks a photo from the gallery and lets the user fit it into the
 /// circle; returns it ready to upload (a square JPEG, at most 600 px), or
@@ -226,7 +227,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Move and pinch to fit the circle',
+                      l10n.moveAndPinch,
                       style: text.bodyLarge.copyWith(
                         fontSize: 14,
                         color: Colors.white70,
@@ -240,7 +241,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                               ? null
                               : () => Navigator.of(context).pop(),
                           child: Text(
-                            'Cancel',
+                            l10n.cancel,
                             style: text.bodyLarge.copyWith(
                               fontWeight: FontWeight.w600,
                               color: Colors.white,
@@ -270,7 +271,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                                   ),
                                 )
                               : Text(
-                                  'Save',
+                                  l10n.save,
                                   style: text.bodyLarge.copyWith(
                                     fontWeight: FontWeight.w700,
                                     color: Colors.white,

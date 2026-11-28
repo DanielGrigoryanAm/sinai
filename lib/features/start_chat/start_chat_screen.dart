@@ -10,6 +10,7 @@ import 'package:sinai/router/app_router.dart';
 import 'package:sinai/theme/color_theme.dart';
 
 import 'bloc/chat_bloc.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// New chat: join one by its code, or make one. Drawn like the profile:
 /// sections of white rows, the action in the row.
@@ -52,7 +53,7 @@ class _StartChatScreenState extends State<StartChatScreen> {
       child: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: Scaffold(
-          appBar: const CustomAppBar(title: 'New chat', showBackButton: true),
+          appBar: CustomAppBar(title: l10n.newChat, showBackButton: true),
           extendBodyBehindAppBar: true,
           backgroundColor: colors.backgroundPrimary,
           body: BlocConsumer<ChatBloc, ChatState>(
@@ -74,21 +75,21 @@ class _StartChatScreenState extends State<StartChatScreen> {
                 padding: EdgeInsets.fromLTRB(20, barBottom + 12, 20, 32),
                 children: [
                   SettingsSection(
-                    label: 'Join a chat',
-                    caption: 'Ask someone in the chat for its 6-character '
-                        'code.',
+                    label: l10n.joinChat,
+                    caption: l10n.joinChatCaption,
                     rows: [
                       SettingsRow(
                         trailing: code.isEmpty
-                            ? SettingsRowAction(label: 'Paste', onTap: _paste)
+                            ? SettingsRowAction(
+                                label: l10n.paste, onTap: _paste)
                             : SettingsRowAction(
-                                label: 'Join',
+                                label: l10n.join,
                                 busy: joining,
                                 onTap: canJoin ? join : null,
                               ),
                         child: SettingsField(
                           controller: _chatCodeController,
-                          hintText: 'Chat code',
+                          hintText: l10n.chatCode,
                           letterSpacing: 2,
                           textCapitalization: TextCapitalization.characters,
                           inputFormatters: [
@@ -107,9 +108,8 @@ class _StartChatScreenState extends State<StartChatScreen> {
                   ),
                   const SizedBox(height: 24),
                   SettingsSection(
-                    label: 'Or make your own',
-                    caption: 'You get a code to share with the people you '
-                        'want in it.',
+                    label: l10n.orMakeYourOwn,
+                    caption: l10n.makeOwnCaption,
                     rows: [
                       SettingsRow(
                         leading: PlusIcon(
@@ -124,7 +124,7 @@ class _StartChatScreenState extends State<StartChatScreen> {
                         ),
                         onTap: () =>
                             context.router.push(const CreateChatRoute()),
-                        child: const Text('Create a chat'),
+                        child: Text(l10n.createChat),
                       ),
                     ],
                   ),

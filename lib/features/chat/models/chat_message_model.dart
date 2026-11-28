@@ -1,3 +1,5 @@
+import 'package:sinai/l10n/l10n.dart';
+
 class ChatMessage {
   final String id;
   final String text;
@@ -118,9 +120,9 @@ class ChatMessage {
 
   /// Short text describing the message, for reply quotes.
   String get previewText {
-    if (isImage) return text.trim().isNotEmpty ? '📷 $text' : 'Photo';
-    if (isVoice) return 'Voice message';
-    if (call case final call?) return call.video ? 'Video call' : 'Call';
+    if (isImage) return text.trim().isNotEmpty ? '📷 $text' : l10n.photo;
+    if (isVoice) return l10n.voiceMessage;
+    if (call case final call?) return call.video ? l10n.videoCall : l10n.call;
     return text;
   }
 }

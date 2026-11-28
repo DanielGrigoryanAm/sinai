@@ -53,6 +53,9 @@ next" or before a bigger feature). Backend: `../sinai-go` (its own
   chats list, messages, sending.
 - `features/account/account_options.dart` — profile "Account" section and
   `RestoreScreen`. `features/phone/` — phone linking (flag off).
+- `l10n/` — texts: `app_en.arb` (template) + ru, uk, de, it, es, hy;
+  `l10n.dart` has the global `l10n` getter and `LocaleStore` (language
+  picked in Profile → Language, switches without a restart).
 - `features/update/app_update.dart` — Remote Config `min_build`,
   `latest_build`, `update_url_android|ios`, `update_message`: banner or
   blocking screen. Build number = `+N` in `pubspec.yaml`.
@@ -60,6 +63,10 @@ next" or before a bigger feature). Backend: `../sinai-go` (its own
   URL) and `sinai/setup` (`googleSignInReady`, guards a native crash).
 
 ## Rules and gotchas
+
+- Every user-visible text goes through `l10n.someKey`: add the key to
+  `lib/l10n/app_en.arb` and to all six other `app_*.arb`, then
+  `flutter gen-l10n`. No hard-coded strings in widgets.
 
 - **After every finished task**, add one line to "Recent changes" at the
   top of `docs/ROADMAP.md`: date, what changed, files, and what is not

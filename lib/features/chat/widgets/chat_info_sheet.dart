@@ -14,6 +14,7 @@ import 'package:sinai/features/profile/person_profile_screen.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/common/app_icons.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// Bottom sheet with the chat details. Resolves to `true` when the user
 /// chose to leave (or, for the owner, delete) the chat.
@@ -117,7 +118,7 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
       );
     } catch (e) {
       debugPrint('Changing the chat photo failed: $e');
-      showToast('Could not change the photo', kind: ToastKind.error);
+      showToast(l10n.couldNotChangePhoto, kind: ToastKind.error);
     } finally {
       if (mounted) setState(() => _uploadingPhoto = false);
     }
@@ -127,10 +128,9 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
   Future<void> _removeMember(String uid, String name) async {
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Remove $name?',
-      message: 'They will lose access to this chat. They can join again '
-          'with its code.',
-      confirmLabel: 'Remove',
+      title: l10n.removeMemberTitle(name),
+      message: l10n.removeMemberBody,
+      confirmLabel: l10n.remove,
       destructive: true,
     );
     if (!confirmed) return;
@@ -138,7 +138,7 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
       await ChatsApi.instance.removeMember(widget.chatCode, uid);
     } catch (e) {
       debugPrint('Removing a member failed: $e');
-      showToast('Could not remove the member', kind: ToastKind.error);
+      showToast(l10n.couldNotRemoveMember, kind: ToastKind.error);
     }
   }
 
@@ -148,7 +148,7 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Chat name'),
+        title: Text(l10n.chatName),
         content: TextField(
           controller: controller,
           autofocus: true,
@@ -159,11 +159,11 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(controller.text),
-            child: const Text('Save'),
+            child: Text(l10n.save),
           ),
         ],
       ),
@@ -175,7 +175,7 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
       await ChatsApi.instance.rename(widget.chatCode, trimmed);
     } catch (e) {
       debugPrint('Renaming the chat failed: $e');
-      showToast('Could not rename the chat', kind: ToastKind.error);
+      showToast(l10n.couldNotRenameChat, kind: ToastKind.error);
     }
   }
 
@@ -311,11 +311,11 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
                                       width: 2,
                                     ),
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                     AppIcons.camera,
                                     size: 16,
                                     color: Colors.white,
-                                    semanticLabel: 'Change chat photo',
+                                    semanticLabel: l10n.changeChatPhoto,
                                   ),
                                 ),
                               ),
@@ -342,7 +342,7 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
                               AppIcons.edit,
                               size: 18,
                               color: colors.textSecondary,
-                              semanticLabel: 'Rename chat',
+                              semanticLabel: l10n.renameChat,
                             ),
                           ],
                         ],
@@ -364,7 +364,7 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'CHAT CODE',
+                                    l10n.chatCodeCaps,
                                     style: text.bodySmall.copyWith(
                                       fontSize: 12,
                                       letterSpacing: 0.6,
@@ -380,7 +380,7 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
                               ),
                             ),
                             IconButton(
-                              tooltip: 'Copy code',
+                              tooltip: l10n.copyCode,
                               onPressed: _copyCode,
                               icon: Icon(
                                 _copied ? AppIcons.check : AppIcons.copy,
@@ -395,7 +395,7 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
                     // This chat's own colors; the app's are in the profile.
                     _SheetRow(
                       icon: AppIcons.palette,
-                      label: 'Chat colors',
+                      label: l10n.chatColors,
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) =>
@@ -426,7 +426,7 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
-                                  'Photos & voice messages',
+                                  l10n.photosAndVoice,
                                   style: text.bodyLarge.copyWith(
                                     color: colors.textPrimary,
                                   ),
@@ -447,7 +447,7 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
                     if (memberIds.isNotEmpty && !direct) ...[
                       const SizedBox(height: 24),
                       Text(
-                        'MEMBERS · ${memberIds.length}',
+                        l10n.membersCaps(memberIds.length),
                         style: text.bodySmall.copyWith(
                           fontSize: 12,
                           letterSpacing: 0.6,
@@ -510,7 +510,7 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
                                 size: 20,
                               ),
                               Text(
-                                isOwner ? 'Delete chat' : 'Leave chat',
+                                isOwner ? l10n.deleteChat : l10n.leaveChat,
                                 style: text.titleSmall
                                     .copyWith(color: _dangerColor),
                               ),
@@ -523,7 +523,7 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
                     TextButton(
                       onPressed: () => Navigator.of(context).pop(false),
                       child: Text(
-                        'Close',
+                        l10n.close,
                         style: text.bodyLarge.copyWith(
                           color: colors.textSecondary,
                           fontWeight: FontWeight.w600,
@@ -573,7 +573,7 @@ class _MemberRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final known = info ?? const {};
     final given = (known['name'] as String?) ?? '';
-    final name = given.isNotEmpty ? given : (isMe ? 'You' : 'Member');
+    final name = given.isNotEmpty ? given : (isMe ? l10n.you : l10n.member);
     return _content(
       context,
       name,
@@ -591,7 +591,7 @@ class _MemberRow extends StatelessWidget {
     final colors = context.colorTheme;
     final text = context.textTheme;
     final status = online
-        ? 'online'
+        ? l10n.online
         : lastSeen == null
             ? null
             : ChatStatusController.lastSeenText(lastSeen);
@@ -634,7 +634,7 @@ class _MemberRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isMe ? '$name (you)' : name,
+                    isMe ? l10n.nameYou(name) : name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: text.bodyLarge.copyWith(
@@ -670,7 +670,7 @@ class _MemberRow extends StatelessWidget {
               ),
             if (onRemove != null)
               IconButton(
-                tooltip: 'Remove $name',
+                tooltip: l10n.removeName(name),
                 icon: Icon(
                   AppIcons.userMinus,
                   size: 20,

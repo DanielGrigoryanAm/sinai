@@ -1,0 +1,471 @@
+{
+  "@@locale": "en",
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
+  "close": "Close",
+  "back": "Back",
+  "clear": "Clear",
+  "paste": "Paste",
+  "reset": "Reset",
+  "copy": "Copy",
+  "copied": "Copied",
+  "share": "Share",
+  "edit": "Edit",
+  "done": "Done",
+  "remove": "Remove",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "accept": "Accept",
+  "decline": "Decline",
+  "search": "Search",
+  "noConnection": "No connection",
+  "someone": "Someone",
+  "you": "You",
+  "online": "online",
+  "noName": "No name",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "photo": "Photo",
+  "voiceMessage": "Voice message",
+  "call": "Call",
+  "videoCall": "Video call",
+  "sending": "Sending…",
+  "chatCodeCaps": "CHAT CODE",
+  "chatColors": "Chat colors",
+  "appColors": "App colors",
+  "noMessagesYet": "No messages yet",
+  "newChat": "New chat",
+  "newMessage": "New message",
+  "createChat": "Create a chat",
+  "chatName": "Chat name",
+  "profile": "Profile",
+  "removePhoto": "Remove photo",
+  "couldNotChangePhoto": "Could not change the photo",
+  "yourTurn": "Your turn",
+  "theirTurn": "Their turn",
+  "waitingForPlayer": "Waiting for a player",
+  "watching": "Watching",
+  "draw": "Draw",
+  "youWon": "You won! 🎉",
+  "youLost": "You lost",
+  "ticTacToe": "Tic-tac-toe",
+  "pause": "Pause",
+  "play": "Play",
+  "callEnded": "Call ended",
+  "couldNotConnect": "Could not connect",
+  "connectionLost": "Connection lost",
+  "declined": "Declined",
+  "canceled": "Canceled",
+  "alreadyInCall": "You are already in a call",
+  "typingName": "{name} is typing…",
+  "@typingName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "allowPhotosToSave": "Allow access to photos to save pictures",
+  "couldNotSavePhoto": "Could not save the photo",
+  "chatNotFoundGeneric": "Chat not found",
+  "waitStillSending": "Wait a moment, it is still sending",
+  "googleNotSetUp": "Google sign-in is not set up for this app yet",
+  "switchAccountTitle": "Switch account?",
+  "switchAccountMessage": "This {what} already belongs to another Sinai account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.",
+  "@switchAccountMessage": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotSignIn": "Could not sign in. Check the internet",
+  "newVersionAvailable": "A new version is available",
+  "update": "Update",
+  "updateRequired": "Update required",
+  "versionNoLongerWorks": "This version of Sinai no longer works. Update the app to keep chatting.",
+  "previewHi": "Hi! How are you?",
+  "previewGreat": "Great, thanks! 😊",
+  "googleDidNotConfirm": "Google did not confirm the account",
+  "couldNotSendCode": "Could not send code",
+  "notSignedIn": "Not signed in",
+  "errInvalidPhone": "This phone number is not valid",
+  "errWrongCode": "Wrong code",
+  "errCodeExpired": "The code has expired. Send a new one",
+  "errTooManyAttempts": "Too many attempts. Try again later",
+  "errSmsLimit": "SMS limit reached. Try again later",
+  "errNoInternet": "No internet connection",
+  "errSignInNotEnabled": "This way of signing in is not enabled for this app yet",
+  "errAccountDisabled": "This account is turned off",
+  "errAlreadyLinked": "Already added to your account",
+  "errSomethingWrong": "Something went wrong",
+  "forwardingTo": "Forwarding to {title}…",
+  "@forwardingTo": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "forwardedTo": "Forwarded to {title}",
+  "@forwardedTo": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotForward": "Could not forward",
+  "forwardTo": "Forward to",
+  "checkmateWon": "Checkmate — you won! 🎉",
+  "checkmateLost": "Checkmate — you lost",
+  "checkYourTurn": "Check! Your turn",
+  "promoteTo": "Promote to",
+  "keepTaking": "Keep taking",
+  "releaseToStart": "Release to start",
+  "pullToStartGame": "Pull to start a game",
+  "originalDeleted": "The original message was deleted",
+  "couldNotLoadOriginal": "Could not load the original message",
+  "couldNotFindOriginal": "Could not find the original message",
+  "deleteMessageTitle": "Delete message?",
+  "deleteMessageBody": "It will be deleted for everyone in this chat.",
+  "chat": "Chat",
+  "latestMessages": "Latest messages",
+  "typing": "typing…",
+  "peopleTyping": "{count, plural, one{{count} person is typing…} other{{count} people are typing…}}",
+  "@peopleTyping": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onlyYou": "only you",
+  "membersCount": "{count, plural, one{{count} member} other{{count} members}}",
+  "@membersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "membersOnline": "{members}, {online} online",
+  "@membersOnline": {
+    "placeholders": {
+      "members": {
+        "type": "String"
+      },
+      "online": {
+        "type": "int"
+      }
+    }
+  },
+  "lastSeenJustNow": "last seen just now",
+  "lastSeenMinutes": "last seen {minutes} min ago",
+  "@lastSeenMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "lastSeenToday": "last seen today at {time}",
+  "@lastSeenToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lastSeenYesterday": "last seen yesterday at {time}",
+  "@lastSeenYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lastSeenOn": "last seen on {date}",
+  "@lastSeenOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "copyYoutubeFirst": "Copy a YouTube link first",
+  "couldNotStartVideo": "Could not start the video",
+  "tapToPasteYoutube": "Tap to paste a YouTube link",
+  "exitFullScreen": "Exit full screen",
+  "stopWatching": "Stop watching",
+  "tapToJoin": "Tap to join",
+  "restart": "Restart",
+  "openingFullScreen": "Opening full screen…",
+  "pullForFullScreen": "Pull down for full screen",
+  "reply": "Reply",
+  "forward": "Forward",
+  "moreReactions": "More reactions",
+  "games": "Games",
+  "chess": "Chess",
+  "checkers": "Checkers",
+  "seen": "Seen",
+  "sent": "Sent",
+  "forwardedFrom": "Forwarded from {name}",
+  "@forwardedFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callOutgoing": "Outgoing call",
+  "callIncoming": "Incoming call",
+  "callDeclined": "Declined call",
+  "callCancelled": "Cancelled call",
+  "callMissed": "Missed call",
+  "videoOutgoing": "Outgoing video call",
+  "videoIncoming": "Incoming video call",
+  "videoDeclined": "Declined video call",
+  "videoCancelled": "Cancelled video call",
+  "videoMissed": "Missed video call",
+  "couldNotPlayVoice": "Could not play the voice message",
+  "watchTogether": "Watch together",
+  "pickSlotThenEmoji": "Pick a slot, then an emoji",
+  "quickReactions": "Quick reactions",
+  "savedToGallery": "Saved to gallery",
+  "notEnoughSpace": "Not enough storage space",
+  "saveToGallery": "Save to gallery",
+  "removeMemberTitle": "Remove {name}?",
+  "@removeMemberTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeMemberBody": "They will lose access to this chat. They can join again with its code.",
+  "couldNotRemoveMember": "Could not remove the member",
+  "couldNotRenameChat": "Could not rename the chat",
+  "changeChatPhoto": "Change chat photo",
+  "renameChat": "Rename chat",
+  "copyCode": "Copy code",
+  "photosAndVoice": "Photos & voice messages",
+  "membersCaps": "MEMBERS · {count}",
+  "@membersCaps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteChat": "Delete chat",
+  "leaveChat": "Leave chat",
+  "member": "Member",
+  "nameYou": "{name} (you)",
+  "@nameYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeName": "Remove {name}",
+  "@removeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareChatText": "Join my chat \"{name}\" in Sinai. Chat code: {code}",
+  "@shareChatText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "chatReady": "Your chat is ready",
+  "shareCodeToInvite": "Share this code to invite others",
+  "enterChat": "Enter Chat",
+  "searchMessages": "Search messages",
+  "couldNotSearch": "Could not search",
+  "checkInternetTryAgain": "Check the internet and try again",
+  "searchThisChat": "Search this chat",
+  "findByWord": "Find any message by a word in it",
+  "nothingFound": "Nothing found",
+  "tryAnotherWord": "Try another word",
+  "userNotAuthenticated": "User not authenticated",
+  "failedSaveName": "Failed to save user name",
+  "failedCreateChat": "Failed to create chat",
+  "failedSendPhoto": "Failed to send the photo",
+  "failedSendVoice": "Failed to send the voice message",
+  "media": "Media",
+  "photos": "Photos",
+  "voice": "Voice",
+  "noPhotosYet": "No photos yet",
+  "noVoiceYet": "No voice messages yet",
+  "couldNotLoad": "Could not load",
+  "ringing": "Ringing…",
+  "connecting": "Connecting…",
+  "reconnecting": "Reconnecting…",
+  "mute": "Mute",
+  "camera": "Camera",
+  "flip": "Flip",
+  "speaker": "Speaker",
+  "end": "End",
+  "allowMicForVoice": "Allow microphone access to record voice messages",
+  "couldNotStartRecording": "Could not start recording",
+  "couldNotSaveRecording": "Could not save the recording",
+  "chooseFromGallery": "Choose from gallery",
+  "takePhoto": "Take a photo",
+  "upTo10Photos": "Up to 10 photos at a time",
+  "couldNotOpenPhoto": "Could not open the photo",
+  "replyTo": "Reply to {name}",
+  "@replyTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editMessage": "Edit message",
+  "addCaption": "Add a caption...",
+  "messageHint": "Message...",
+  "attachPhoto": "Attach photo",
+  "send": "Send",
+  "recordVoice": "Record voice message",
+  "cancelRecording": "Cancel recording",
+  "recording": "Recording…",
+  "sendVoice": "Send voice message",
+  "joinChat": "Join a chat",
+  "joinChatCaption": "Ask someone in the chat for its 6-character code.",
+  "join": "Join",
+  "chatCode": "Chat code",
+  "orMakeYourOwn": "Or make your own",
+  "makeOwnCaption": "You get a code to share with the people you want in it.",
+  "tapAgainToExit": "Tap again to exit the app.",
+  "messages": "Messages",
+  "searchChats": "Search chats...",
+  "noChatsYet": "No chats yet",
+  "noChatsHint": "Tap + to start a new chat or message",
+  "refresh": "Refresh",
+  "noChatsFound": "No chats found",
+  "tryDifferentName": "Try a different name or code",
+  "draftLabel": "Draft: ",
+  "unreadMessages": "Unread messages",
+  "unreadCount": "{count, plural, one{{count} unread message} other{{count} unread messages}}",
+  "@unreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "theyInAnotherCall": "They are in another call",
+  "callsOnlyForTwo": "Calls are only for chats of two",
+  "couldNotCall": "Could not call",
+  "couldNotCallMic": "Could not call: allow the microphone",
+  "answeredElsewhere": "Answered elsewhere",
+  "allowCameraForVideo": "Allow the camera to show your video",
+  "noAnswer": "No answer",
+  "account": "Account",
+  "accountCaption": "You sign in with this. Use it after a reinstall or on a new phone to get your name and chats back. Only you can see it.",
+  "addPhoneNumber": "Add phone number",
+  "numberWord": "number",
+  "numberSavedEnterName": "Number saved. Now enter your name",
+  "phoneAdded": "Phone number added",
+  "restoreAccount": "Restore account",
+  "phoneNumber": "Phone number",
+  "enterCodeSentTo": "Enter the code we sent to {phone}",
+  "@enterCodeSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "restorePhoneHint": "Enter the number you added to your account. Your name and chats will come back.",
+  "addPhoneHint": "Add your number to keep your name and chats if you reinstall the app or change phone.",
+  "onlyYouSeeNumber": "Only you can see your number.",
+  "invalidPhone": "Invalid phone number",
+  "confirm": "Confirm",
+  "sendCode": "Send code",
+  "changeNumber": "Change number",
+  "resendIn": "Resend in {seconds} s",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "resendCode": "Resend code",
+  "welcome": "Welcome to Sinai",
+  "onboardingText": "Sign in to start. Your name and chats stay with your account, on any phone.",
+  "continueWithGoogle": "Continue with Google",
+  "couldNotOpenChat": "Could not open the chat",
+  "messageSomeone": "Message someone",
+  "messageSomeoneCaption": "Ask them for their code. They find it in their profile.",
+  "theirCode": "Their code",
+  "noOneHasCode": "No one has this code. Check it and try again.",
+  "thisIsYou": "This is you",
+  "message": "Message",
+  "chooseNewPhoto": "Choose a new photo",
+  "couldNotRemovePhoto": "Could not remove the photo",
+  "signOutTitle": "Sign out?",
+  "signOutBody": "Your chats stay with your account. Sign in with the same Google account to get them back, or with another one.",
+  "nameSaved": "Name saved",
+  "noNameYet": "No name yet",
+  "yourCode": "Your code",
+  "yourCodeCaption": "Others write to you by this code. Share it with people you want to talk to.",
+  "yourName": "Your name",
+  "enterYourName": "Enter your name",
+  "yourNameCaption": "Others see this name next to your new messages. Messages you already sent keep the old name.",
+  "appearance": "Appearance",
+  "appearanceCaption": "Colors and language of the whole app. Each chat can have its own message colors: chat → Chat colors.",
+  "language": "Language",
+  "chatNameCaption": "Everyone in the chat sees it. You can change it later.",
+  "create": "Create",
+  "enterChatName": "Enter chat name",
+  "moveAndPinch": "Move and pinch to fit the circle",
+  "deleteChatTitle": "Delete chat?",
+  "leaveChatTitle": "Leave chat?",
+  "deleteChatBody": "\"{title}\" and all its messages will be deleted for everyone. This can't be undone.",
+  "@deleteChatBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveChatBody": "You will leave \"{title}\". You can join again with its code.",
+  "@leaveChatBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "leave": "Leave",
+  "incomingCalls": "Incoming calls",
+  "missedCalls": "Missed calls",
+  "callInProgress": "Call in progress",
+  "hangUp": "Hang up",
+  "slotAccent": "Accent",
+  "slotAccentHint": "Buttons, highlights, online status",
+  "slotBackground": "Background",
+  "slotBackgroundHint": "Behind chats and messages",
+  "slotCards": "Cards",
+  "slotCardsHint": "Bubbles, fields and sheets",
+  "slotMyMessages": "My messages",
+  "slotMyMessagesHint": "Bubbles of your own messages",
+  "slotText": "Text",
+  "slotTextHint": "Message text and titles in this chat",
+  "languageSystem": "As on the phone",
+  "languageCaption": "The language of the app. Messages are not translated."
+}

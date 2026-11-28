@@ -156,7 +156,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
       emit(ChatCreated(await _chatsApi.create(name), name));
     } catch (e) {
       debugPrint('Creating the chat failed: $e');
-      emit(ChatError('Failed to create chat'));
+      emit(ChatError(l10n.failedCreateChat));
     }
   }
 
@@ -167,7 +167,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
       await _chatsApi.join(code);
       emit(ChatJoined(code));
     } on ApiException catch (e) {
-      emit(ChatError(e.isNotFound ? 'Chat not found' : e.message));
+      emit(ChatError(e.isNotFound ? l10n.chatNotFoundGeneric : e.message));
     } catch (e) {
       emit(ChatError(e.toString()));
     }
@@ -204,7 +204,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
       debugPrint('Loading chats failed: $e');
       // With a list on screen, stale is better than an error.
       if (state is! ChatsLoaded) {
-        emit(ChatError('No connection'));
+        emit(ChatError(l10n.noConnection));
         _summaries = const [];
         _emitChatsList(emit);
       }
@@ -343,7 +343,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
       if (_openCode != code) return;
       // Offline: what is on screen stays; it reloads on reconnecting.
       if (state is! MessagesLoaded) {
-        emit(ChatError('No connection'));
+        emit(ChatError(l10n.noConnection));
         _emitOpen(emit);
       }
     }
@@ -463,7 +463,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
       ));
       if (_openCode == code) _emitOpen(emit);
     } catch (e) {
-      _fail(emit, 'Failed to send the photo', e);
+      _fail(emit, l10n.failedSendPhoto, e);
     }
   }
 
@@ -488,7 +488,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
       ));
       if (_openCode == code) _emitOpen(emit);
     } catch (e) {
-      _fail(emit, 'Failed to send the voice message', e);
+      _fail(emit, l10n.failedSendVoice, e);
     } finally {
       try {
         if (await recording.exists()) await recording.delete();
@@ -559,7 +559,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
     if (!isLocal || !await _outbox.editPending(id, event.text)) {
       if (isLocal) {
         // Already on its way: edited once it has an id.
-        return _fail(emit, 'Wait a moment, it is still sending', id);
+        return _fail(emit, l10n.waitStillSending, id);
       }
       await _outbox.add(OutboxOp(
         id: _outbox.newLocalId(),
@@ -586,7 +586,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
     final id = event.messageId;
     if (id.startsWith('local-')) {
       if (!await _outbox.cancelSend(id)) {
-        return _fail(emit, 'Wait a moment, it is still sending', id);
+        return _fail(emit, l10n.waitStillSending, id);
       }
     } else {
       await _outbox.add(OutboxOp(
@@ -703,7 +703,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
   /// their last keystroke mark.
   void _showTyping(String code, Object? data) {
     final name = data is Map ? (data['name'] as String?) : null;
-    _typingInList[code] = (name == null || name.isEmpty) ? 'Someone' : name;
+    _typingInList[code] = (name == null || name.isEmpty) ? l10n.someone : name;
     _typingTimers[code]?.cancel();
     _typingTimers[code] = Timer(const Duration(seconds: 6), () {
       _typingInList.remove(code);

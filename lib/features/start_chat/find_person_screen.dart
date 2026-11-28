@@ -13,6 +13,7 @@ import 'package:sinai/common/toast.dart';
 import 'package:sinai/router/app_router.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// Finds someone by their personal code (from their profile) and opens a
 /// one-to-one chat with them.
@@ -77,7 +78,7 @@ class _FindPersonScreenState extends State<FindPersonScreen> {
     } catch (e) {
       debugPrint('Looking up $code failed: $e');
       _looked = '';
-      if (mounted) showToast('No connection', kind: ToastKind.error);
+      if (mounted) showToast(l10n.noConnection, kind: ToastKind.error);
     } finally {
       if (mounted) setState(() => _searching = false);
     }
@@ -105,7 +106,7 @@ class _FindPersonScreenState extends State<FindPersonScreen> {
       if (!mounted) return;
       setState(() => _opening = false);
       showToast(
-        e is ApiException ? e.message : 'Could not open the chat',
+        e is ApiException ? e.message : l10n.couldNotOpenChat,
         kind: ToastKind.error,
       );
     }
@@ -121,7 +122,7 @@ class _FindPersonScreenState extends State<FindPersonScreen> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        appBar: const CustomAppBar(title: 'New message', showBackButton: true),
+        appBar: CustomAppBar(title: l10n.newMessage, showBackButton: true),
         backgroundColor: colors.backgroundPrimary,
         extendBodyBehindAppBar: true,
         // Laid out like New chat: a section with the code field in its row.
@@ -129,15 +130,14 @@ class _FindPersonScreenState extends State<FindPersonScreen> {
           padding: EdgeInsets.fromLTRB(20, barBottom + 12, 20, 32),
           children: [
             SettingsSection(
-              label: 'Message someone',
-              caption: 'Ask them for their code. They find it in their '
-                  'profile.',
+              label: l10n.messageSomeone,
+              caption: l10n.messageSomeoneCaption,
               rows: [
                 SettingsRow(
                   trailing: _controller.text.isEmpty
-                      ? SettingsRowAction(label: 'Paste', onTap: _paste)
+                      ? SettingsRowAction(label: l10n.paste, onTap: _paste)
                       : SettingsRowAction(
-                          label: 'Clear',
+                          label: l10n.clear,
                           busy: _searching,
                           onTap: () {
                             _controller.clear();
@@ -146,7 +146,7 @@ class _FindPersonScreenState extends State<FindPersonScreen> {
                         ),
                   child: SettingsField(
                     controller: _controller,
-                    hintText: 'Their code',
+                    hintText: l10n.theirCode,
                     letterSpacing: 2,
                     textCapitalization: TextCapitalization.characters,
                     inputFormatters: [
@@ -169,7 +169,7 @@ class _FindPersonScreenState extends State<FindPersonScreen> {
               )
             else if (_notFound)
               Text(
-                'No one has this code. Check it and try again.',
+                l10n.noOneHasCode,
                 textAlign: TextAlign.center,
                 style: text.bodyLarge.copyWith(color: colors.textSecondary),
               ),
@@ -199,7 +199,7 @@ class _PersonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
     final text = context.textTheme;
-    final name = person.name.isEmpty ? 'No name' : person.name;
+    final name = person.name.isEmpty ? l10n.noName : person.name;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
@@ -233,7 +233,7 @@ class _PersonCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  isMe ? 'This is you' : person.code,
+                  isMe ? l10n.thisIsYou : person.code,
                   style: text.bodyLarge.copyWith(
                     fontSize: 15,
                     color: colors.textSecondary,
@@ -262,7 +262,7 @@ class _PersonCard extends StatelessWidget {
                           ),
                         )
                       : Text(
-                          'Message',
+                          l10n.message,
                           style: text.bodyLarge.copyWith(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,

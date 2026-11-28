@@ -16,6 +16,7 @@ import 'package:sinai/api/outbox.dart';
 import 'package:sinai/features/chat/models/chat_message_model.dart';
 import 'package:sinai/features/chat/widgets/reactions.dart';
 import 'package:sinai/features/chats/models/chat_summary.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 part 'chat_event.dart';
 part 'chat_state.dart';
@@ -38,14 +39,14 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> with _BackendChats {
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
-        emit(ChatError('User not authenticated'));
+        emit(ChatError(l10n.userNotAuthenticated));
         return;
       }
       await user.updateDisplayName(event.name);
       await AuthApi.instance.rename(event.name);
       emit(UserNameSaved(event.name));
     } catch (e) {
-      emit(ChatError('Failed to save user name'));
+      emit(ChatError(l10n.failedSaveName));
     }
   }
 

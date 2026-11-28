@@ -13,6 +13,7 @@ import 'package:sinai/common/custom_app_bar.dart';
 import 'package:sinai/common/custom_button.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// Adds a phone number to the account, or restores an account by its
 /// number. Pops with `true` when a number was linked to the current
@@ -113,14 +114,11 @@ class _PhoneScreenState extends State<PhoneScreen> {
         context,
         credential,
         restore: widget.restore,
-        what: 'number',
+        what: l10n.numberWord,
       );
       if (!mounted) return;
       if (outcome == LinkOutcome.linked) {
-        showToast(
-            widget.restore
-                ? 'Number saved. Now enter your name'
-                : 'Phone number added',
+        showToast(widget.restore ? l10n.numberSavedEnterName : l10n.phoneAdded,
             kind: ToastKind.success);
         context.router.maybePop(true);
       } else if (outcome == LinkOutcome.cancelled) {
@@ -158,7 +156,7 @@ class _PhoneScreenState extends State<PhoneScreen> {
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         appBar: CustomAppBar(
-          title: widget.restore ? 'Restore account' : 'Phone number',
+          title: widget.restore ? l10n.restoreAccount : l10n.phoneNumber,
           showBackButton: true,
         ),
         backgroundColor: colors.backgroundPrimary,
@@ -172,12 +170,10 @@ class _PhoneScreenState extends State<PhoneScreen> {
               children: [
                 Text(
                   askingCode
-                      ? 'Enter the code we sent to $_phone'
+                      ? l10n.enterCodeSentTo(_phone)
                       : widget.restore
-                          ? 'Enter the number you added to your account. '
-                              'Your name and chats will come back.'
-                          : 'Add your number to keep your name and chats if '
-                              'you reinstall the app or change phone.',
+                          ? l10n.restorePhoneHint
+                          : l10n.addPhoneHint,
                   style: text.bodyLarge.copyWith(color: colors.textSecondary),
                 ),
                 const SizedBox(height: 12),
@@ -187,7 +183,7 @@ class _PhoneScreenState extends State<PhoneScreen> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        'Only you can see your number.',
+                        l10n.onlyYouSeeNumber,
                         style: text.bodySmall
                             .copyWith(color: colors.textSecondary),
                       ),
@@ -200,10 +196,10 @@ class _PhoneScreenState extends State<PhoneScreen> {
                     initialCountryCode: 'AM',
                     enabled: !_busy,
                     disableLengthCheck: false,
-                    invalidNumberMessage: 'Invalid phone number',
+                    invalidNumberMessage: l10n.invalidPhone,
                     cursorColor: colors.secondary,
                     decoration: InputDecoration(
-                      hintText: 'Phone number',
+                      hintText: l10n.phoneNumber,
                       filled: true,
                       fillColor: colors.backgroundSecondary,
                       border: OutlineInputBorder(
@@ -280,7 +276,7 @@ class _PhoneScreenState extends State<PhoneScreen> {
                 ],
                 const SizedBox(height: 24),
                 CustomButton.primary(
-                  text: askingCode ? 'Confirm' : 'Send code',
+                  text: askingCode ? l10n.confirm : l10n.sendCode,
                   isLoading: _busy,
                   onTap: _busy
                       ? null
@@ -298,7 +294,7 @@ class _PhoneScreenState extends State<PhoneScreen> {
                       TextButton(
                         onPressed: _busy ? null : _changeNumber,
                         child: Text(
-                          'Change number',
+                          l10n.changeNumber,
                           style: text.bodySmall
                               .copyWith(color: colors.textSecondary),
                         ),
@@ -307,8 +303,8 @@ class _PhoneScreenState extends State<PhoneScreen> {
                         onPressed: _busy || _resendIn > 0 ? null : _sendCode,
                         child: Text(
                           _resendIn > 0
-                              ? 'Resend in $_resendIn s'
-                              : 'Resend code',
+                              ? l10n.resendIn(_resendIn)
+                              : l10n.resendCode,
                           style: text.bodySmall.copyWith(
                             fontWeight: FontWeight.w600,
                             color: _resendIn > 0

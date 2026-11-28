@@ -14,6 +14,7 @@ import 'package:sinai/common/toast.dart';
 import 'package:sinai/features/call/call_log.dart';
 import 'package:sinai/features/call/system_call.dart';
 import 'package:sinai/features/chat/widgets/watch_together.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// Where a call is.
 enum CallPhase {
@@ -258,7 +259,7 @@ class CallService {
       case CallEventActionCallDecline(:final callKitParams):
         final id = callKitParams.extra?['callId'];
         if (id == state.value?.id && state.value?.phase == CallPhase.incoming) {
-          _end('Declined');
+          _end(l10n.declined);
         }
         unawaited(SystemCall.decline(callKitParams));
       case CallEventActionCallEnded(:final callKitParams):
@@ -331,7 +332,7 @@ class CallService {
   /// Rings the other person of a chat of two.
   Future<void> call(String chat, {bool video = false}) async {
     if (busy) {
-      showToast('You are already in a call', kind: ToastKind.error);
+      showToast(l10n.alreadyInCall, kind: ToastKind.error);
       return;
     }
     try {
@@ -365,18 +366,16 @@ class CallService {
     } on ApiException catch (e) {
       showToast(
         switch (e.code) {
-          'busy' => 'They are in another call',
-          'in_call' => 'You are already in a call',
-          _ => e.status == 400
-              ? 'Calls are only for chats of two'
-              : 'Could not call',
+          'busy' => l10n.theyInAnotherCall,
+          'in_call' => l10n.alreadyInCall,
+          _ => e.status == 400 ? l10n.callsOnlyForTwo : l10n.couldNotCall,
         },
         kind: ToastKind.error,
       );
     } catch (e) {
       // E.g. no microphone access.
       _log('could not start: $e');
-      showToast('Could not call: allow the microphone', kind: ToastKind.error);
+      showToast(l10n.couldNotCallMic, kind: ToastKind.error);
       if (state.value != null) {
         await hangUp();
         _finish();
@@ -418,8 +417,8 @@ class CallService {
       _log('could not answer: $e');
       // Hung up by the caller a moment before: not a connection problem.
       _end(e is ApiException && e.isNotFound
-          ? 'Call ended'
-          : 'Could not connect');
+          ? l10n.callEnded
+          : l10n.couldNotConnect);
     }
   }
 
@@ -453,9 +452,9 @@ class CallService {
     unawaited(_api.post('/v1/calls/${s.id}/end').catchError((_) => null));
     _sayBye();
     _end(switch (s.phase) {
-      CallPhase.incoming => 'Declined',
-      CallPhase.outgoing => 'Canceled',
-      _ => 'Call ended',
+      CallPhase.incoming => l10n.declined,
+      CallPhase.outgoing => l10n.canceled,
+      _ => l10n.callEnded,
     });
   }
 
@@ -628,7 +627,7 @@ class CallService {
     if (!s.outgoing) {
       // Answered on another phone of ours: this one stops ringing.
       if (s.phase == CallPhase.incoming) {
-        _end('Answered elsewhere', quiet: true);
+        _end(l10n.answeredElsewhere, quiet: true);
       }
       return;
     }
@@ -723,7 +722,7 @@ class CallService {
       });
     } catch (e) {
       _log('no camera: $e');
-      showToast('Allow the camera to show your video', kind: ToastKind.error);
+      showToast(l10n.allowCameraForVideo, kind: ToastKind.error);
       return false;
     }
     localVideo.srcObject = _camera;
@@ -774,7 +773,7 @@ class CallService {
       if (id != null) {
         unawaited(_api.post('/v1/calls/$id/end').catchError((_) => null));
       }
-      _end('Call ended');
+      _end(l10n.callEnded);
     };
     pc.onIceConnectionState = (s) => _log('ice: ${s.name}');
     pc.onSignalingState = (s) => _log('signaling: ${s.name}');
@@ -798,7 +797,7 @@ class CallService {
         unawaited(_api
             .post('/v1/calls/${state.value!.id}/end')
             .catchError((_) => null));
-        _end('Could not connect');
+        _end(l10n.couldNotConnect);
       }
     });
   }
@@ -840,7 +839,7 @@ class CallService {
         } else {
           unawaited(
               _api.post('/v1/calls/${call.id}/end').catchError((_) => null));
-          _end('Connection lost');
+          _end(l10n.connectionLost);
         }
       default:
         break;
@@ -856,7 +855,7 @@ class CallService {
       final now = state.value;
       if (now == null || !now.reconnecting) return;
       unawaited(_api.post('/v1/calls/${now.id}/end').catchError((_) => null));
-      _end('Connection lost');
+      _end(l10n.connectionLost);
     });
   }
 
@@ -988,7 +987,7 @@ class CallService {
       _alive?.cancel();
       return;
     }
-    _end('Call ended');
+    _end(l10n.callEnded);
   }
 
   void _takeIce(Map<String, dynamic> res) {
@@ -1047,11 +1046,11 @@ class CallService {
   }
 
   static String _endText(String? reason) => switch (reason) {
-        'declined' => 'Declined',
-        'canceled' => 'Canceled',
-        'missed' => 'No answer',
-        'lost' => 'Connection lost',
-        _ => 'Call ended',
+        'declined' => l10n.declined,
+        'canceled' => l10n.canceled,
+        'missed' => l10n.noAnswer,
+        'lost' => l10n.connectionLost,
+        _ => l10n.callEnded,
       };
 
   /// Ringback for the caller while it rings; the screen goes dark at the

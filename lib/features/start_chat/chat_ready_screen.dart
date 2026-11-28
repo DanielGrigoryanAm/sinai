@@ -7,6 +7,7 @@ import 'package:sinai/router/app_router.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/common/app_icons.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 @RoutePage()
 class ChatReadyScreen extends StatefulWidget {
@@ -40,8 +41,7 @@ class _ChatReadyScreenState extends State<ChatReadyScreen> {
     final box = buttonContext.findRenderObject() as RenderBox?;
     await SharePlus.instance.share(
       ShareParams(
-        text: 'Join my chat "${widget.chatName}" in Sinai. '
-            'Chat code: ${widget.chatCode}',
+        text: l10n.shareChatText(widget.chatName, widget.chatCode),
         sharePositionOrigin:
             box != null ? box.localToGlobal(Offset.zero) & box.size : null,
       ),
@@ -87,13 +87,13 @@ class _ChatReadyScreenState extends State<ChatReadyScreen> {
                         ),
                         const SizedBox(height: 28),
                         Text(
-                          'Your chat is ready',
+                          l10n.chatReady,
                           textAlign: TextAlign.center,
                           style: text.titleLarge.copyWith(fontSize: 24),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Share this code to invite others',
+                          l10n.shareCodeToInvite,
                           textAlign: TextAlign.center,
                           style: text.bodyLarge
                               .copyWith(color: colors.textSecondary),
@@ -120,7 +120,7 @@ class _ChatReadyScreenState extends State<ChatReadyScreen> {
                           child: Column(
                             children: [
                               Text(
-                                'CHAT CODE',
+                                l10n.chatCodeCaps,
                                 style: text.bodySmall.copyWith(
                                   letterSpacing: 0.8,
                                   color: colors.textSecondary,
@@ -146,9 +146,8 @@ class _ChatReadyScreenState extends State<ChatReadyScreen> {
                           children: [
                             Expanded(
                               child: _OutlineAction(
-                                icon:
-                                    _copied ? AppIcons.check : AppIcons.copy,
-                                label: _copied ? 'Copied' : 'Copy',
+                                icon: _copied ? AppIcons.check : AppIcons.copy,
+                                label: _copied ? l10n.copied : l10n.copy,
                                 onTap: _copyCode,
                               ),
                             ),
@@ -156,7 +155,7 @@ class _ChatReadyScreenState extends State<ChatReadyScreen> {
                               child: Builder(
                                 builder: (buttonContext) => _OutlineAction(
                                   icon: AppIcons.share,
-                                  label: 'Share',
+                                  label: l10n.share,
                                   onTap: () => _shareCode(buttonContext),
                                 ),
                               ),
@@ -169,7 +168,7 @@ class _ChatReadyScreenState extends State<ChatReadyScreen> {
                 ),
               ),
               CustomButton.primary(
-                text: 'Enter Chat',
+                text: l10n.enterChat,
                 onTap: _enterChat,
               ),
             ],

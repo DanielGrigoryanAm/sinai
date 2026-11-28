@@ -1,0 +1,1002 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Italian (`it`).
+class AppLocalizationsIt extends AppLocalizations {
+  AppLocalizationsIt([String locale = 'it']) : super(locale);
+
+  @override
+  String get cancel => 'Annulla';
+
+  @override
+  String get save => 'Salva';
+
+  @override
+  String get delete => 'Elimina';
+
+  @override
+  String get close => 'Chiudi';
+
+  @override
+  String get back => 'Indietro';
+
+  @override
+  String get clear => 'Cancella';
+
+  @override
+  String get paste => 'Incolla';
+
+  @override
+  String get reset => 'Ripristina';
+
+  @override
+  String get copy => 'Copia';
+
+  @override
+  String get copied => 'Copiato';
+
+  @override
+  String get share => 'Condividi';
+
+  @override
+  String get edit => 'Modifica';
+
+  @override
+  String get done => 'Fatto';
+
+  @override
+  String get remove => 'Rimuovi';
+
+  @override
+  String get signIn => 'Accedi';
+
+  @override
+  String get signOut => 'Esci';
+
+  @override
+  String get accept => 'Accetta';
+
+  @override
+  String get decline => 'Rifiuta';
+
+  @override
+  String get search => 'Cerca';
+
+  @override
+  String get noConnection => 'Nessuna connessione';
+
+  @override
+  String get someone => 'Qualcuno';
+
+  @override
+  String get you => 'Tu';
+
+  @override
+  String get online => 'online';
+
+  @override
+  String get noName => 'Senza nome';
+
+  @override
+  String get today => 'Oggi';
+
+  @override
+  String get yesterday => 'Ieri';
+
+  @override
+  String get photo => 'Foto';
+
+  @override
+  String get voiceMessage => 'Messaggio vocale';
+
+  @override
+  String get call => 'Chiamata';
+
+  @override
+  String get videoCall => 'Videochiamata';
+
+  @override
+  String get sending => 'Invio…';
+
+  @override
+  String get chatCodeCaps => 'CODICE CHAT';
+
+  @override
+  String get chatColors => 'Colori della chat';
+
+  @override
+  String get appColors => 'Colori dell\'app';
+
+  @override
+  String get noMessagesYet => 'Ancora nessun messaggio';
+
+  @override
+  String get newChat => 'Nuova chat';
+
+  @override
+  String get newMessage => 'Nuovo messaggio';
+
+  @override
+  String get createChat => 'Crea una chat';
+
+  @override
+  String get chatName => 'Nome della chat';
+
+  @override
+  String get profile => 'Profilo';
+
+  @override
+  String get removePhoto => 'Rimuovi foto';
+
+  @override
+  String get couldNotChangePhoto => 'Impossibile cambiare la foto';
+
+  @override
+  String get yourTurn => 'Tocca a te';
+
+  @override
+  String get theirTurn => 'Tocca all\'avversario';
+
+  @override
+  String get waitingForPlayer => 'In attesa di un giocatore';
+
+  @override
+  String get watching => 'Stai guardando';
+
+  @override
+  String get draw => 'Patta';
+
+  @override
+  String get youWon => 'Hai vinto! 🎉';
+
+  @override
+  String get youLost => 'Hai perso';
+
+  @override
+  String get ticTacToe => 'Tris';
+
+  @override
+  String get pause => 'Pausa';
+
+  @override
+  String get play => 'Riproduci';
+
+  @override
+  String get callEnded => 'Chiamata terminata';
+
+  @override
+  String get couldNotConnect => 'Impossibile connettersi';
+
+  @override
+  String get connectionLost => 'Connessione persa';
+
+  @override
+  String get declined => 'Rifiutata';
+
+  @override
+  String get canceled => 'Annullata';
+
+  @override
+  String get alreadyInCall => 'Sei già in una chiamata';
+
+  @override
+  String typingName(String name) {
+    return '$name sta scrivendo…';
+  }
+
+  @override
+  String get allowPhotosToSave =>
+      'Consenti l\'accesso alle foto per salvare le immagini';
+
+  @override
+  String get couldNotSavePhoto => 'Impossibile salvare la foto';
+
+  @override
+  String get chatNotFoundGeneric => 'Chat non trovata';
+
+  @override
+  String get waitStillSending => 'Un momento, è ancora in invio';
+
+  @override
+  String get googleNotSetUp =>
+      'L\'accesso con Google non è ancora configurato per questa app';
+
+  @override
+  String get switchAccountTitle => 'Cambiare account?';
+
+  @override
+  String switchAccountMessage(String what) {
+    return 'Questo $what appartiene già a un altro account Sinai. Accedendo, sostituirà il tuo account attuale su questo telefono e le sue chat non saranno più disponibili qui.';
+  }
+
+  @override
+  String get couldNotSignIn => 'Accesso non riuscito. Controlla la connessione';
+
+  @override
+  String get newVersionAvailable => 'È disponibile una nuova versione';
+
+  @override
+  String get update => 'Aggiorna';
+
+  @override
+  String get updateRequired => 'Aggiornamento necessario';
+
+  @override
+  String get versionNoLongerWorks =>
+      'Questa versione di Sinai non funziona più. Aggiorna l\'app per continuare a chattare.';
+
+  @override
+  String get previewHi => 'Ciao! Come stai?';
+
+  @override
+  String get previewGreat => 'Benissimo, grazie! 😊';
+
+  @override
+  String get googleDidNotConfirm => 'Google non ha confermato l\'account';
+
+  @override
+  String get couldNotSendCode => 'Impossibile inviare il codice';
+
+  @override
+  String get notSignedIn => 'Accesso non effettuato';
+
+  @override
+  String get errInvalidPhone => 'Questo numero di telefono non è valido';
+
+  @override
+  String get errWrongCode => 'Codice errato';
+
+  @override
+  String get errCodeExpired => 'Il codice è scaduto. Richiedine uno nuovo';
+
+  @override
+  String get errTooManyAttempts => 'Troppi tentativi. Riprova più tardi';
+
+  @override
+  String get errSmsLimit => 'Limite di SMS raggiunto. Riprova più tardi';
+
+  @override
+  String get errNoInternet => 'Nessuna connessione a Internet';
+
+  @override
+  String get errSignInNotEnabled =>
+      'Questo metodo di accesso non è ancora attivo per questa app';
+
+  @override
+  String get errAccountDisabled => 'Questo account è disattivato';
+
+  @override
+  String get errAlreadyLinked => 'Già aggiunto al tuo account';
+
+  @override
+  String get errSomethingWrong => 'Qualcosa è andato storto';
+
+  @override
+  String forwardingTo(String title) {
+    return 'Inoltro a $title…';
+  }
+
+  @override
+  String forwardedTo(String title) {
+    return 'Inoltrato a $title';
+  }
+
+  @override
+  String get couldNotForward => 'Impossibile inoltrare';
+
+  @override
+  String get forwardTo => 'Inoltra a';
+
+  @override
+  String get checkmateWon => 'Scacco matto — hai vinto! 🎉';
+
+  @override
+  String get checkmateLost => 'Scacco matto — hai perso';
+
+  @override
+  String get checkYourTurn => 'Scacco! Tocca a te';
+
+  @override
+  String get promoteTo => 'Promuovi a';
+
+  @override
+  String get keepTaking => 'Continua a mangiare';
+
+  @override
+  String get releaseToStart => 'Rilascia per iniziare';
+
+  @override
+  String get pullToStartGame => 'Trascina per iniziare una partita';
+
+  @override
+  String get originalDeleted => 'Il messaggio originale è stato eliminato';
+
+  @override
+  String get couldNotLoadOriginal =>
+      'Impossibile caricare il messaggio originale';
+
+  @override
+  String get couldNotFindOriginal =>
+      'Impossibile trovare il messaggio originale';
+
+  @override
+  String get deleteMessageTitle => 'Eliminare il messaggio?';
+
+  @override
+  String get deleteMessageBody => 'Verrà eliminato per tutti in questa chat.';
+
+  @override
+  String get chat => 'Chat';
+
+  @override
+  String get latestMessages => 'Ultimi messaggi';
+
+  @override
+  String get typing => 'sta scrivendo…';
+
+  @override
+  String peopleTyping(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count persone stanno scrivendo…',
+      one: '$count persona sta scrivendo…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onlyYou => 'solo tu';
+
+  @override
+  String membersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count membri',
+      one: '$count membro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String membersOnline(String members, int online) {
+    return '$members, $online online';
+  }
+
+  @override
+  String get lastSeenJustNow => 'ultimo accesso poco fa';
+
+  @override
+  String lastSeenMinutes(int minutes) {
+    return 'ultimo accesso $minutes min fa';
+  }
+
+  @override
+  String lastSeenToday(String time) {
+    return 'ultimo accesso oggi alle $time';
+  }
+
+  @override
+  String lastSeenYesterday(String time) {
+    return 'ultimo accesso ieri alle $time';
+  }
+
+  @override
+  String lastSeenOn(String date) {
+    return 'ultimo accesso il $date';
+  }
+
+  @override
+  String get copyYoutubeFirst => 'Copia prima un link di YouTube';
+
+  @override
+  String get couldNotStartVideo => 'Impossibile avviare il video';
+
+  @override
+  String get tapToPasteYoutube => 'Tocca per incollare un link di YouTube';
+
+  @override
+  String get exitFullScreen => 'Esci da schermo intero';
+
+  @override
+  String get stopWatching => 'Smetti di guardare';
+
+  @override
+  String get tapToJoin => 'Tocca per unirti';
+
+  @override
+  String get restart => 'Ricomincia';
+
+  @override
+  String get openingFullScreen => 'Apertura a schermo intero…';
+
+  @override
+  String get pullForFullScreen => 'Trascina giù per lo schermo intero';
+
+  @override
+  String get reply => 'Rispondi';
+
+  @override
+  String get forward => 'Inoltra';
+
+  @override
+  String get moreReactions => 'Altre reazioni';
+
+  @override
+  String get games => 'Giochi';
+
+  @override
+  String get chess => 'Scacchi';
+
+  @override
+  String get checkers => 'Dama';
+
+  @override
+  String get seen => 'Letto';
+
+  @override
+  String get sent => 'Inviato';
+
+  @override
+  String forwardedFrom(String name) {
+    return 'Inoltrato da $name';
+  }
+
+  @override
+  String get callOutgoing => 'Chiamata in uscita';
+
+  @override
+  String get callIncoming => 'Chiamata in arrivo';
+
+  @override
+  String get callDeclined => 'Chiamata rifiutata';
+
+  @override
+  String get callCancelled => 'Chiamata annullata';
+
+  @override
+  String get callMissed => 'Chiamata persa';
+
+  @override
+  String get videoOutgoing => 'Videochiamata in uscita';
+
+  @override
+  String get videoIncoming => 'Videochiamata in arrivo';
+
+  @override
+  String get videoDeclined => 'Videochiamata rifiutata';
+
+  @override
+  String get videoCancelled => 'Videochiamata annullata';
+
+  @override
+  String get videoMissed => 'Videochiamata persa';
+
+  @override
+  String get couldNotPlayVoice => 'Impossibile riprodurre il messaggio vocale';
+
+  @override
+  String get watchTogether => 'Guarda insieme';
+
+  @override
+  String get pickSlotThenEmoji => 'Scegli una posizione, poi un\'emoji';
+
+  @override
+  String get quickReactions => 'Reazioni rapide';
+
+  @override
+  String get savedToGallery => 'Salvata nella galleria';
+
+  @override
+  String get notEnoughSpace => 'Spazio di archiviazione insufficiente';
+
+  @override
+  String get saveToGallery => 'Salva nella galleria';
+
+  @override
+  String removeMemberTitle(String name) {
+    return 'Rimuovere $name?';
+  }
+
+  @override
+  String get removeMemberBody =>
+      'Perderà l\'accesso a questa chat. Potrà rientrare con il codice.';
+
+  @override
+  String get couldNotRemoveMember => 'Impossibile rimuovere il membro';
+
+  @override
+  String get couldNotRenameChat => 'Impossibile rinominare la chat';
+
+  @override
+  String get changeChatPhoto => 'Cambia foto della chat';
+
+  @override
+  String get renameChat => 'Rinomina chat';
+
+  @override
+  String get copyCode => 'Copia codice';
+
+  @override
+  String get photosAndVoice => 'Foto e messaggi vocali';
+
+  @override
+  String membersCaps(int count) {
+    return 'MEMBRI · $count';
+  }
+
+  @override
+  String get deleteChat => 'Elimina chat';
+
+  @override
+  String get leaveChat => 'Esci dalla chat';
+
+  @override
+  String get member => 'Membro';
+
+  @override
+  String nameYou(String name) {
+    return '$name (tu)';
+  }
+
+  @override
+  String removeName(String name) {
+    return 'Rimuovi $name';
+  }
+
+  @override
+  String shareChatText(String name, String code) {
+    return 'Unisciti alla mia chat \"$name\" su Sinai. Codice chat: $code';
+  }
+
+  @override
+  String get chatReady => 'La tua chat è pronta';
+
+  @override
+  String get shareCodeToInvite =>
+      'Condividi questo codice per invitare altre persone';
+
+  @override
+  String get enterChat => 'Entra nella chat';
+
+  @override
+  String get searchMessages => 'Cerca messaggi';
+
+  @override
+  String get couldNotSearch => 'Ricerca non riuscita';
+
+  @override
+  String get checkInternetTryAgain => 'Controlla la connessione e riprova';
+
+  @override
+  String get searchThisChat => 'Cerca in questa chat';
+
+  @override
+  String get findByWord =>
+      'Trova qualsiasi messaggio con una parola che contiene';
+
+  @override
+  String get nothingFound => 'Nessun risultato';
+
+  @override
+  String get tryAnotherWord => 'Prova un\'altra parola';
+
+  @override
+  String get userNotAuthenticated => 'Accesso non effettuato';
+
+  @override
+  String get failedSaveName => 'Impossibile salvare il nome';
+
+  @override
+  String get failedCreateChat => 'Impossibile creare la chat';
+
+  @override
+  String get failedSendPhoto => 'Impossibile inviare la foto';
+
+  @override
+  String get failedSendVoice => 'Impossibile inviare il messaggio vocale';
+
+  @override
+  String get media => 'Media';
+
+  @override
+  String get photos => 'Foto';
+
+  @override
+  String get voice => 'Vocali';
+
+  @override
+  String get noPhotosYet => 'Ancora nessuna foto';
+
+  @override
+  String get noVoiceYet => 'Ancora nessun messaggio vocale';
+
+  @override
+  String get couldNotLoad => 'Impossibile caricare';
+
+  @override
+  String get ringing => 'Squilla…';
+
+  @override
+  String get connecting => 'Connessione…';
+
+  @override
+  String get reconnecting => 'Riconnessione…';
+
+  @override
+  String get mute => 'Muto';
+
+  @override
+  String get camera => 'Fotocamera';
+
+  @override
+  String get flip => 'Gira';
+
+  @override
+  String get speaker => 'Altoparlante';
+
+  @override
+  String get end => 'Termina';
+
+  @override
+  String get allowMicForVoice =>
+      'Consenti l\'accesso al microfono per registrare messaggi vocali';
+
+  @override
+  String get couldNotStartRecording => 'Impossibile avviare la registrazione';
+
+  @override
+  String get couldNotSaveRecording => 'Impossibile salvare la registrazione';
+
+  @override
+  String get chooseFromGallery => 'Scegli dalla galleria';
+
+  @override
+  String get takePhoto => 'Scatta una foto';
+
+  @override
+  String get upTo10Photos => 'Massimo 10 foto alla volta';
+
+  @override
+  String get couldNotOpenPhoto => 'Impossibile aprire la foto';
+
+  @override
+  String replyTo(String name) {
+    return 'Risposta a $name';
+  }
+
+  @override
+  String get editMessage => 'Modifica messaggio';
+
+  @override
+  String get addCaption => 'Aggiungi una didascalia...';
+
+  @override
+  String get messageHint => 'Messaggio...';
+
+  @override
+  String get attachPhoto => 'Allega foto';
+
+  @override
+  String get send => 'Invia';
+
+  @override
+  String get recordVoice => 'Registra messaggio vocale';
+
+  @override
+  String get cancelRecording => 'Annulla registrazione';
+
+  @override
+  String get recording => 'Registrazione…';
+
+  @override
+  String get sendVoice => 'Invia messaggio vocale';
+
+  @override
+  String get joinChat => 'Unisciti a una chat';
+
+  @override
+  String get joinChatCaption =>
+      'Chiedi a qualcuno nella chat il codice di 6 caratteri.';
+
+  @override
+  String get join => 'Unisciti';
+
+  @override
+  String get chatCode => 'Codice chat';
+
+  @override
+  String get orMakeYourOwn => 'Oppure creane una tua';
+
+  @override
+  String get makeOwnCaption =>
+      'Riceverai un codice da condividere con chi vuoi nella chat.';
+
+  @override
+  String get tapAgainToExit => 'Tocca di nuovo per uscire dall\'app.';
+
+  @override
+  String get messages => 'Messaggi';
+
+  @override
+  String get searchChats => 'Cerca chat...';
+
+  @override
+  String get noChatsYet => 'Ancora nessuna chat';
+
+  @override
+  String get noChatsHint => 'Tocca + per iniziare una chat o un messaggio';
+
+  @override
+  String get refresh => 'Aggiorna';
+
+  @override
+  String get noChatsFound => 'Nessuna chat trovata';
+
+  @override
+  String get tryDifferentName => 'Prova un altro nome o codice';
+
+  @override
+  String get draftLabel => 'Bozza: ';
+
+  @override
+  String get unreadMessages => 'Messaggi non letti';
+
+  @override
+  String unreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messaggi non letti',
+      one: '$count messaggio non letto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get theyInAnotherCall => 'È in un\'altra chiamata';
+
+  @override
+  String get callsOnlyForTwo => 'Le chiamate sono solo per le chat a due';
+
+  @override
+  String get couldNotCall => 'Impossibile chiamare';
+
+  @override
+  String get couldNotCallMic => 'Impossibile chiamare: consenti il microfono';
+
+  @override
+  String get answeredElsewhere => 'Risposto su un altro dispositivo';
+
+  @override
+  String get allowCameraForVideo =>
+      'Consenti la fotocamera per mostrare il tuo video';
+
+  @override
+  String get noAnswer => 'Nessuna risposta';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get accountCaption =>
+      'Accedi con questo. Usalo dopo una reinstallazione o su un nuovo telefono per recuperare nome e chat. Lo vedi solo tu.';
+
+  @override
+  String get addPhoneNumber => 'Aggiungi numero di telefono';
+
+  @override
+  String get numberWord => 'numero';
+
+  @override
+  String get numberSavedEnterName =>
+      'Numero salvato. Ora inserisci il tuo nome';
+
+  @override
+  String get phoneAdded => 'Numero di telefono aggiunto';
+
+  @override
+  String get restoreAccount => 'Ripristina account';
+
+  @override
+  String get phoneNumber => 'Numero di telefono';
+
+  @override
+  String enterCodeSentTo(String phone) {
+    return 'Inserisci il codice che abbiamo inviato a $phone';
+  }
+
+  @override
+  String get restorePhoneHint =>
+      'Inserisci il numero che hai aggiunto al tuo account. Nome e chat torneranno.';
+
+  @override
+  String get addPhoneHint =>
+      'Aggiungi il tuo numero per mantenere nome e chat se reinstalli l\'app o cambi telefono.';
+
+  @override
+  String get onlyYouSeeNumber => 'Solo tu vedi il tuo numero.';
+
+  @override
+  String get invalidPhone => 'Numero di telefono non valido';
+
+  @override
+  String get confirm => 'Conferma';
+
+  @override
+  String get sendCode => 'Invia codice';
+
+  @override
+  String get changeNumber => 'Cambia numero';
+
+  @override
+  String resendIn(int seconds) {
+    return 'Rinvia tra $seconds s';
+  }
+
+  @override
+  String get resendCode => 'Rinvia codice';
+
+  @override
+  String get welcome => 'Benvenuto in Sinai';
+
+  @override
+  String get onboardingText =>
+      'Accedi per iniziare. Nome e chat restano nel tuo account, su qualsiasi telefono.';
+
+  @override
+  String get continueWithGoogle => 'Continua con Google';
+
+  @override
+  String get couldNotOpenChat => 'Impossibile aprire la chat';
+
+  @override
+  String get messageSomeone => 'Scrivi a qualcuno';
+
+  @override
+  String get messageSomeoneCaption =>
+      'Chiedi il suo codice. Lo trova nel suo profilo.';
+
+  @override
+  String get theirCode => 'Il suo codice';
+
+  @override
+  String get noOneHasCode => 'Nessuno ha questo codice. Controllalo e riprova.';
+
+  @override
+  String get thisIsYou => 'Sei tu';
+
+  @override
+  String get message => 'Scrivi';
+
+  @override
+  String get chooseNewPhoto => 'Scegli una nuova foto';
+
+  @override
+  String get couldNotRemovePhoto => 'Impossibile rimuovere la foto';
+
+  @override
+  String get signOutTitle => 'Uscire?';
+
+  @override
+  String get signOutBody =>
+      'Le tue chat restano nel tuo account. Accedi con lo stesso account Google per recuperarle, oppure con un altro.';
+
+  @override
+  String get nameSaved => 'Nome salvato';
+
+  @override
+  String get noNameYet => 'Ancora nessun nome';
+
+  @override
+  String get yourCode => 'Il tuo codice';
+
+  @override
+  String get yourCodeCaption =>
+      'Gli altri ti scrivono con questo codice. Condividilo con chi vuoi sentire.';
+
+  @override
+  String get yourName => 'Il tuo nome';
+
+  @override
+  String get enterYourName => 'Inserisci il tuo nome';
+
+  @override
+  String get yourNameCaption =>
+      'Gli altri vedono questo nome accanto ai tuoi nuovi messaggi. Quelli già inviati mantengono il vecchio nome.';
+
+  @override
+  String get appearance => 'Aspetto';
+
+  @override
+  String get appearanceCaption =>
+      'Colori e lingua di tutta l\'app. Ogni chat può avere i propri colori dei messaggi: chat → Colori della chat.';
+
+  @override
+  String get language => 'Lingua';
+
+  @override
+  String get chatNameCaption =>
+      'Tutti nella chat lo vedono. Puoi cambiarlo più tardi.';
+
+  @override
+  String get create => 'Crea';
+
+  @override
+  String get enterChatName => 'Inserisci il nome della chat';
+
+  @override
+  String get moveAndPinch => 'Sposta e pizzica per adattare al cerchio';
+
+  @override
+  String get deleteChatTitle => 'Eliminare la chat?';
+
+  @override
+  String get leaveChatTitle => 'Uscire dalla chat?';
+
+  @override
+  String deleteChatBody(String title) {
+    return '\"$title\" e tutti i suoi messaggi verranno eliminati per tutti. L\'azione è irreversibile.';
+  }
+
+  @override
+  String leaveChatBody(String title) {
+    return 'Uscirai da \"$title\". Potrai rientrare con il codice.';
+  }
+
+  @override
+  String get leave => 'Esci';
+
+  @override
+  String get incomingCalls => 'Chiamate in arrivo';
+
+  @override
+  String get missedCalls => 'Chiamate perse';
+
+  @override
+  String get callInProgress => 'Chiamata in corso';
+
+  @override
+  String get hangUp => 'Riaggancia';
+
+  @override
+  String get slotAccent => 'Accento';
+
+  @override
+  String get slotAccentHint => 'Pulsanti, evidenziazioni, stato online';
+
+  @override
+  String get slotBackground => 'Sfondo';
+
+  @override
+  String get slotBackgroundHint => 'Dietro chat e messaggi';
+
+  @override
+  String get slotCards => 'Schede';
+
+  @override
+  String get slotCardsHint => 'Fumetti, campi e pannelli';
+
+  @override
+  String get slotMyMessages => 'I miei messaggi';
+
+  @override
+  String get slotMyMessagesHint => 'Fumetti dei tuoi messaggi';
+
+  @override
+  String get slotText => 'Testo';
+
+  @override
+  String get slotTextHint => 'Testo dei messaggi e titoli in questa chat';
+
+  @override
+  String get languageSystem => 'Come sul telefono';
+
+  @override
+  String get languageCaption =>
+      'La lingua dell\'app. I messaggi non vengono tradotti.';
+}

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// The app's colors, which the user can change. Saved on the device.
 class ThemeStore extends ValueNotifier<ColorTheme> {
@@ -39,16 +40,27 @@ class ThemeStore extends ValueNotifier<ColorTheme> {
 /// The colors the user can pick: the app's own (profile → App colors)
 /// and a chat's (chat → Chat colors), see [isChat].
 enum ColorSlot {
-  accent('Accent', 'Buttons, highlights, online status'),
-  background('Background', 'Behind chats and messages'),
-  surface('Cards', 'Bubbles, fields and sheets'),
-  myBubble('My messages', 'Bubbles of your own messages'),
-  text('Text', 'Message text and titles in this chat');
+  accent,
+  background,
+  surface,
+  myBubble,
+  text;
 
-  const ColorSlot(this.label, this.hint);
+  String get label => switch (this) {
+        accent => l10n.slotAccent,
+        background => l10n.slotBackground,
+        surface => l10n.slotCards,
+        myBubble => l10n.slotMyMessages,
+        text => l10n.slotText,
+      };
 
-  final String label;
-  final String hint;
+  String get hint => switch (this) {
+        accent => l10n.slotAccentHint,
+        background => l10n.slotBackgroundHint,
+        surface => l10n.slotCardsHint,
+        myBubble => l10n.slotMyMessagesHint,
+        text => l10n.slotTextHint,
+      };
 
   /// Set per chat, in that chat only (see ChatColorsStore); the others
   /// are the app's, everywhere.

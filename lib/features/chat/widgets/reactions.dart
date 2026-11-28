@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:sinai/features/chat/quick_reactions_store.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// Emoji reactions. A reaction is stored in Firestore as the emoji itself.
 abstract final class Reactions {
@@ -122,7 +123,7 @@ class _EmojiPickerSheetState extends State<_EmojiPickerSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    _editing ? 'Pick a slot, then an emoji' : 'Quick reactions',
+                    _editing ? l10n.pickSlotThenEmoji : l10n.quickReactions,
                     style: text.bodySmall.copyWith(
                       fontWeight: FontWeight.w600,
                       color: colors.textSecondary,
@@ -133,7 +134,7 @@ class _EmojiPickerSheetState extends State<_EmojiPickerSheet> {
                   TextButton(
                     onPressed: _store.reset,
                     child: Text(
-                      'Reset',
+                      l10n.reset,
                       style: text.bodySmall.copyWith(
                         color: colors.textSecondary,
                       ),
@@ -142,7 +143,7 @@ class _EmojiPickerSheetState extends State<_EmojiPickerSheet> {
                 TextButton(
                   onPressed: () => setState(() => _editing = !_editing),
                   child: Text(
-                    _editing ? 'Done' : 'Edit',
+                    _editing ? l10n.done : l10n.edit,
                     style: text.bodyLarge.copyWith(
                       fontWeight: FontWeight.w700,
                       color: colors.secondary,

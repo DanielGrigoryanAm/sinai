@@ -5,6 +5,7 @@ import 'package:sinai/common/toast.dart';
 import 'package:gal/gal.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/api/media_url.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// Full-screen picture with pinch-to-zoom and a button to save it to the
 /// device gallery.
@@ -27,7 +28,7 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
     String message;
     try {
       if (!await Gal.hasPermission() && !await Gal.requestPermission()) {
-        message = 'Allow access to photos to save pictures';
+        message = l10n.allowPhotosToSave;
       } else {
         // Usually already in the cache from being shown.
         final source = mediaUrl(widget.imageUrl);
@@ -36,17 +37,16 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
         final bytes = await file.readAsBytes();
 
         await Gal.putImageBytes(bytes);
-        message = 'Saved to gallery';
+        message = l10n.savedToGallery;
       }
     } on GalException catch (e) {
       message = switch (e.type) {
-        GalExceptionType.permissionDenied =>
-          'Allow access to photos to save pictures',
-        GalExceptionType.notEnoughSpace => 'Not enough storage space',
-        _ => 'Could not save the photo',
+        GalExceptionType.permissionDenied => l10n.allowPhotosToSave,
+        GalExceptionType.notEnoughSpace => l10n.notEnoughSpace,
+        _ => l10n.couldNotSavePhoto,
       };
     } catch (_) {
-      message = 'Could not save the photo';
+      message = l10n.couldNotSavePhoto;
     }
 
     if (!mounted) return;
@@ -64,7 +64,7 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          tooltip: 'Close',
+          tooltip: l10n.close,
           icon: const Icon(AppIcons.close),
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -84,7 +84,7 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
             )
           else
             IconButton(
-              tooltip: 'Save to gallery',
+              tooltip: l10n.saveToGallery,
               icon: const Icon(AppIcons.download),
               onPressed: _saveToGallery,
             ),

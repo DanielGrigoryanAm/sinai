@@ -20,6 +20,7 @@ import 'package:sinai/router/app_router.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/common/app_icons.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 @RoutePage()
 class ChatsScreen extends StatefulWidget {
@@ -146,8 +147,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     }
 
     _lastBackPressedAt = now;
-    showToast('Tap again to exit the app.',
-        duration: const Duration(seconds: 2));
+    showToast(l10n.tapAgainToExit, duration: const Duration(seconds: 2));
   }
 
   List<ChatSummary> _filter(List<ChatSummary> chats) {
@@ -202,7 +202,7 @@ class _ChatsScreenState extends State<ChatsScreen>
                             children: [
                               Expanded(
                                 child: Text(
-                                  'Messages',
+                                  l10n.messages,
                                   style: context.textTheme.titleLarge.copyWith(
                                     fontSize: 32,
                                     fontWeight: FontWeight.w800,
@@ -221,7 +221,7 @@ class _ChatsScreenState extends State<ChatsScreen>
                                   builder: (context, me, _) {
                                     final url = me?.photoUrl;
                                     return IconButton(
-                                      tooltip: 'Profile',
+                                      tooltip: l10n.profile,
                                       padding:
                                           url == null ? null : EdgeInsets.zero,
                                       icon: url == null
@@ -242,7 +242,7 @@ class _ChatsScreenState extends State<ChatsScreen>
                           child: RoundField(
                             controller: _searchController,
                             focusNode: _searchFocus,
-                            hintText: 'Search chats...',
+                            hintText: l10n.searchChats,
                             onChanged: (value) =>
                                 setState(() => _query = value),
                           ),
@@ -279,12 +279,12 @@ class _ChatsScreenState extends State<ChatsScreen>
                 onToggle: _toggleMenu,
                 actions: [
                   NewChatAction(
-                    label: 'New chat',
+                    label: l10n.newChat,
                     icon: AppIcons.chat,
                     onTap: () => _openFromMenu(const StartChatRoute()),
                   ),
                   NewChatAction(
-                    label: 'New message',
+                    label: l10n.newMessage,
                     icon: AppIcons.user,
                     onTap: () => _openFromMenu(const FindPersonRoute()),
                   ),
@@ -310,18 +310,18 @@ class _ChatsScreenState extends State<ChatsScreen>
 
     if (state.chats.isEmpty) {
       return _EmptyState(
-        title: 'No chats yet',
-        subtitle: 'Tap + to start a new chat or message',
-        actionLabel: 'Refresh',
+        title: l10n.noChatsYet,
+        subtitle: l10n.noChatsHint,
+        actionLabel: l10n.refresh,
         onAction: refresh,
       );
     }
 
     final chats = _filter(state.chats);
     if (chats.isEmpty) {
-      return const _EmptyState(
-        title: 'No chats found',
-        subtitle: 'Try a different name or code',
+      return _EmptyState(
+        title: l10n.noChatsFound,
+        subtitle: l10n.tryDifferentName,
       );
     }
 
@@ -379,10 +379,10 @@ class _ChatRow extends StatelessWidget {
 
   String _preview() {
     final message = chat.lastMessage;
-    if (message == null) return 'No messages yet';
+    if (message == null) return l10n.noMessagesYet;
 
     final isMine = chat.lastSenderId == currentUserId();
-    final sender = isMine ? 'You' : chat.lastSenderName;
+    final sender = isMine ? l10n.you : chat.lastSenderName;
     final text = message.replaceAll('\n', ' ');
     return sender == null || sender.isEmpty ? text : '$sender: $text';
   }
@@ -403,7 +403,7 @@ class _ChatRow extends StatelessWidget {
         alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
       );
     }
-    if (daysAgo == 1) return 'Yesterday';
+    if (daysAgo == 1) return l10n.yesterday;
     if (time.year == now.year) return localizations.formatShortMonthDay(time);
     return localizations.formatCompactDate(time);
   }
@@ -458,7 +458,7 @@ class _ChatRow extends StatelessWidget {
                         Expanded(
                           child: chat.typingName != null
                               ? Text(
-                                  '${chat.typingName} is typing…',
+                                  l10n.typingName(chat.typingName!),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: text.bodyLarge.copyWith(
@@ -476,9 +476,9 @@ class _ChatRow extends StatelessWidget {
                                     }
                                     return Text.rich(
                                       TextSpan(children: [
-                                        const TextSpan(
-                                          text: 'Draft: ',
-                                          style: TextStyle(
+                                        TextSpan(
+                                          text: l10n.draftLabel,
+                                          style: const TextStyle(
                                             color: Color(0xFFDC2626),
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -588,7 +588,7 @@ class _UnreadBadge extends StatelessWidget {
 
     if (count == null || count == 0) {
       return Semantics(
-        label: 'Unread messages',
+        label: l10n.unreadMessages,
         child: Container(
           width: 10,
           height: 10,
@@ -601,7 +601,7 @@ class _UnreadBadge extends StatelessWidget {
     }
 
     return Semantics(
-      label: '$count unread messages',
+      label: l10n.unreadCount(count),
       child: Container(
         constraints: const BoxConstraints(minWidth: 22),
         height: 22,

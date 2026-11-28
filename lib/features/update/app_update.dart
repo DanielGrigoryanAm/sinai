@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sinai/features/chat/widgets/link_text.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// Whether this build should be updated, as Firebase Remote Config says.
 ///
@@ -153,8 +154,8 @@ class _UpdateBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    'A new version is available',
+                  Text(
+                    l10n.newVersionAvailable,
                     style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 14,
@@ -175,7 +176,7 @@ class _UpdateBanner extends StatelessWidget {
               TextButton(
                 style: TextButton.styleFrom(foregroundColor: _accent),
                 onPressed: () => openLink(state.url!),
-                child: const Text('Update',
+                child: Text(l10n.update,
                     style: TextStyle(fontWeight: FontWeight.w700)),
               ),
             // No tooltip: this sits above the navigator, with no overlay.
@@ -217,8 +218,8 @@ class _UpdateRequired extends StatelessWidget {
                     size: 42, color: _accent),
               ),
               const SizedBox(height: 24),
-              const Text(
-                'Update required',
+              Text(
+                l10n.updateRequired,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontSize: 24,
@@ -227,9 +228,7 @@ class _UpdateRequired extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                state.message ??
-                    'This version of Sinai no longer works. Update the app '
-                        'to keep chatting.',
+                state.message ?? l10n.versionNoLongerWorks,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                     fontSize: 15, height: 1.4, color: Color(0xFF6B7080)),
@@ -246,7 +245,7 @@ class _UpdateRequired extends StatelessWidget {
                           borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: () => openLink(state.url!),
-                    child: const Text('Update',
+                    child: Text(l10n.update,
                         style: TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w600)),
                   ),

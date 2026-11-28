@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:sinai/api/chats_api.dart';
 import 'package:sinai/common/custom_app_bar.dart';
 import 'package:sinai/common/round_field.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// Searches a chat's messages by text. Pops with the id of the tapped
 /// message, so the chat can scroll to it.
@@ -79,8 +80,7 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
 
     return Scaffold(
       backgroundColor: colors.backgroundPrimary,
-      appBar:
-          const CustomAppBar(title: 'Search messages', showBackButton: true),
+      appBar: CustomAppBar(title: l10n.searchMessages, showBackButton: true),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -88,7 +88,7 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
             child: RoundField(
               controller: _query,
-              hintText: 'Search messages',
+              hintText: l10n.searchMessages,
               autofocus: true,
               onChanged: (_) {
                 setState(() {});
@@ -108,9 +108,9 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
       future: _messages,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return const _Hint(
-            title: 'Could not search',
-            subtitle: 'Check the internet and try again',
+          return _Hint(
+            title: l10n.couldNotSearch,
+            subtitle: l10n.checkInternetTryAgain,
           );
         }
         if (!snapshot.hasData) {
@@ -122,9 +122,9 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
         final query = _query.text.trim().toLowerCase();
         // Until there is something to look for.
         if (query.length < 2) {
-          return const _Hint(
-            title: 'Search this chat',
-            subtitle: 'Find any message by a word in it',
+          return _Hint(
+            title: l10n.searchThisChat,
+            subtitle: l10n.findByWord,
             icon: true,
           );
         }
@@ -133,9 +133,9 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
             .where((m) => m.text.toLowerCase().contains(query))
             .toList();
         if (results.isEmpty) {
-          return const _Hint(
-            title: 'Nothing found',
-            subtitle: 'Try another word',
+          return _Hint(
+            title: l10n.nothingFound,
+            subtitle: l10n.tryAnotherWord,
           );
         }
 

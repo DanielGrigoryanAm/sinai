@@ -5,6 +5,7 @@ import 'package:sinai/features/chat/models/chat_message_model.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/api/chats_api.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// Asks which chat to forward [message] to and sends a copy there.
 Future<void> forwardMessage(
@@ -23,7 +24,7 @@ Future<void> forwardMessage(
   );
   if (target == null) return;
 
-  showToast('Forwarding to ${target.title}…');
+  showToast(l10n.forwardingTo(target.title));
   try {
     // The server copies the message, its photo or voice file included.
     await ChatsApi.instance.forward(
@@ -31,10 +32,10 @@ Future<void> forwardMessage(
       messageId: message.id,
       toChat: target.code,
     );
-    showToast('Forwarded to ${target.title}', kind: ToastKind.success);
+    showToast(l10n.forwardedTo(target.title), kind: ToastKind.success);
   } catch (e) {
     debugPrint('Forwarding failed: $e');
-    showToast('Could not forward', kind: ToastKind.error);
+    showToast(l10n.couldNotForward, kind: ToastKind.error);
   }
 }
 
@@ -71,7 +72,7 @@ class _ForwardSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 16),
-            Text('Forward to', style: context.textTheme.titleLarge),
+            Text(l10n.forwardTo, style: context.textTheme.titleLarge),
             const SizedBox(height: 8),
             Flexible(
               child: FutureBuilder<List<_ChatOption>>(

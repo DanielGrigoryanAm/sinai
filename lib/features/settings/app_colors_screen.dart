@@ -5,6 +5,7 @@ import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/theme/chat_colors_store.dart';
 import 'package:sinai/theme/theme_store.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// The app's colors, everywhere: accent, background, cards. Opened from
 /// the profile; changes apply right away.
@@ -14,7 +15,7 @@ class AppColorsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _ColorsScreen(
-      title: 'App colors',
+      title: l10n.appColors,
       slots: ColorSlot.app,
       onPick: ThemeStore.instance.set,
       onReset: ThemeStore.instance.reset,
@@ -35,7 +36,7 @@ class ChatColorsScreen extends StatelessWidget {
     return ChatColorsScope(
       chatCode: chatCode,
       child: _ColorsScreen(
-        title: 'Chat colors',
+        title: l10n.chatColors,
         slots: ColorSlot.chat,
         onPick: (slot, color) =>
             ChatColorsStore.instance.set(chatCode, slot, color),
@@ -69,7 +70,7 @@ class _ColorsScreen extends StatelessWidget {
         title: title,
         showBackButton: true,
         actionIcon: AppIcons.refresh,
-        actionTooltip: 'Reset',
+        actionTooltip: l10n.reset,
         onAction: onReset,
       ),
       body: ListView(
@@ -281,8 +282,8 @@ class _ChatPreview extends StatelessWidget {
       ),
       child: Column(
         children: [
-          bubble('Hi! How are you?', colors.backgroundSecondary, mine: false),
-          bubble('Great, thanks! 😊', colors.myBubble, mine: true),
+          bubble(l10n.previewHi, colors.backgroundSecondary, mine: false),
+          bubble(l10n.previewGreat, colors.myBubble, mine: true),
         ],
       ),
     );

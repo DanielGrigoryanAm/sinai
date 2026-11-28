@@ -3,6 +3,7 @@ import 'package:sinai/api/current_user.dart';
 import 'package:sinai/features/chat/widgets/game_store.dart';
 import 'package:flutter/material.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// A chess game kept on the chat document. Whoever starts plays white; the
 /// first other member to move plays black.
@@ -207,21 +208,21 @@ class _ChessBoardViewState extends State<ChessBoardView> {
 
     final String status;
     if (game.result == 'draw') {
-      status = 'Draw';
+      status = l10n.draw;
     } else if (game.result != null) {
       status = mine == null
           ? '${game.result == 'w' ? 'White' : 'Black'} won'
           : game.result == mine
-              ? 'Checkmate — you won! 🎉'
-              : 'Checkmate — you lost';
+              ? l10n.checkmateWon
+              : l10n.checkmateLost;
     } else if (mine == null) {
-      status = 'Watching';
+      status = l10n.watching;
     } else if (game.turn == mine) {
-      status = chess.in_check ? 'Check! Your turn' : 'Your turn';
+      status = chess.in_check ? l10n.checkYourTurn : l10n.yourTurn;
     } else {
       status = game.black == null && game.turn == 'b'
-          ? 'Waiting for a player'
-          : 'Their turn';
+          ? l10n.waitingForPlayer
+          : l10n.theirTurn;
     }
 
     return Column(
@@ -385,7 +386,7 @@ class _PromotionDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Promote to',
+              l10n.promoteTo,
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,

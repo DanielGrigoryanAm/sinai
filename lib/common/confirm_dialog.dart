@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// Asks the user to confirm an action. Resolves to `true` only when they
 /// tapped the confirm button.
@@ -30,7 +31,7 @@ Future<bool> showConfirmDialog(
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
             child: Text(
-              'Cancel',
+              l10n.cancel,
               style: text.bodyLarge.copyWith(
                 color: colors.textSecondary,
                 fontWeight: FontWeight.w600,
@@ -63,12 +64,11 @@ Future<bool> confirmRemoveChat(
 }) {
   return showConfirmDialog(
     context,
-    title: isOwner ? 'Delete chat?' : 'Leave chat?',
+    title: isOwner ? l10n.deleteChatTitle : l10n.leaveChatTitle,
     message: isOwner
-        ? '"$chatTitle" and all its messages will be deleted for everyone. '
-            'This can\'t be undone.'
-        : 'You will leave "$chatTitle". You can join again with its code.',
-    confirmLabel: isOwner ? 'Delete' : 'Leave',
+        ? l10n.deleteChatBody(chatTitle)
+        : l10n.leaveChatBody(chatTitle),
+    confirmLabel: isOwner ? l10n.delete : l10n.leave,
     destructive: true,
   );
 }

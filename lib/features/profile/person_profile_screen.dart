@@ -6,6 +6,7 @@ import 'package:sinai/features/chat/chat_status.dart';
 import 'package:sinai/features/chat/widgets/image_viewer_screen.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// Someone else's profile, opened from a chat they are in: their photo,
 /// name and whether they are online, kept live from the chat.
@@ -60,12 +61,12 @@ class PersonProfileScreen extends StatelessWidget {
               snapshot.data?['members'] as Map<String, Map<String, dynamic>>?;
           final member = members?[userId];
           final given = ((member?['name'] as String?) ?? name ?? '').trim();
-          final shownName = given.isEmpty ? 'No name' : given;
+          final shownName = given.isEmpty ? l10n.noName : given;
           final photo = (member?['photoUrl'] as String?) ?? photoUrl;
           final online = member?['online'] == true;
           final lastSeen = member?['lastSeen'] as DateTime?;
           final status = online
-              ? 'online'
+              ? l10n.online
               : lastSeen == null
                   ? null
                   : ChatStatusController.lastSeenText(lastSeen);

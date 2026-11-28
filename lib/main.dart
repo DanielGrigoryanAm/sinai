@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/auth_api.dart';
@@ -20,6 +21,7 @@ import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
 import 'package:sinai/common/onboarding_prefs.dart';
 import 'package:sinai/features/chat/draft_store.dart';
 import 'package:sinai/features/update/app_update.dart';
+import 'package:sinai/l10n/l10n.dart';
 import 'package:sinai/notifications/notification_service.dart';
 import 'package:sinai/router/app_router.dart';
 import 'package:sinai/theme/color_theme.dart';
@@ -80,6 +82,7 @@ void main() async {
   await DraftStore.instance.load();
   // What the user did offline last time goes out as soon as it can.
   if (hasAccount) await Outbox.instance.load();
+  await LocaleStore.instance.load();
   await ThemeStore.instance.load();
   await ChatColorsStore.instance.load();
 
@@ -99,9 +102,17 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<ColorTheme>(
-      valueListenable: ThemeStore.instance,
-      builder: (context, colors, _) => MaterialApp.router(
+    return ListenableBuilder(
+      listenable: Listenable.merge([ThemeStore.instance, LocaleStore.instance]),
+      builder: (context, _) => MaterialApp.router(
+        locale: LocaleStore.instance.locale,
+        supportedLocales: [for (final l in appLanguages) Locale(l.code)],
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
         // The app only has a light design so far; a system dark theme would
         // lack the typography extension every screen relies on.
         themeMode: ThemeMode.light,
@@ -113,7 +124,7 @@ class MyApp extends StatelessWidget {
           textTheme: GoogleFonts.interTextTheme(),
           extensions: <ThemeExtension<dynamic>>[
             AppTypography.defaultTypography(),
-            AppColors(colors),
+            AppColors(ThemeStore.instance.value),
           ],
         ),
       ),

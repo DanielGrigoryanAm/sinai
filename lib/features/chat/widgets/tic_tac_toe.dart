@@ -2,6 +2,7 @@ import 'package:sinai/api/current_user.dart';
 import 'package:sinai/features/chat/widgets/game_store.dart';
 import 'package:flutter/material.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// A game of tic-tac-toe kept on the chat document, so every member sees
 /// the same board. Whoever starts plays X; the first other member to move
@@ -146,7 +147,7 @@ class TicTacToeBoard extends StatelessWidget {
     final game = this.game;
 
     final hint = Text(
-      armed ? 'Release to start' : 'Pull to start a game',
+      armed ? l10n.releaseToStart : l10n.pullToStartGame,
       style: _caption(colors).copyWith(
         color: armed ? colors.secondary : colors.textSecondary,
       ),
@@ -158,7 +159,7 @@ class TicTacToeBoard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Tic-tac-toe', style: _caption(colors)),
+            Text(l10n.ticTacToe, style: _caption(colors)),
             const SizedBox(height: 4),
             hint,
           ],
@@ -169,15 +170,15 @@ class TicTacToeBoard extends StatelessWidget {
     final mine = game.markOf(uid);
     final String status;
     if (game.winner == 'draw') {
-      status = 'Draw';
+      status = l10n.draw;
     } else if (game.winner != null) {
-      status = game.winner == mine ? 'You won! 🎉' : 'You lost';
+      status = game.winner == mine ? l10n.youWon : l10n.youLost;
     } else if (mine == null) {
-      status = 'Watching';
+      status = l10n.watching;
     } else if (game.turn == mine) {
-      status = 'Your turn';
+      status = l10n.yourTurn;
     } else {
-      status = game.o == null ? 'Waiting for a player' : 'Their turn';
+      status = game.o == null ? l10n.waitingForPlayer : l10n.theirTurn;
     }
 
     return Padding(

@@ -8,6 +8,7 @@ import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/api/media_url.dart';
 import 'package:sinai/api/chats_api.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// All photos and voice messages of a chat, newest first.
 class ChatMediaScreen extends StatefulWidget {
@@ -54,20 +55,20 @@ class _ChatMediaScreenState extends State<ChatMediaScreen> {
       child: Scaffold(
         backgroundColor: colors.backgroundPrimary,
         appBar: CustomAppBar(
-          title: 'Media',
+          title: l10n.media,
           showBackButton: true,
           bottom: TabBar(
             labelColor: colors.textPrimary,
             unselectedLabelColor: colors.textSecondary,
             indicatorColor: colors.secondary,
-            tabs: const [Tab(text: 'Photos'), Tab(text: 'Voice')],
+            tabs: [Tab(text: l10n.photos), Tab(text: l10n.voice)],
           ),
         ),
         body: TabBarView(
           children: [
             _Loaded(
               future: _photos,
-              empty: 'No photos yet',
+              empty: l10n.noPhotosYet,
               builder: (items) => GridView.builder(
                 padding: const EdgeInsets.all(2),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -107,7 +108,7 @@ class _ChatMediaScreenState extends State<ChatMediaScreen> {
             ),
             _Loaded(
               future: _voices,
-              empty: 'No voice messages yet',
+              empty: l10n.noVoiceYet,
               builder: (items) => ListView.separated(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 itemCount: items.length,
@@ -141,7 +142,7 @@ class _Loaded extends StatelessWidget {
       future: future,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return const Center(child: Text('Could not load'));
+          return Center(child: Text(l10n.couldNotLoad));
         }
         final items = snapshot.data;
         if (items == null) {

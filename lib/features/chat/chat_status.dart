@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:sinai/api/chat_watch.dart';
 import 'package:sinai/api/current_user.dart';
 import 'package:sinai/api/live_socket.dart';
+import 'package:intl/intl.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// The line under a chat's title: who is typing, or whether the other
 /// person is online, or how many members are online.
@@ -57,7 +59,7 @@ class ChatStatusController {
         case 'typing':
           final name = data['name'] as String?;
           _typing[uid] = (
-            name: name == null || name.isEmpty ? 'Someone' : name,
+            name: name == null || name.isEmpty ? l10n.someone : name,
             stamp: null,
             seenAt: DateTime.now(),
           );
@@ -107,22 +109,22 @@ class ChatStatusController {
     ];
     if (typingNames.length == 1) {
       return ChatStatus(
-        _others.length == 1 ? 'typing…' : '${typingNames.first} is typing…',
+        _others.length == 1 ? l10n.typing : l10n.typingName(typingNames.first),
         active: true,
         typing: true,
       );
     }
     if (typingNames.length > 1) {
-      return ChatStatus('${typingNames.length} people are typing…',
+      return ChatStatus(l10n.peopleTyping(typingNames.length),
           active: true, typing: true);
     }
 
-    if (_others.isEmpty) return const ChatStatus('only you');
+    if (_others.isEmpty) return ChatStatus(l10n.onlyYou);
 
     if (_others.length == 1) {
       final presence = _presence[_others.first];
       if (presence == null) return null;
-      if (presence.online) return const ChatStatus('online', active: true);
+      if (presence.online) return ChatStatus(l10n.online, active: true);
       final lastSeen = presence.lastSeen;
       return lastSeen == null ? null : ChatStatus(lastSeenText(lastSeen));
     }
@@ -130,8 +132,9 @@ class ChatStatusController {
     final members = _others.length + 1;
     final online = _others.where((uid) => _presence[uid]?.online ?? false);
     return online.isEmpty
-        ? ChatStatus('$members members')
-        : ChatStatus('$members members, ${online.length} online');
+        ? ChatStatus(l10n.membersCount(members))
+        : ChatStatus(
+            l10n.membersOnline(l10n.membersCount(members), online.length));
   }
 
   /// "last seen just now", "… 5 min ago", "… today at 14:05",
@@ -139,9 +142,9 @@ class ChatStatusController {
   static String lastSeenText(DateTime lastSeen) {
     final now = DateTime.now();
     final ago = now.difference(lastSeen);
-    if (ago < const Duration(minutes: 1)) return 'last seen just now';
+    if (ago < const Duration(minutes: 1)) return l10n.lastSeenJustNow;
     if (ago < const Duration(hours: 1)) {
-      return 'last seen ${ago.inMinutes} min ago';
+      return l10n.lastSeenMinutes(ago.inMinutes);
     }
 
     String time(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:'
@@ -149,27 +152,13 @@ class ChatStatusController {
     final today = DateTime(now.year, now.month, now.day);
     final day = DateTime(lastSeen.year, lastSeen.month, lastSeen.day);
     final days = today.difference(day).inDays;
-    if (days == 0) return 'last seen today at ${time(lastSeen)}';
-    if (days == 1) return 'last seen yesterday at ${time(lastSeen)}';
+    if (days == 0) return l10n.lastSeenToday(time(lastSeen));
+    if (days == 1) return l10n.lastSeenYesterday(time(lastSeen));
 
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    final date = '${lastSeen.day} ${months[lastSeen.month - 1]}';
-    return lastSeen.year == now.year
-        ? 'last seen on $date'
-        : 'last seen on $date ${lastSeen.year}';
+    final date = lastSeen.year == now.year
+        ? DateFormat.MMMd().format(lastSeen)
+        : DateFormat.yMMMd().format(lastSeen);
+    return l10n.lastSeenOn(date);
   }
 
   void dispose() {

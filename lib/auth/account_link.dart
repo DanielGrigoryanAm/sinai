@@ -12,6 +12,7 @@ import 'package:sinai/features/chat/draft_store.dart';
 import 'package:sinai/features/chat/quick_reactions_store.dart';
 import 'package:sinai/notifications/notification_service.dart';
 import 'package:sinai/router/app_router.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// What adding a way of signing in ended with.
 enum LinkOutcome {
@@ -45,11 +46,9 @@ Future<LinkOutcome> linkOrSwitch(
     final confirmed = restore ||
         await showConfirmDialog(
           context,
-          title: 'Switch account?',
-          message: 'This $what already belongs to another Sinai account. '
-              'Signing in to it replaces your current account on this '
-              'phone, and its chats will no longer be available here.',
-          confirmLabel: 'Sign in',
+          title: l10n.switchAccountTitle,
+          message: l10n.switchAccountMessage(what),
+          confirmLabel: l10n.signIn,
         );
     if (!confirmed || !context.mounted) return LinkOutcome.cancelled;
     await signInWith(context, e.credential);
@@ -88,7 +87,7 @@ Future<void> signInWith(
   } catch (e) {
     debugPrint('Sign-in failed: $e');
     if (hadAccount) await NotificationService.instance.addTokenToCurrentUser();
-    throw const PhoneAuthFailure('Could not sign in. Check the internet');
+    throw PhoneAuthFailure(l10n.couldNotSignIn);
   }
 
   await OnboardingPrefs.setSignedIn();
