@@ -297,6 +297,7 @@ class ChatsApi {
       isEdited: m['editedAt'] != null,
       forwardedFrom: m['forwardedFrom'] as String?,
       clientId: m['clientId'] as String?,
+      call: CallRecord.fromJson(m['call']),
     );
   }
 
@@ -305,6 +306,7 @@ class ChatsApi {
     return switch (kind) {
       'image' => 'Photo',
       'voice' => 'Voice message',
+      'call' => 'Call',
       _ => '',
     };
   }

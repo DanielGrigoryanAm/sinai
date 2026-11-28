@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sinai/features/call/call_service.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/features/chat/chat_status.dart';
 import 'package:sinai/features/chat/widgets/chat_games.dart';
@@ -152,6 +153,11 @@ class _ChatHeaderState extends State<ChatHeader> {
                 ChatGames.restart(widget.chatCode, _chat).catchError((_) {}),
             onCancel: () =>
                 ChatGames.cancel(widget.chatCode, _chat).catchError((_) {}),
+            // Calls are one to one.
+            onCall: (_chat?['members'] as Map?)?.length == 2
+                ? (video) =>
+                    CallService.instance.call(widget.chatCode, video: video)
+                : null,
             child: Padding(
               padding: EdgeInsets.fromLTRB(18, top + 6, 18, 10),
               child: Column(
@@ -162,7 +168,7 @@ class _ChatHeaderState extends State<ChatHeader> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: context.textTheme.titleLarge.copyWith(
-                      fontSize: 18,
+                      fontSize: 14,
                       height: 1.2,
                     ),
                   ),
@@ -176,7 +182,7 @@ class _ChatHeaderState extends State<ChatHeader> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 11,
                           height: 1.3,
                           fontWeight: status?.active ?? false
                               ? FontWeight.w600
@@ -196,10 +202,11 @@ class _ChatHeaderState extends State<ChatHeader> {
         // Above the notch, which spreads under them to fit the chess board.
         Padding(
           // Raised so the tabs' bottom lines up with the notch's: the notch is
-          // 6 + 38.5 (title and status) + 10 + 11 (grabber) tall below the status bar, a tab
+          // 6 + 31.1 (title 14 × 1.2, status 11 × 1.3) + 10 + 11 (grabber)
+          // tall below the status bar, a tab
           // is curve + body tall.
           padding: EdgeInsets.only(
-            top: (top + 54.5 + 11 - EdgeTab.tabHeight - EdgeTab.fillet)
+            top: (top + 47.1 + 11 - EdgeTab.tabHeight - EdgeTab.fillet)
                 .clamp(0, double.infinity),
           ),
           child: Row(
@@ -255,7 +262,11 @@ class _Notch extends StatefulWidget {
     required this.playing,
     required this.onRestart,
     required this.onCancel,
+    this.onCall,
   });
+
+  /// Calls the other person; null when the chat isn't one of two.
+  final void Function(bool video)? onCall;
 
   /// For the typing dots shown in the droplet.
   final ValueListenable<ChatStatus?> status;
@@ -559,6 +570,12 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
     }
   }
 
+  /// Folds the menu away (the notch stays as it was) and rings.
+  void _call(bool video) {
+    setState(() => _showMenu = false);
+    widget.onCall?.call(video);
+  }
+
   /// Starts the picked game and shows its board in place of the menu.
   void _startGame(ChatGameType type) {
     setState(() {
@@ -698,6 +715,9 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
                                           child: NotchMenu(
                                             onGame: _startGame,
                                             onYoutube: _openWatch,
+                                            onCall: widget.onCall == null
+                                                ? null
+                                                : _call,
                                           ),
                                         ),
                                       if (watchShown)

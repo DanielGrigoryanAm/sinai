@@ -4,6 +4,7 @@ import 'package:sinai/common/app_icons.dart';
 
 import 'package:flutter/material.dart';
 import 'package:sinai/common/toast.dart';
+import 'package:sinai/features/call/call_service.dart';
 import 'package:sinai/features/chat/widgets/watch_together.dart';
 import 'package:sinai/common/photo_compress.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -61,8 +62,11 @@ class _MessageFieldState extends State<MessageField> {
     widget.chatController.removeListener(_onTextChanged);
     widget.composer.removeListener(_onTextChanged);
     _recordingTicker?.cancel();
-    if (_isRecording) _recorder.cancel();
-    videoHold.value = false;
+    if (_isRecording) {
+      _recorder.cancel();
+      // Only its own hold: a call holds videos too.
+      videoHold.value = false;
+    }
     _recorder.dispose();
     super.dispose();
   }
@@ -70,6 +74,10 @@ class _MessageFieldState extends State<MessageField> {
   void _onTextChanged() => setState(() {});
 
   Future<void> _startRecording() async {
+    if (CallService.instance.busy) {
+      showToast("Can't record during a call", kind: ToastKind.error);
+      return;
+    }
     try {
       if (!await _recorder.hasPermission()) {
         showToast('Allow microphone access to record voice messages',

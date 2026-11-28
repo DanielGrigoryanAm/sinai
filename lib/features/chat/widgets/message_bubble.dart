@@ -34,7 +34,11 @@ class MessageBubble extends StatelessWidget {
     this.onEdit,
     this.onDelete,
     this.onReplyTap,
+    this.onCall,
   });
+
+  /// A call's message was tapped: call back.
+  final VoidCallback? onCall;
 
   static Color get _myBubbleColor => ThemeStore.instance.value.myBubble;
   static const _radius = Radius.circular(15);
@@ -473,61 +477,79 @@ class MessageBubble extends StatelessWidget {
                             isMe ? _myBubbleColor : colors.backgroundSecondary,
                             metaColor,
                           )
-                        : message.isVoice
-                            ? _VoiceBubble(
-                                message: message,
+                        : message.call != null
+                            ? _CallBubble(
+                                call: message.call!,
+                                isMe: isMe,
                                 color: isMe
                                     ? _myBubbleColor
                                     : colors.backgroundSecondary,
                                 radius: bubbleRadius,
-                                accentColor: isMe
-                                    ? const Color(0xFF1D5FA8)
-                                    : colors.secondary,
+                                onTap: onCall,
                                 meta: _buildMeta(
                                   context,
                                   color: metaColor,
                                   seenColor: const Color(0xFF1D5FA8),
                                 ),
                               )
-                            : Container(
-                                padding:
-                                    const EdgeInsets.fromLTRB(16, 10, 12, 8),
-                                decoration: BoxDecoration(
-                                  color: isMe
-                                      ? _myBubbleColor
-                                      : colors.backgroundSecondary,
-                                  borderRadius: bubbleRadius,
-                                  boxShadow: _shadow,
-                                ),
-                                // The time sits on the last line when it fits next to the
-                                // text and drops to its own line otherwise.
-                                child: _withQuote(
-                                  _withLinkPreview(Wrap(
-                                    alignment: WrapAlignment.end,
-                                    crossAxisAlignment: WrapCrossAlignment.end,
-                                    spacing: 10,
-                                    runSpacing: 2,
-                                    children: [
-                                      LinkText(
-                                        message.text,
-                                        style: text.bodyLarge.copyWith(
-                                          height: 1.4,
-                                          color: context.colorTheme.textPrimary,
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 2),
-                                        child: _buildMeta(
-                                          context,
-                                          color: metaColor,
-                                          seenColor: const Color(0xFF1D5FA8),
-                                        ),
-                                      ),
-                                    ],
-                                  )),
-                                ),
-                              ),
+                            : message.isVoice
+                                ? _VoiceBubble(
+                                    message: message,
+                                    color: isMe
+                                        ? _myBubbleColor
+                                        : colors.backgroundSecondary,
+                                    radius: bubbleRadius,
+                                    accentColor: isMe
+                                        ? const Color(0xFF1D5FA8)
+                                        : colors.secondary,
+                                    meta: _buildMeta(
+                                      context,
+                                      color: metaColor,
+                                      seenColor: const Color(0xFF1D5FA8),
+                                    ),
+                                  )
+                                : Container(
+                                    padding: const EdgeInsets.fromLTRB(
+                                        16, 10, 12, 8),
+                                    decoration: BoxDecoration(
+                                      color: isMe
+                                          ? _myBubbleColor
+                                          : colors.backgroundSecondary,
+                                      borderRadius: bubbleRadius,
+                                      boxShadow: _shadow,
+                                    ),
+                                    // The time sits on the last line when it fits next to the
+                                    // text and drops to its own line otherwise.
+                                    child: _withQuote(
+                                      _withLinkPreview(Wrap(
+                                        alignment: WrapAlignment.end,
+                                        crossAxisAlignment:
+                                            WrapCrossAlignment.end,
+                                        spacing: 10,
+                                        runSpacing: 2,
+                                        children: [
+                                          LinkText(
+                                            message.text,
+                                            style: text.bodyLarge.copyWith(
+                                              height: 1.4,
+                                              color: context
+                                                  .colorTheme.textPrimary,
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                                bottom: 2),
+                                            child: _buildMeta(
+                                              context,
+                                              color: metaColor,
+                                              seenColor:
+                                                  const Color(0xFF1D5FA8),
+                                            ),
+                                          ),
+                                        ],
+                                      )),
+                                    ),
+                                  ),
                   ),
                 ),
                 if (message.reactions.isNotEmpty)
@@ -933,6 +955,112 @@ class _DoubleTapLikeState extends State<_DoubleTapLike>
 }
 
 /// Voice message: play/pause button, progress and length.
+/// A finished call: which way, how it went, how long; a tap calls back.
+class _CallBubble extends StatelessWidget {
+  const _CallBubble({
+    required this.call,
+    required this.isMe,
+    required this.color,
+    required this.radius,
+    required this.meta,
+    this.onTap,
+  });
+
+  final CallRecord call;
+
+  /// This user made the call (its message is the caller's).
+  final bool isMe;
+  final Color color;
+  final BorderRadius radius;
+  final Widget meta;
+  final VoidCallback? onTap;
+
+  static const _missedColor = Color(0xFFE5484D);
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    final kind = call.video ? 'video call' : 'call';
+    final title = switch ((call.status, isMe)) {
+      ('ended', true) => 'Outgoing $kind',
+      ('ended', false) => 'Incoming $kind',
+      ('declined', true) => 'Declined $kind',
+      ('declined', false) => 'Declined $kind',
+      (_, true) => 'Cancelled $kind',
+      (_, false) => 'Missed $kind',
+    };
+    // Calls the user missed stand out.
+    final missed = !isMe && !call.answered;
+    final d = Duration(milliseconds: call.durationMs);
+    final length = d.inHours > 0
+        ? '${d.inHours}:${(d.inMinutes % 60).toString().padLeft(2, '0')}:'
+            '${(d.inSeconds % 60).toString().padLeft(2, '0')}'
+        : '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: radius,
+          boxShadow: MessageBubble._shadow,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: (missed ? _missedColor : colors.secondary).withAlpha(30),
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                call.video
+                    ? Icons.videocam_rounded
+                    : missed
+                        ? Icons.call_missed_rounded
+                        : isMe
+                            ? Icons.call_made_rounded
+                            : Icons.call_received_rounded,
+                size: 20,
+                color: missed ? _missedColor : colors.secondary,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: context.textTheme.bodyLarge.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: missed ? _missedColor : colors.textPrimary,
+                  ),
+                ),
+                if (call.answered && call.durationMs > 0)
+                  Text(
+                    length,
+                    style: context.textTheme.bodySmall.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(width: 14),
+            meta,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _VoiceBubble extends StatelessWidget {
   const _VoiceBubble({
     required this.message,

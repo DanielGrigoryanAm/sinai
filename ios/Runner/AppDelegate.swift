@@ -1,3 +1,4 @@
+import AudioToolbox
 import Flutter
 import UIKit
 
@@ -25,6 +26,28 @@ import UIKit
       }
       let board = UIPasteboard.general
       result(board.url?.absoluteString ?? board.string)
+    }
+
+    // Incoming calls ring with a system sound, which the Dart side repeats
+    // (and the silent switch silences); CallKit will ring properly later.
+    // Also the proximity sensor during calls (no ringback here yet).
+    let ringtone = FlutterMethodChannel(
+      name: "sinai/ringtone", binaryMessenger: registrar!.messenger())
+    ringtone.setMethodCallHandler { call, result in
+      switch call.method {
+      case "start":
+        AudioServicesPlaySystemSound(1005)
+        result(nil)
+      case "stop", "ringback", "stopRingback", "ongoingStart", "ongoingStop", "overLockScreen":
+        result(nil)
+      case "proximity":
+        // The screen goes dark at the ear during a voice call.
+        let on = (call.arguments as? [String: Any])?["on"] as? Bool ?? false
+        UIDevice.current.isProximityMonitoringEnabled = on
+        result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
     }
 
     // Google Sign-In crashes the app when it lacks its client ID or the

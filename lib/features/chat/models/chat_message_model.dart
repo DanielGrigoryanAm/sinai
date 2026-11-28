@@ -33,6 +33,9 @@ class ChatMessage {
   /// its "sending" copy is swapped for it exactly.
   final String? clientId;
 
+  /// Set on the message a finished call leaves in its chat.
+  final CallRecord? call;
+
   ChatMessage({
     required this.id,
     required this.text,
@@ -49,6 +52,7 @@ class ChatMessage {
     this.isEdited = false,
     this.forwardedFrom,
     this.clientId,
+    this.call,
   });
 
   /// Not on the backend yet: shown while it waits to be sent.
@@ -74,9 +78,11 @@ class ChatMessage {
             'senderName': reply.senderName,
             'text': reply.text,
           },
-        'editedAt': isEdited ? createdAt?.toUtc().toIso8601String() ?? '' : null,
+        'editedAt':
+            isEdited ? createdAt?.toUtc().toIso8601String() ?? '' : null,
         'forwardedFrom': forwardedFrom,
         'clientId': clientId,
+        if (call case final call?) 'call': call.toJson(),
       };
 
   /// The same message with some fields changed.
@@ -101,18 +107,55 @@ class ChatMessage {
         isEdited: isEdited ?? this.isEdited,
         forwardedFrom: forwardedFrom,
         clientId: clientId,
+        call: call,
       );
 
   bool get isVoice => audioUrl != null && audioUrl!.isNotEmpty;
 
   bool get isImage => imageUrl != null && imageUrl!.isNotEmpty;
 
+  bool get isCall => call != null;
+
   /// Short text describing the message, for reply quotes.
   String get previewText {
     if (isImage) return text.trim().isNotEmpty ? '📷 $text' : 'Photo';
     if (isVoice) return 'Voice message';
+    if (call case final call?) return call.video ? 'Video call' : 'Call';
     return text;
   }
+}
+
+/// How a call went, as its message in the chat tells it. The message is
+/// sent in the caller's name.
+class CallRecord {
+  const CallRecord({
+    required this.video,
+    required this.status,
+    this.durationMs = 0,
+  });
+
+  static CallRecord? fromJson(Object? json) {
+    if (json is! Map) return null;
+    return CallRecord(
+      video: json['video'] == true,
+      status: (json['status'] as String?) ?? 'ended',
+      durationMs: (json['durationMs'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  final bool video;
+
+  /// ended (answered), missed or declined.
+  final String status;
+  final int durationMs;
+
+  bool get answered => status == 'ended';
+
+  Map<String, dynamic> toJson() => {
+        'video': video,
+        'status': status,
+        if (durationMs > 0) 'durationMs': durationMs,
+      };
 }
 
 /// What a reply shows of the message it answers. Copied into the reply when

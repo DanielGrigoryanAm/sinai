@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sinai/api/api_client.dart';
@@ -9,6 +12,11 @@ import 'package:sinai/api/auth_api.dart';
 import 'package:sinai/common/toast.dart';
 import 'package:sinai/api/live_socket.dart';
 import 'package:sinai/api/outbox.dart';
+import 'package:sinai/features/call/call_screen.dart';
+import 'package:sinai/features/call/call_service.dart';
+import 'package:sinai/features/call/system_call.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
 import 'package:sinai/common/onboarding_prefs.dart';
 import 'package:sinai/features/chat/draft_store.dart';
 import 'package:sinai/features/update/app_update.dart';
@@ -31,6 +39,12 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  // Calls ring by silent pushes while the app is closed or in the
+  // background (`system_call.dart`).
+  FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
+  unawaited(FlutterCallkitIncoming.onBackgroundMessage(callkitBackgroundHandler)
+      .catchError((Object e) => debugPrint('Call handler: $e')));
+
   // Doesn't hold up the start; the banner or block appears when it knows.
   unawaited(AppUpdate.instance.start());
 
@@ -44,7 +58,8 @@ void main() async {
     }
     await FirebaseAuth.instance.signOut();
   }
-  final hasAccount = FirebaseAuth.instance.currentUser != null;
+  final hasAccount =
+      FirebaseAuth.instance.currentUser != null || await _devSignIn();
 
   // The backend session comes from the Firebase account.
   // Offline at start: keep trying in the background; the socket connects
@@ -60,6 +75,7 @@ void main() async {
   LiveSocket.instance
     ..start()
     ..followAppLifecycle();
+  CallService.instance.start();
 
   await DraftStore.instance.load();
   // What the user did offline last time goes out as soon as it can.
@@ -90,8 +106,9 @@ class MyApp extends StatelessWidget {
         // lack the typography extension every screen relies on.
         themeMode: ThemeMode.light,
         routerConfig: appRouter.config(),
-        builder: (context, child) =>
-            UpdateGate(child: child ?? const SizedBox.shrink()),
+        builder: (context, child) => UpdateGate(
+          child: CallLayer(child: child ?? const SizedBox.shrink()),
+        ),
         theme: ThemeData(
           textTheme: GoogleFonts.interTextTheme(),
           extensions: <ThemeExtension<dynamic>>[
@@ -101,6 +118,29 @@ class MyApp extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Debug builds against a local backend only: signs in as the test user
+/// that `sinai-go/cmd/callbot` hands out, instead of Google, so calls can
+/// be tried against the bot. Release builds never have it.
+const _devAuthUrl = String.fromEnvironment('DEV_AUTH_URL');
+
+Future<bool> _devSignIn() async {
+  if (!kDebugMode || _devAuthUrl.isEmpty) return false;
+  try {
+    final res = await http.get(Uri.parse(_devAuthUrl));
+    final token = jsonDecode(res.body) as Map<String, dynamic>;
+    final body = await ApiClient.instance.postPublic('/v1/auth/firebase', {
+      'idToken': token['idToken'],
+      'name': token['name'],
+    });
+    await ApiClient.instance.startSession(body as Map<String, dynamic>);
+    await OnboardingPrefs.setSignedIn();
+    return true;
+  } catch (e) {
+    debugPrint('Dev sign-in failed: $e');
+    return false;
   }
 }
 

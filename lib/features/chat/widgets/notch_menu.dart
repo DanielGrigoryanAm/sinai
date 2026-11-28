@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/features/chat/widgets/chat_games.dart';
-import 'package:sinai/theme/color_theme.dart';
 
-/// A row of small icons the notch shows when pulled down: games and
-/// YouTube. Games opens its own row (chess, tic-tac-toe, checkers) sliding
-/// in from the side while the rest slide away; a game starts when picked.
+/// A row of small icons the notch shows when pulled down: a call and a
+/// video call (in chats of two, first), games and YouTube. Games opens a
+/// second row below (chess, tic-tac-toe, checkers); a game starts when
+/// picked.
 class NotchMenu extends StatefulWidget {
-  const NotchMenu({super.key, required this.onGame, required this.onYoutube});
+  const NotchMenu({
+    super.key,
+    required this.onGame,
+    required this.onYoutube,
+    this.onCall,
+  });
+
+  /// A call was picked, with video or without; null hides both (chats of
+  /// more than two).
+  final void Function(bool video)? onCall;
 
   /// A game was picked.
   final ValueChanged<ChatGameType> onGame;
@@ -28,82 +37,93 @@ class _NotchMenuState extends State<NotchMenu> {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 10, bottom: 4),
-      child: Row(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
-        spacing: 6,
         children: [
-          // Stays put; tapping it again goes back.
-          _MenuIcon(
-            icon: AppIcons.games,
-            label: 'Games',
-            color: const Color(0xFF7C4DFF),
-            selected: _games,
-            onTap: () => setState(() => _games = !_games),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              if (widget.onCall case final onCall?)
+                _MenuIcon(
+                  // The Uicons subsets have no solid phone.
+                  icon: Icons.call_rounded,
+                  label: 'Call',
+                  color: const Color(0xFF2FB463),
+                  onTap: () => onCall(false),
+                ),
+              if (widget.onCall case final onCall?)
+                _MenuIcon(
+                  icon: Icons.videocam_rounded,
+                  label: 'Video call',
+                  color: const Color(0xFF2F8CE0),
+                  onTap: () => onCall(true),
+                ),
+              // Tapping it again folds the games away.
+              _MenuIcon(
+                icon: AppIcons.games,
+                label: 'Games',
+                color: const Color(0xFF7C4DFF),
+                selected: _games,
+                onTap: () => setState(() => _games = !_games),
+              ),
+              _MenuIcon(
+                icon: AppIcons.youtube,
+                label: 'YouTube',
+                color: const Color(0xFFFF0000),
+                onTap: widget.onYoutube,
+              ),
+            ],
           ),
-          // The rest of the row swaps: the other menu items slide out and
-          // the games slide in from the side.
+          // The games open in a row of their own below, so the top row
+          // never grows wider than the notch.
           AnimatedSize(
             duration: _duration,
             curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
             child: AnimatedSwitcher(
               duration: _duration,
               switchInCurve: Curves.easeOutCubic,
               switchOutCurve: Curves.easeInCubic,
-              transitionBuilder: (child, animation) {
-                final entering = child.key == ValueKey(_games);
-                return ClipRect(
-                  child: SlideTransition(
-                    position: Tween(
-                      begin: Offset(entering ? 0.6 : -0.6, 0),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: FadeTransition(opacity: animation, child: child),
-                  ),
-                );
-              },
-              layoutBuilder: (current, previous) => Stack(
-                alignment: Alignment.centerLeft,
-                children: [...previous, if (current != null) current],
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween(
+                    begin: const Offset(0, -0.4),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                ),
               ),
-              child: _games
-                  ? Row(
+              child: !_games
+                  ? const SizedBox(key: ValueKey(false), width: 0)
+                  : Padding(
                       key: const ValueKey(true),
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 6,
-                      children: [
-                        const _Divider(),
-                        _MenuIcon(
-                          icon: AppIcons.chess,
-                          label: 'Chess',
-                          color: const Color(0xFF8D5524),
-                          onTap: () => widget.onGame(ChatGameType.chess),
-                        ),
-                        _MenuIcon(
-                          icon: AppIcons.ticTacToe,
-                          label: 'Tic-tac-toe',
-                          color: const Color(0xFF1E88E5),
-                          onTap: () => widget.onGame(ChatGameType.ticTacToe),
-                        ),
-                        _MenuIcon(
-                          icon: AppIcons.checkers,
-                          label: 'Checkers',
-                          color: const Color(0xFFE53935),
-                          onTap: () => widget.onGame(ChatGameType.checkers),
-                        ),
-                      ],
-                    )
-                  : Row(
-                      key: const ValueKey(false),
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 6,
-                      children: [
-                        _MenuIcon(
-                          icon: AppIcons.youtube,
-                          label: 'YouTube',
-                          color: const Color(0xFFFF0000),
-                          onTap: widget.onYoutube,
-                        ),
-                      ],
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 6,
+                        children: [
+                          _MenuIcon(
+                            icon: AppIcons.chess,
+                            label: 'Chess',
+                            color: const Color(0xFF8D5524),
+                            onTap: () => widget.onGame(ChatGameType.chess),
+                          ),
+                          _MenuIcon(
+                            icon: AppIcons.ticTacToe,
+                            label: 'Tic-tac-toe',
+                            color: const Color(0xFF1E88E5),
+                            onTap: () => widget.onGame(ChatGameType.ticTacToe),
+                          ),
+                          _MenuIcon(
+                            icon: AppIcons.checkers,
+                            label: 'Checkers',
+                            color: const Color(0xFFE53935),
+                            onTap: () => widget.onGame(ChatGameType.checkers),
+                          ),
+                        ],
+                      ),
                     ),
             ),
           ),
@@ -152,16 +172,4 @@ class _MenuIcon extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Divider extends StatelessWidget {
-  const _Divider();
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: 1,
-        height: 20,
-        margin: const EdgeInsets.symmetric(horizontal: 2),
-        color: context.colorTheme.border,
-      );
 }

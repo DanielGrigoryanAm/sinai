@@ -42,6 +42,10 @@ class LiveSocket {
   /// Whether the socket is open right now.
   final connected = ValueNotifier<bool>(false);
 
+  /// Kept open in the background while set: during a call, whose signals
+  /// come over this socket.
+  bool keepOpen = false;
+
   Stream<LiveEvent> get events => _events.stream;
 
   /// Events of one chat.
@@ -158,7 +162,7 @@ class _LifecycleObserver with WidgetsBindingObserver {
       case AppLifecycleState.resumed:
         socket.start();
       case AppLifecycleState.paused || AppLifecycleState.detached:
-        socket.stop();
+        if (!socket.keepOpen) socket.stop();
       case AppLifecycleState.inactive || AppLifecycleState.hidden:
         // Brief: a call banner, the app switcher. Stays connected.
         break;

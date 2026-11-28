@@ -3,6 +3,22 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Recording voice messages. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Calls (WebRTC): the camera for video, speaker/earpiece switching,
+         Bluetooth headsets, noticing network changes. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- The camera permission would otherwise hide the app from phones
+         without a camera. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
+    <!-- The ongoing-call service keeps the mic and camera in the background. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA"/>
+    <!-- The screen turns off at the ear during a call. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <!-- Saving chat photos to the gallery on Android 9 and older. -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
@@ -43,6 +59,10 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <service
+            android:name=".OngoingCallService"
+            android:exported="false"
+            android:foregroundServiceType="microphone|camera" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

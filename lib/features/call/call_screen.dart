@@ -1,0 +1,422 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:sinai/common/chat_avatar.dart';
+import 'package:sinai/features/call/call_service.dart';
+
+/// Lays the call over the whole app: full screen, or folded into a bar at
+/// the top so the chats can be used meanwhile. Sits above the navigator,
+/// like the update gate: no Tooltip or text fields in here (no Overlay).
+class CallLayer extends StatelessWidget {
+  const CallLayer({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final calls = CallService.instance;
+    return ValueListenableBuilder<CallState?>(
+      valueListenable: calls.state,
+      child: child,
+      builder: (context, call, child) => ValueListenableBuilder<bool>(
+        valueListenable: calls.minimized,
+        child: child,
+        builder: (context, minimized, child) {
+          final folded =
+              call != null && minimized && call.phase != CallPhase.incoming;
+          return Stack(
+            children: [
+              Padding(
+                // The bar pushes the app down rather than cover its top.
+                padding: EdgeInsets.only(top: folded ? _CallBar.height : 0),
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeTop: folded,
+                  // Dark status bar icons for the app's light screens:
+                  // the call screen's white ones must not stay after it.
+                  // Screens with their own style still set it inside.
+                  child: AnnotatedRegion<SystemUiOverlayStyle>(
+                    value: SystemUiOverlayStyle.dark,
+                    child: child!,
+                  ),
+                ),
+              ),
+              if (folded)
+                Positioned(
+                    top: 0, left: 0, right: 0, child: _CallBar(call: call))
+              else if (call != null)
+                // Takes the focus while shown, so no field behind it keeps
+                // it (and its keyboard).
+                Positioned.fill(
+                  child: FocusScope(
+                    autofocus: true,
+                    child: _CallScreen(call: call),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+const _background = Color(0xFF16181F);
+const _green = Color(0xFF2FB463);
+const _red = Color(0xFFE5484D);
+
+/// "Calling…", "02:13" and the like, under the name.
+String _statusText(CallState call, DateTime now) => switch (call.phase) {
+      CallPhase.outgoing => 'Ringing…',
+      CallPhase.incoming =>
+        call.video ? 'Incoming video call' : 'Incoming call',
+      CallPhase.connecting => 'Connecting…',
+      CallPhase.active => call.reconnecting
+          ? 'Reconnecting…'
+          : _duration(now.difference(call.connectedAt ?? now)),
+      CallPhase.ended => call.endText ?? 'Call ended',
+    };
+
+String _duration(Duration d) {
+  final h = d.inHours;
+  final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+  final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+  return h > 0 ? '$h:$m:$s' : '$m:$s';
+}
+
+/// Redraws its child every second, for the call's timer.
+class _Ticker extends StatefulWidget {
+  const _Ticker({required this.builder});
+
+  final Widget Function(BuildContext context, DateTime now) builder;
+
+  @override
+  State<_Ticker> createState() => _TickerState();
+}
+
+class _TickerState extends State<_Ticker> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, DateTime.now());
+}
+
+class _CallScreen extends StatelessWidget {
+  const _CallScreen({required this.call});
+
+  final CallState call;
+
+  @override
+  Widget build(BuildContext context) {
+    final calls = CallService.instance;
+    final padding = MediaQuery.paddingOf(context);
+    final name = call.peerName.isEmpty ? ' ' : call.peerName;
+    final over = call.phase == CallPhase.ended;
+
+    // Their video fills the screen; ours does until theirs comes, then
+    // moves to a small window.
+    final theirs = call.remoteVideo && !over;
+    final ours = call.camera && !over;
+    final Widget? backdrop = theirs
+        ? RTCVideoView(
+            calls.remoteVideo,
+            objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+          )
+        : ours
+            ? RTCVideoView(
+                calls.localVideo,
+                mirror: call.frontCamera,
+                objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+              )
+            : null;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Material(
+        color: _background,
+        child: Stack(
+          children: [
+            if (backdrop != null) ...[
+              Positioned.fill(child: backdrop),
+              // Keeps the name and buttons readable over the picture.
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.black.withAlpha(120),
+                          Colors.transparent,
+                          Colors.transparent,
+                          Colors.black.withAlpha(150),
+                        ],
+                        stops: const [0, 0.25, 0.65, 1],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            if (theirs && ours)
+              Positioned(
+                top: padding.top + 12,
+                right: 16,
+                width: 104,
+                height: 148,
+                child: GestureDetector(
+                  onTap: calls.flipCamera,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: RTCVideoView(
+                      calls.localVideo,
+                      mirror: call.frontCamera,
+                      objectFit:
+                          RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+                    ),
+                  ),
+                ),
+              ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                  24, padding.top + 8, 24, padding.bottom + 32),
+              child: Column(
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: call.phase == CallPhase.incoming || over
+                        ? const SizedBox(height: 44)
+                        : _RoundButton(
+                            icon: Icons.keyboard_arrow_down_rounded,
+                            size: 44,
+                            color: Colors.white.withAlpha(24),
+                            onTap: () => calls.minimized.value = true,
+                          ),
+                  ),
+                  if (backdrop == null) ...[
+                    const Spacer(flex: 2),
+                    ChatAvatar(
+                      title: call.peerName,
+                      photoUrl: call.peerPhoto,
+                      size: 112,
+                    ),
+                    const SizedBox(height: 20),
+                  ] else
+                    const SizedBox(height: 4),
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: backdrop == null ? 26 : 22,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  _Ticker(
+                    builder: (context, now) => Text(
+                      _statusText(call, now),
+                      style: TextStyle(
+                        color: Colors.white.withAlpha(190),
+                        fontSize: 16,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                  const Spacer(flex: 3),
+                  if (call.phase == CallPhase.incoming)
+                    _incomingButtons(calls)
+                  else
+                    _callButtons(calls, over),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _incomingButtons(CallService calls) => Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          _LabeledButton(
+            label: 'Decline',
+            child: _RoundButton(
+              icon: Icons.call_end_rounded,
+              color: _red,
+              onTap: calls.hangUp,
+            ),
+          ),
+          _LabeledButton(
+            label: 'Accept',
+            child: _RoundButton(
+              icon: call.video ? Icons.videocam_rounded : Icons.call_rounded,
+              color: _green,
+              onTap: calls.accept,
+            ),
+          ),
+        ],
+      );
+
+  Widget _callButtons(CallService calls, bool over) {
+    Widget toggle(String label, IconData icon, bool on, VoidCallback action) =>
+        _LabeledButton(
+          label: label,
+          child: _RoundButton(
+            icon: icon,
+            size: 60,
+            color: on ? Colors.white : Colors.white.withAlpha(36),
+            iconColor: on ? _background : Colors.white,
+            onTap: over ? null : action,
+          ),
+        );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            toggle(
+              'Mute',
+              call.muted ? Icons.mic_off_rounded : Icons.mic_rounded,
+              call.muted,
+              calls.toggleMute,
+            ),
+            toggle(
+              'Camera',
+              call.camera ? Icons.videocam_rounded : Icons.videocam_off_rounded,
+              call.camera,
+              calls.toggleCamera,
+            ),
+            if (call.camera)
+              toggle(
+                'Flip',
+                Icons.flip_camera_ios_rounded,
+                false,
+                calls.flipCamera,
+              ),
+            toggle(
+              'Speaker',
+              Icons.volume_up_rounded,
+              call.speaker,
+              calls.toggleSpeaker,
+            ),
+          ],
+        ),
+        const SizedBox(height: 28),
+        _LabeledButton(
+          label: over ? 'Close' : 'End',
+          child: _RoundButton(
+            icon: over ? Icons.close_rounded : Icons.call_end_rounded,
+            color: _red,
+            onTap: calls.hangUp,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The call folded into a green bar above the app; a tap opens it again.
+class _CallBar extends StatelessWidget {
+  const _CallBar({required this.call});
+
+  static const height = 36.0;
+
+  final CallState call;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    return GestureDetector(
+      onTap: () => CallService.instance.minimized.value = false,
+      child: Container(
+        height: top + height,
+        padding: EdgeInsets.only(top: top, left: 16, right: 16),
+        color: call.phase == CallPhase.ended ? _red : _green,
+        alignment: Alignment.center,
+        child: _Ticker(
+          builder: (context, now) => Text(
+            '${call.peerName.isEmpty ? 'Call' : call.peerName} · ${_statusText(call, now)}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LabeledButton extends StatelessWidget {
+  const _LabeledButton({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          child,
+          const SizedBox(height: 8),
+          Text(
+            label,
+            style: TextStyle(color: Colors.white.withAlpha(200), fontSize: 13),
+          ),
+        ],
+      );
+}
+
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    required this.icon,
+    required this.color,
+    required this.onTap,
+    this.iconColor = Colors.white,
+    this.size = 68,
+  });
+
+  final IconData icon;
+  final Color color;
+  final Color iconColor;
+  final VoidCallback? onTap;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          width: size,
+          height: size,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+          alignment: Alignment.center,
+          child: Icon(icon, color: iconColor, size: size * 0.45),
+        ),
+      );
+}

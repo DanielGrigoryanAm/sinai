@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:sinai/features/call/call_service.dart';
 import 'package:sinai/common/app_icons.dart';
 
 import 'package:auto_route/auto_route.dart';
@@ -474,7 +475,8 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                     onWatchTogether: (videoId) =>
                                         watchTogether(widget.chatCode, videoId)
                                             .catchError((Object _) {}),
-                                    onForward: message.createdAt == null
+                                    onForward: message.createdAt == null ||
+                                            message.isCall
                                         ? null
                                         : () => forwardMessage(
                                               context,
@@ -484,12 +486,19 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                     onEdit: isMe &&
                                             message.createdAt != null &&
                                             !message.isImage &&
-                                            !message.isVoice
+                                            !message.isVoice &&
+                                            !message.isCall
                                         ? () => _edit(message)
                                         : null,
                                     onDelete: isMe && message.createdAt != null
                                         ? () => _delete(message)
                                         : null,
+                                    onCall: message.call == null
+                                        ? null
+                                        : () => CallService.instance.call(
+                                              widget.chatCode,
+                                              video: message.call!.video,
+                                            ),
                                     onReplyTap: message.replyTo == null
                                         ? null
                                         : () => _scrollToMessage(

@@ -88,15 +88,27 @@ class _ChatsScreenState extends State<ChatsScreen>
   /// list may have a chat it doesn't show yet, so it reloads quietly.
   void _onRoutesChanged() {
     final onTop = _router?.current.name == ChatsRoute.name;
-    if (onTop != _onTop) _dropSearchFocus();
-    if (onTop && !_onTop) {
-      _backAt = DateTime.now();
-      _bloc.add(const GetChatsEvent());
-      // The navigator gives focus back to this screen after the pop; the
-      // search must not take it (and open the keyboard) by itself.
-      WidgetsBinding.instance.addPostFrameCallback((_) => _dropSearchFocus());
-    }
+    if (onTop && !_onTop) _bloc.add(const GetChatsEvent());
     _onTop = onTop;
+  }
+
+  /// Whether this screen is the top one, as the navigator itself says (its
+  /// route's isCurrent). The router's own notice isn't enough: coming back
+  /// from the profile it may not come, and the search then dropped every
+  /// tap's focus.
+  bool _current = true;
+
+  /// Follows the route becoming current or not; called from build, which
+  /// runs again on each change (ModalRoute.of depends on it).
+  void _followRoute(BuildContext context) {
+    final current = ModalRoute.of(context)?.isCurrent ?? true;
+    if (current == _current) return;
+    _current = current;
+    // The navigator gives focus back to this screen after the pop; the
+    // search must not take it (and open the keyboard) by itself. Leaving,
+    // it lets go too.
+    if (current) _backAt = DateTime.now();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _dropSearchFocus());
   }
 
   void _dropSearchFocus() {
@@ -106,7 +118,7 @@ class _ChatsScreenState extends State<ChatsScreen>
   void _onSearchFocus() {
     if (!_searchFocus.hasFocus) return;
     final back = _backAt;
-    final restored = !_onTop ||
+    final restored = !_current ||
         (back != null &&
             DateTime.now().difference(back) <
                 const Duration(milliseconds: 700));
@@ -152,6 +164,7 @@ class _ChatsScreenState extends State<ChatsScreen>
 
   @override
   Widget build(BuildContext context) {
+    _followRoute(context);
     final colors = context.colorTheme;
 
     return BlocProvider.value(
