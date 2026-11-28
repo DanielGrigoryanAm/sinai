@@ -999,4 +999,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get languageCaption =>
       'La lingua dell\'app. I messaggi non vengono tradotti.';
+
+  @override
+  String get edited => 'modificato';
+
+  @override
+  String get owner => 'proprietario';
 }

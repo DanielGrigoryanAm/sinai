@@ -1913,6 +1913,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The language of the app. Messages are not translated.'**
   String get languageCaption;
+
+  /// No description provided for @edited.
+  ///
+  /// In en, this message translates to:
+  /// **'edited'**
+  String get edited;
+
+  /// No description provided for @owner.
+  ///
+  /// In en, this message translates to:
+  /// **'owner'**
+  String get owner;
 }
 
 class _AppLocalizationsDelegate

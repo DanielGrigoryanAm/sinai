@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:sinai/api/auth_api.dart';
+import 'package:sinai/api/chats_api.dart';
 import 'package:sinai/api/media_url.dart';
 import 'package:sinai/api/current_user.dart';
 import 'package:flutter/material.dart';
@@ -200,16 +201,25 @@ class _ChatsScreenState extends State<ChatsScreen>
                           padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
                           child: Row(
                             children: [
+                              // Shrinks a long word ("Հաղորդագրություններ")
+                              // instead of breaking it over two lines.
                               Expanded(
-                                child: Text(
-                                  l10n.messages,
-                                  style: context.textTheme.titleLarge.copyWith(
-                                    fontSize: 32,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.5,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: Text(
+                                    l10n.messages,
+                                    maxLines: 1,
+                                    style:
+                                        context.textTheme.titleLarge.copyWith(
+                                      fontSize: 32,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.5,
+                                    ),
                                   ),
                                 ),
                               ),
+                              const SizedBox(width: 12),
                               Material(
                                 color: colors.backgroundSecondary,
                                 shape: const CircleBorder(),
@@ -383,7 +393,7 @@ class _ChatRow extends StatelessWidget {
 
     final isMine = chat.lastSenderId == currentUserId();
     final sender = isMine ? l10n.you : chat.lastSenderName;
-    final text = message.replaceAll('\n', ' ');
+    final text = ChatsApi.preview(message, chat.lastKind).replaceAll('\n', ' ');
     return sender == null || sender.isEmpty ? text : '$sender: $text';
   }
 

@@ -295,8 +295,7 @@ class ChatsApi {
           ? ReplyPreview(
               messageId: reply['id'] as String,
               senderName: (reply['senderName'] as String?) ?? '',
-              text:
-                  _preview(reply['text'] as String?, reply['kind'] as String?),
+              text: preview(reply['text'] as String?, reply['kind'] as String?),
             )
           : null,
       isEdited: m['editedAt'] != null,
@@ -306,7 +305,9 @@ class ChatsApi {
     );
   }
 
-  static String _preview(String? text, String? kind) {
+  /// The text shown for a message: its own, else what it is (photo,
+  /// voice, call) in the current language.
+  static String preview(String? text, String? kind) {
     if (text != null && text.isNotEmpty) return text;
     return switch (kind) {
       'image' => l10n.photo,
@@ -331,9 +332,8 @@ class ChatsApi {
       isOwner: c['ownerId'] == me,
       photoUrl: fileUrl(direct ? (peer?['photoUrl']) : c['photoUrl']),
       direct: direct,
-      lastMessage: last == null
-          ? null
-          : _preview(last['text'] as String?, last['kind'] as String?),
+      lastMessage: last == null ? null : (last['text'] as String?) ?? '',
+      lastKind: last?['kind'] as String?,
       lastSenderId: last?['senderId'] as String?,
       lastSenderName: last?['senderName'] as String?,
       lastActivityAt:

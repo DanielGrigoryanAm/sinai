@@ -205,16 +205,24 @@ class _OutlineAction extends StatelessWidget {
         onTap: onTap,
         child: SizedBox(
           height: 52,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 8,
-            children: [
-              Icon(icon, color: color, size: 20),
-              Text(
-                label,
-                style: context.textTheme.titleSmall.copyWith(color: color),
+          // A long label ("Պատճենված է") shrinks to the button's width.
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: [
+                  Icon(icon, color: color, size: 20),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    style: context.textTheme.titleSmall.copyWith(color: color),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

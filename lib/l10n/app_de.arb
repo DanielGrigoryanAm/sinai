@@ -300,5 +300,7 @@
   "slotText": "Text",
   "slotTextHint": "Nachrichtentext und Titel in diesem Chat",
   "languageSystem": "Wie auf dem Telefon",
-  "languageCaption": "Die Sprache der App. Nachrichten werden nicht übersetzt."
+  "languageCaption": "Die Sprache der App. Nachrichten werden nicht übersetzt.",
+  "edited": "bearbeitet",
+  "owner": "Inhaber"
 }

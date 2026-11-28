@@ -383,9 +383,19 @@ class _LabeledButton extends StatelessWidget {
         children: [
           child,
           const SizedBox(height: 8),
-          Text(
-            label,
-            style: TextStyle(color: Colors.white.withAlpha(200), fontSize: 13),
+          // Four labels share the row; a long one ("Altoparlante") shrinks
+          // instead of pushing the others.
+          SizedBox(
+            width: 84,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style:
+                    TextStyle(color: Colors.white.withAlpha(200), fontSize: 13),
+              ),
+            ),
           ),
         ],
       );

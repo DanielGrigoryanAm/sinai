@@ -233,6 +233,7 @@ class _LinkFieldState extends State<_LinkField> {
           const SizedBox(height: 6),
           Text(
             l10n.tapToPasteYoutube,
+            textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: colors.textSecondary),
           ),
         ],

@@ -148,6 +148,7 @@ class TicTacToeBoard extends StatelessWidget {
 
     final hint = Text(
       armed ? l10n.releaseToStart : l10n.pullToStartGame,
+      textAlign: TextAlign.center,
       style: _caption(colors).copyWith(
         color: armed ? colors.secondary : colors.textSecondary,
       ),

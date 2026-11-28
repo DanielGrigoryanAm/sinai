@@ -999,4 +999,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get languageCaption => 'Язык приложения. Сообщения не переводятся.';
+
+  @override
+  String get edited => 'изменено';
+
+  @override
+  String get owner => 'владелец';
 }

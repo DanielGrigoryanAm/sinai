@@ -172,7 +172,7 @@ class MessageBubble extends StatelessWidget {
       children: [
         if (message.isEdited)
           Text(
-            'edited',
+            l10n.edited,
             style: context.textTheme.bodySmall.copyWith(
               fontSize: 11,
               fontStyle: FontStyle.italic,
@@ -1032,25 +1032,29 @@ class _CallBubble extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: context.textTheme.bodyLarge.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: missed ? _missedColor : colors.textPrimary,
-                  ),
-                ),
-                if (call.answered && call.durationMs > 0)
+            // Long titles ("Пропущенный видеозвонок") wrap instead of
+            // pushing the time out of the bubble.
+            Flexible(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    length,
-                    style: context.textTheme.bodySmall.copyWith(
-                      color: colors.textSecondary,
+                    title,
+                    style: context.textTheme.bodyLarge.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: missed ? _missedColor : colors.textPrimary,
                     ),
                   ),
-              ],
+                  if (call.answered && call.durationMs > 0)
+                    Text(
+                      length,
+                      style: context.textTheme.bodySmall.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(width: 14),
             meta,

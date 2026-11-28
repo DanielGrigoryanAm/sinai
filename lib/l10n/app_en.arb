@@ -467,5 +467,7 @@
   "slotText": "Text",
   "slotTextHint": "Message text and titles in this chat",
   "languageSystem": "As on the phone",
-  "languageCaption": "The language of the app. Messages are not translated."
+  "languageCaption": "The language of the app. Messages are not translated.",
+  "edited": "edited",
+  "owner": "owner"
 }

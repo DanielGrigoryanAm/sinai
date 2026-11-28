@@ -1003,4 +1003,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get languageCaption =>
       'Die Sprache der App. Nachrichten werden nicht übersetzt.';
+
+  @override
+  String get edited => 'bearbeitet';
+
+  @override
+  String get owner => 'Inhaber';
 }

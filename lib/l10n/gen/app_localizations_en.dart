@@ -992,4 +992,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get languageCaption =>
       'The language of the app. Messages are not translated.';
+
+  @override
+  String get edited => 'edited';
+
+  @override
+  String get owner => 'owner';
 }

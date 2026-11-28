@@ -228,6 +228,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
               code: chat.code,
               name: chat.name,
               lastMessage: waiting?.text ?? chat.lastMessage,
+              lastKind: waiting == null ? chat.lastKind : null,
               lastSenderId: waiting == null ? chat.lastSenderId : me,
               lastSenderName: chat.lastSenderName,
               lastActivityAt:

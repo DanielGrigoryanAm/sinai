@@ -6,6 +6,7 @@ class ChatSummary extends Equatable {
     required this.code,
     this.name,
     this.lastMessage,
+    this.lastKind,
     this.lastSenderId,
     this.lastSenderName,
     this.lastActivityAt,
@@ -24,6 +25,10 @@ class ChatSummary extends Equatable {
 
   /// Null when the chat has no messages yet.
   final String? lastMessage;
+
+  /// What the last message is ('image', 'voice', 'call'), so a message
+  /// without text is named in the current language when shown.
+  final String? lastKind;
   final String? lastSenderId;
   final String? lastSenderName;
 
@@ -57,6 +62,7 @@ class ChatSummary extends Equatable {
         code,
         name,
         lastMessage,
+        lastKind,
         lastSenderId,
         lastSenderName,
         lastActivityAt,

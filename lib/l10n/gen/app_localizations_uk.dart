@@ -1002,4 +1002,10 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get languageCaption =>
       'Мова застосунку. Повідомлення не перекладаються.';
+
+  @override
+  String get edited => 'змінено';
+
+  @override
+  String get owner => 'власник';
 }

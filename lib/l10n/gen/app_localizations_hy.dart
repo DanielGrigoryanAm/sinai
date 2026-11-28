@@ -1004,4 +1004,10 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get languageCaption =>
       'Հավելվածի լեզուն։ Հաղորդագրությունները չեն թարգմանվում։';
+
+  @override
+  String get edited => 'խմբագրված';
+
+  @override
+  String get owner => 'սեփականատեր';
 }

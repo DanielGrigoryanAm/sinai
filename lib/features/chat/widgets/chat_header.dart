@@ -812,6 +812,7 @@ class _FullscreenHint extends StatelessWidget {
           children: [
             Text(
               full ? l10n.openingFullScreen : l10n.pullForFullScreen,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
