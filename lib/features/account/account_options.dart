@@ -49,7 +49,6 @@ class _AccountSectionState extends State<AccountSection> {
 
     return SettingsSection(
       label: l10n.account,
-      caption: l10n.accountCaption,
       rows: [
         if (FeatureFlags.googleSignIn)
           SettingsRow(

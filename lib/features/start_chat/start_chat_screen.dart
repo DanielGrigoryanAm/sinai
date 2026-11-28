@@ -76,7 +76,6 @@ class _StartChatScreenState extends State<StartChatScreen> {
                 children: [
                   SettingsSection(
                     label: l10n.joinChat,
-                    caption: l10n.joinChatCaption,
                     rows: [
                       SettingsRow(
                         trailing: code.isEmpty
@@ -109,7 +108,6 @@ class _StartChatScreenState extends State<StartChatScreen> {
                   const SizedBox(height: 24),
                   SettingsSection(
                     label: l10n.orMakeYourOwn,
-                    caption: l10n.makeOwnCaption,
                     rows: [
                       SettingsRow(
                         leading: PlusIcon(

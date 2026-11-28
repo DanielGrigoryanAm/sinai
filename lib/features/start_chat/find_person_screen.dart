@@ -131,7 +131,6 @@ class _FindPersonScreenState extends State<FindPersonScreen> {
           children: [
             SettingsSection(
               label: l10n.messageSomeone,
-              caption: l10n.messageSomeoneCaption,
               rows: [
                 SettingsRow(
                   trailing: _controller.text.isEmpty

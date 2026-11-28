@@ -701,10 +701,6 @@ class AppLocalizationsHy extends AppLocalizations {
   String get joinChat => 'Միանալ զրույցին';
 
   @override
-  String get joinChatCaption =>
-      'Զրույցից որևէ մեկին խնդրեք դրա 6 նիշանոց կոդը։';
-
-  @override
   String get join => 'Միանալ';
 
   @override
@@ -712,10 +708,6 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get orMakeYourOwn => 'Կամ ստեղծեք ձերը';
-
-  @override
-  String get makeOwnCaption =>
-      'Կստանաք կոդ, որով կկիսվեք նրանց հետ, ում ուզում եք հրավիրել։';
 
   @override
   String get tapAgainToExit => 'Կրկին հպեք՝ հավելվածից դուրս գալու համար։';
@@ -784,10 +776,6 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get account => 'Հաշիվ';
-
-  @override
-  String get accountCaption =>
-      'Դուք մուտք եք գործում սրանով։ Վերատեղադրումից հետո կամ նոր հեռախոսում սրանով կվերադառնան ձեր անունը և զրույցները։ Միայն դուք եք տեսնում։';
 
   @override
   String get addPhoneNumber => 'Ավելացնել հեռախոսահամար';
@@ -861,9 +849,6 @@ class AppLocalizationsHy extends AppLocalizations {
   String get messageSomeone => 'Գրել ինչ-որ մեկին';
 
   @override
-  String get messageSomeoneCaption => 'Խնդրեք նրա կոդը։ Այն կա նրա պրոֆիլում։';
-
-  @override
   String get theirCode => 'Նրա կոդը';
 
   @override
@@ -898,32 +883,16 @@ class AppLocalizationsHy extends AppLocalizations {
   String get yourCode => 'Ձեր կոդը';
 
   @override
-  String get yourCodeCaption =>
-      'Ուրիշները ձեզ գրում են այս կոդով։ Կիսվեք դրանով նրանց հետ, ում հետ ուզում եք զրուցել։';
-
-  @override
   String get yourName => 'Ձեր անունը';
 
   @override
   String get enterYourName => 'Մուտքագրեք ձեր անունը';
 
   @override
-  String get yourNameCaption =>
-      'Ուրիշները տեսնում են այս անունը ձեր նոր հաղորդագրությունների կողքին։ Արդեն ուղարկվածները պահում են հին անունը։';
-
-  @override
   String get appearance => 'Արտաքին տեսք';
 
   @override
-  String get appearanceCaption =>
-      'Ամբողջ հավելվածի գույներն ու լեզուն։ Յուրաքանչյուր զրույց կարող է ունենալ հաղորդագրությունների իր գույները՝ զրույց → Զրույցի գույներ։';
-
-  @override
   String get language => 'Լեզու';
-
-  @override
-  String get chatNameCaption =>
-      'Զրույցում բոլորը տեսնում են այն։ Կարող եք փոխել ավելի ուշ։';
 
   @override
   String get create => 'Ստեղծել';
@@ -1000,10 +969,6 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get languageSystem => 'Ինչպես հեռախոսում';
-
-  @override
-  String get languageCaption =>
-      'Հավելվածի լեզուն։ Հաղորդագրությունները չեն թարգմանվում։';
 
   @override
   String get edited => 'խմբագրված';

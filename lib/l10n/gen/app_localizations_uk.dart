@@ -702,10 +702,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get joinChat => 'Приєднатися до чату';
 
   @override
-  String get joinChatCaption =>
-      'Попросіть когось із чату його код із 6 символів.';
-
-  @override
   String get join => 'Увійти';
 
   @override
@@ -713,10 +709,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get orMakeYourOwn => 'Або створіть свій';
-
-  @override
-  String get makeOwnCaption =>
-      'Ви отримаєте код, яким поділитеся з тими, кого хочете запросити.';
 
   @override
   String get tapAgainToExit => 'Натисніть ще раз, щоб вийти.';
@@ -784,10 +776,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get account => 'Акаунт';
-
-  @override
-  String get accountCaption =>
-      'Через це ви входите. Після перевстановлення або на новому телефоні так повернуться ваше ім\'я та чати. Бачите лише ви.';
 
   @override
   String get addPhoneNumber => 'Додати номер телефону';
@@ -860,10 +848,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get messageSomeone => 'Написати комусь';
 
   @override
-  String get messageSomeoneCaption =>
-      'Попросіть у людини її код. Він є в її профілі.';
-
-  @override
   String get theirCode => 'Код людини';
 
   @override
@@ -899,32 +883,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get yourCode => 'Ваш код';
 
   @override
-  String get yourCodeCaption =>
-      'За цим кодом вам пишуть. Поділіться ним із тими, з ким хочете спілкуватися.';
-
-  @override
   String get yourName => 'Ваше ім\'я';
 
   @override
   String get enterYourName => 'Введіть ім\'я';
 
   @override
-  String get yourNameCaption =>
-      'Це ім\'я видно біля ваших нових повідомлень. У вже надісланих залишиться старе.';
-
-  @override
   String get appearance => 'Оформлення';
 
   @override
-  String get appearanceCaption =>
-      'Кольори та мова всього застосунку. У кожного чату можуть бути свої кольори повідомлень: чат → Кольори чату.';
-
-  @override
   String get language => 'Мова';
-
-  @override
-  String get chatNameCaption =>
-      'Її бачать усі в чаті. Її можна змінити пізніше.';
 
   @override
   String get create => 'Створити';
@@ -998,10 +966,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get languageSystem => 'Як на телефоні';
-
-  @override
-  String get languageCaption =>
-      'Мова застосунку. Повідомлення не перекладаються.';
 
   @override
   String get edited => 'змінено';

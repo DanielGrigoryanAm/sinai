@@ -32,7 +32,6 @@ class LanguageScreen extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(16, barBottom + 20, 16, 32),
             children: [
               SettingsSection(
-                caption: l10n.languageCaption,
                 rows: [
                   row(null, l10n.languageSystem),
                   for (final lang in appLanguages) row(lang.code, lang.name),

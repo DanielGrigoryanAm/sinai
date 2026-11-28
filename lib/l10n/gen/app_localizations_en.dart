@@ -695,10 +695,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get joinChat => 'Join a chat';
 
   @override
-  String get joinChatCaption =>
-      'Ask someone in the chat for its 6-character code.';
-
-  @override
   String get join => 'Join';
 
   @override
@@ -706,10 +702,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orMakeYourOwn => 'Or make your own';
-
-  @override
-  String get makeOwnCaption =>
-      'You get a code to share with the people you want in it.';
 
   @override
   String get tapAgainToExit => 'Tap again to exit the app.';
@@ -775,10 +767,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get account => 'Account';
-
-  @override
-  String get accountCaption =>
-      'You sign in with this. Use it after a reinstall or on a new phone to get your name and chats back. Only you can see it.';
 
   @override
   String get addPhoneNumber => 'Add phone number';
@@ -851,10 +839,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageSomeone => 'Message someone';
 
   @override
-  String get messageSomeoneCaption =>
-      'Ask them for their code. They find it in their profile.';
-
-  @override
   String get theirCode => 'Their code';
 
   @override
@@ -889,32 +873,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourCode => 'Your code';
 
   @override
-  String get yourCodeCaption =>
-      'Others write to you by this code. Share it with people you want to talk to.';
-
-  @override
   String get yourName => 'Your name';
 
   @override
   String get enterYourName => 'Enter your name';
 
   @override
-  String get yourNameCaption =>
-      'Others see this name next to your new messages. Messages you already sent keep the old name.';
-
-  @override
   String get appearance => 'Appearance';
 
   @override
-  String get appearanceCaption =>
-      'Colors and language of the whole app. Each chat can have its own message colors: chat → Chat colors.';
-
-  @override
   String get language => 'Language';
-
-  @override
-  String get chatNameCaption =>
-      'Everyone in the chat sees it. You can change it later.';
 
   @override
   String get create => 'Create';
@@ -988,10 +956,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageSystem => 'As on the phone';
-
-  @override
-  String get languageCaption =>
-      'The language of the app. Messages are not translated.';
 
   @override
   String get edited => 'edited';

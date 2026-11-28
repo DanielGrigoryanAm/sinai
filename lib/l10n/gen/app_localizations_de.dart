@@ -703,10 +703,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get joinChat => 'Einem Chat beitreten';
 
   @override
-  String get joinChatCaption =>
-      'Frag jemanden im Chat nach dem 6-stelligen Code.';
-
-  @override
   String get join => 'Beitreten';
 
   @override
@@ -714,10 +710,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get orMakeYourOwn => 'Oder erstelle deinen eigenen';
-
-  @override
-  String get makeOwnCaption =>
-      'Du bekommst einen Code, den du mit den Leuten teilst, die du dabeihaben willst.';
 
   @override
   String get tapAgainToExit => 'Nochmal tippen, um die App zu verlassen.';
@@ -785,10 +777,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get account => 'Konto';
-
-  @override
-  String get accountCaption =>
-      'Damit meldest du dich an. Nach einer Neuinstallation oder auf einem neuen Telefon bekommst du so deinen Namen und deine Chats zurück. Nur du siehst das.';
 
   @override
   String get addPhoneNumber => 'Telefonnummer hinzufügen';
@@ -862,9 +850,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get messageSomeone => 'Jemandem schreiben';
 
   @override
-  String get messageSomeoneCaption => 'Frag nach dem Code. Er steht im Profil.';
-
-  @override
   String get theirCode => 'Code der Person';
 
   @override
@@ -900,32 +885,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get yourCode => 'Dein Code';
 
   @override
-  String get yourCodeCaption =>
-      'Über diesen Code schreiben dir andere. Teile ihn mit Leuten, mit denen du reden willst.';
-
-  @override
   String get yourName => 'Dein Name';
 
   @override
   String get enterYourName => 'Gib deinen Namen ein';
 
   @override
-  String get yourNameCaption =>
-      'Andere sehen diesen Namen bei deinen neuen Nachrichten. Bereits gesendete behalten den alten.';
-
-  @override
   String get appearance => 'Darstellung';
 
   @override
-  String get appearanceCaption =>
-      'Farben und Sprache der ganzen App. Jeder Chat kann eigene Nachrichtenfarben haben: Chat → Chatfarben.';
-
-  @override
   String get language => 'Sprache';
-
-  @override
-  String get chatNameCaption =>
-      'Alle im Chat sehen ihn. Du kannst ihn später ändern.';
 
   @override
   String get create => 'Erstellen';
@@ -999,10 +968,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get languageSystem => 'Wie auf dem Telefon';
-
-  @override
-  String get languageCaption =>
-      'Die Sprache der App. Nachrichten werden nicht übersetzt.';
 
   @override
   String get edited => 'bearbeitet';

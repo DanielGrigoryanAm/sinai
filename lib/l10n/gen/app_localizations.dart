@@ -1374,12 +1374,6 @@ abstract class AppLocalizations {
   /// **'Join a chat'**
   String get joinChat;
 
-  /// No description provided for @joinChatCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask someone in the chat for its 6-character code.'**
-  String get joinChatCaption;
-
   /// No description provided for @join.
   ///
   /// In en, this message translates to:
@@ -1397,12 +1391,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Or make your own'**
   String get orMakeYourOwn;
-
-  /// No description provided for @makeOwnCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'You get a code to share with the people you want in it.'**
-  String get makeOwnCaption;
 
   /// No description provided for @tapAgainToExit.
   ///
@@ -1517,12 +1505,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Account'**
   String get account;
-
-  /// No description provided for @accountCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'You sign in with this. Use it after a reinstall or on a new phone to get your name and chats back. Only you can see it.'**
-  String get accountCaption;
 
   /// No description provided for @addPhoneNumber.
   ///
@@ -1650,12 +1632,6 @@ abstract class AppLocalizations {
   /// **'Message someone'**
   String get messageSomeone;
 
-  /// No description provided for @messageSomeoneCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask them for their code. They find it in their profile.'**
-  String get messageSomeoneCaption;
-
   /// No description provided for @theirCode.
   ///
   /// In en, this message translates to:
@@ -1722,12 +1698,6 @@ abstract class AppLocalizations {
   /// **'Your code'**
   String get yourCode;
 
-  /// No description provided for @yourCodeCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'Others write to you by this code. Share it with people you want to talk to.'**
-  String get yourCodeCaption;
-
   /// No description provided for @yourName.
   ///
   /// In en, this message translates to:
@@ -1740,35 +1710,17 @@ abstract class AppLocalizations {
   /// **'Enter your name'**
   String get enterYourName;
 
-  /// No description provided for @yourNameCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'Others see this name next to your new messages. Messages you already sent keep the old name.'**
-  String get yourNameCaption;
-
   /// No description provided for @appearance.
   ///
   /// In en, this message translates to:
   /// **'Appearance'**
   String get appearance;
 
-  /// No description provided for @appearanceCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'Colors and language of the whole app. Each chat can have its own message colors: chat → Chat colors.'**
-  String get appearanceCaption;
-
   /// No description provided for @language.
   ///
   /// In en, this message translates to:
   /// **'Language'**
   String get language;
-
-  /// No description provided for @chatNameCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'Everyone in the chat sees it. You can change it later.'**
-  String get chatNameCaption;
 
   /// No description provided for @create.
   ///
@@ -1907,12 +1859,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'As on the phone'**
   String get languageSystem;
-
-  /// No description provided for @languageCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'The language of the app. Messages are not translated.'**
-  String get languageCaption;
 
   /// No description provided for @edited.
   ///

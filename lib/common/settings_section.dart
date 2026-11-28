@@ -4,19 +4,16 @@ import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 
 /// One block of a settings-like screen: a small label, a white rounded
-/// card of [rows] (the same look as the app's search fields), and an
-/// optional softer line under it.
+/// card of [rows] (the same look as the app's search fields).
 class SettingsSection extends StatelessWidget {
   const SettingsSection({
     super.key,
     this.label,
     required this.rows,
-    this.caption,
   });
 
   final String? label;
   final List<Widget> rows;
-  final String? caption;
 
   @override
   Widget build(BuildContext context) {
@@ -67,14 +64,6 @@ class SettingsSection extends StatelessWidget {
             ],
           ),
         ),
-        if (caption != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text(
-              caption!,
-              style: text.bodySmall.copyWith(color: colors.textSecondary),
-            ),
-          ),
       ],
     );
   }

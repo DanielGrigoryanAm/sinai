@@ -252,7 +252,6 @@ class _ProfileViewState extends State<_ProfileView> {
                   SettingsSection(
                     label: l10n.yourCode,
                     rows: [_CodeRow(code: _code)],
-                    caption: l10n.yourCodeCaption,
                   ),
                   const SizedBox(height: 24),
                   SettingsSection(
@@ -301,12 +300,10 @@ class _ProfileViewState extends State<_ProfileView> {
                         ),
                       ),
                     ],
-                    caption: l10n.yourNameCaption,
                   ),
                   const SizedBox(height: 24),
                   SettingsSection(
                     label: l10n.appearance,
-                    caption: l10n.appearanceCaption,
                     rows: [
                       SettingsRow(
                         leading: const Icon(AppIcons.palette),

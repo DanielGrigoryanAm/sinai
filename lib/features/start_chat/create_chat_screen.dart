@@ -62,7 +62,6 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
                 children: [
                   SettingsSection(
                     label: l10n.chatName,
-                    caption: l10n.chatNameCaption,
                     rows: [
                       SettingsRow(
                         trailing: SettingsRowAction(
