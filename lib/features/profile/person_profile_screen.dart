@@ -1,5 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:sinai/api/chat_watch.dart';
+import 'package:sinai/api/safety_api.dart';
+import 'package:sinai/common/app_icons.dart';
+import 'package:sinai/common/settings_section.dart';
+import 'package:sinai/features/safety/safety_actions.dart';
 import 'package:sinai/common/chat_avatar.dart';
 import 'package:sinai/common/custom_app_bar.dart';
 import 'package:sinai/features/chat/chat_status.dart';
@@ -32,17 +38,20 @@ class PersonProfileScreen extends StatelessWidget {
     required String userId,
     String? name,
     String? photoUrl,
-  }) =>
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => PersonProfileScreen(
-            chatCode: chatCode,
-            userId: userId,
-            name: name,
-            photoUrl: photoUrl,
-          ),
+  }) {
+    // Whether they are blocked, for the Block / Unblock row.
+    unawaited(SafetyApi.instance.load().then((_) {}, onError: (_) {}));
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PersonProfileScreen(
+          chatCode: chatCode,
+          userId: userId,
+          name: name,
+          photoUrl: photoUrl,
         ),
-      );
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -109,10 +118,64 @@ class PersonProfileScreen extends StatelessWidget {
                   ),
                 ),
               ],
+              const SizedBox(height: 32),
+              _SafetyRows(chatCode: chatCode, userId: userId, name: shownName),
             ],
           );
         },
       ),
+    );
+  }
+}
+
+/// Report and Block (or Unblock) for this person.
+class _SafetyRows extends StatelessWidget {
+  const _SafetyRows({
+    required this.chatCode,
+    required this.userId,
+    required this.name,
+  });
+
+  final String chatCode;
+  final String userId;
+  final String name;
+
+  static const _red = Color(0xFFDC2626);
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<Set<String>>(
+      valueListenable: SafetyApi.instance.blockedIds,
+      builder: (context, blocked, _) {
+        final isBlocked = blocked.contains(userId);
+        return SettingsSection(
+          rows: [
+            SettingsRow(
+              leading: const Icon(AppIcons.report),
+              color: _red,
+              onTap: () => reportFlow(
+                context,
+                chatCode: chatCode,
+                userId: userId,
+                name: name,
+              ),
+              child: Text(l10n.report),
+            ),
+            SettingsRow(
+              leading: const Icon(AppIcons.block),
+              color: isBlocked ? null : _red,
+              onTap: isBlocked
+                  ? () => unblockFlow(userId: userId, name: name)
+                  : () => blockFlow(
+                        context,
+                        userId: userId,
+                        name: name,
+                      ),
+              child: Text(isBlocked ? l10n.unblock : l10n.block),
+            ),
+          ],
+        );
+      },
     );
   }
 }

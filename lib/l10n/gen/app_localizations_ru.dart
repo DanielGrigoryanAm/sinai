@@ -889,6 +889,104 @@ class AppLocalizationsRu extends AppLocalizations {
   String get privacyPolicy => 'Политика конфиденциальности';
 
   @override
+  String get report => 'Пожаловаться';
+
+  @override
+  String get reportTitle => 'Что не так?';
+
+  @override
+  String get reportNote =>
+      'Жалобу видим только мы: человеку о ней не сообщат. Мы рассматриваем жалобы в течение 24 часов.';
+
+  @override
+  String get reasonSpam => 'Спам или мошенничество';
+
+  @override
+  String get reasonHarassment => 'Оскорбления или травля';
+
+  @override
+  String get reasonHate => 'Язык вражды';
+
+  @override
+  String get reasonSexual => 'Сексуальный контент';
+
+  @override
+  String get reasonViolence => 'Насилие или угрозы';
+
+  @override
+  String get reasonSelfHarm => 'Самоповреждение';
+
+  @override
+  String get reasonIllegal => 'Что-то незаконное';
+
+  @override
+  String get reasonOther => 'Другое';
+
+  @override
+  String alsoBlock(String name) {
+    return 'Также заблокировать $name';
+  }
+
+  @override
+  String get reportSent => 'Спасибо. Рассмотрим в течение 24 часов.';
+
+  @override
+  String get couldNotReport =>
+      'Не удалось отправить жалобу. Попробуйте ещё раз.';
+
+  @override
+  String get block => 'Заблокировать';
+
+  @override
+  String get unblock => 'Разблокировать';
+
+  @override
+  String blockTitle(String name) {
+    return 'Заблокировать $name?';
+  }
+
+  @override
+  String get blockBody =>
+      'Вы не будете видеть сообщения этого человека и получать его звонки. Ему об этом не сообщат.';
+
+  @override
+  String blockedToast(String name) {
+    return '$name заблокирован(а)';
+  }
+
+  @override
+  String unblockedToast(String name) {
+    return '$name разблокирован(а)';
+  }
+
+  @override
+  String get couldNotBlock => 'Не удалось заблокировать. Попробуйте ещё раз.';
+
+  @override
+  String get couldNotUnblock =>
+      'Не удалось разблокировать. Попробуйте ещё раз.';
+
+  @override
+  String get blockedPeople => 'Заблокированные';
+
+  @override
+  String get noBlockedPeople => 'Вы никого не блокировали.';
+
+  @override
+  String get termsOfUse => 'Условия использования';
+
+  @override
+  String get termsLink => 'Условиями использования';
+
+  @override
+  String get privacyLink => 'Политикой конфиденциальности';
+
+  @override
+  String agreeToTerms(String terms, String privacy) {
+    return 'Продолжая, вы соглашаетесь с $terms и $privacy.';
+  }
+
+  @override
   String get nameSaved => 'Имя сохранено';
 
   @override

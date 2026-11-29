@@ -891,6 +891,102 @@ class AppLocalizationsUk extends AppLocalizations {
   String get privacyPolicy => 'Політика конфіденційності';
 
   @override
+  String get report => 'Поскаржитися';
+
+  @override
+  String get reportTitle => 'Що не так?';
+
+  @override
+  String get reportNote =>
+      'Скаргу бачимо лише ми: людині про неї не повідомлять. Ми розглядаємо скарги протягом 24 годин.';
+
+  @override
+  String get reasonSpam => 'Спам або шахрайство';
+
+  @override
+  String get reasonHarassment => 'Образи або цькування';
+
+  @override
+  String get reasonHate => 'Мова ворожнечі';
+
+  @override
+  String get reasonSexual => 'Сексуальний контент';
+
+  @override
+  String get reasonViolence => 'Насильство або погрози';
+
+  @override
+  String get reasonSelfHarm => 'Самоушкодження';
+
+  @override
+  String get reasonIllegal => 'Щось незаконне';
+
+  @override
+  String get reasonOther => 'Інше';
+
+  @override
+  String alsoBlock(String name) {
+    return 'Також заблокувати $name';
+  }
+
+  @override
+  String get reportSent => 'Дякуємо. Розглянемо протягом 24 годин.';
+
+  @override
+  String get couldNotReport => 'Не вдалося надіслати скаргу. Спробуйте ще раз.';
+
+  @override
+  String get block => 'Заблокувати';
+
+  @override
+  String get unblock => 'Розблокувати';
+
+  @override
+  String blockTitle(String name) {
+    return 'Заблокувати $name?';
+  }
+
+  @override
+  String get blockBody =>
+      'Ви не бачитимете повідомлень цієї людини й не отримуватимете її дзвінків. Їй про це не повідомлять.';
+
+  @override
+  String blockedToast(String name) {
+    return '$name заблоковано';
+  }
+
+  @override
+  String unblockedToast(String name) {
+    return '$name розблоковано';
+  }
+
+  @override
+  String get couldNotBlock => 'Не вдалося заблокувати. Спробуйте ще раз.';
+
+  @override
+  String get couldNotUnblock => 'Не вдалося розблокувати. Спробуйте ще раз.';
+
+  @override
+  String get blockedPeople => 'Заблоковані';
+
+  @override
+  String get noBlockedPeople => 'Ви нікого не блокували.';
+
+  @override
+  String get termsOfUse => 'Умови використання';
+
+  @override
+  String get termsLink => 'Умовами використання';
+
+  @override
+  String get privacyLink => 'Політикою конфіденційності';
+
+  @override
+  String agreeToTerms(String terms, String privacy) {
+    return 'Продовжуючи, ви погоджуєтеся з $terms і $privacy.';
+  }
+
+  @override
   String get nameSaved => 'Ім\'я збережено';
 
   @override

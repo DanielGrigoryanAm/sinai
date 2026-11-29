@@ -51,7 +51,9 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyA9X3SToWlteTdj7miR54z9Vk_29J3O9P8',
+    // Must be the key Android takes from google-services.json (its first
+    // current_key), or Firebase.initializeApp fails with duplicate-app.
+    apiKey: 'AIzaSyBX-UT47SpE6uyQ1BQegBDpdYFIUmT8j-Q',
     appId: '1:436746332650:android:e5b1ca59d5f9fd1d0b6a93',
     messagingSenderId: '436746332650',
     projectId: 'sinai-2c9b2',

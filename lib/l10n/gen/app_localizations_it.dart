@@ -888,6 +888,102 @@ class AppLocalizationsIt extends AppLocalizations {
   String get privacyPolicy => 'Informativa sulla privacy';
 
   @override
+  String get report => 'Segnala';
+
+  @override
+  String get reportTitle => 'Qual è il problema?';
+
+  @override
+  String get reportNote =>
+      'Solo noi vediamo la segnalazione: la persona non viene avvisata. Esaminiamo le segnalazioni entro 24 ore.';
+
+  @override
+  String get reasonSpam => 'Spam o truffa';
+
+  @override
+  String get reasonHarassment => 'Molestie o bullismo';
+
+  @override
+  String get reasonHate => 'Incitamento all\'odio';
+
+  @override
+  String get reasonSexual => 'Contenuti sessuali';
+
+  @override
+  String get reasonViolence => 'Violenza o minacce';
+
+  @override
+  String get reasonSelfHarm => 'Autolesionismo';
+
+  @override
+  String get reasonIllegal => 'Qualcosa di illegale';
+
+  @override
+  String get reasonOther => 'Altro';
+
+  @override
+  String alsoBlock(String name) {
+    return 'Blocca anche $name';
+  }
+
+  @override
+  String get reportSent => 'Grazie. La esamineremo entro 24 ore.';
+
+  @override
+  String get couldNotReport => 'Impossibile inviare la segnalazione. Riprova.';
+
+  @override
+  String get block => 'Blocca';
+
+  @override
+  String get unblock => 'Sblocca';
+
+  @override
+  String blockTitle(String name) {
+    return 'Bloccare $name?';
+  }
+
+  @override
+  String get blockBody =>
+      'Non vedrai i suoi messaggi e non riceverai le sue chiamate. Non verrà avvisato.';
+
+  @override
+  String blockedToast(String name) {
+    return '$name è bloccato';
+  }
+
+  @override
+  String unblockedToast(String name) {
+    return '$name è sbloccato';
+  }
+
+  @override
+  String get couldNotBlock => 'Impossibile bloccare. Riprova.';
+
+  @override
+  String get couldNotUnblock => 'Impossibile sbloccare. Riprova.';
+
+  @override
+  String get blockedPeople => 'Persone bloccate';
+
+  @override
+  String get noBlockedPeople => 'Non hai bloccato nessuno.';
+
+  @override
+  String get termsOfUse => 'Termini di utilizzo';
+
+  @override
+  String get termsLink => 'Termini di utilizzo';
+
+  @override
+  String get privacyLink => 'Informativa sulla privacy';
+
+  @override
+  String agreeToTerms(String terms, String privacy) {
+    return 'Continuando, accetti i $terms e l\'$privacy.';
+  }
+
+  @override
   String get nameSaved => 'Nome salvato';
 
   @override

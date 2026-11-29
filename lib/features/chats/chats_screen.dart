@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:sinai/api/safety_api.dart';
 import 'package:sinai/api/auth_api.dart';
 import 'package:sinai/api/chats_api.dart';
 import 'package:sinai/api/media_url.dart';
@@ -69,6 +70,7 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   void initState() {
     super.initState();
+    SafetyApi.instance.blockedIds.addListener(_reloadChats);
     // Asked here rather than at launch, so the permission prompt appears
     // once the user is past onboarding and sees what it is for.
     NotificationService.instance.init();
@@ -127,8 +129,12 @@ class _ChatsScreenState extends State<ChatsScreen>
     if (restored) _searchFocus.unfocus();
   }
 
+  /// A block hides someone's messages from the list's previews too.
+  void _reloadChats() => _bloc.add(const GetChatsEvent());
+
   @override
   void dispose() {
+    SafetyApi.instance.blockedIds.removeListener(_reloadChats);
     _router?.removeListener(_onRoutesChanged);
     _searchFocus.dispose();
     _bloc.close();

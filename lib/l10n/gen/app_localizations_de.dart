@@ -893,6 +893,105 @@ class AppLocalizationsDe extends AppLocalizations {
   String get privacyPolicy => 'Datenschutzerklärung';
 
   @override
+  String get report => 'Melden';
+
+  @override
+  String get reportTitle => 'Was ist los?';
+
+  @override
+  String get reportNote =>
+      'Nur wir sehen deine Meldung: Die Person erfährt nichts davon. Wir prüfen Meldungen innerhalb von 24 Stunden.';
+
+  @override
+  String get reasonSpam => 'Spam oder Betrug';
+
+  @override
+  String get reasonHarassment => 'Belästigung oder Mobbing';
+
+  @override
+  String get reasonHate => 'Hassrede';
+
+  @override
+  String get reasonSexual => 'Sexuelle Inhalte';
+
+  @override
+  String get reasonViolence => 'Gewalt oder Drohungen';
+
+  @override
+  String get reasonSelfHarm => 'Selbstverletzung';
+
+  @override
+  String get reasonIllegal => 'Etwas Illegales';
+
+  @override
+  String get reasonOther => 'Etwas anderes';
+
+  @override
+  String alsoBlock(String name) {
+    return '$name auch blockieren';
+  }
+
+  @override
+  String get reportSent => 'Danke. Wir prüfen das innerhalb von 24 Stunden.';
+
+  @override
+  String get couldNotReport =>
+      'Die Meldung konnte nicht gesendet werden. Versuch es noch einmal.';
+
+  @override
+  String get block => 'Blockieren';
+
+  @override
+  String get unblock => 'Blockierung aufheben';
+
+  @override
+  String blockTitle(String name) {
+    return '$name blockieren?';
+  }
+
+  @override
+  String get blockBody =>
+      'Du siehst keine Nachrichten mehr von dieser Person und bekommst keine Anrufe. Sie erfährt nichts davon.';
+
+  @override
+  String blockedToast(String name) {
+    return '$name ist blockiert';
+  }
+
+  @override
+  String unblockedToast(String name) {
+    return '$name ist nicht mehr blockiert';
+  }
+
+  @override
+  String get couldNotBlock =>
+      'Blockieren fehlgeschlagen. Versuch es noch einmal.';
+
+  @override
+  String get couldNotUnblock =>
+      'Aufheben fehlgeschlagen. Versuch es noch einmal.';
+
+  @override
+  String get blockedPeople => 'Blockierte Personen';
+
+  @override
+  String get noBlockedPeople => 'Du hast niemanden blockiert.';
+
+  @override
+  String get termsOfUse => 'Nutzungsbedingungen';
+
+  @override
+  String get termsLink => 'Nutzungsbedingungen';
+
+  @override
+  String get privacyLink => 'Datenschutzerklärung';
+
+  @override
+  String agreeToTerms(String terms, String privacy) {
+    return 'Wenn du fortfährst, stimmst du den $terms und der $privacy zu.';
+  }
+
+  @override
   String get nameSaved => 'Name gespeichert';
 
   @override

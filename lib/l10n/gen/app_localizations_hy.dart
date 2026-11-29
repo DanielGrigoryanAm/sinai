@@ -891,6 +891,102 @@ class AppLocalizationsHy extends AppLocalizations {
   String get privacyPolicy => 'Գաղտնիության քաղաքականություն';
 
   @override
+  String get report => 'Բողոքել';
+
+  @override
+  String get reportTitle => 'Ի՞նչն է սխալ';
+
+  @override
+  String get reportNote =>
+      'Բողոքը տեսնում ենք միայն մենք․ մարդուն չեն տեղեկացնի։ Բողոքները քննարկում ենք 24 ժամվա ընթացքում։';
+
+  @override
+  String get reasonSpam => 'Սպամ կամ խարդախություն';
+
+  @override
+  String get reasonHarassment => 'Վիրավորանք կամ հետապնդում';
+
+  @override
+  String get reasonHate => 'Ատելության խոսք';
+
+  @override
+  String get reasonSexual => 'Սեռական բովանդակություն';
+
+  @override
+  String get reasonViolence => 'Բռնություն կամ սպառնալիքներ';
+
+  @override
+  String get reasonSelfHarm => 'Ինքնավնասում';
+
+  @override
+  String get reasonIllegal => 'Ինչ-որ անօրինական բան';
+
+  @override
+  String get reasonOther => 'Այլ';
+
+  @override
+  String alsoBlock(String name) {
+    return 'Նաև արգելափակել $name-ին';
+  }
+
+  @override
+  String get reportSent => 'Շնորհակալություն։ Կքննարկենք 24 ժամվա ընթացքում։';
+
+  @override
+  String get couldNotReport => 'Չհաջողվեց ուղարկել բողոքը։ Նորից փորձեք։';
+
+  @override
+  String get block => 'Արգելափակել';
+
+  @override
+  String get unblock => 'Ապաարգելափակել';
+
+  @override
+  String blockTitle(String name) {
+    return 'Արգելափակե՞լ $name-ին';
+  }
+
+  @override
+  String get blockBody =>
+      'Դուք չեք տեսնի նրա հաղորդագրությունները և չեք ստանա նրա զանգերը։ Նրան չեն տեղեկացնի։';
+
+  @override
+  String blockedToast(String name) {
+    return '$name-ն արգելափակված է';
+  }
+
+  @override
+  String unblockedToast(String name) {
+    return '$name-ն ապաարգելափակված է';
+  }
+
+  @override
+  String get couldNotBlock => 'Չհաջողվեց արգելափակել։ Նորից փորձեք։';
+
+  @override
+  String get couldNotUnblock => 'Չհաջողվեց ապաարգելափակել։ Նորից փորձեք։';
+
+  @override
+  String get blockedPeople => 'Արգելափակվածներ';
+
+  @override
+  String get noBlockedPeople => 'Դուք ոչ ոքի չեք արգելափակել։';
+
+  @override
+  String get termsOfUse => 'Օգտագործման պայմաններ';
+
+  @override
+  String get termsLink => 'Օգտագործման պայմաններ';
+
+  @override
+  String get privacyLink => 'Գաղտնիության քաղաքականություն';
+
+  @override
+  String agreeToTerms(String terms, String privacy) {
+    return 'Շարունակելով՝ դուք համաձայնում եք $terms-ին և $privacy-ին։';
+  }
+
+  @override
   String get nameSaved => 'Անունը պահպանվեց';
 
   @override

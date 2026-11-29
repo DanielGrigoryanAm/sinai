@@ -34,6 +34,8 @@ class MessageBubble extends StatelessWidget {
     this.onWatchTogether,
     this.onEdit,
     this.onDelete,
+    this.onReport,
+    this.onBlock,
     this.onReplyTap,
     this.onCall,
   });
@@ -81,6 +83,10 @@ class MessageBubble extends StatelessWidget {
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
+  /// Someone else's message: report it, or block its sender.
+  final VoidCallback? onReport;
+  final VoidCallback? onBlock;
+
   /// Tapping the reply quote; scrolls to the message it answers.
   final VoidCallback? onReplyTap;
 
@@ -112,6 +118,8 @@ class MessageBubble extends StatelessWidget {
       canCopy: canCopy,
       canEdit: onEdit != null,
       canDelete: onDelete != null,
+      canReport: onReport != null,
+      canBlock: onBlock != null,
     );
 
     switch (result) {
@@ -137,6 +145,10 @@ class MessageBubble extends StatelessWidget {
         onEdit?.call();
       case MessageMenuActionResult(action: MessageMenuAction.delete):
         onDelete?.call();
+      case MessageMenuActionResult(action: MessageMenuAction.report):
+        onReport?.call();
+      case MessageMenuActionResult(action: MessageMenuAction.block):
+        onBlock?.call();
       case null:
         break;
     }

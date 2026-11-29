@@ -16,6 +16,7 @@ import 'package:sinai/common/custom_app_bar.dart';
 import 'package:sinai/common/settings_section.dart';
 import 'package:sinai/features/settings/app_colors_screen.dart';
 import 'package:sinai/features/settings/language_screen.dart';
+import 'package:sinai/features/safety/blocked_people_screen.dart';
 import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
@@ -415,12 +416,25 @@ class _ProfileViewState extends State<_ProfileView> {
                   SettingsSection(
                     rows: [
                       SettingsRow(
+                        leading: const Icon(AppIcons.block),
+                        onTap: () => BlockedPeopleScreen.open(context),
+                        child: Text(l10n.blockedPeople),
+                      ),
+                      SettingsRow(
                         leading: const Icon(AppIcons.shieldCheck),
                         onTap: () => launchUrl(
                           Uri.parse('https://sinaisar.app/privacy'),
                           mode: LaunchMode.externalApplication,
                         ),
                         child: Text(l10n.privacyPolicy),
+                      ),
+                      SettingsRow(
+                        leading: const Icon(AppIcons.link),
+                        onTap: () => launchUrl(
+                          Uri.parse('https://sinaisar.app/terms'),
+                          mode: LaunchMode.externalApplication,
+                        ),
+                        child: Text(l10n.termsOfUse),
                       ),
                     ],
                   ),

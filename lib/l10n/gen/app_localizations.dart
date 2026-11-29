@@ -1710,6 +1710,174 @@ abstract class AppLocalizations {
   /// **'Privacy policy'**
   String get privacyPolicy;
 
+  /// No description provided for @report.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get report;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s wrong?'**
+  String get reportTitle;
+
+  /// No description provided for @reportNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only we see your report: the person isn\'t told. We review reports within 24 hours.'**
+  String get reportNote;
+
+  /// No description provided for @reasonSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or scam'**
+  String get reasonSpam;
+
+  /// No description provided for @reasonHarassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Harassment or bullying'**
+  String get reasonHarassment;
+
+  /// No description provided for @reasonHate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hate speech'**
+  String get reasonHate;
+
+  /// No description provided for @reasonSexual.
+  ///
+  /// In en, this message translates to:
+  /// **'Sexual content'**
+  String get reasonSexual;
+
+  /// No description provided for @reasonViolence.
+  ///
+  /// In en, this message translates to:
+  /// **'Violence or threats'**
+  String get reasonViolence;
+
+  /// No description provided for @reasonSelfHarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-harm'**
+  String get reasonSelfHarm;
+
+  /// No description provided for @reasonIllegal.
+  ///
+  /// In en, this message translates to:
+  /// **'Something illegal'**
+  String get reasonIllegal;
+
+  /// No description provided for @reasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get reasonOther;
+
+  /// No description provided for @alsoBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Also block {name}'**
+  String alsoBlock(String name);
+
+  /// No description provided for @reportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks. We\'ll review it within 24 hours.'**
+  String get reportSent;
+
+  /// No description provided for @couldNotReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the report. Try again.'**
+  String get couldNotReport;
+
+  /// No description provided for @block.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get block;
+
+  /// No description provided for @unblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get unblock;
+
+  /// No description provided for @blockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}?'**
+  String blockTitle(String name);
+
+  /// No description provided for @blockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t see their messages or get their calls. They won\'t be told.'**
+  String get blockBody;
+
+  /// No description provided for @blockedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is blocked'**
+  String blockedToast(String name);
+
+  /// No description provided for @unblockedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is unblocked'**
+  String unblockedToast(String name);
+
+  /// No description provided for @couldNotBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not block. Try again.'**
+  String get couldNotBlock;
+
+  /// No description provided for @couldNotUnblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not unblock. Try again.'**
+  String get couldNotUnblock;
+
+  /// No description provided for @blockedPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked people'**
+  String get blockedPeople;
+
+  /// No description provided for @noBlockedPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t blocked anyone.'**
+  String get noBlockedPeople;
+
+  /// No description provided for @termsOfUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get termsOfUse;
+
+  /// No description provided for @termsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
+  String get termsLink;
+
+  /// No description provided for @privacyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyLink;
+
+  /// No description provided for @agreeToTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing, you agree to the {terms} and the {privacy}.'**
+  String agreeToTerms(String terms, String privacy);
+
   /// No description provided for @nameSaved.
   ///
   /// In en, this message translates to:

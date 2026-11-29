@@ -32,7 +32,7 @@ class MessageMenuEditQuick extends MessageMenuResult {
   final int slot;
 }
 
-enum MessageMenuAction { reply, forward, copy, edit, delete }
+enum MessageMenuAction { reply, forward, copy, edit, delete, report, block }
 
 class MessageMenuActionResult extends MessageMenuResult {
   const MessageMenuActionResult(this.action);
@@ -71,6 +71,8 @@ Future<MessageMenuResult?> showMessageMenu(
   bool canForward = false,
   required bool canEdit,
   required bool canDelete,
+  bool canReport = false,
+  bool canBlock = false,
 }) {
   closeMessageMenu();
 
@@ -90,6 +92,10 @@ Future<MessageMenuResult?> showMessageMenu(
     if (canEdit) (MessageMenuAction.edit, l10n.edit, AppIcons.edit, null),
     if (canDelete)
       (MessageMenuAction.delete, l10n.delete, AppIcons.trash, _deleteColor),
+    if (canReport)
+      (MessageMenuAction.report, l10n.report, AppIcons.report, _deleteColor),
+    if (canBlock)
+      (MessageMenuAction.block, l10n.block, AppIcons.block, _deleteColor),
   ];
   final menuHeight = _reactionsRowHeight +
       (actions.isEmpty ? 0 : 1 + actions.length * _actionHeight) +

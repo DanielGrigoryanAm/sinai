@@ -420,6 +420,72 @@
   "deleteAccountBody": "Your profile, the chats you created and every message, photo and voice message you sent will be deleted for everyone. This can't be undone.",
   "couldNotDeleteAccount": "Could not delete the account. Check the connection and try again.",
   "privacyPolicy": "Privacy policy",
+  "report": "Report",
+  "reportTitle": "What's wrong?",
+  "reportNote": "Only we see your report: the person isn't told. We review reports within 24 hours.",
+  "reasonSpam": "Spam or scam",
+  "reasonHarassment": "Harassment or bullying",
+  "reasonHate": "Hate speech",
+  "reasonSexual": "Sexual content",
+  "reasonViolence": "Violence or threats",
+  "reasonSelfHarm": "Self-harm",
+  "reasonIllegal": "Something illegal",
+  "reasonOther": "Something else",
+  "alsoBlock": "Also block {name}",
+  "@alsoBlock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportSent": "Thanks. We'll review it within 24 hours.",
+  "couldNotReport": "Could not send the report. Try again.",
+  "block": "Block",
+  "unblock": "Unblock",
+  "blockTitle": "Block {name}?",
+  "@blockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockBody": "You won't see their messages or get their calls. They won't be told.",
+  "blockedToast": "{name} is blocked",
+  "@blockedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unblockedToast": "{name} is unblocked",
+  "@unblockedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotBlock": "Could not block. Try again.",
+  "couldNotUnblock": "Could not unblock. Try again.",
+  "blockedPeople": "Blocked people",
+  "noBlockedPeople": "You haven't blocked anyone.",
+  "termsOfUse": "Terms of use",
+  "termsLink": "Terms of Use",
+  "privacyLink": "Privacy Policy",
+  "agreeToTerms": "By continuing, you agree to the {terms} and the {privacy}.",
+  "@agreeToTerms": {
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      },
+      "privacy": {
+        "type": "String"
+      }
+    }
+  },
   "nameSaved": "Name saved",
   "noNameYet": "No name yet",
   "yourCode": "Your code",

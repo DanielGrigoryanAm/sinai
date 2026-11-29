@@ -30,6 +30,8 @@ import 'package:sinai/router/app_router.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/features/chat/widgets/watch_together.dart';
 import 'package:sinai/l10n/l10n.dart';
+import 'package:sinai/api/safety_api.dart';
+import 'package:sinai/features/safety/safety_actions.dart';
 
 @RoutePage()
 class ChatScreen extends StatelessWidget {
@@ -206,6 +208,28 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     _fieldFocus.requestFocus();
   }
 
+  /// Someone else's sent message: it can be reported and its sender
+  /// blocked.
+  bool _canReport(ChatMessage message, bool isMe) =>
+      !isMe && message.createdAt != null && message.senderId.isNotEmpty;
+
+  /// Who was blocked when last looked; see [_onBlockedChanged].
+  Set<String> _blocked = const {};
+
+  /// Someone blocked (here or on their profile) leaves this chat at once;
+  /// someone unblocked brings their messages back.
+  void _onBlockedChanged() {
+    final now = SafetyApi.instance.blockedIds.value;
+    final bloc = context.read<ChatBloc>();
+    for (final id in now.difference(_blocked)) {
+      bloc.add(HideSenderEvent(id));
+    }
+    if (_blocked.difference(now).isNotEmpty) {
+      bloc.add(MessagesSubscribeEvent(widget.chatCode));
+    }
+    _blocked = now;
+  }
+
   Future<void> _delete(ChatMessage message) async {
     final bloc = context.read<ChatBloc>();
     final confirmed = await showConfirmDialog(
@@ -251,6 +275,8 @@ class _ChatScreenViewState extends State<ChatScreenView> {
   @override
   void initState() {
     super.initState();
+    _blocked = SafetyApi.instance.blockedIds.value;
+    SafetyApi.instance.blockedIds.addListener(_onBlockedChanged);
     final chat = watchChat(widget.chatCode);
     _nameSub = chat.listen((data) {
       final name = (data?['name'] as String?)?.trim();
@@ -325,6 +351,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
 
   @override
   void dispose() {
+    SafetyApi.instance.blockedIds.removeListener(_onBlockedChanged);
     _nameSub?.cancel();
     VoicePlayer.instance.stop();
     // The menu lives in the app-wide overlay; don't leave it behind.
@@ -493,6 +520,22 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                         : null,
                                     onDelete: isMe && message.createdAt != null
                                         ? () => _delete(message)
+                                        : null,
+                                    onReport: _canReport(message, isMe)
+                                        ? () => reportFlow(
+                                              context,
+                                              chatCode: widget.chatCode,
+                                              messageId: message.id,
+                                              userId: message.senderId,
+                                              name: message.senderName,
+                                            )
+                                        : null,
+                                    onBlock: _canReport(message, isMe)
+                                        ? () => blockFlow(
+                                              context,
+                                              userId: message.senderId,
+                                              name: message.senderName,
+                                            )
                                         : null,
                                     onCall: message.call == null
                                         ? null

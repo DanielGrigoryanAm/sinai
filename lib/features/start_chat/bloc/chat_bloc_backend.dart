@@ -50,6 +50,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
     on<SendVoiceEvent>(_beSendVoice);
     on<EditMessageEvent>(_beEdit);
     on<DeleteMessageEvent>(_beDelete);
+    on<HideSenderEvent>(_beHideSender);
     on<ToggleReactionEvent>(_beReact);
     on<_BackendLiveInternal>(_beLive);
     on<_BackendChatsReloadInternal>(_beReloadChats);
@@ -275,6 +276,16 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
     unawaited(_chatsApi.forgetCachedChat(code));
     emit(ChatDeleted(code));
     _emitChatsList(emit);
+  }
+
+  void _beHideSender(HideSenderEvent event, Emitter<ChatState> emit) {
+    if (_openCode != null) {
+      _openMessages = [
+        for (final m in _openMessages)
+          if (m.senderId != event.userId) m
+      ];
+      _emitOpen(emit);
+    }
   }
 
   // Open chat

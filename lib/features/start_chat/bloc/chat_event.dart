@@ -111,6 +111,17 @@ class DeleteMessageEvent extends ChatEvent {
   List<Object> get props => [chatCode, messageId];
 }
 
+/// Someone was blocked: their messages leave the open chat at once (the
+/// backend no longer sends them).
+class HideSenderEvent extends ChatEvent {
+  final String userId;
+
+  const HideSenderEvent(this.userId);
+
+  @override
+  List<Object> get props => [userId];
+}
+
 /// Leaves, changes or removes the user's reaction on a message.
 class ToggleReactionEvent extends ChatEvent {
   final String chatCode;
