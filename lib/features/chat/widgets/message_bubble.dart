@@ -9,6 +9,7 @@ import 'package:sinai/features/chat/widgets/link_player.dart';
 import 'package:sinai/features/chat/widgets/link_text.dart';
 import 'package:sinai/features/chat/widgets/message_menu.dart';
 import 'package:sinai/features/chat/widgets/reactions.dart';
+import 'package:sinai/features/chat/widgets/reaction_backdrop.dart';
 import 'package:sinai/features/chat/widgets/voice_player.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
@@ -520,8 +521,6 @@ class MessageBubble extends StatelessWidget {
                                     ),
                                   )
                                 : Container(
-                                    padding: const EdgeInsets.fromLTRB(
-                                        16, 10, 12, 8),
                                     decoration: BoxDecoration(
                                       color: isMe
                                           ? colors.myBubble
@@ -529,41 +528,55 @@ class MessageBubble extends StatelessWidget {
                                       borderRadius: bubbleRadius,
                                       boxShadow: _shadow,
                                     ),
-                                    // The time sits on the last line when it fits next to the
-                                    // text and drops to its own line otherwise.
-                                    child: _withQuote(
-                                      _withLinkPreview(Wrap(
-                                        alignment: WrapAlignment.end,
-                                        crossAxisAlignment:
-                                            WrapCrossAlignment.end,
-                                        spacing: 10,
-                                        runSpacing: 2,
-                                        children: [
-                                          LinkText(
-                                            message.text,
-                                            style: text.bodyLarge.copyWith(
-                                              height: 1.4,
-                                              color: context
-                                                  .colorTheme.textPrimary,
-                                            ),
-                                          ),
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                                bottom: 2),
-                                            child: _buildMeta(
-                                              context,
-                                              color: metaColor,
-                                              seenColor:
-                                                  const Color(0xFF1D5FA8),
-                                            ),
-                                          ),
-                                        ],
-                                      )),
+                                    // The reactions' emoji fill the bubble
+                                    // behind the text.
+                                    child: ReactionBackdrop(
+                                      seed: message.id,
+                                      reactions: message.reactions,
+                                      radius: bubbleRadius,
+                                      child: Padding(
+                                        padding: const EdgeInsets.fromLTRB(
+                                            16, 10, 12, 8),
+                                        // The time sits on the last line when it fits next to the
+                                        // text and drops to its own line otherwise.
+                                        child: _withQuote(
+                                          _withLinkPreview(Wrap(
+                                            alignment: WrapAlignment.end,
+                                            crossAxisAlignment:
+                                                WrapCrossAlignment.end,
+                                            spacing: 10,
+                                            runSpacing: 2,
+                                            children: [
+                                              LinkText(
+                                                message.text,
+                                                style: text.bodyLarge.copyWith(
+                                                  height: 1.4,
+                                                  color: context
+                                                      .colorTheme.textPrimary,
+                                                ),
+                                              ),
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                    bottom: 2),
+                                                child: _buildMeta(
+                                                  context,
+                                                  color: metaColor,
+                                                  seenColor:
+                                                      const Color(0xFF1D5FA8),
+                                                ),
+                                              ),
+                                            ],
+                                          )),
+                                        ),
+                                      ),
                                     ),
                                   ),
                   ),
                 ),
-                if (message.reactions.isNotEmpty)
+                // Text and voice show their reactions as the bubble's
+                // background (ReactionBackdrop); images and calls as chips.
+                if (message.reactions.isNotEmpty &&
+                    (message.isImage || message.call != null))
                   Padding(
                     padding: const EdgeInsets.only(top: 4, left: 4, right: 4),
                     child: ReactionChips(
@@ -1113,96 +1126,105 @@ class _VoiceBubble extends StatelessWidget {
 
     return Container(
       width: 240,
-      padding: const EdgeInsets.fromLTRB(10, 10, 12, 8),
       decoration: BoxDecoration(
         color: color,
         borderRadius: radius,
         boxShadow: MessageBubble._shadow,
       ),
-      child: ValueListenableBuilder<VoicePlayback>(
-        valueListenable: VoicePlayer.instance.playback,
-        builder: (context, playback, _) {
-          final isCurrent = playback.url == message.audioUrl;
-          final isPlaying = isCurrent && playback.isPlaying;
+      // The reactions' emoji fill the bubble behind the player.
+      child: ReactionBackdrop(
+        seed: message.id,
+        reactions: message.reactions,
+        radius: radius,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 10, 12, 8),
+          child: ValueListenableBuilder<VoicePlayback>(
+            valueListenable: VoicePlayer.instance.playback,
+            builder: (context, playback, _) {
+              final isCurrent = playback.url == message.audioUrl;
+              final isPlaying = isCurrent && playback.isPlaying;
 
-          // The player reports the real length once loaded; until then
-          // fall back to the length measured while recording.
-          final total = isCurrent && playback.duration > Duration.zero
-              ? playback.duration
-              : recorded;
-          final position = isCurrent ? playback.position : Duration.zero;
-          final progress = total.inMilliseconds == 0
-              ? 0.0
-              : (position.inMilliseconds / total.inMilliseconds)
-                  .clamp(0.0, 1.0);
+              // The player reports the real length once loaded; until then
+              // fall back to the length measured while recording.
+              final total = isCurrent && playback.duration > Duration.zero
+                  ? playback.duration
+                  : recorded;
+              final position = isCurrent ? playback.position : Duration.zero;
+              final progress = total.inMilliseconds == 0
+                  ? 0.0
+                  : (position.inMilliseconds / total.inMilliseconds)
+                      .clamp(0.0, 1.0);
 
-          return Row(
-            children: [
-              Material(
-                color: accentColor,
-                shape: const CircleBorder(),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => _toggle(context),
-                  child: SizedBox(
-                    width: 42,
-                    height: 42,
-                    child: Center(
-                      child: isCurrent && playback.isLoading
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : PlayPauseIcon(
-                              playing: isPlaying,
-                              color: Colors.white,
-                              semanticLabel: isPlaying ? l10n.pause : l10n.play,
-                            ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(2),
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        minHeight: 4,
-                        color: accentColor,
-                        backgroundColor: accentColor.withAlpha(50),
+              return Row(
+                children: [
+                  Material(
+                    color: accentColor,
+                    shape: const CircleBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => _toggle(context),
+                      child: SizedBox(
+                        width: 42,
+                        height: 42,
+                        child: Center(
+                          child: isCurrent && playback.isLoading
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : PlayPauseIcon(
+                                  playing: isPlaying,
+                                  color: Colors.white,
+                                  semanticLabel:
+                                      isPlaying ? l10n.pause : l10n.play,
+                                ),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Row(
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          _format(isCurrent ? position : total),
-                          style: text.bodySmall.copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF1B2030).withAlpha(170),
+                        const SizedBox(height: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(2),
+                          child: LinearProgressIndicator(
+                            value: progress,
+                            minHeight: 4,
+                            color: accentColor,
+                            backgroundColor: accentColor.withAlpha(50),
                           ),
                         ),
-                        const Spacer(),
-                        meta,
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Text(
+                              _format(isCurrent ? position : total),
+                              style: text.bodySmall.copyWith(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: const Color(0xFF1B2030).withAlpha(170),
+                              ),
+                            ),
+                            const Spacer(),
+                            meta,
+                          ],
+                        ),
                       ],
                     ),
-                  ],
-                ),
-              ),
-            ],
-          );
-        },
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }
