@@ -65,6 +65,18 @@ void main() async {
   final hasAccount =
       FirebaseAuth.instance.currentUser != null || await _devSignIn();
 
+  // The backend may end the session (e.g. a refresh token used twice, as
+  // when two copies of the app renewed it): start a new one from the
+  // Firebase account, which is still signed in, instead of leaving the app
+  // with every request refused.
+  ApiClient.instance.recover = () async {
+    if (FirebaseAuth.instance.currentUser == null) {
+      throw StateError('Not signed in to Firebase');
+    }
+    await AuthApi.instance.signInWithFirebase();
+    debugPrint('Backend session ended; started a new one');
+  };
+
   // The backend session comes from the Firebase account.
   // Offline at start: keep trying in the background; the socket connects
   // as soon as there is a session.

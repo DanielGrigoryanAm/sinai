@@ -92,6 +92,58 @@ void main() {
     expect(store.saved, isNull);
   });
 
+  test('takes the session another copy of the app renewed, not a spent token',
+      () async {
+    final sent = <String>[];
+    final store = MemoryStore();
+    final api = ApiClient(
+      store: store,
+      httpClient: MockClient((req) async {
+        if (req.url.path == '/v1/auth/refresh') {
+          sent.add(jsonDecode(req.body)['refreshToken'] as String);
+          return json(200, {'accessToken': 'a3', 'refreshToken': 'r3', 'expiresIn': 900});
+        }
+        return req.headers['Authorization'] == 'Bearer a1'
+            ? json(401, {'error': {'code': 'unauthorized', 'message': 'Expired'}})
+            : json(200, {'ok': true});
+      }),
+    );
+    await api.startSession(session('a1', 'r1'));
+    // Meanwhile another engine renewed it: r1 is spent, r2 is saved.
+    store.saved = SessionData(
+      userId: 'u1',
+      accessToken: 'a2',
+      refreshToken: 'r2',
+      accessExpiresAt: DateTime.now().add(const Duration(minutes: 10)),
+    );
+
+    final me = await api.get('/v1/me');
+    expect(me['ok'], isTrue);
+    expect(sent, isEmpty, reason: 'r1 was spent; a2 was still good');
+  });
+
+  test('starts a new session when the backend ended this one', () async {
+    var signedOut = false;
+    final api = ApiClient(
+      store: MemoryStore(),
+      httpClient: MockClient((req) async {
+        if (req.url.path == '/v1/auth/refresh') {
+          return json(401, {'error': {'code': 'unauthorized', 'message': 'Revoked'}});
+        }
+        return req.headers['Authorization'] == 'Bearer a9'
+            ? json(200, {'ok': true})
+            : json(401, {'error': {'code': 'unauthorized', 'message': 'Revoked'}});
+      }),
+    )..onSignedOut = () => signedOut = true;
+    api.recover = () => api.startSession(session('a9', 'r9'));
+    await api.startSession(session('a1', 'r1'));
+
+    final me = await api.get('/v1/me');
+    expect(me['ok'], isTrue);
+    expect(signedOut, isFalse);
+    expect(api.isSignedIn, isTrue);
+  });
+
   test('turns backend errors into ApiException', () async {
     final api = ApiClient(
       store: MemoryStore(),

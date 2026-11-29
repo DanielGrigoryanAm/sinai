@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:http/http.dart' as http;
 import 'package:sinai/api/api_config.dart';
 import 'package:sinai/api/session_store.dart';
@@ -38,6 +40,12 @@ class ApiClient {
   /// Called when the session can't be renewed and the user must sign in
   /// again.
   void Function()? onSignedOut;
+
+  /// Starts a new session when the backend ended this one (e.g. it saw a
+  /// refresh token used twice and ended them all), without asking the
+  /// user: they are still signed in to Firebase. Set in main; returns
+  /// normally once [startSession] ran.
+  Future<void> Function()? recover;
 
   /// The signed-in user's id here, once [restore] or a sign-in ran.
   String? get userId => _session?.userId;
@@ -180,28 +188,71 @@ class ApiClient {
   }
 
   Future<SessionData?> _renew() async {
-    {
-      try {
-        final session = _session;
-        if (session == null) return null;
-        final body = await _send('POST', '/v1/auth/refresh',
-            body: {'refreshToken': session.refreshToken}, auth: false);
-        final renewed = session.withTokens(
-          accessToken: body['accessToken'] as String,
-          refreshToken: body['refreshToken'] as String,
-          expiresIn: body['expiresIn'] as int,
-        );
-        _session = renewed;
-        await _store.write(renewed);
-        return renewed;
-      } on ApiException catch (e) {
-        if (e.isUnauthorized) {
-          _session = null;
-          await _store.clear();
-          onSignedOut?.call();
-        }
+    final session = _session;
+    if (session == null) return null;
+    // Another copy of the app (a second Flutter engine, e.g. one woken by
+    // a call) may have renewed it already, which spent this refresh
+    // token: take theirs instead of sending a spent one, which the backend
+    // takes for a stolen token and ends every session for.
+    final stored = await _stored(session);
+    if (stored != null) {
+      _session = stored;
+      if (!stored.accessExpired) return stored;
+    }
+    final sent = _session!;
+    try {
+      final body = await _send('POST', '/v1/auth/refresh',
+          body: {'refreshToken': sent.refreshToken}, auth: false);
+      final renewed = sent.withTokens(
+        accessToken: body['accessToken'] as String,
+        refreshToken: body['refreshToken'] as String,
+        expiresIn: body['expiresIn'] as int,
+      );
+      _session = renewed;
+      await _store.write(renewed);
+      return renewed;
+    } on ApiException catch (e) {
+      if (!e.isUnauthorized) return null;
+      // Renewed elsewhere while this request was on its way.
+      final raced = await _stored(sent);
+      if (raced != null) {
+        _session = raced;
+        return raced.accessExpired ? null : raced;
+      }
+      _session = null;
+      await _store.clear();
+      if (await _recover()) return _session;
+      onSignedOut?.call();
+      return null;
+    }
+    // Offline and the like: the error goes to the call, the session stays.
+  }
+
+  /// The saved session when it is the same user's with another refresh
+  /// token than [session]'s, i.e. renewed by another copy of the app.
+  Future<SessionData?> _stored(SessionData session) async {
+    try {
+      final stored = await _store.read();
+      if (stored == null ||
+          stored.userId != session.userId ||
+          stored.refreshToken == session.refreshToken) {
         return null;
       }
+      return stored;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<bool> _recover() async {
+    final recover = this.recover;
+    if (recover == null) return false;
+    try {
+      await recover();
+      return _session != null;
+    } catch (e) {
+      debugPrint('Could not start a new session: $e');
+      return false;
     }
   }
 }
