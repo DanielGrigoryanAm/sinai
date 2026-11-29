@@ -111,6 +111,17 @@ class AppLocalizationsUk extends AppLocalizations {
   String get appColors => 'Кольори застосунку';
 
   @override
+  String get colorSets => 'Набори кольорів';
+
+  @override
+  String get colorSetsHint =>
+      'Натисніть на кружечок, щоб змінити акцент, фон і картки одразу. Останній — свої кольори.';
+
+  @override
+  String get colorSetsCustomHint =>
+      'Свої кольори: виберіть кожен нижче або натисніть на набір.';
+
+  @override
   String get noMessagesYet => 'Повідомлень поки немає';
 
   @override
@@ -553,8 +564,13 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String shareChatText(String name, String code) {
-    return 'Приєднуйся до мого чату «$name» у SinaiSar. Код чату: $code';
+  String sharePersonText(String link) {
+    return 'Напиши мені в SinaiSar: $link';
+  }
+
+  @override
+  String shareChatText(String name, String link) {
+    return 'Приєднуйся до мого чату «$name» у SinaiSar: $link';
   }
 
   @override
@@ -970,7 +986,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get blockedPeople => 'Заблоковані';
 
   @override
-  String get noBlockedPeople => 'Ви нікого не блокували.';
+  String get noBlockedPeople => 'Ви нікого не блокували';
 
   @override
   String get termsOfUse => 'Умови використання';
@@ -1085,4 +1101,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get owner => 'власник';
+
+  @override
+  String get noMessagesHint => 'Напишіть перше повідомлення';
+
+  @override
+  String get noPhotosHint => 'Тут будуть фото з цього чату';
+
+  @override
+  String get noVoiceHint => 'Тут будуть голосові з цього чату';
+
+  @override
+  String get noBlockedPeopleHint => 'Тут будуть люди, яких ви заблокуєте';
+
+  @override
+  String get tryAgain => 'Повторити';
 }

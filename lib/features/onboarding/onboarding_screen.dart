@@ -45,17 +45,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             SizedBox(height: 20),
             Expanded(
               child: Center(
-                child: Container(
-                  width: 200,
-                  height: 200,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    image: DecorationImage(
-                      image: Assets.images.bgMountain.provider(),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
+                // The app icon's circle, filling the 200 pt round
+                // (source: assets/icon/logo.svg).
+                child: Assets.images.logo.image(width: 200, height: 200),
               ),
             ),
             SizedBox(height: 20),

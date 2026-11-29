@@ -111,6 +111,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appColors => 'Colori dell\'app';
 
   @override
+  String get colorSets => 'Set di colori';
+
+  @override
+  String get colorSetsHint =>
+      'Tocca un cerchio per cambiare insieme accento, sfondo e schede. L\'ultimo è per i tuoi colori.';
+
+  @override
+  String get colorSetsCustomHint =>
+      'I tuoi colori: scegli ciascuno qui sotto o tocca un set.';
+
+  @override
   String get noMessagesYet => 'Ancora nessun messaggio';
 
   @override
@@ -549,8 +560,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String shareChatText(String name, String code) {
-    return 'Unisciti alla mia chat \"$name\" su SinaiSar. Codice chat: $code';
+  String sharePersonText(String link) {
+    return 'Scrivimi su SinaiSar: $link';
+  }
+
+  @override
+  String shareChatText(String name, String link) {
+    return 'Unisciti alla mia chat \"$name\" su SinaiSar: $link';
   }
 
   @override
@@ -967,7 +983,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get blockedPeople => 'Persone bloccate';
 
   @override
-  String get noBlockedPeople => 'Non hai bloccato nessuno.';
+  String get noBlockedPeople => 'Non hai bloccato nessuno';
 
   @override
   String get termsOfUse => 'Termini di utilizzo';
@@ -1082,4 +1098,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get owner => 'proprietario';
+
+  @override
+  String get noMessagesHint => 'Scrivi il primo messaggio';
+
+  @override
+  String get noPhotosHint => 'Qui compariranno le foto di questa chat';
+
+  @override
+  String get noVoiceHint => 'Qui compariranno i messaggi vocali di questa chat';
+
+  @override
+  String get noBlockedPeopleHint => 'Qui compariranno le persone che blocchi';
+
+  @override
+  String get tryAgain => 'Riprova';
 }

@@ -15,6 +15,7 @@ import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/l10n/l10n.dart';
+import 'package:sinai/features/invite/invite_links.dart';
 
 /// Bottom sheet with the chat details. Resolves to `true` when the user
 /// chose to leave (or, for the owner, delete) the chat.
@@ -60,7 +61,7 @@ class _SheetRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              Icon(icon, color: colors.textPrimary),
+              Icon(icon, color: colors.secondary),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -320,7 +321,7 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
                             Icon(
                               AppIcons.edit,
                               size: 18,
-                              color: colors.textSecondary,
+                              color: colors.secondary,
                               semanticLabel: l10n.renameChat,
                             ),
                           ],
@@ -363,7 +364,25 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
                               onPressed: _copyCode,
                               icon: Icon(
                                 _copied ? AppIcons.check : AppIcons.copy,
-                                color: colors.textSecondary,
+                                color: colors.secondary,
+                              ),
+                            ),
+                            Builder(
+                              builder: (button) => IconButton(
+                                tooltip: l10n.share,
+                                onPressed: () => shareText(
+                                  button,
+                                  l10n.shareChatText(
+                                    chatName.isNotEmpty
+                                        ? chatName
+                                        : widget.chatCode,
+                                    InviteLinks.chatUrl(widget.chatCode),
+                                  ),
+                                ),
+                                icon: Icon(
+                                  AppIcons.share,
+                                  color: colors.secondary,
+                                ),
                               ),
                             ),
                           ],
@@ -401,7 +420,7 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
                           ),
                           child: Row(
                             children: [
-                              Icon(AppIcons.images, color: colors.textPrimary),
+                              Icon(AppIcons.images, color: colors.secondary),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
@@ -653,7 +672,7 @@ class _MemberRow extends StatelessWidget {
                 icon: Icon(
                   AppIcons.userMinus,
                   size: 20,
-                  color: colors.textSecondary,
+                  color: colors.secondary,
                 ),
                 onPressed: () => onRemove!(name),
               ),

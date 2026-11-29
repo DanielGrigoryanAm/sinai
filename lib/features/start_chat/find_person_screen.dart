@@ -120,7 +120,7 @@ class _FindPersonScreenState extends State<FindPersonScreen> {
     final person = _person;
 
     return GestureDetector(
-      onTap: () => FocusScope.of(context).unfocus(),
+      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: Scaffold(
         appBar: CustomAppBar(title: l10n.newMessage, showBackButton: true),
         backgroundColor: colors.backgroundPrimary,

@@ -7,18 +7,24 @@ import 'package:sinai/theme/chat_colors_store.dart';
 import 'package:sinai/theme/theme_store.dart';
 import 'package:sinai/l10n/l10n.dart';
 
-/// The app's colors, everywhere: accent, background, cards. Opened from
-/// the profile; changes apply right away.
+/// The app's colors, everywhere: accent, background, cards. Picked as a
+/// ready set (one circle changes all three) or one by one under the
+/// "custom" circle. Opened from the profile; changes apply right away.
 class AppColorsScreen extends StatelessWidget {
   const AppColorsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return _ColorsScreen(
-      title: l10n.appColors,
-      slots: ColorSlot.app,
-      onPick: ThemeStore.instance.set,
-      onReset: ThemeStore.instance.reset,
+    final store = ThemeStore.instance;
+    return ValueListenableBuilder<ColorPreset?>(
+      valueListenable: store.preset,
+      builder: (context, preset, _) => _ColorsScreen(
+        title: l10n.appColors,
+        top: _PresetPicker(selected: preset),
+        slots: preset == null ? ColorSlot.app : const [],
+        onPick: store.set,
+        onReset: store.reset,
+      ),
     );
   }
 }
@@ -49,12 +55,14 @@ class ChatColorsScreen extends StatelessWidget {
 class _ColorsScreen extends StatelessWidget {
   const _ColorsScreen({
     required this.title,
+    this.top,
     required this.slots,
     required this.onPick,
     required this.onReset,
   });
 
   final String title;
+  final Widget? top;
   final List<ColorSlot> slots;
   final void Function(ColorSlot slot, Color color) onPick;
   final VoidCallback onReset;
@@ -76,6 +84,7 @@ class _ColorsScreen extends StatelessWidget {
       body: ListView(
         padding: EdgeInsets.fromLTRB(16, barBottom + 20, 16, 32),
         children: [
+          if (top != null) ...[top!, const SizedBox(height: 20)],
           for (final slot in slots) ...[
             _SlotPicker(slot: slot, onPick: (c) => onPick(slot, c)),
             const SizedBox(height: 20),
@@ -86,6 +95,147 @@ class _ColorsScreen extends StatelessWidget {
   }
 }
 
+/// The ready color sets as circles, and one more for own colors.
+class _PresetPicker extends StatelessWidget {
+  const _PresetPicker({required this.selected});
+
+  final ColorPreset? selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    final store = ThemeStore.instance;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.backgroundSecondary,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.colorSets,
+            style: context.textTheme.bodyLarge.copyWith(
+              fontWeight: FontWeight.w600,
+              color: colors.textPrimary,
+            ),
+          ),
+          Text(
+            selected == null ? l10n.colorSetsCustomHint : l10n.colorSetsHint,
+            style: TextStyle(fontSize: 13, color: colors.textSecondary),
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final p in ColorPreset.all)
+                _Ring(
+                  selected: p == selected,
+                  onTap: () => store.setPreset(p),
+                  child: CustomPaint(painter: _PresetPainter(p)),
+                ),
+              _Ring(
+                selected: selected == null,
+                onTap: selected == null ? null : store.startCustom,
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: SweepGradient(colors: [
+                      Color(0xFFE86A8E),
+                      Color(0xFFF0B45D),
+                      Color(0xFF5FA777),
+                      Color(0xFF0ABAB5),
+                      Color(0xFF4A90D9),
+                      Color(0xFF8E7CC3),
+                      Color(0xFFE86A8E),
+                    ]),
+                  ),
+                  child: Center(
+                    child: Container(
+                      width: 26,
+                      height: 26,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(AppIcons.palette,
+                          size: 14, color: Colors.black),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A 48 pt circle with a ring around it when selected.
+class _Ring extends StatelessWidget {
+  const _Ring(
+      {required this.selected, required this.onTap, required this.child});
+
+  final bool selected;
+  final VoidCallback? onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        width: 56,
+        height: 56,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color:
+                selected ? context.colorTheme.textPrimary : Colors.transparent,
+            width: 2,
+          ),
+        ),
+        child: ClipOval(child: SizedBox.expand(child: child)),
+      ),
+    );
+  }
+}
+
+/// A set drawn as a circle: background on top, cards below, the accent
+/// as a dot in the middle.
+class _PresetPainter extends CustomPainter {
+  const _PresetPainter(this.preset);
+
+  final ColorPreset preset;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final c = rect.center;
+    canvas.drawRect(rect, Paint()..color = preset.background);
+    canvas.drawRect(
+      Rect.fromLTRB(0, size.height * 0.55, size.width, size.height),
+      Paint()..color = preset.cards,
+    );
+    canvas.drawCircle(
+      c,
+      size.width / 2 - 0.5,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..color = Colors.black.withAlpha(25),
+    );
+    canvas.drawCircle(c, size.width * 0.22, Paint()..color = preset.accent);
+  }
+
+  @override
+  bool shouldRepaint(_PresetPainter old) => old.preset != preset;
+}
+
 class _SlotPicker extends StatelessWidget {
   const _SlotPicker({required this.slot, required this.onPick});
 
@@ -94,6 +244,7 @@ class _SlotPicker extends StatelessWidget {
 
   static const _swatches = {
     ColorSlot.accent: [
+      Color(0xFF0ABAB5),
       Color(0xFFE1B866),
       Color(0xFFE57373),
       Color(0xFFF06292),
@@ -106,6 +257,7 @@ class _SlotPicker extends StatelessWidget {
       Color(0xFF90A4AE),
     ],
     ColorSlot.background: [
+      Color(0xFFEDF8F7),
       Color(0xFFFDF7E9),
       Color(0xFFFFFFFF),
       Color(0xFFF3F4F6),

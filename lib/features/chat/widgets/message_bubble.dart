@@ -12,7 +12,6 @@ import 'package:sinai/features/chat/widgets/reactions.dart';
 import 'package:sinai/features/chat/widgets/voice_player.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
-import 'package:sinai/theme/theme_store.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/api/media_url.dart';
 import 'package:sinai/features/chat/widgets/watch_together.dart';
@@ -43,7 +42,6 @@ class MessageBubble extends StatelessWidget {
   /// A call's message was tapped: call back.
   final VoidCallback? onCall;
 
-  static Color get _myBubbleColor => ThemeStore.instance.value.myBubble;
   static const _radius = Radius.circular(15);
   static const _tailRadius = Radius.zero;
 
@@ -457,7 +455,7 @@ class MessageBubble extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
                       decoration: BoxDecoration(
                         color:
-                            isMe ? _myBubbleColor : colors.backgroundSecondary,
+                            isMe ? colors.myBubble : colors.backgroundSecondary,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: _ReplyQuote(
@@ -473,7 +471,7 @@ class MessageBubble extends StatelessWidget {
                   color: message.isImage
                       ? colors.backgroundSecondary
                       : isMe
-                          ? _myBubbleColor
+                          ? colors.myBubble
                           : colors.backgroundSecondary,
                   child: _DoubleTapLike(
                     // Messages still being sent have nothing to act on yet.
@@ -487,7 +485,7 @@ class MessageBubble extends StatelessWidget {
                         ? _buildImage(
                             context,
                             bubbleRadius,
-                            isMe ? _myBubbleColor : colors.backgroundSecondary,
+                            isMe ? colors.myBubble : colors.backgroundSecondary,
                             metaColor,
                           )
                         : message.call != null
@@ -495,7 +493,7 @@ class MessageBubble extends StatelessWidget {
                                 call: message.call!,
                                 isMe: isMe,
                                 color: isMe
-                                    ? _myBubbleColor
+                                    ? colors.myBubble
                                     : colors.backgroundSecondary,
                                 radius: bubbleRadius,
                                 onTap: onCall,
@@ -509,7 +507,7 @@ class MessageBubble extends StatelessWidget {
                                 ? _VoiceBubble(
                                     message: message,
                                     color: isMe
-                                        ? _myBubbleColor
+                                        ? colors.myBubble
                                         : colors.backgroundSecondary,
                                     radius: bubbleRadius,
                                     accentColor: isMe
@@ -526,7 +524,7 @@ class MessageBubble extends StatelessWidget {
                                         16, 10, 12, 8),
                                     decoration: BoxDecoration(
                                       color: isMe
-                                          ? _myBubbleColor
+                                          ? colors.myBubble
                                           : colors.backgroundSecondary,
                                       borderRadius: bubbleRadius,
                                       boxShadow: _shadow,

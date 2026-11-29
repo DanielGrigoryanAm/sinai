@@ -312,6 +312,24 @@ abstract class AppLocalizations {
   /// **'App colors'**
   String get appColors;
 
+  /// No description provided for @colorSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Color sets'**
+  String get colorSets;
+
+  /// No description provided for @colorSetsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a circle to change the accent, background and cards at once. The last one is your own colors.'**
+  String get colorSetsHint;
+
+  /// No description provided for @colorSetsCustomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own colors: pick each one below, or tap a set.'**
+  String get colorSetsCustomHint;
+
   /// No description provided for @noMessagesYet.
   ///
   /// In en, this message translates to:
@@ -1086,11 +1104,17 @@ abstract class AppLocalizations {
   /// **'Remove {name}'**
   String removeName(String name);
 
+  /// No description provided for @sharePersonText.
+  ///
+  /// In en, this message translates to:
+  /// **'Message me in SinaiSar: {link}'**
+  String sharePersonText(String link);
+
   /// No description provided for @shareChatText.
   ///
   /// In en, this message translates to:
-  /// **'Join my chat \"{name}\" in SinaiSar. Chat code: {code}'**
-  String shareChatText(String name, String code);
+  /// **'Join my chat \"{name}\" in SinaiSar: {link}'**
+  String shareChatText(String name, String link);
 
   /// No description provided for @chatReady.
   ///
@@ -1851,7 +1875,7 @@ abstract class AppLocalizations {
   /// No description provided for @noBlockedPeople.
   ///
   /// In en, this message translates to:
-  /// **'You haven\'t blocked anyone.'**
+  /// **'You haven\'t blocked anyone'**
   String get noBlockedPeople;
 
   /// No description provided for @termsOfUse.
@@ -2069,6 +2093,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'owner'**
   String get owner;
+
+  /// No description provided for @noMessagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Say hi: send the first message'**
+  String get noMessagesHint;
+
+  /// No description provided for @noPhotosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos sent in this chat show up here'**
+  String get noPhotosHint;
+
+  /// No description provided for @noVoiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice messages from this chat show up here'**
+  String get noVoiceHint;
+
+  /// No description provided for @noBlockedPeopleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'People you block show up here'**
+  String get noBlockedPeopleHint;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
 }
 
 class _AppLocalizationsDelegate

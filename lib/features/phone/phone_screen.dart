@@ -153,7 +153,7 @@ class _PhoneScreenState extends State<PhoneScreen> {
     final askingCode = _verificationId != null;
 
     return GestureDetector(
-      onTap: () => FocusScope.of(context).unfocus(),
+      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: Scaffold(
         appBar: CustomAppBar(
           title: widget.restore ? l10n.restoreAccount : l10n.phoneNumber,

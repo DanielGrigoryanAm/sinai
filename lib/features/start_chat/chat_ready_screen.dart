@@ -1,8 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:sinai/common/custom_button.dart';
+import 'package:sinai/features/invite/invite_links.dart';
 import 'package:sinai/router/app_router.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
@@ -36,17 +36,11 @@ class _ChatReadyScreenState extends State<ChatReadyScreen> {
     setState(() => _copied = false);
   }
 
-  Future<void> _shareCode(BuildContext buttonContext) async {
-    // iPad needs an anchor rect for the share popover.
-    final box = buttonContext.findRenderObject() as RenderBox?;
-    await SharePlus.instance.share(
-      ShareParams(
-        text: l10n.shareChatText(widget.chatName, widget.chatCode),
-        sharePositionOrigin:
-            box != null ? box.localToGlobal(Offset.zero) & box.size : null,
-      ),
-    );
-  }
+  Future<void> _shareCode(BuildContext buttonContext) => shareText(
+        buttonContext,
+        l10n.shareChatText(
+            widget.chatName, InviteLinks.chatUrl(widget.chatCode)),
+      );
 
   void _enterChat() {
     context.router.replace(

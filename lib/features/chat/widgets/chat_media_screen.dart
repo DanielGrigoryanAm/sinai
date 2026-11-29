@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:sinai/common/state_message.dart';
 import 'package:sinai/common/custom_app_bar.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/features/chat/widgets/image_viewer_screen.dart';
@@ -68,7 +69,9 @@ class _ChatMediaScreenState extends State<ChatMediaScreen> {
           children: [
             _Loaded(
               future: _photos,
+              emptyIcon: AppIcons.images,
               empty: l10n.noPhotosYet,
+              emptyHint: l10n.noPhotosHint,
               builder: (items) => GridView.builder(
                 padding: const EdgeInsets.all(2),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -108,7 +111,9 @@ class _ChatMediaScreenState extends State<ChatMediaScreen> {
             ),
             _Loaded(
               future: _voices,
+              emptyIcon: AppIcons.microphone,
               empty: l10n.noVoiceYet,
+              emptyHint: l10n.noVoiceHint,
               builder: (items) => ListView.separated(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 itemCount: items.length,
@@ -128,12 +133,16 @@ class _ChatMediaScreenState extends State<ChatMediaScreen> {
 class _Loaded extends StatelessWidget {
   const _Loaded({
     required this.future,
+    required this.emptyIcon,
     required this.empty,
+    required this.emptyHint,
     required this.builder,
   });
 
   final Future<List<Map<String, dynamic>>> future;
+  final IconData emptyIcon;
   final String empty;
+  final String emptyHint;
   final Widget Function(List<Map<String, dynamic>> items) builder;
 
   @override
@@ -142,18 +151,21 @@ class _Loaded extends StatelessWidget {
       future: future,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return Center(child: Text(l10n.couldNotLoad));
+          return StateMessage(
+            icon: AppIcons.offline,
+            title: l10n.couldNotLoad,
+            subtitle: l10n.checkInternetTryAgain,
+          );
         }
         final items = snapshot.data;
         if (items == null) {
           return const Center(child: CircularProgressIndicator());
         }
         if (items.isEmpty) {
-          return Center(
-            child: Text(
-              empty,
-              style: TextStyle(color: context.colorTheme.textSecondary),
-            ),
+          return StateMessage(
+            icon: emptyIcon,
+            title: empty,
+            subtitle: emptyHint,
           );
         }
         return builder(items);

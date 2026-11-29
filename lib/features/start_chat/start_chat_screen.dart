@@ -51,7 +51,7 @@ class _StartChatScreenState extends State<StartChatScreen> {
     return BlocProvider(
       create: (_) => ChatBloc(),
       child: GestureDetector(
-        onTap: () => FocusScope.of(context).unfocus(),
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: Scaffold(
           appBar: CustomAppBar(title: l10n.newChat, showBackButton: true),
           extendBodyBehindAppBar: true,

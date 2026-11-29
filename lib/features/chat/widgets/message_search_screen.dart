@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sinai/common/state_message.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/common/app_icons.dart';
@@ -108,7 +109,8 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
       future: _messages,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return _Hint(
+          return StateMessage(
+            icon: AppIcons.offline,
             title: l10n.couldNotSearch,
             subtitle: l10n.checkInternetTryAgain,
           );
@@ -122,10 +124,10 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
         final query = _query.text.trim().toLowerCase();
         // Until there is something to look for.
         if (query.length < 2) {
-          return _Hint(
+          return StateMessage(
+            icon: AppIcons.search,
             title: l10n.searchThisChat,
             subtitle: l10n.findByWord,
-            icon: true,
           );
         }
 
@@ -133,7 +135,8 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
             .where((m) => m.text.toLowerCase().contains(query))
             .toList();
         if (results.isEmpty) {
-          return _Hint(
+          return StateMessage(
+            icon: AppIcons.search,
             title: l10n.nothingFound,
             subtitle: l10n.tryAnotherWord,
           );
@@ -245,62 +248,6 @@ class _ResultTile extends StatelessWidget {
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A calm empty state in the middle of the screen: a title and a softer
-/// line under it, with a search mark when asked.
-class _Hint extends StatelessWidget {
-  const _Hint({required this.title, required this.subtitle, this.icon = false});
-
-  final String title;
-  final String subtitle;
-  final bool icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colorTheme;
-    final text = context.textTheme;
-    return Center(
-      child: Padding(
-        // A little above the middle, where the keyboard leaves room.
-        padding: const EdgeInsets.fromLTRB(32, 0, 32, 120),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon) ...[
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: colors.backgroundSecondary,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(AppIcons.search, size: 26, color: colors.secondary),
-              ),
-              const SizedBox(height: 16),
-            ],
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: text.titleSmall.copyWith(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: text.bodyLarge.copyWith(
-                fontSize: 15,
-                color: colors.textSecondary,
-              ),
             ),
           ],
         ),

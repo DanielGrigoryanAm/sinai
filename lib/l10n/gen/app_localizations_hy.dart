@@ -111,6 +111,17 @@ class AppLocalizationsHy extends AppLocalizations {
   String get appColors => 'Հավելվածի գույներ';
 
   @override
+  String get colorSets => 'Գույների հավաքածուներ';
+
+  @override
+  String get colorSetsHint =>
+      'Սեղմեք շրջանակին՝ միանգամից փոխելու շեշտը, ֆոնը և քարտերը։ Վերջինը ձեր սեփական գույներն են։';
+
+  @override
+  String get colorSetsCustomHint =>
+      'Սեփական գույներ. ընտրեք յուրաքանչյուրը ներքևում կամ սեղմեք հավաքածուին։';
+
+  @override
   String get noMessagesYet => 'Հաղորդագրություններ դեռ չկան';
 
   @override
@@ -551,8 +562,13 @@ class AppLocalizationsHy extends AppLocalizations {
   }
 
   @override
-  String shareChatText(String name, String code) {
-    return 'Միացիր իմ «$name» զրույցին SinaiSar-ում։ Զրույցի կոդը՝ $code';
+  String sharePersonText(String link) {
+    return 'Գրիր ինձ SinaiSar-ում՝ $link';
+  }
+
+  @override
+  String shareChatText(String name, String link) {
+    return 'Միացիր իմ «$name» զրույցին SinaiSar-ում՝ $link';
   }
 
   @override
@@ -970,7 +986,7 @@ class AppLocalizationsHy extends AppLocalizations {
   String get blockedPeople => 'Արգելափակվածներ';
 
   @override
-  String get noBlockedPeople => 'Դուք ոչ ոքի չեք արգելափակել։';
+  String get noBlockedPeople => 'Դուք ոչ ոքի չեք արգելափակել';
 
   @override
   String get termsOfUse => 'Օգտագործման պայմաններ';
@@ -1088,4 +1104,20 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get owner => 'սեփականատեր';
+
+  @override
+  String get noMessagesHint => 'Գրեք առաջին հաղորդագրությունը';
+
+  @override
+  String get noPhotosHint => 'Այստեղ կլինեն այս զրույցի լուսանկարները';
+
+  @override
+  String get noVoiceHint =>
+      'Այստեղ կլինեն այս զրույցի ձայնային հաղորդագրությունները';
+
+  @override
+  String get noBlockedPeopleHint => 'Այստեղ կլինեն ձեր արգելափակած մարդիկ';
+
+  @override
+  String get tryAgain => 'Կրկնել';
 }

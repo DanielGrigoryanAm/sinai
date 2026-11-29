@@ -1,0 +1,118 @@
+import 'dart:async';
+
+import 'package:app_links/app_links.dart';
+import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:sinai/api/api_client.dart';
+import 'package:sinai/api/auth_api.dart';
+import 'package:sinai/api/chats_api.dart';
+import 'package:sinai/common/onboarding_prefs.dart';
+import 'package:sinai/common/toast.dart';
+import 'package:sinai/l10n/l10n.dart';
+import 'package:sinai/router/app_router.dart';
+
+/// Invite links on sinaisar.app: `/u/<person code>` opens the one-to-one
+/// chat with that person (making it the first time), `/c/<chat code>`
+/// joins that chat. Android opens them in the app (App Links,
+/// `assetlinks.json` on the site); without the app the site's page sends
+/// to Google Play.
+class InviteLinks {
+  InviteLinks._();
+
+  static final instance = InviteLinks._();
+
+  static const host = 'sinaisar.app';
+
+  static String personUrl(String code) => 'https://$host/u/$code';
+  static String chatUrl(String code) => 'https://$host/c/$code';
+
+  late AppRouter _router;
+  _Invite? _pending;
+  bool _running = false;
+
+  /// Starts listening; a link that opened the app comes first.
+  void start(AppRouter router) {
+    _router = router;
+    AppLinks().uriLinkStream.listen(_take, onError: (Object e) {
+      debugPrint('Invite link failed: $e');
+    });
+    // Signed in later (onboarding, or the session came back online).
+    AuthApi.instance.current.addListener(run);
+  }
+
+  void _take(Uri uri) {
+    final invite = _Invite.parse(uri);
+    if (invite == null) return;
+    _pending = invite;
+    run();
+  }
+
+  /// Acts on the waiting link once the user is signed in and past
+  /// onboarding; called again when that happens.
+  Future<void> run() async {
+    final invite = _pending;
+    final me = AuthApi.instance.current.value;
+    if (invite == null || me == null || _running) return;
+    if (!await OnboardingPrefs.isSignedIn()) return;
+    _pending = null;
+    _running = true;
+    try {
+      final String chatCode;
+      if (invite.isPerson) {
+        // Their own link: nothing to open.
+        if (invite.code == me.code.toUpperCase()) return;
+        chatCode = await ChatsApi.instance.openDirect(invite.code);
+      } else {
+        await ChatsApi.instance.join(invite.code);
+        chatCode = invite.code;
+      }
+      // At start the router may not be on screen yet.
+      while (_router.navigatorKey.currentState == null) {
+        await WidgetsBinding.instance.endOfFrame;
+      }
+      await _router.push(ChatRoute(chatCode: chatCode));
+    } on ApiException catch (e) {
+      showToast(
+        e.isNotFound
+            ? (invite.isPerson ? l10n.noOneHasCode : l10n.chatNotFoundGeneric)
+            : e.message,
+        kind: ToastKind.error,
+      );
+    } catch (e) {
+      debugPrint('Opening invite ${invite.code} failed: $e');
+      showToast(l10n.couldNotOpenChat, kind: ToastKind.error);
+    } finally {
+      _running = false;
+    }
+  }
+}
+
+class _Invite {
+  const _Invite(this.isPerson, this.code);
+
+  final bool isPerson;
+  final String code;
+
+  static _Invite? parse(Uri uri) {
+    if (uri.host != InviteLinks.host && uri.host != 'www.${InviteLinks.host}') {
+      return null;
+    }
+    final parts = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+    if (parts.length != 2 || (parts[0] != 'u' && parts[0] != 'c')) return null;
+    final code = parts[1].replaceAll(RegExp(r'[^A-Za-z0-9]'), '').toUpperCase();
+    if (code.isEmpty) return null;
+    return _Invite(parts[0] == 'u', code);
+  }
+}
+
+/// Opens the share sheet with [text]; [anchor] places the iPad popover.
+Future<void> shareText(BuildContext anchor, String text) async {
+  final box = anchor.findRenderObject() as RenderBox?;
+  await SharePlus.instance.share(
+    ShareParams(
+      text: text,
+      sharePositionOrigin:
+          box != null ? box.localToGlobal(Offset.zero) & box.size : null,
+    ),
+  );
+}

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:sinai/common/state_message.dart';
 import 'package:sinai/features/call/call_service.dart';
 import 'package:sinai/common/app_icons.dart';
 
@@ -404,7 +405,11 @@ class _ChatScreenViewState extends State<ChatScreenView> {
 
                       if (state is MessagesLoaded) {
                         if (state.messages.isEmpty) {
-                          return Center(child: Text(l10n.noMessagesYet));
+                          return StateMessage(
+                            icon: AppIcons.chat,
+                            title: l10n.noMessagesYet,
+                            subtitle: l10n.noMessagesHint,
+                          );
                         }
 
                         final messages = state.messages;

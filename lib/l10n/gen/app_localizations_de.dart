@@ -111,6 +111,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appColors => 'App-Farben';
 
   @override
+  String get colorSets => 'Farbsets';
+
+  @override
+  String get colorSetsHint =>
+      'Tippe auf einen Kreis, um Akzent, Hintergrund und Karten auf einmal zu ändern. Der letzte steht für eigene Farben.';
+
+  @override
+  String get colorSetsCustomHint =>
+      'Eigene Farben: wähle unten jede einzeln oder tippe auf ein Set.';
+
+  @override
   String get noMessagesYet => 'Noch keine Nachrichten';
 
   @override
@@ -552,8 +563,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String shareChatText(String name, String code) {
-    return 'Komm in meinen Chat „$name“ in SinaiSar. Chat-Code: $code';
+  String sharePersonText(String link) {
+    return 'Schreib mir in SinaiSar: $link';
+  }
+
+  @override
+  String shareChatText(String name, String link) {
+    return 'Komm in meinen Chat „$name“ in SinaiSar: $link';
   }
 
   @override
@@ -975,7 +991,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get blockedPeople => 'Blockierte Personen';
 
   @override
-  String get noBlockedPeople => 'Du hast niemanden blockiert.';
+  String get noBlockedPeople => 'Du hast niemanden blockiert';
 
   @override
   String get termsOfUse => 'Nutzungsbedingungen';
@@ -1090,4 +1106,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get owner => 'Inhaber';
+
+  @override
+  String get noMessagesHint => 'Schreib die erste Nachricht';
+
+  @override
+  String get noPhotosHint => 'Hier erscheinen die Fotos aus diesem Chat';
+
+  @override
+  String get noVoiceHint =>
+      'Hier erscheinen die Sprachnachrichten aus diesem Chat';
+
+  @override
+  String get noBlockedPeopleHint =>
+      'Hier erscheinen Personen, die du blockierst';
+
+  @override
+  String get tryAgain => 'Erneut versuchen';
 }

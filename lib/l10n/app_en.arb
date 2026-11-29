@@ -34,6 +34,9 @@
   "chatCodeCaps": "CHAT CODE",
   "chatColors": "Chat colors",
   "appColors": "App colors",
+  "colorSets": "Color sets",
+  "colorSetsHint": "Tap a circle to change the accent, background and cards at once. The last one is your own colors.",
+  "colorSetsCustomHint": "Your own colors: pick each one below, or tap a set.",
   "noMessagesYet": "No messages yet",
   "newChat": "New chat",
   "newMessage": "New message",
@@ -278,13 +281,21 @@
       }
     }
   },
-  "shareChatText": "Join my chat \"{name}\" in SinaiSar. Chat code: {code}",
+  "sharePersonText": "Message me in SinaiSar: {link}",
+  "@sharePersonText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "shareChatText": "Join my chat \"{name}\" in SinaiSar: {link}",
   "@shareChatText": {
     "placeholders": {
       "name": {
         "type": "String"
       },
-      "code": {
+      "link": {
         "type": "String"
       }
     }
@@ -471,7 +482,7 @@
   "couldNotBlock": "Could not block. Try again.",
   "couldNotUnblock": "Could not unblock. Try again.",
   "blockedPeople": "Blocked people",
-  "noBlockedPeople": "You haven't blocked anyone.",
+  "noBlockedPeople": "You haven't blocked anyone",
   "termsOfUse": "Terms of use",
   "termsLink": "Terms of Use",
   "privacyLink": "Privacy Policy",
@@ -531,5 +542,10 @@
   "slotTextHint": "Message text and titles in this chat",
   "languageSystem": "As on the phone",
   "edited": "edited",
-  "owner": "owner"
+  "owner": "owner",
+  "noMessagesHint": "Say hi: send the first message",
+  "noPhotosHint": "Photos sent in this chat show up here",
+  "noVoiceHint": "Voice messages from this chat show up here",
+  "noBlockedPeopleHint": "People you block show up here",
+  "tryAgain": "Try again"
 }

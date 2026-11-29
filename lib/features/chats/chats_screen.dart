@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:sinai/common/state_message.dart';
 import 'package:sinai/api/safety_api.dart';
 import 'package:sinai/api/auth_api.dart';
 import 'package:sinai/api/chats_api.dart';
@@ -193,7 +194,7 @@ class _ChatsScreenState extends State<ChatsScreen>
             }
           },
           child: GestureDetector(
-            onTap: () => FocusScope.of(context).unfocus(),
+            onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
             child: Scaffold(
               backgroundColor: colors.backgroundPrimary,
               body: Stack(
@@ -218,7 +219,7 @@ class _ChatsScreenState extends State<ChatsScreen>
                                     maxLines: 1,
                                     style:
                                         context.textTheme.titleLarge.copyWith(
-                                      fontSize: 32,
+                                      fontSize: 24,
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: -0.5,
                                     ),
@@ -226,27 +227,39 @@ class _ChatsScreenState extends State<ChatsScreen>
                                 ),
                               ),
                               const SizedBox(width: 12),
-                              Material(
-                                color: colors.backgroundSecondary,
-                                shape: const CircleBorder(),
-                                elevation: 2,
-                                shadowColor: const Color(0x33000000),
-                                clipBehavior: Clip.antiAlias,
-                                child: ValueListenableBuilder(
-                                  valueListenable: AuthApi.instance.current,
-                                  builder: (context, me, _) {
-                                    final url = me?.photoUrl;
-                                    return IconButton(
-                                      tooltip: l10n.profile,
-                                      padding:
-                                          url == null ? null : EdgeInsets.zero,
-                                      icon: url == null
-                                          ? const ProfileIcon()
-                                          : _ProfilePhoto(url: url),
-                                      onPressed: () => context.router
-                                          .push(const ProfileRoute()),
-                                    );
-                                  },
+                              // A white ring around it, as on the chats'
+                              // avatars (`ChatAvatar`).
+                              Container(
+                                foregroundDecoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                      color: Colors.white, width: 1.5),
+                                ),
+                                child: Material(
+                                  color: colors.backgroundSecondary,
+                                  shape: const CircleBorder(),
+                                  elevation: 2,
+                                  shadowColor: const Color(0x33000000),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: ValueListenableBuilder(
+                                    valueListenable: AuthApi.instance.current,
+                                    builder: (context, me, _) {
+                                      final url = me?.photoUrl;
+                                      return IconButton(
+                                        tooltip: l10n.profile,
+                                        padding: EdgeInsets.zero,
+                                        constraints: BoxConstraints.tight(
+                                          const Size.square(
+                                              _ProfilePhoto._size),
+                                        ),
+                                        icon: url == null
+                                            ? const ProfileIcon(size: 22)
+                                            : _ProfilePhoto(url: url),
+                                        onPressed: () => context.router
+                                            .push(const ProfileRoute()),
+                                      );
+                                    },
+                                  ),
                                 ),
                               ),
                             ],
@@ -325,7 +338,9 @@ class _ChatsScreenState extends State<ChatsScreen>
     void refresh() => context.read<ChatBloc>().add(const GetChatsEvent());
 
     if (state.chats.isEmpty) {
-      return _EmptyState(
+      return StateMessage(
+        icon: AppIcons.chat,
+        padding: const EdgeInsets.fromLTRB(32, 0, 32, 80),
         title: l10n.noChatsYet,
         subtitle: l10n.noChatsHint,
         actionLabel: l10n.refresh,
@@ -335,7 +350,9 @@ class _ChatsScreenState extends State<ChatsScreen>
 
     final chats = _filter(state.chats);
     if (chats.isEmpty) {
-      return _EmptyState(
+      return StateMessage(
+        icon: AppIcons.search,
+        padding: const EdgeInsets.fromLTRB(32, 0, 32, 80),
         title: l10n.noChatsFound,
         subtitle: l10n.tryDifferentName,
       );
@@ -543,54 +560,6 @@ class _ChatRow extends StatelessWidget {
   }
 }
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({
-    required this.title,
-    required this.subtitle,
-    this.actionLabel,
-    this.onAction,
-  });
-
-  final String title;
-  final String subtitle;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colorTheme;
-    final text = context.textTheme;
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 80),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(title, style: text.titleSmall),
-            const SizedBox(height: 6),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: text.bodyLarge.copyWith(color: colors.textSecondary),
-            ),
-            if (actionLabel != null) ...[
-              const SizedBox(height: 16),
-              TextButton(
-                onPressed: onAction,
-                child: Text(
-                  actionLabel!,
-                  style: text.titleSmall.copyWith(color: colors.secondary),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Number of unread messages in a gold pill; a dot while still counting.
 class _UnreadBadge extends StatelessWidget {
   const _UnreadBadge({required this.count});
@@ -647,7 +616,8 @@ class _ProfilePhoto extends StatelessWidget {
 
   final String url;
 
-  static const _size = 48.0;
+  /// The round profile button's size.
+  static const _size = 43.0;
 
   @override
   Widget build(BuildContext context) {
@@ -660,8 +630,8 @@ class _ProfilePhoto extends StatelessWidget {
         height: _size,
         fit: BoxFit.cover,
         memCacheWidth: (_size * MediaQuery.devicePixelRatioOf(context)).round(),
-        placeholder: (_, __) => const Center(child: ProfileIcon()),
-        errorWidget: (_, __, ___) => const Center(child: ProfileIcon()),
+        placeholder: (_, __) => const Center(child: ProfileIcon(size: 22)),
+        errorWidget: (_, __, ___) => const Center(child: ProfileIcon(size: 22)),
       ),
     );
   }

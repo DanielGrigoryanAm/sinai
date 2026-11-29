@@ -49,6 +49,17 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Invite links: sinaisar.app/u/<person code>, /c/<chat code>
+                 (verified by https://sinaisar.app/.well-known/assetlinks.json). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="sinaisar.app" android:pathPrefix="/u/"/>
+                <data android:scheme="https" android:host="sinaisar.app" android:pathPrefix="/c/"/>
+            </intent-filter>
+            <!-- The links are handled by app_links (InviteLinks), not the router. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
         </activity>
         <!-- Channel used for chat message pushes sent by the Cloud Function. -->
         <meta-data

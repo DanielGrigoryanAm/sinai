@@ -9,6 +9,7 @@ abstract final class AppIcons {
   // Not in the subset fonts: Material's, which ship with Flutter.
   static const report = Icons.outlined_flag;
   static const block = Icons.block;
+  static const offline = Icons.wifi_off_rounded;
   static const trash = IconData(0xf32d, fontFamily: 'UiconsThin');
   static const close = IconData(0xf4e6, fontFamily: 'UiconsThin');
   static const edit = IconData(0xeda0, fontFamily: 'UiconsThin');

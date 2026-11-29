@@ -21,6 +21,7 @@ import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/l10n/l10n.dart';
+import 'package:sinai/features/invite/invite_links.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
@@ -65,6 +66,8 @@ class _ProfileViewState extends State<_ProfileView> {
       _pickPhoto();
       return;
     }
+    // Closing the viewer must not bring the keyboard back for the name.
+    FocusManager.instance.primaryFocus?.unfocus();
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => ImageViewerScreen(imageUrl: url)),
     );
@@ -209,7 +212,7 @@ class _ProfileViewState extends State<_ProfileView> {
   }
 
   void _save(String name) {
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _saving = true);
     context.read<ChatBloc>().add(SetUserNameEvent(name));
   }
@@ -238,7 +241,7 @@ class _ProfileViewState extends State<_ProfileView> {
         }
       },
       child: GestureDetector(
-        onTap: () => FocusScope.of(context).unfocus(),
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: Scaffold(
           appBar: CustomAppBar(title: l10n.profile, showBackButton: true),
           backgroundColor: colors.backgroundPrimary,
@@ -477,18 +480,61 @@ class _CodeRowState extends State<_CodeRow> {
     final code = widget.code;
     return SettingsRow(
       onTap: code == null ? null : () => _copy(code),
-      trailing: Icon(
-        _copied ? AppIcons.check : AppIcons.copy,
-        size: 18,
-        color: colors.secondary,
+      // A tap on the row copies; the share button sends the invite link.
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            _copied ? AppIcons.check : AppIcons.copy,
+            size: 18,
+            color: colors.secondary,
+          ),
+          if (code != null)
+            // Plain icon, no button padding: it sits right next to copy
+            // and as near the edge as the copy icon used to.
+            Builder(
+              builder: (button) => Semantics(
+                button: true,
+                label: l10n.share,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => shareText(
+                    button,
+                    l10n.sharePersonText(InviteLinks.personUrl(code)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 12, 0, 12),
+                    child: Icon(
+                      AppIcons.share,
+                      size: 18,
+                      color: colors.secondary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
-      child: Text(
-        code ?? '········',
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 2.5,
-          color: code == null ? colors.textSecondary : null,
+      // In its own small box, like inline code in a message, so it reads
+      // as a value to copy, not a field to edit (unlike the name).
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(10, 4, 8, 4),
+          decoration: BoxDecoration(
+            color: colors.backgroundPrimary,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: colors.border),
+          ),
+          child: Text(
+            code ?? '········',
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 2.5,
+              color: code == null ? colors.textSecondary : null,
+            ),
+          ),
         ),
       ),
     );

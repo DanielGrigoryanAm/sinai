@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import 'package:sinai/features/chat/draft_store.dart';
 import 'package:sinai/features/chat/quick_reactions_store.dart';
 import 'package:sinai/notifications/notification_service.dart';
 import 'package:sinai/router/app_router.dart';
+import 'package:sinai/features/invite/invite_links.dart';
 import 'package:sinai/l10n/l10n.dart';
 
 /// What adding a way of signing in ended with.
@@ -93,7 +95,9 @@ Future<void> signInWith(
   await OnboardingPrefs.setSignedIn();
 
   if (!context.mounted) return;
-  context.router.replaceAll([const ChatsRoute()]);
+  await context.router.replaceAll([const ChatsRoute()]);
+  // A link that opened the app before sign-in.
+  unawaited(InviteLinks.instance.run());
 }
 
 /// Signs out of this account on this phone: its notifications stop, the

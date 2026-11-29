@@ -24,6 +24,7 @@ import 'package:sinai/features/update/app_update.dart';
 import 'package:sinai/l10n/l10n.dart';
 import 'package:sinai/notifications/notification_service.dart';
 import 'package:sinai/router/app_router.dart';
+import 'package:sinai/features/invite/invite_links.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/theme/text_theme.dart';
 import 'package:sinai/theme/theme_store.dart';
@@ -89,6 +90,8 @@ void main() async {
   final signedIn = hasAccount && await OnboardingPrefs.isSignedIn();
   appRouter = AppRouter(showOnboarding: !signedIn);
   toastOverlay = () => appRouter.navigatorKey.currentState?.overlay;
+  // sinaisar.app/u/… and /c/… links open the chat.
+  InviteLinks.instance.start(appRouter);
 
   NotificationService.instance.onOpenChat = (chatCode, chatName) {
     appRouter.push(ChatRoute(chatCode: chatCode, chatName: chatName));

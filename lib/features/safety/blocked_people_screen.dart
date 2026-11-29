@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:sinai/common/state_message.dart';
+import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/api/safety_api.dart';
 import 'package:sinai/common/chat_avatar.dart';
 import 'package:sinai/common/custom_app_bar.dart';
 import 'package:sinai/common/settings_section.dart';
 import 'package:sinai/features/safety/safety_actions.dart';
 import 'package:sinai/l10n/l10n.dart';
-import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 
 /// The people the user has blocked, each with Unblock. Opened from Profile.
@@ -57,32 +58,27 @@ class _BlockedPeopleScreenState extends State<BlockedPeopleScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
-    final text = context.textTheme;
     final people = _people;
 
     Widget body;
     if (people == null) {
-      body = Center(
-        child: _failed
-            ? TextButton(
-                onPressed: () {
-                  setState(() => _failed = false);
-                  _load();
-                },
-                child: Text(l10n.checkInternetTryAgain),
-              )
-            : const CircularProgressIndicator(),
-      );
+      body = _failed
+          ? StateMessage(
+              icon: AppIcons.offline,
+              title: l10n.couldNotLoad,
+              subtitle: l10n.checkInternetTryAgain,
+              actionLabel: l10n.tryAgain,
+              onAction: () {
+                setState(() => _failed = false);
+                _load();
+              },
+            )
+          : const Center(child: CircularProgressIndicator());
     } else if (people.isEmpty) {
-      body = Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Text(
-            l10n.noBlockedPeople,
-            textAlign: TextAlign.center,
-            style: text.bodyLarge.copyWith(color: colors.textSecondary),
-          ),
-        ),
+      body = StateMessage(
+        icon: AppIcons.block,
+        title: l10n.noBlockedPeople,
+        subtitle: l10n.noBlockedPeopleHint,
       );
     } else {
       body = ListView(

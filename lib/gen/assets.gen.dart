@@ -14,20 +14,11 @@ import 'package:flutter/widgets.dart';
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
-  /// File path: assets/images/bg-mountain.png
-  AssetGenImage get bgMountain =>
-      const AssetGenImage('assets/images/bg-mountain.png');
-
-  /// File path: assets/images/mountain.png
-  AssetGenImage get mountain =>
-      const AssetGenImage('assets/images/mountain.png');
-
-  /// File path: assets/images/mountain_resized.png
-  AssetGenImage get mountainResized =>
-      const AssetGenImage('assets/images/mountain_resized.png');
+  /// File path: assets/images/logo.png
+  AssetGenImage get logo => const AssetGenImage('assets/images/logo.png');
 
   /// List of all assets
-  List<AssetGenImage> get values => [bgMountain, mountain, mountainResized];
+  List<AssetGenImage> get values => [logo];
 }
 
 class Assets {
