@@ -58,7 +58,8 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
                   context.read<ChatBloc>().add(CreateChatEvent(name));
 
               return ListView(
-                padding: EdgeInsets.fromLTRB(20, barBottom + 12, 20, 32),
+                padding: EdgeInsets.fromLTRB(20, barBottom + 12, 20,
+                    32 + MediaQuery.paddingOf(context).bottom),
                 children: [
                   SettingsSection(
                     label: l10n.chatName,

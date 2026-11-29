@@ -88,7 +88,14 @@ class _MiniPlayer extends StatelessWidget {
                         color: Colors.white,
                       ),
                     )
-                  : const Icon(AppIcons.pause, size: 11, color: Colors.white),
+                  // Its glyph sits left in the font: PlayPauseIcon centres it.
+                  : const Center(
+                      child: PlayPauseIcon(
+                        playing: true,
+                        size: 11,
+                        color: Colors.white,
+                      ),
+                    ),
             ),
             _Wave(color: colors.secondary, playing: playback.isPlaying),
             Text(

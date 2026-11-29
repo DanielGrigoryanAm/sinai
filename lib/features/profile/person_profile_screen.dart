@@ -81,7 +81,8 @@ class PersonProfileScreen extends StatelessWidget {
                   : ChatStatusController.lastSeenText(lastSeen);
 
           return ListView(
-            padding: EdgeInsets.fromLTRB(24, barBottom + 16, 24, 32),
+            padding: EdgeInsets.fromLTRB(24, barBottom + 16, 24,
+                32 + MediaQuery.paddingOf(context).bottom),
             children: [
               Center(
                 child: GestureDetector(

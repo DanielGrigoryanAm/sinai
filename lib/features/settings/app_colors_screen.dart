@@ -82,7 +82,8 @@ class _ColorsScreen extends StatelessWidget {
         onAction: onReset,
       ),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(16, barBottom + 20, 16, 32),
+        padding: EdgeInsets.fromLTRB(
+            16, barBottom + 20, 16, 32 + MediaQuery.paddingOf(context).bottom),
         children: [
           if (top != null) ...[top!, const SizedBox(height: 20)],
           for (final slot in slots) ...[

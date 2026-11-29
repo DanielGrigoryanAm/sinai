@@ -86,7 +86,7 @@ class _BlockedPeopleScreenState extends State<BlockedPeopleScreen> {
           16,
           CustomAppBar.extentOf(context) + 16,
           16,
-          32,
+          32 + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
           SettingsSection(

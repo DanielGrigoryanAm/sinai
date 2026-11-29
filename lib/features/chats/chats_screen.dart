@@ -365,7 +365,10 @@ class _ChatsScreenState extends State<ChatsScreen>
         physics: const AlwaysScrollableScrollPhysics(),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         // Leaves room for the floating button under the last row.
-        padding: const EdgeInsets.only(top: 4, bottom: 110),
+        padding: EdgeInsets.only(
+          top: 4,
+          bottom: 110 + MediaQuery.paddingOf(context).bottom,
+        ),
         itemCount: chats.length,
         itemBuilder: (context, index) {
           final chat = chats[index];

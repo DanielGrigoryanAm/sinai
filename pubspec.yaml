@@ -49,6 +49,7 @@ dependencies:
   flutter_webrtc: ^1.7.0
   flutter_callkit_incoming: ^3.1.6
   app_links: ^7.2.2
+  wakelock_plus: ^1.8.2
 dev_dependencies:
   flutter_test:
     sdk: flutter

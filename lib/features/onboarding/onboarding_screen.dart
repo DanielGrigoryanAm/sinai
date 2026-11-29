@@ -39,7 +39,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ),
       backgroundColor: colors.backgroundPrimary,
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 30),
+        // Above the system bar (Android buttons cover the terms otherwise).
+        padding: EdgeInsets.fromLTRB(
+          30,
+          0,
+          30,
+          MediaQuery.paddingOf(context).bottom,
+        ),
         child: Column(
           children: [
             SizedBox(height: 20),

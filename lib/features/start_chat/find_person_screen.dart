@@ -127,7 +127,8 @@ class _FindPersonScreenState extends State<FindPersonScreen> {
         extendBodyBehindAppBar: true,
         // Laid out like New chat: a section with the code field in its row.
         body: ListView(
-          padding: EdgeInsets.fromLTRB(20, barBottom + 12, 20, 32),
+          padding: EdgeInsets.fromLTRB(20, barBottom + 12, 20,
+              32 + MediaQuery.paddingOf(context).bottom),
           children: [
             SettingsSection(
               label: l10n.messageSomeone,

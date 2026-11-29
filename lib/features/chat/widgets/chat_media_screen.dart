@@ -73,7 +73,8 @@ class _ChatMediaScreenState extends State<ChatMediaScreen> {
               empty: l10n.noPhotosYet,
               emptyHint: l10n.noPhotosHint,
               builder: (items) => GridView.builder(
-                padding: const EdgeInsets.all(2),
+                padding: EdgeInsets.fromLTRB(
+                    2, 2, 2, 2 + MediaQuery.paddingOf(context).bottom),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
                   mainAxisSpacing: 2,
@@ -115,7 +116,8 @@ class _ChatMediaScreenState extends State<ChatMediaScreen> {
               empty: l10n.noVoiceYet,
               emptyHint: l10n.noVoiceHint,
               builder: (items) => ListView.separated(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: EdgeInsets.fromLTRB(
+                    0, 8, 0, 8 + MediaQuery.paddingOf(context).bottom),
                 itemCount: items.length,
                 separatorBuilder: (_, __) =>
                     Divider(height: 1, indent: 72, color: colors.border),

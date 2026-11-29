@@ -29,7 +29,8 @@ class LanguageScreen extends StatelessWidget {
           extendBodyBehindAppBar: true,
           appBar: CustomAppBar(title: l10n.language, showBackButton: true),
           body: ListView(
-            padding: EdgeInsets.fromLTRB(16, barBottom + 20, 16, 32),
+            padding: EdgeInsets.fromLTRB(16, barBottom + 20, 16,
+                32 + MediaQuery.paddingOf(context).bottom),
             children: [
               SettingsSection(
                 rows: [

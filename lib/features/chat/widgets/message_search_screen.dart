@@ -143,7 +143,8 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
         }
 
         return ListView.separated(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: EdgeInsets.fromLTRB(
+              0, 8, 0, 8 + MediaQuery.paddingOf(context).bottom),
           itemCount: results.length,
           separatorBuilder: (_, __) =>
               Divider(height: 1, indent: 20, color: colors.border),

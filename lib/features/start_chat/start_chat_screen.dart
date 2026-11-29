@@ -72,7 +72,8 @@ class _StartChatScreenState extends State<StartChatScreen> {
               final canJoin = code.length == _codeLength && !joining;
 
               return ListView(
-                padding: EdgeInsets.fromLTRB(20, barBottom + 12, 20, 32),
+                padding: EdgeInsets.fromLTRB(20, barBottom + 12, 20,
+                    32 + MediaQuery.paddingOf(context).bottom),
                 children: [
                   SettingsSection(
                     label: l10n.joinChat,
