@@ -57,10 +57,18 @@ dev_dependencies:
   flutter_lints: ^5.0.0
   flutter_launcher_icons: ^0.14.3
 
+# The app icon: sources in assets/icon/*.svg (rendered to PNG at 1024).
+# Android draws the round icon from the adaptive layers; iOS and older
+# Android use the full square icon.
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/mountain_resized.png"
+  image_path: "assets/icon/icon.png"
+  adaptive_icon_background: "#FFF8EC"
+  adaptive_icon_foreground: "assets/icon/foreground.png"
+  # The layer is already drawn to fill the mask: no extra inset.
+  adaptive_icon_foreground_inset: 0
+  remove_alpha_ios: true
 
 flutter:
   uses-material-design: true
