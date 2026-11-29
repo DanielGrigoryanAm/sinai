@@ -7,6 +7,7 @@ Update it when a feature lands or a plan changes.
 
 Newest first, one line per task (see the rule in `CLAUDE.md`).
 
+- 2026-11-29 — App icon: the cream bubble (with the S and tail) is centred in the Tiffany circle and scaled ×1.128 so the tail's tip touches the circle's edge; the cream ring around the icon stays. `assets/icon/*.svg` → PNG via headless Chrome, `assets/images/logo.png` (onboarding), `play_store_512.png`, Android/iOS launcher icons (`flutter_launcher_icons`), site `../sinai-go/deploy/site/icon.png` (not deployed). Not checked on a phone.
 - 2026-11-29 — Notch mini player (voice playing): the pause mark is centred in its circle (`PlayPauseIcon` instead of the raw glyph, which sits left in the font; `notch_extras.dart`). Not checked on a phone.
 - 2026-11-29 — The screen stays on while a voice message is recorded (`wakelock_plus`: on when recording starts, off on send, cancel or leaving the chat; `message_field.dart`). Not checked on a phone.
 - 2026-11-29 — Room for the system bar at the bottom (Android 3-button navigation covered the onboarding terms): bottom padding + `MediaQuery.paddingOf(context).bottom` on onboarding, chats list, Language, App colors, New chat, Create a chat, New message, someone's profile, Blocked people, Search messages results, chat media (photos, voice). Already safe: chat input, chat ready, profile, phone, call screen, bottom sheets (SafeArea). Not checked on a phone with button navigation.
