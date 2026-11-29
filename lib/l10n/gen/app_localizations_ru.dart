@@ -108,6 +108,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get chatColors => 'Цвета чата';
 
   @override
+  String get chatWallpaper => 'Узор фона';
+
+  @override
+  String get chatWallpaperHint =>
+      'Маленькие смайлики поверх фона чата. Выберите готовый или создайте свой: впишите смайлики и нажмите «Сгенерировать».';
+
+  @override
+  String get wallpaperEmojiHint => 'Впишите смайлики, например 🐱🌙⭐';
+
+  @override
+  String get wallpaperGenerate => 'Сгенерировать';
+
+  @override
+  String get wallpaperNeedEmoji => 'Добавьте хотя бы один смайлик';
+
+  @override
   String get appColors => 'Цвета приложения';
 
   @override

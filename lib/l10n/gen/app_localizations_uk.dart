@@ -108,6 +108,22 @@ class AppLocalizationsUk extends AppLocalizations {
   String get chatColors => 'Кольори чату';
 
   @override
+  String get chatWallpaper => 'Візерунок фону';
+
+  @override
+  String get chatWallpaperHint =>
+      'Маленькі смайлики поверх фону чату. Оберіть готовий або створіть свій: впишіть смайлики й натисніть «Згенерувати».';
+
+  @override
+  String get wallpaperEmojiHint => 'Впишіть смайлики, наприклад 🐱🌙⭐';
+
+  @override
+  String get wallpaperGenerate => 'Згенерувати';
+
+  @override
+  String get wallpaperNeedEmoji => 'Додайте хоча б один смайлик';
+
+  @override
   String get appColors => 'Кольори застосунку';
 
   @override

@@ -306,6 +306,36 @@ abstract class AppLocalizations {
   /// **'Chat colors'**
   String get chatColors;
 
+  /// No description provided for @chatWallpaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Background pattern'**
+  String get chatWallpaper;
+
+  /// No description provided for @chatWallpaperHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Small emoji over the chat background. Pick a ready one or make your own: type a few emoji and tap Generate.'**
+  String get chatWallpaperHint;
+
+  /// No description provided for @wallpaperEmojiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type emoji, e.g. 🐱🌙⭐'**
+  String get wallpaperEmojiHint;
+
+  /// No description provided for @wallpaperGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate'**
+  String get wallpaperGenerate;
+
+  /// No description provided for @wallpaperNeedEmoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one emoji'**
+  String get wallpaperNeedEmoji;
+
   /// No description provided for @appColors.
   ///
   /// In en, this message translates to:

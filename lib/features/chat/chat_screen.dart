@@ -29,6 +29,7 @@ import 'package:sinai/features/chat/widgets/voice_player.dart';
 import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 import 'package:sinai/router/app_router.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/theme/chat_wallpaper.dart';
 import 'package:sinai/features/chat/widgets/watch_together.dart';
 import 'package:sinai/l10n/l10n.dart';
 import 'package:sinai/api/safety_api.dart';
@@ -392,6 +393,10 @@ class _ChatScreenViewState extends State<ChatScreenView> {
           // in towards the bottom instead of cutting messages off.
           child: Stack(
             children: [
+              // The chat's emoji pattern, if it has one (Chat colors).
+              Positioned.fill(
+                child: ChatWallpaperView(chatCode: widget.chatCode),
+              ),
               Positioned.fill(
                 // A tap on the messages closes the keyboard, giving the
                 // chess board its room back.

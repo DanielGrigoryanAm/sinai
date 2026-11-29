@@ -108,6 +108,22 @@ class AppLocalizationsHy extends AppLocalizations {
   String get chatColors => 'Զրույցի գույներ';
 
   @override
+  String get chatWallpaper => 'Ֆոնի նախշ';
+
+  @override
+  String get chatWallpaperHint =>
+      'Փոքր էմոջիներ զրույցի ֆոնի վրա։ Ընտրեք պատրաստը կամ ստեղծեք ձերը՝ գրեք էմոջիներ և սեղմեք «Ստեղծել»։';
+
+  @override
+  String get wallpaperEmojiHint => 'Գրեք էմոջիներ, օրինակ՝ 🐱🌙⭐';
+
+  @override
+  String get wallpaperGenerate => 'Ստեղծել';
+
+  @override
+  String get wallpaperNeedEmoji => 'Ավելացրեք գոնե մեկ էմոջի';
+
+  @override
   String get appColors => 'Հավելվածի գույներ';
 
   @override

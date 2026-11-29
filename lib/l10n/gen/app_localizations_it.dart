@@ -108,6 +108,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chatColors => 'Colori della chat';
 
   @override
+  String get chatWallpaper => 'Motivo di sfondo';
+
+  @override
+  String get chatWallpaperHint =>
+      'Piccole emoji sopra lo sfondo della chat. Scegline uno pronto o creane uno tuo: scrivi alcune emoji e tocca Genera.';
+
+  @override
+  String get wallpaperEmojiHint => 'Scrivi emoji, ad es. 🐱🌙⭐';
+
+  @override
+  String get wallpaperGenerate => 'Genera';
+
+  @override
+  String get wallpaperNeedEmoji => 'Aggiungi almeno un\'emoji';
+
+  @override
   String get appColors => 'Colori dell\'app';
 
   @override

@@ -1,4 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:sinai/common/custom_button.dart';
+import 'package:sinai/common/emoji_text.dart';
+import 'package:sinai/common/toast.dart';
+import 'package:sinai/theme/chat_wallpaper.dart';
 import 'package:sinai/common/custom_app_bar.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
@@ -43,10 +49,15 @@ class ChatColorsScreen extends StatelessWidget {
       chatCode: chatCode,
       child: _ColorsScreen(
         title: l10n.chatColors,
+        chatCode: chatCode,
+        top: _WallpaperPicker(chatCode: chatCode),
         slots: ColorSlot.chat,
         onPick: (slot, color) =>
             ChatColorsStore.instance.set(chatCode, slot, color),
-        onReset: () => ChatColorsStore.instance.reset(chatCode),
+        onReset: () {
+          ChatColorsStore.instance.reset(chatCode);
+          ChatWallpaperStore.instance.set(chatCode, null);
+        },
       ),
     );
   }
@@ -55,6 +66,7 @@ class ChatColorsScreen extends StatelessWidget {
 class _ColorsScreen extends StatelessWidget {
   const _ColorsScreen({
     required this.title,
+    this.chatCode,
     this.top,
     required this.slots,
     required this.onPick,
@@ -62,6 +74,9 @@ class _ColorsScreen extends StatelessWidget {
   });
 
   final String title;
+
+  /// The chat whose pattern the previews show; null for the app's colors.
+  final String? chatCode;
   final Widget? top;
   final List<ColorSlot> slots;
   final void Function(ColorSlot slot, Color color) onPick;
@@ -87,7 +102,11 @@ class _ColorsScreen extends StatelessWidget {
         children: [
           if (top != null) ...[top!, const SizedBox(height: 20)],
           for (final slot in slots) ...[
-            _SlotPicker(slot: slot, onPick: (c) => onPick(slot, c)),
+            _SlotPicker(
+              slot: slot,
+              chatCode: chatCode,
+              onPick: (c) => onPick(slot, c),
+            ),
             const SizedBox(height: 20),
           ],
         ],
@@ -238,9 +257,10 @@ class _PresetPainter extends CustomPainter {
 }
 
 class _SlotPicker extends StatelessWidget {
-  const _SlotPicker({required this.slot, required this.onPick});
+  const _SlotPicker({required this.slot, this.chatCode, required this.onPick});
 
   final ColorSlot slot;
+  final String? chatCode;
   final ValueChanged<Color> onPick;
 
   static const _swatches = {
@@ -332,7 +352,7 @@ class _SlotPicker extends StatelessWidget {
           ),
           if (slot.isChat) ...[
             const SizedBox(height: 14),
-            const _ChatPreview(),
+            _ChatPreview(chatCode: chatCode),
           ],
           const SizedBox(height: 14),
           Wrap(
@@ -397,7 +417,10 @@ class _Swatch extends StatelessWidget {
 
 /// A tiny chat showing the current message and text colors.
 class _ChatPreview extends StatelessWidget {
-  const _ChatPreview();
+  const _ChatPreview({this.chatCode});
+
+  /// Shows this chat's emoji pattern behind the bubbles.
+  final String? chatCode;
 
   @override
   Widget build(BuildContext context) {
@@ -426,19 +449,176 @@ class _ChatPreview extends StatelessWidget {
           ),
         );
 
+    final code = chatCode;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: colors.backgroundPrimary,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Column(
+      child: Stack(
         children: [
-          bubble(l10n.previewHi, colors.backgroundSecondary, mine: false),
-          bubble(l10n.previewGreat, colors.myBubble, mine: true),
+          if (code != null)
+            Positioned.fill(child: ChatWallpaperView(chatCode: code)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+            child: Column(
+              children: [
+                bubble(l10n.previewHi, colors.backgroundSecondary, mine: false),
+                bubble(l10n.previewGreat, colors.myBubble, mine: true),
+              ],
+            ),
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// The chat's background pattern: none, one of the ready ones, or the
+/// user's own, scattered from the emoji typed in the field.
+class _WallpaperPicker extends StatefulWidget {
+  const _WallpaperPicker({required this.chatCode});
+
+  final String chatCode;
+
+  @override
+  State<_WallpaperPicker> createState() => _WallpaperPickerState();
+}
+
+class _WallpaperPickerState extends State<_WallpaperPicker> {
+  final _store = ChatWallpaperStore.instance;
+  final _focus = FocusNode();
+  late final _field = TextEditingController(text: () {
+    final current = _store.of(widget.chatCode);
+    return current != null && !current.isPreset ? current.emojis.join() : '';
+  }());
+
+  @override
+  void dispose() {
+    _field.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// A new layout of the typed emoji; each tap shuffles them again.
+  void _generate() {
+    final emojis =
+        emojisIn(_field.text).toSet().take(ChatWallpaper.maxEmojis).toList();
+    if (emojis.isEmpty) {
+      showToast(l10n.wallpaperNeedEmoji, kind: ToastKind.error);
+      _focus.requestFocus();
+      return;
+    }
+    _focus.unfocus();
+    _store.set(
+        widget.chatCode, ChatWallpaper(emojis, math.Random().nextInt(1 << 31)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    return ValueListenableBuilder(
+      valueListenable: _store,
+      builder: (context, _, __) {
+        final current = _store.of(widget.chatCode);
+        final custom = current != null && !current.isPreset;
+        Widget pattern(ChatWallpaper w) => ColoredBox(
+              color: colors.backgroundPrimary,
+              child: CustomPaint(
+                painter: WallpaperPainter(w, scale: 0.42, opacity: 0.75),
+              ),
+            );
+
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: colors.backgroundSecondary,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.chatWallpaper,
+                style: context.textTheme.bodyLarge.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colors.textPrimary,
+                ),
+              ),
+              Text(
+                l10n.chatWallpaperHint,
+                style: TextStyle(fontSize: 13, color: colors.textSecondary),
+              ),
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  _Ring(
+                    selected: current == null,
+                    onTap: () => _store.set(widget.chatCode, null),
+                    child: ColoredBox(
+                      color: colors.backgroundPrimary,
+                      child: Icon(AppIcons.block,
+                          size: 22, color: colors.textSecondary),
+                    ),
+                  ),
+                  for (final p in ChatWallpaper.presets)
+                    _Ring(
+                      selected: p == current,
+                      onTap: () => _store.set(widget.chatCode, p),
+                      child: pattern(p),
+                    ),
+                  _Ring(
+                    selected: custom,
+                    onTap: () => _field.text.trim().isEmpty
+                        ? _focus.requestFocus()
+                        : _generate(),
+                    child: custom
+                        ? pattern(current)
+                        : ColoredBox(
+                            color: colors.backgroundPrimary,
+                            child: Icon(AppIcons.add,
+                                size: 22, color: colors.textSecondary),
+                          ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              _ChatPreview(chatCode: widget.chatCode),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _field,
+                focusNode: _focus,
+                style: TextStyle(fontFamily: emojiFontFamily, fontSize: 20),
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _generate(),
+                decoration: InputDecoration(
+                  hintText: l10n.wallpaperEmojiHint,
+                  hintStyle:
+                      TextStyle(fontSize: 14, color: colors.textSecondary),
+                  filled: true,
+                  fillColor: colors.backgroundPrimary,
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              CustomButton.outline(
+                text: l10n.wallpaperGenerate,
+                leadingIcon: AppIcons.refresh,
+                onTap: _generate,
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
