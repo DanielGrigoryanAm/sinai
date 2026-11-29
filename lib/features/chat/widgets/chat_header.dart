@@ -436,8 +436,15 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
 
   double _curve() => Curves.elasticOut.transform(_snap.value);
 
+  /// The gesture began with something shown under the name (menu, board,
+  /// video): a swipe up then only folds that away, one step back, and the
+  /// notch stays open; the next swipe closes it to the droplet.
+  bool _stepBack = false;
+
   void _start(DragStartDetails _) {
     _gestureDy = 0;
+    _stepBack = _open.value >= 1 &&
+        (_showBoard || _showMenu || _showWatch || _showActions);
     _open.stop();
     _snap.stop();
     _drag = _open.value * _openDistance + _stretchToDrag(_pull);
@@ -465,19 +472,34 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
 
   void _update(DragUpdateDetails details) {
     if (_gestureSpent) return;
-    _drag = math.max(0, _drag + details.delta.dy);
+    // Stepping back never closes the notch itself, however long the swipe.
+    _drag = math.max(_stepBack ? _openDistance : 0, _drag + details.delta.dy);
     _gestureDy += details.delta.dy;
     if ((_showBoard || _showMenu || _showWatch) && _gestureDy < -30) {
+      // A tick as the content folds away.
+      HapticFeedback.selectionClick();
       _showBoard = false;
       _showMenu = false;
       _showWatch = false;
       _showActions = false;
       _syncHop();
     }
+    final wasOpen = _open.value;
+    final wasPull = _pull;
     setState(() {
       _open.value = (_drag / _openDistance).clamp(0, 1);
       _pull = _dragToStretch(math.max(0, _drag - _openDistance));
     });
+    // Small ticks at each step of the pull, down and back up: fully open,
+    // far enough to show the menu/board, folded to the droplet.
+    if (wasOpen < 1 && _open.value >= 1) {
+      HapticFeedback.selectionClick();
+    } else if (wasOpen > 0 && _open.value <= 0) {
+      HapticFeedback.selectionClick();
+    }
+    if ((wasPull <= _boardPull) != (_pull <= _boardPull)) {
+      HapticFeedback.lightImpact();
+    }
     // Filled the bar: full screen right away, no need to let go.
     if (_pullingToFullscreen && _pull >= _fullscreenPull) {
       _gestureSpent = true;
@@ -523,8 +545,17 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
       _settle(true);
       return;
     }
+    if (_stepBack) {
+      // Folded the content away: the notch stays open with the name.
+      _settle(true);
+      return;
+    }
     final velocity = details?.primaryVelocity ?? 0;
     final open = velocity.abs() > 300 ? velocity > 0 : _open.value > 0.5;
+    // Let go on the way: the tick for reaching the end comes now.
+    if (open ? _open.value < 1 : _open.value > 0) {
+      HapticFeedback.selectionClick();
+    }
     _settle(open);
   }
 
@@ -716,6 +747,14 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
                                           child: NotchMenu(
                                             onGame: _startGame,
                                             onYoutube: _openWatch,
+                                            // Paste under the icons; the
+                                            // player once it starts.
+                                            youtubeRow: widget.watching
+                                                ? null
+                                                : WatchLinkButton(
+                                                    chatCode: widget.chatCode,
+                                                    onStarted: _openWatch,
+                                                  ),
                                             onCall: widget.onCall == null
                                                 ? null
                                                 : _call,
@@ -760,7 +799,18 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
                             ),
                           ),
                         ),
-                        NotchExtras(status: widget.status, folded: open < 0.5),
+                        // Folded, the name (with its room for the status
+                        // bar) is gone: the player and typing dots keep
+                        // that room themselves, plus a little air.
+                        Padding(
+                          padding: EdgeInsets.only(
+                            top: (top + 4) * (1 - open).clamp(0.0, 1.0),
+                          ),
+                          child: NotchExtras(
+                            status: widget.status,
+                            folded: open < 0.5,
+                          ),
+                        ),
                         // Overshoots up a little while wobbling back; never
                         // shrinks below its own size.
                         SizedBox(

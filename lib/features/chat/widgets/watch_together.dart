@@ -169,19 +169,39 @@ Future<String?> _clipboardLink() async {
   return (await Clipboard.getData(Clipboard.kTextPlain))?.text;
 }
 
-/// Where a YouTube link goes. The clipboard is read only when the user
-/// taps paste: reading it unasked makes iOS ask permission every time.
-class _LinkField extends StatefulWidget {
+/// Where a YouTube link goes, when the chat watches nothing (the notch
+/// panel after a video stops).
+class _LinkField extends StatelessWidget {
   const _LinkField({super.key, required this.chatCode});
 
   final String chatCode;
 
   @override
-  State<_LinkField> createState() => _LinkFieldState();
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: WatchLinkButton(chatCode: chatCode),
+      );
 }
 
-class _LinkFieldState extends State<_LinkField> {
+/// The paste button with its caption: a round button the size of the
+/// notch menu's icons. The clipboard is read only when the user taps it:
+/// reading it unasked makes iOS ask permission every time.
+class WatchLinkButton extends StatefulWidget {
+  const WatchLinkButton({super.key, required this.chatCode, this.onStarted});
+
+  final String chatCode;
+
+  /// The video started for everyone.
+  final VoidCallback? onStarted;
+
+  @override
+  State<WatchLinkButton> createState() => _WatchLinkButtonState();
+}
+
+class _WatchLinkButtonState extends State<WatchLinkButton> {
   bool _busy = false;
+
+  static const _red = Color(0xFFFF0000);
 
   /// Usually the link was just copied in the YouTube app: reads it and
   /// starts it for everyone.
@@ -196,6 +216,7 @@ class _LinkFieldState extends State<_LinkField> {
     try {
       await WatchStore.set(widget.chatCode,
           videoId: id, playing: true, position: 0);
+      widget.onStarted?.call();
     } catch (e) {
       debugPrint('Starting the video failed: $e');
       if (mounted) {
@@ -208,36 +229,41 @@ class _LinkFieldState extends State<_LinkField> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox.square(
-            dimension: 44,
-            child: _busy
-                ? const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : IconButton.filled(
-                    tooltip: l10n.paste,
-                    onPressed: _paste,
-                    style: IconButton.styleFrom(
-                      backgroundColor: const Color(0xFFFF0000).withAlpha(32),
-                    ),
-                    icon: const Icon(AppIcons.copy,
-                        size: 20, color: Color(0xFFFF0000)),
-                  ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Tooltip(
+          message: l10n.paste,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _busy ? null : _paste,
+            child: Container(
+              width: 38,
+              height: 38,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: _red.withAlpha(32),
+              ),
+              child: _busy
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: _red,
+                      ),
+                    )
+                  : const Icon(AppIcons.copy, size: 20, color: _red),
+            ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.tapToPasteYoutube,
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: colors.textSecondary),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          l10n.tapToPasteYoutube,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 12, color: colors.textSecondary),
+        ),
+      ],
     );
   }
 }

@@ -6,12 +6,14 @@ import 'package:sinai/l10n/l10n.dart';
 /// A row of small icons the notch shows when pulled down: a call and a
 /// video call (in chats of two, first), games and YouTube. Games opens a
 /// second row below (chess, tic-tac-toe, checkers); a game starts when
-/// picked.
+/// picked. YouTube opens its paste button the same way while the chat
+/// watches nothing, and the player when it does.
 class NotchMenu extends StatefulWidget {
   const NotchMenu({
     super.key,
     required this.onGame,
     required this.onYoutube,
+    this.youtubeRow,
     this.onCall,
   });
 
@@ -22,8 +24,12 @@ class NotchMenu extends StatefulWidget {
   /// A game was picked.
   final ValueChanged<ChatGameType> onGame;
 
-  /// YouTube was picked: watch a video together.
+  /// YouTube was picked while the chat watches a video: show it.
   final VoidCallback onYoutube;
+
+  /// The row under the icons for YouTube (the paste button); null while
+  /// the chat watches a video, so YouTube opens it instead.
+  final Widget? youtubeRow;
 
   @override
   State<NotchMenu> createState() => _NotchMenuState();
@@ -31,6 +37,7 @@ class NotchMenu extends StatefulWidget {
 
 class _NotchMenuState extends State<NotchMenu> {
   bool _games = false;
+  bool _youtube = false;
 
   static const _duration = Duration(milliseconds: 260);
 
@@ -66,18 +73,27 @@ class _NotchMenuState extends State<NotchMenu> {
                 label: l10n.games,
                 color: const Color(0xFF7C4DFF),
                 selected: _games,
-                onTap: () => setState(() => _games = !_games),
+                onTap: () => setState(() {
+                  _games = !_games;
+                  _youtube = false;
+                }),
               ),
               _MenuIcon(
                 icon: AppIcons.youtube,
                 label: 'YouTube',
                 color: const Color(0xFFFF0000),
-                onTap: widget.onYoutube,
+                selected: _youtube && widget.youtubeRow != null,
+                onTap: widget.youtubeRow == null
+                    ? widget.onYoutube
+                    : () => setState(() {
+                          _youtube = !_youtube;
+                          _games = false;
+                        }),
               ),
             ],
           ),
-          // The games open in a row of their own below, so the top row
-          // never grows wider than the notch.
+          // The games (or YouTube's paste) open in a row of their own
+          // below, so the top row never grows wider than the notch.
           AnimatedSize(
             duration: _duration,
             curve: Curves.easeOutCubic,
@@ -96,36 +112,44 @@ class _NotchMenuState extends State<NotchMenu> {
                   child: child,
                 ),
               ),
-              child: !_games
-                  ? const SizedBox(key: ValueKey(false), width: 0)
-                  : Padding(
-                      key: const ValueKey(true),
+              child: _youtube && widget.youtubeRow != null
+                  ? Padding(
+                      key: const ValueKey('youtube'),
                       padding: const EdgeInsets.only(top: 8),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: 6,
-                        children: [
-                          _MenuIcon(
-                            icon: AppIcons.chess,
-                            label: l10n.chess,
-                            color: const Color(0xFF8D5524),
-                            onTap: () => widget.onGame(ChatGameType.chess),
+                      child: widget.youtubeRow,
+                    )
+                  : !_games
+                      ? const SizedBox(key: ValueKey('none'), width: 0)
+                      : Padding(
+                          key: const ValueKey('games'),
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 6,
+                            children: [
+                              _MenuIcon(
+                                icon: AppIcons.chess,
+                                label: l10n.chess,
+                                color: const Color(0xFF8D5524),
+                                onTap: () => widget.onGame(ChatGameType.chess),
+                              ),
+                              _MenuIcon(
+                                icon: AppIcons.ticTacToe,
+                                label: l10n.ticTacToe,
+                                color: const Color(0xFF1E88E5),
+                                onTap: () =>
+                                    widget.onGame(ChatGameType.ticTacToe),
+                              ),
+                              _MenuIcon(
+                                icon: AppIcons.checkers,
+                                label: l10n.checkers,
+                                color: const Color(0xFFE53935),
+                                onTap: () =>
+                                    widget.onGame(ChatGameType.checkers),
+                              ),
+                            ],
                           ),
-                          _MenuIcon(
-                            icon: AppIcons.ticTacToe,
-                            label: l10n.ticTacToe,
-                            color: const Color(0xFF1E88E5),
-                            onTap: () => widget.onGame(ChatGameType.ticTacToe),
-                          ),
-                          _MenuIcon(
-                            icon: AppIcons.checkers,
-                            label: l10n.checkers,
-                            color: const Color(0xFFE53935),
-                            onTap: () => widget.onGame(ChatGameType.checkers),
-                          ),
-                        ],
-                      ),
-                    ),
+                        ),
             ),
           ),
         ],
