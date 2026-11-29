@@ -72,7 +72,7 @@
   "waitStillSending": "Wait a moment, it is still sending",
   "googleNotSetUp": "Google sign-in is not set up for this app yet",
   "switchAccountTitle": "Switch account?",
-  "switchAccountMessage": "This {what} already belongs to another Sinai account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.",
+  "switchAccountMessage": "This {what} already belongs to another SinaiSar account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.",
   "@switchAccountMessage": {
     "placeholders": {
       "what": {
@@ -84,7 +84,7 @@
   "newVersionAvailable": "A new version is available",
   "update": "Update",
   "updateRequired": "Update required",
-  "versionNoLongerWorks": "This version of Sinai no longer works. Update the app to keep chatting.",
+  "versionNoLongerWorks": "This version of SinaiSar no longer works. Update the app to keep chatting.",
   "previewHi": "Hi! How are you?",
   "previewGreat": "Great, thanks! 😊",
   "googleDidNotConfirm": "Google did not confirm the account",
@@ -278,7 +278,7 @@
       }
     }
   },
-  "shareChatText": "Join my chat \"{name}\" in Sinai. Chat code: {code}",
+  "shareChatText": "Join my chat \"{name}\" in SinaiSar. Chat code: {code}",
   "@shareChatText": {
     "placeholders": {
       "name": {
@@ -402,7 +402,7 @@
     }
   },
   "resendCode": "Resend code",
-  "welcome": "Welcome to Sinai",
+  "welcome": "Welcome to SinaiSar",
   "onboardingText": "Sign in to start. Your name and chats stay with your account, on any phone.",
   "continueWithGoogle": "Continue with Google",
   "couldNotOpenChat": "Could not open the chat",
@@ -415,6 +415,11 @@
   "couldNotRemovePhoto": "Could not remove the photo",
   "signOutTitle": "Sign out?",
   "signOutBody": "Your chats stay with your account. Sign in with the same Google account to get them back, or with another one.",
+  "deleteAccount": "Delete account",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountBody": "Your profile, the chats you created and every message, photo and voice message you sent will be deleted for everyone. This can't be undone.",
+  "couldNotDeleteAccount": "Could not delete the account. Check the connection and try again.",
+  "privacyPolicy": "Privacy policy",
   "nameSaved": "Name saved",
   "noNameYet": "No name yet",
   "yourCode": "Your code",

@@ -20,6 +20,7 @@ import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/l10n/l10n.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
 class ProfileScreen extends StatelessWidget {
@@ -53,6 +54,7 @@ class _ProfileViewState extends State<_ProfileView> {
   bool _saving = false;
 
   bool _signingOut = false;
+  bool _deleting = false;
 
   /// The photo full screen, as uploaded (square, not the circle); with
   /// no photo yet, picks one.
@@ -144,6 +146,25 @@ class _ProfileViewState extends State<_ProfileView> {
     if (!confirmed || !mounted) return;
     setState(() => _signingOut = true);
     await signOut(context);
+  }
+
+  Future<void> _deleteAccount() async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n.deleteAccountTitle,
+      message: l10n.deleteAccountBody,
+      confirmLabel: l10n.deleteAccount,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    setState(() => _deleting = true);
+    try {
+      await deleteAccount(context);
+    } catch (e) {
+      debugPrint('Deleting the account failed: $e');
+      showToast(l10n.couldNotDeleteAccount, kind: ToastKind.error);
+      if (mounted) setState(() => _deleting = false);
+    }
   }
 
   /// The user's own code, once known (saved or from the backend).
@@ -372,6 +393,34 @@ class _ProfileViewState extends State<_ProfileView> {
                               )
                             : null,
                         child: Text(l10n.signOut),
+                      ),
+                      SettingsRow(
+                        leading: const Icon(AppIcons.trash),
+                        color: const Color(0xFFDC2626),
+                        onTap: _deleting || _signingOut ? null : _deleteAccount,
+                        trailing: _deleting
+                            ? const SizedBox.square(
+                                dimension: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Color(0xFFDC2626),
+                                ),
+                              )
+                            : null,
+                        child: Text(l10n.deleteAccount),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  SettingsSection(
+                    rows: [
+                      SettingsRow(
+                        leading: const Icon(AppIcons.shieldCheck),
+                        onTap: () => launchUrl(
+                          Uri.parse('https://sinaisar.app/privacy'),
+                          mode: LaunchMode.externalApplication,
+                        ),
+                        child: Text(l10n.privacyPolicy),
                       ),
                     ],
                   ),

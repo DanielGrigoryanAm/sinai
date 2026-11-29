@@ -17,7 +17,7 @@
 		<string>uk</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>Sinai</string>
+	<string>SinaiSar</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -25,7 +25,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Sinai</string>
+	<string>SinaiSar</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -39,8 +39,8 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>app-1-436746332650-ios-9c0683f126cf3e970b6a93</string>
-				<string>com.googleusercontent.apps.436746332650-nghtgaiol8fsi3ed2b1jqvp092fu52e9</string>
+				<string>app-1-436746332650-ios-4d0e0a337523d0380b6a93</string>
+				<string>com.googleusercontent.apps.436746332650-21ck27q9jj454m76c1ugimtgeuvij7i1</string>
 			</array>
 		</dict>
 	</array>
@@ -49,17 +49,17 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Sinai uses the camera for video calls and to take photos you send in chats.</string>
+	<string>SinaiSar uses the camera for video calls and to take photos you send in chats.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Sinai uses the microphone for calls and to record voice messages.</string>
+	<string>SinaiSar uses the microphone for calls and to record voice messages.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
 	</array>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Sinai saves photos from chats to your library.</string>
+	<string>SinaiSar saves photos from chats to your library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Sinai accesses your photos so you can send them in chats.</string>
+	<string>SinaiSar accesses your photos so you can send them in chats.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

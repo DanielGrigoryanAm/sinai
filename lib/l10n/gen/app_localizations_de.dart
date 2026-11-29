@@ -209,7 +209,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String switchAccountMessage(String what) {
-    return 'Diese $what gehört bereits zu einem anderen Sinai-Konto. Wenn du dich damit anmeldest, ersetzt es dein aktuelles Konto auf diesem Telefon, und seine Chats sind hier nicht mehr verfügbar.';
+    return 'Diese $what gehört bereits zu einem anderen SinaiSar-Konto. Wenn du dich damit anmeldest, ersetzt es dein aktuelles Konto auf diesem Telefon, und seine Chats sind hier nicht mehr verfügbar.';
   }
 
   @override
@@ -227,7 +227,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get versionNoLongerWorks =>
-      'Diese Version von Sinai funktioniert nicht mehr. Aktualisiere die App, um weiter zu chatten.';
+      'Diese Version von SinaiSar funktioniert nicht mehr. Aktualisiere die App, um weiter zu chatten.';
 
   @override
   String get previewHi => 'Hallo! Wie geht\'s?';
@@ -553,7 +553,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String shareChatText(String name, String code) {
-    return 'Komm in meinen Chat „$name“ in Sinai. Chat-Code: $code';
+    return 'Komm in meinen Chat „$name“ in SinaiSar. Chat-Code: $code';
   }
 
   @override
@@ -834,7 +834,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get resendCode => 'Code erneut senden';
 
   @override
-  String get welcome => 'Willkommen bei Sinai';
+  String get welcome => 'Willkommen bei SinaiSar';
 
   @override
   String get onboardingText =>
@@ -874,6 +874,23 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get signOutBody =>
       'Deine Chats bleiben bei deinem Konto. Melde dich mit demselben Google-Konto an, um sie zurückzubekommen, oder mit einem anderen.';
+
+  @override
+  String get deleteAccount => 'Konto löschen';
+
+  @override
+  String get deleteAccountTitle => 'Konto löschen?';
+
+  @override
+  String get deleteAccountBody =>
+      'Dein Profil, die Chats, die du erstellt hast, und alle Nachrichten, Fotos und Sprachnachrichten, die du gesendet hast, werden für alle gelöscht. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get couldNotDeleteAccount =>
+      'Das Konto konnte nicht gelöscht werden. Prüfe die Verbindung und versuch es noch einmal.';
+
+  @override
+  String get privacyPolicy => 'Datenschutzerklärung';
 
   @override
   String get nameSaved => 'Name gespeichert';

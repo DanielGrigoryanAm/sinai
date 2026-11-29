@@ -15,7 +15,7 @@ next" or before a bigger feature). Backend: `../sinai-go` (its own
   regenerate with `flutter pub run build_runner build --delete-conflicting-outputs`,
   then delete the stray `lib/gen/fonts.gen.dart`).
 - Own Go backend over HTTPS + WebSocket: `lib/api/` (`ApiConfig.baseUrl`
-  defaults to `https://5-222-26-206.sslip.io`, override with
+  defaults to `https://api.sinaisar.app`; the old `https://5-222-26-206.sslip.io` still served for earlier builds, override with
   `--dart-define=API_BASE_URL=...`).
 - Firebase only for: Auth (Google only; phone is built but off; no anonymous accounts),
   Messaging (push), Remote Config (update banner). Firestore, Realtime Database, Storage

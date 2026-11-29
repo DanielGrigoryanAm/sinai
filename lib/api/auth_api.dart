@@ -175,4 +175,12 @@ class AuthApi {
     current.value = null;
     return _api.signOut();
   }
+
+  /// Deletes the account on the backend with everything it sent, then
+  /// ends the session here. Throws if the backend didn't delete it.
+  Future<void> deleteAccount() async {
+    await _api.delete('/v1/me');
+    current.value = null;
+    await _api.signOut();
+  }
 }

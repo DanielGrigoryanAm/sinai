@@ -209,7 +209,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String switchAccountMessage(String what) {
-    return 'Questo $what appartiene già a un altro account Sinai. Accedendo, sostituirà il tuo account attuale su questo telefono e le sue chat non saranno più disponibili qui.';
+    return 'Questo $what appartiene già a un altro account SinaiSar. Accedendo, sostituirà il tuo account attuale su questo telefono e le sue chat non saranno più disponibili qui.';
   }
 
   @override
@@ -226,7 +226,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get versionNoLongerWorks =>
-      'Questa versione di Sinai non funziona più. Aggiorna l\'app per continuare a chattare.';
+      'Questa versione di SinaiSar non funziona più. Aggiorna l\'app per continuare a chattare.';
 
   @override
   String get previewHi => 'Ciao! Come stai?';
@@ -550,7 +550,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String shareChatText(String name, String code) {
-    return 'Unisciti alla mia chat \"$name\" su Sinai. Codice chat: $code';
+    return 'Unisciti alla mia chat \"$name\" su SinaiSar. Codice chat: $code';
   }
 
   @override
@@ -830,7 +830,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get resendCode => 'Rinvia codice';
 
   @override
-  String get welcome => 'Benvenuto in Sinai';
+  String get welcome => 'Benvenuto in SinaiSar';
 
   @override
   String get onboardingText =>
@@ -869,6 +869,23 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get signOutBody =>
       'Le tue chat restano nel tuo account. Accedi con lo stesso account Google per recuperarle, oppure con un altro.';
+
+  @override
+  String get deleteAccount => 'Elimina account';
+
+  @override
+  String get deleteAccountTitle => 'Eliminare l\'account?';
+
+  @override
+  String get deleteAccountBody =>
+      'Il tuo profilo, le chat che hai creato e tutti i messaggi, le foto e i vocali che hai inviato verranno eliminati per tutti. Non si può annullare.';
+
+  @override
+  String get couldNotDeleteAccount =>
+      'Impossibile eliminare l\'account. Controlla la connessione e riprova.';
+
+  @override
+  String get privacyPolicy => 'Informativa sulla privacy';
 
   @override
   String get nameSaved => 'Nome salvato';

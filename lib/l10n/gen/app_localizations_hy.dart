@@ -209,7 +209,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String switchAccountMessage(String what) {
-    return 'Այս $what-ն արդեն պատկանում է Sinai-ի մեկ այլ հաշվի։ Դրանով մուտք գործելը կփոխարինի ձեր ներկայիս հաշիվն այս հեռախոսում, և դրա զրույցներն այստեղ այլևս հասանելի չեն լինի։';
+    return 'Այս $what-ն արդեն պատկանում է SinaiSar-ի մեկ այլ հաշվի։ Դրանով մուտք գործելը կփոխարինի ձեր ներկայիս հաշիվն այս հեռախոսում, և դրա զրույցներն այստեղ այլևս հասանելի չեն լինի։';
   }
 
   @override
@@ -226,7 +226,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get versionNoLongerWorks =>
-      'Sinai-ի այս տարբերակն այլևս չի աշխատում։ Թարմացրեք հավելվածը՝ զրուցելը շարունակելու համար։';
+      'SinaiSar-ի այս տարբերակն այլևս չի աշխատում։ Թարմացրեք հավելվածը՝ զրուցելը շարունակելու համար։';
 
   @override
   String get previewHi => 'Բարև։ Ինչպե՞ս ես';
@@ -552,7 +552,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String shareChatText(String name, String code) {
-    return 'Միացիր իմ «$name» զրույցին Sinai-ում։ Զրույցի կոդը՝ $code';
+    return 'Միացիր իմ «$name» զրույցին SinaiSar-ում։ Զրույցի կոդը՝ $code';
   }
 
   @override
@@ -833,7 +833,7 @@ class AppLocalizationsHy extends AppLocalizations {
   String get resendCode => 'Կրկին ուղարկել կոդը';
 
   @override
-  String get welcome => 'Բարի գալուստ Sinai';
+  String get welcome => 'Բարի գալուստ SinaiSar';
 
   @override
   String get onboardingText =>
@@ -872,6 +872,23 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get signOutBody =>
       'Ձեր զրույցները մնում են ձեր հաշվում։ Մուտք գործեք նույն Google հաշվով՝ դրանք վերադարձնելու համար, կամ մեկ այլ հաշվով։';
+
+  @override
+  String get deleteAccount => 'Ջնջել հաշիվը';
+
+  @override
+  String get deleteAccountTitle => 'Ջնջե՞լ հաշիվը';
+
+  @override
+  String get deleteAccountBody =>
+      'Ձեր պրոֆիլը, ձեր ստեղծած զրույցները և ձեր ուղարկած բոլոր հաղորդագրությունները, լուսանկարներն ու ձայնային հաղորդագրությունները կջնջվեն բոլորի համար։ Սա հնարավոր չէ հետարկել։';
+
+  @override
+  String get couldNotDeleteAccount =>
+      'Չհաջողվեց ջնջել հաշիվը։ Ստուգեք կապը և նորից փորձեք։';
+
+  @override
+  String get privacyPolicy => 'Գաղտնիության քաղաքականություն';
 
   @override
   String get nameSaved => 'Անունը պահպանվեց';

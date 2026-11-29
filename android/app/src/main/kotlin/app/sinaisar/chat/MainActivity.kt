@@ -1,4 +1,4 @@
-package com.example.sinai
+package app.sinaisar.chat
 
 import android.app.NotificationChannel
 import android.app.NotificationManager

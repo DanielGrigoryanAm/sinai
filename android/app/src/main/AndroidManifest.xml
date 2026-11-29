@@ -24,15 +24,15 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29" />
     <application
-        android:label="Sinai"
+        android:label="SinaiSar"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:requestLegacyExternalStorage="true">
         <activity
-            android:name="com.example.sinai.MainActivity"
+            android:name="app.sinaisar.chat.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
-            android:taskAffinity="com.example.app"
+            android:taskAffinity=""
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:hardwareAccelerated="true"

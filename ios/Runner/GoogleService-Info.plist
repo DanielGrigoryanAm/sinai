@@ -3,19 +3,19 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>436746332650-nghtgaiol8fsi3ed2b1jqvp092fu52e9.apps.googleusercontent.com</string>
+	<string>436746332650-21ck27q9jj454m76c1ugimtgeuvij7i1.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.436746332650-nghtgaiol8fsi3ed2b1jqvp092fu52e9</string>
+	<string>com.googleusercontent.apps.436746332650-21ck27q9jj454m76c1ugimtgeuvij7i1</string>
 	<key>ANDROID_CLIENT_ID</key>
-	<string>436746332650-p85hpglt4ju7ksgk0kfg598ul9qhbljl.apps.googleusercontent.com</string>
+	<string>436746332650-9i2tmlqlkhuhob7q283omfpfu7m7rm4t.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
-	<string>AIzaSyDGyZv4y9sz84iVHC-HXhbIjNCPv3QuZwU</string>
+	<string>AIzaSyBcyURYoFT4chnerVyh0YnWoj8vUTbaDsQ</string>
 	<key>GCM_SENDER_ID</key>
 	<string>436746332650</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.example.sinay</string>
+	<string>app.sinaisar.chat</string>
 	<key>PROJECT_ID</key>
 	<string>sinai-2c9b2</string>
 	<key>STORAGE_BUCKET</key>
@@ -31,7 +31,7 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:436746332650:ios:9c0683f126cf3e970b6a93</string>
+	<string>1:436746332650:ios:4d0e0a337523d0380b6a93</string>
 	<key>DATABASE_URL</key>
 	<string>https://sinai-2c9b2-default-rtdb.europe-west1.firebasedatabase.app</string>
 </dict>

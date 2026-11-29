@@ -8,6 +8,53 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:436746332650:android:e5b1ca59d5f9fd1d0b6a93",
+        "android_client_info": {
+          "package_name": "app.sinaisar.chat"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "436746332650-9i2tmlqlkhuhob7q283omfpfu7m7rm4t.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.sinaisar.chat",
+            "certificate_hash": "1cdd6e4f7c200c33e1b4503ecd2002d89b932eda"
+          }
+        },
+        {
+          "client_id": "436746332650-lrd9h5d272ndin9757edo3rq1llj77vr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBX-UT47SpE6uyQ1BQegBDpdYFIUmT8j-Q"
+        },
+        {
+          "current_key": "AIzaSyA9X3SToWlteTdj7miR54z9Vk_29J3O9P8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "436746332650-lrd9h5d272ndin9757edo3rq1llj77vr.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "436746332650-nghtgaiol8fsi3ed2b1jqvp092fu52e9.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.sinay"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:436746332650:android:202124cd4b13c2990b6a93",
         "android_client_info": {
           "package_name": "com.example.sinai"
@@ -28,6 +75,9 @@
         }
       ],
       "api_key": [
+        {
+          "current_key": "AIzaSyBX-UT47SpE6uyQ1BQegBDpdYFIUmT8j-Q"
+        },
         {
           "current_key": "AIzaSyA9X3SToWlteTdj7miR54z9Vk_29J3O9P8"
         }

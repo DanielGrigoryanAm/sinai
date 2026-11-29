@@ -1,4 +1,4 @@
-package com.example.sinai
+package app.sinaisar.chat
 
 import android.Manifest
 import android.app.Notification
@@ -76,7 +76,7 @@ class OngoingCallService : Service() {
         }
         val notification = builder
             .setSmallIcon(applicationInfo.icon)
-            .setContentTitle(if (name.isEmpty()) "Sinai" else name)
+            .setContentTitle(if (name.isEmpty()) "SinaiSar" else name)
             .setContentText(if (video) "Video call in progress" else "Call in progress")
             .setContentIntent(open)
             .setOngoing(true)

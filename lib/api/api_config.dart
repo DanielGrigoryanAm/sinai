@@ -5,7 +5,7 @@
 abstract final class ApiConfig {
   static const baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://5-222-26-206.sslip.io',
+    defaultValue: 'https://api.sinaisar.app',
   );
 
   static Uri uri(String path, [Map<String, String>? query]) =>

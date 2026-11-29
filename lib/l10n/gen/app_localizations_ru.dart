@@ -209,7 +209,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String switchAccountMessage(String what) {
-    return 'Этот $what уже привязан к другому аккаунту Sinai. Если войти в него, он заменит ваш текущий аккаунт на этом телефоне, и его чаты здесь больше не будут доступны.';
+    return 'Этот $what уже привязан к другому аккаунту SinaiSar. Если войти в него, он заменит ваш текущий аккаунт на этом телефоне, и его чаты здесь больше не будут доступны.';
   }
 
   @override
@@ -226,7 +226,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get versionNoLongerWorks =>
-      'Эта версия Sinai больше не работает. Обновите приложение, чтобы продолжить общение.';
+      'Эта версия SinaiSar больше не работает. Обновите приложение, чтобы продолжить общение.';
 
   @override
   String get previewHi => 'Привет! Как дела?';
@@ -552,7 +552,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String shareChatText(String name, String code) {
-    return 'Заходи в мой чат «$name» в Sinai. Код чата: $code';
+    return 'Заходи в мой чат «$name» в SinaiSar. Код чата: $code';
   }
 
   @override
@@ -830,7 +830,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resendCode => 'Отправить код ещё раз';
 
   @override
-  String get welcome => 'Добро пожаловать в Sinai';
+  String get welcome => 'Добро пожаловать в SinaiSar';
 
   @override
   String get onboardingText =>
@@ -870,6 +870,23 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get signOutBody =>
       'Ваши чаты останутся в аккаунте. Войдите с тем же аккаунтом Google, чтобы вернуть их, или с другим.';
+
+  @override
+  String get deleteAccount => 'Удалить аккаунт';
+
+  @override
+  String get deleteAccountTitle => 'Удалить аккаунт?';
+
+  @override
+  String get deleteAccountBody =>
+      'Ваш профиль, созданные вами чаты и все сообщения, фото и голосовые, которые вы отправили, удалятся у всех. Это нельзя отменить.';
+
+  @override
+  String get couldNotDeleteAccount =>
+      'Не удалось удалить аккаунт. Проверьте интернет и попробуйте ещё раз.';
+
+  @override
+  String get privacyPolicy => 'Политика конфиденциальности';
 
   @override
   String get nameSaved => 'Имя сохранено';

@@ -110,12 +110,32 @@ Future<void> signOut(BuildContext context) async {
     // Signed out here either way; the next sign-in replaces the rest.
     debugPrint('Signing out: $e');
   }
+  await _clearPhone();
+  if (!context.mounted) return;
+  context.router.replaceAll([const OnboardingRoute()]);
+}
+
+/// Deletes the account on the backend (profile, own and one-to-one chats,
+/// everything it sent), then clears the phone as signing out does.
+/// Throws, leaving everything as it was, if the backend refused.
+Future<void> deleteAccount(BuildContext context) async {
+  await AuthApi.instance.deleteAccount();
+  try {
+    await LiveSocket.instance.stop();
+    await FirebaseAuth.instance.signOut();
+  } catch (e) {
+    debugPrint('Deleting the account: $e');
+  }
+  await _clearPhone();
+  if (!context.mounted) return;
+  context.router.replaceAll([const OnboardingRoute()]);
+}
+
+/// Leaves nothing of the account on the phone.
+Future<void> _clearPhone() async {
   await OnboardingPrefs.clear();
   await DraftStore.instance.clear();
   // Nothing of this account stays on the phone; unsent messages go too.
   await Outbox.instance.clear();
   await LocalCache.instance.clear();
-
-  if (!context.mounted) return;
-  context.router.replaceAll([const OnboardingRoute()]);
 }

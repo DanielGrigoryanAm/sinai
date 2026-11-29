@@ -501,7 +501,7 @@ abstract class AppLocalizations {
   /// No description provided for @switchAccountMessage.
   ///
   /// In en, this message translates to:
-  /// **'This {what} already belongs to another Sinai account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.'**
+  /// **'This {what} already belongs to another SinaiSar account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.'**
   String switchAccountMessage(String what);
 
   /// No description provided for @couldNotSignIn.
@@ -531,7 +531,7 @@ abstract class AppLocalizations {
   /// No description provided for @versionNoLongerWorks.
   ///
   /// In en, this message translates to:
-  /// **'This version of Sinai no longer works. Update the app to keep chatting.'**
+  /// **'This version of SinaiSar no longer works. Update the app to keep chatting.'**
   String get versionNoLongerWorks;
 
   /// No description provided for @previewHi.
@@ -1089,7 +1089,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareChatText.
   ///
   /// In en, this message translates to:
-  /// **'Join my chat \"{name}\" in Sinai. Chat code: {code}'**
+  /// **'Join my chat \"{name}\" in SinaiSar. Chat code: {code}'**
   String shareChatText(String name, String code);
 
   /// No description provided for @chatReady.
@@ -1605,7 +1605,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcome.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Sinai'**
+  /// **'Welcome to SinaiSar'**
   String get welcome;
 
   /// No description provided for @onboardingText.
@@ -1679,6 +1679,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your chats stay with your account. Sign in with the same Google account to get them back, or with another one.'**
   String get signOutBody;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile, the chats you created and every message, photo and voice message you sent will be deleted for everyone. This can\'t be undone.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @couldNotDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the account. Check the connection and try again.'**
+  String get couldNotDeleteAccount;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
 
   /// No description provided for @nameSaved.
   ///

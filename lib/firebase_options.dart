@@ -52,19 +52,19 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyA9X3SToWlteTdj7miR54z9Vk_29J3O9P8',
-    appId: '1:436746332650:android:202124cd4b13c2990b6a93',
+    appId: '1:436746332650:android:e5b1ca59d5f9fd1d0b6a93',
     messagingSenderId: '436746332650',
     projectId: 'sinai-2c9b2',
     storageBucket: 'sinai-2c9b2.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyDGyZv4y9sz84iVHC-HXhbIjNCPv3QuZwU',
-    appId: '1:436746332650:ios:9c0683f126cf3e970b6a93',
+    apiKey: 'AIzaSyBcyURYoFT4chnerVyh0YnWoj8vUTbaDsQ',
+    appId: '1:436746332650:ios:4d0e0a337523d0380b6a93',
     messagingSenderId: '436746332650',
     projectId: 'sinai-2c9b2',
     storageBucket: 'sinai-2c9b2.firebasestorage.app',
-    iosBundleId: 'com.example.sinay',
+    iosBundleId: 'app.sinaisar.chat',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
