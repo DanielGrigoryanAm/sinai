@@ -9,8 +9,11 @@ import 'package:sinai/features/chat/widgets/reactions.dart';
 /// (never upside down) and faint, so the message stays easy to read. When
 /// a new emoji is added they pour in from the top.
 ///
-/// The pattern is the same every time for a message and its set of emoji.
-/// Images keep their reaction chips instead (no background to fill).
+/// Each new reaction scatters them anew: other places, sizes and how many.
+/// The pattern is kept for the message while the app runs, so scrolling
+/// away and back doesn't reshuffle it. The content gets a faint white glow
+/// so the emoji never get in the way of the text. Images keep their
+/// reaction chips instead (no background to fill).
 class ReactionBackdrop extends StatefulWidget {
   const ReactionBackdrop({
     super.key,
@@ -41,6 +44,15 @@ class _ReactionBackdropState extends State<ReactionBackdrop>
   /// How many reactions of each emoji, most first.
   late Map<String, int> _counts = _countsOf(widget.reactions);
 
+  /// The current scatter of each message, for this run of the app.
+  static final _seeds = <String, int>{};
+  static final _random = math.Random();
+
+  /// The scatter's seed: the one this message has, or a first one made
+  /// from its id and emoji (the same on every run until it changes).
+  late int _seed =
+      _seeds[widget.seed] ??= _hash('${widget.seed}|${_counts.keys.join()}');
+
   // Shown at once for what was there before; poured in for what is new.
   late final AnimationController _pour = AnimationController(
     vsync: this,
@@ -64,7 +76,10 @@ class _ReactionBackdropState extends State<ReactionBackdrop>
     super.didUpdateWidget(oldWidget);
     final counts = _countsOf(widget.reactions);
     final added = counts.keys.any((e) => !_counts.containsKey(e));
+    final changed = counts.length != _counts.length || added;
     _counts = counts;
+    // Another reaction: a new scatter, never the last one's places.
+    if (changed) _seed = _seeds[widget.seed] = _random.nextInt(1 << 31);
     if (added) _pour.forward(from: 0);
   }
 
@@ -95,7 +110,18 @@ class _ReactionBackdropState extends State<ReactionBackdrop>
                   ),
                 ),
         ),
-        widget.child,
+        // A faint white glow under the text, so it stands off the emoji.
+        DefaultTextStyle.merge(
+          style: TextStyle(
+            shadows: _counts.isEmpty
+                ? null
+                : const [
+                    Shadow(color: Color(0xE6FFFFFF), blurRadius: 4),
+                    Shadow(color: Color(0x99FFFFFF), blurRadius: 10),
+                  ],
+          ),
+          child: widget.child,
+        ),
       ],
     );
   }
@@ -114,11 +140,13 @@ class _ReactionBackdropState extends State<ReactionBackdrop>
     final emojis = _counts.keys.toList();
     final weights = _counts.values.toList();
     final total = weights.fold<int>(0, (a, b) => a + b);
-    final random = math.Random(_hash('${widget.seed}|${emojis.join()}'));
+    final random = math.Random(_seed);
 
     // A loose grid with each emoji jittered in its cell: spread evenly,
-    // never in rows.
-    const cell = 36.0;
+    // never in rows. Cell size and how many stay empty change with each
+    // scatter, so the count changes too.
+    final cell = 30 + random.nextDouble() * 14;
+    final empty = 0.15 + random.nextDouble() * 0.3;
     final cols = math.max(2, (size.width / cell).round());
     final rows = math.max(2, (size.height / cell).round());
     final cellW = size.width / cols;
@@ -128,7 +156,7 @@ class _ReactionBackdropState extends State<ReactionBackdrop>
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
         // A few cells stay empty, so it doesn't read as wallpaper.
-        if (random.nextDouble() < 0.25) continue;
+        if (random.nextDouble() < empty) continue;
         var pick = random.nextInt(total);
         var i = 0;
         while (pick >= weights[i]) {
@@ -150,7 +178,7 @@ class _ReactionBackdropState extends State<ReactionBackdrop>
 
     final t = _pour.value;
     return Opacity(
-      opacity: 0.3,
+      opacity: 0.55,
       child: Stack(
         clipBehavior: Clip.none,
         children: [

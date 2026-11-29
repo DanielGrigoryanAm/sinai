@@ -53,7 +53,7 @@ class _NotchMenuState extends State<NotchMenu> {
             spacing: 6,
             children: [
               if (widget.onCall case final onCall?)
-                _MenuIcon(
+                NotchMenuIcon(
                   // The Uicons subsets have no solid phone.
                   icon: Icons.call_rounded,
                   label: l10n.call,
@@ -61,14 +61,14 @@ class _NotchMenuState extends State<NotchMenu> {
                   onTap: () => onCall(false),
                 ),
               if (widget.onCall case final onCall?)
-                _MenuIcon(
+                NotchMenuIcon(
                   icon: Icons.videocam_rounded,
                   label: l10n.videoCall,
                   color: const Color(0xFF2F8CE0),
                   onTap: () => onCall(true),
                 ),
               // Tapping it again folds the games away.
-              _MenuIcon(
+              NotchMenuIcon(
                 icon: AppIcons.games,
                 label: l10n.games,
                 color: const Color(0xFF7C4DFF),
@@ -78,7 +78,7 @@ class _NotchMenuState extends State<NotchMenu> {
                   _youtube = false;
                 }),
               ),
-              _MenuIcon(
+              NotchMenuIcon(
                 icon: AppIcons.youtube,
                 label: 'YouTube',
                 color: const Color(0xFFFF0000),
@@ -127,20 +127,20 @@ class _NotchMenuState extends State<NotchMenu> {
                             mainAxisSize: MainAxisSize.min,
                             spacing: 6,
                             children: [
-                              _MenuIcon(
+                              NotchMenuIcon(
                                 icon: AppIcons.chess,
                                 label: l10n.chess,
                                 color: const Color(0xFF8D5524),
                                 onTap: () => widget.onGame(ChatGameType.chess),
                               ),
-                              _MenuIcon(
+                              NotchMenuIcon(
                                 icon: AppIcons.ticTacToe,
                                 label: l10n.ticTacToe,
                                 color: const Color(0xFF1E88E5),
                                 onTap: () =>
                                     widget.onGame(ChatGameType.ticTacToe),
                               ),
-                              _MenuIcon(
+                              NotchMenuIcon(
                                 icon: AppIcons.checkers,
                                 label: l10n.checkers,
                                 color: const Color(0xFFE53935),
@@ -158,8 +158,11 @@ class _NotchMenuState extends State<NotchMenu> {
   }
 }
 
-class _MenuIcon extends StatelessWidget {
-  const _MenuIcon({
+/// A round icon of a notch's menu: a light tint of [color] behind it,
+/// stronger with a ring when [selected].
+class NotchMenuIcon extends StatelessWidget {
+  const NotchMenuIcon({
+    super.key,
     required this.icon,
     required this.label,
     required this.color,

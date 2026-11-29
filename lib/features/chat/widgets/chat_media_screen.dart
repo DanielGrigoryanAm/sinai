@@ -1,7 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:sinai/common/state_message.dart';
-import 'package:sinai/common/custom_app_bar.dart';
+import 'package:sinai/common/pull_notch_bar.dart';
+import 'package:sinai/features/chat/widgets/notch_menu.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/features/chat/widgets/image_viewer_screen.dart';
 import 'package:sinai/features/chat/widgets/voice_player.dart';
@@ -11,7 +12,9 @@ import 'package:sinai/api/media_url.dart';
 import 'package:sinai/api/chats_api.dart';
 import 'package:sinai/l10n/l10n.dart';
 
-/// All photos and voice messages of a chat, newest first.
+/// All photos and voice messages of a chat, newest first. The header's
+/// notch, pulled down (and open at first), holds two icons that switch
+/// between them.
 class ChatMediaScreen extends StatefulWidget {
   const ChatMediaScreen({super.key, required this.chatCode});
 
@@ -26,6 +29,12 @@ class _ChatMediaScreenState extends State<ChatMediaScreen> {
   /// needs no composite index; the order is fixed up here.
   late final Future<List<Map<String, dynamic>>> _photos = _load('imageUrl');
   late final Future<List<Map<String, dynamic>>> _voices = _load('audioUrl');
+
+  /// Photos (false) or voice messages (true).
+  bool _voice = false;
+
+  /// The notch's icons are shown, so the content starts lower.
+  bool _menuOpen = true;
 
   Future<List<Map<String, dynamic>>> _load(String field) async {
     final list = await ChatsApi.instance
@@ -51,82 +60,99 @@ class _ChatMediaScreenState extends State<ChatMediaScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        backgroundColor: colors.backgroundPrimary,
-        appBar: CustomAppBar(
-          title: l10n.media,
-          showBackButton: true,
-          bottom: TabBar(
-            labelColor: colors.textPrimary,
-            unselectedLabelColor: colors.textSecondary,
-            indicatorColor: colors.secondary,
-            tabs: [Tab(text: l10n.photos), Tab(text: l10n.voice)],
-          ),
+    final top = PullNotchBar.extentOf(context, open: _menuOpen) + 4;
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final photos = _Loaded(
+      future: _photos,
+      emptyIcon: AppIcons.images,
+      empty: l10n.noPhotosYet,
+      emptyHint: l10n.noPhotosHint,
+      builder: (items) => GridView.builder(
+        padding: EdgeInsets.fromLTRB(2, top, 2, 2 + bottom),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          mainAxisSpacing: 2,
+          crossAxisSpacing: 2,
         ),
-        body: TabBarView(
-          children: [
-            _Loaded(
-              future: _photos,
-              emptyIcon: AppIcons.images,
-              empty: l10n.noPhotosYet,
-              emptyHint: l10n.noPhotosHint,
-              builder: (items) => GridView.builder(
-                padding: EdgeInsets.fromLTRB(
-                    2, 2, 2, 2 + MediaQuery.paddingOf(context).bottom),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  mainAxisSpacing: 2,
-                  crossAxisSpacing: 2,
+        itemCount: items.length,
+        itemBuilder: (context, index) {
+          final url = items[index]['imageUrl'] as String;
+          return GestureDetector(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ImageViewerScreen(imageUrl: url),
+              ),
+            ),
+            child: CachedNetworkImage(
+              imageUrl: mediaUrl(url).url,
+              cacheKey: mediaUrl(url).cacheKey,
+              memCacheWidth:
+                  (140 * MediaQuery.devicePixelRatioOf(context)).round(),
+              fit: BoxFit.cover,
+              placeholder: (_, __) =>
+                  ColoredBox(color: colors.backgroundSecondary),
+              errorWidget: (_, __, ___) => ColoredBox(
+                color: colors.backgroundSecondary,
+                child: Icon(
+                  AppIcons.brokenImage,
+                  color: colors.textSecondary,
                 ),
-                itemCount: items.length,
-                itemBuilder: (context, index) {
-                  final url = items[index]['imageUrl'] as String;
-                  return GestureDetector(
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => ImageViewerScreen(imageUrl: url),
-                      ),
-                    ),
-                    child: CachedNetworkImage(
-                      imageUrl: mediaUrl(url).url,
-                      cacheKey: mediaUrl(url).cacheKey,
-                      memCacheWidth:
-                          (140 * MediaQuery.devicePixelRatioOf(context))
-                              .round(),
-                      fit: BoxFit.cover,
-                      placeholder: (_, __) =>
-                          ColoredBox(color: colors.backgroundSecondary),
-                      errorWidget: (_, __, ___) => ColoredBox(
-                        color: colors.backgroundSecondary,
-                        child: Icon(
-                          AppIcons.brokenImage,
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                    ),
-                  );
-                },
               ),
             ),
-            _Loaded(
-              future: _voices,
-              emptyIcon: AppIcons.microphone,
-              empty: l10n.noVoiceYet,
-              emptyHint: l10n.noVoiceHint,
-              builder: (items) => ListView.separated(
-                padding: EdgeInsets.fromLTRB(
-                    0, 8, 0, 8 + MediaQuery.paddingOf(context).bottom),
-                itemCount: items.length,
-                separatorBuilder: (_, __) =>
-                    Divider(height: 1, indent: 72, color: colors.border),
-                itemBuilder: (context, index) =>
-                    _VoiceRow(message: items[index]),
+          );
+        },
+      ),
+    );
+    final voices = _Loaded(
+      future: _voices,
+      emptyIcon: AppIcons.microphone,
+      empty: l10n.noVoiceYet,
+      emptyHint: l10n.noVoiceHint,
+      builder: (items) => ListView.separated(
+        padding: EdgeInsets.fromLTRB(0, top, 0, 8 + bottom),
+        itemCount: items.length,
+        separatorBuilder: (_, __) =>
+            Divider(height: 1, indent: 72, color: colors.border),
+        itemBuilder: (context, index) => _VoiceRow(message: items[index]),
+      ),
+    );
+
+    Widget icon(bool voice) => NotchMenuIcon(
+          icon: voice ? AppIcons.microphone : AppIcons.images,
+          label: voice ? l10n.voice : l10n.photos,
+          color: colors.secondary,
+          selected: _voice == voice,
+          onTap: () => setState(() => _voice = voice),
+        );
+
+    return Scaffold(
+      backgroundColor: colors.backgroundPrimary,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              child: KeyedSubtree(
+                key: ValueKey(_voice),
+                child: _voice ? voices : photos,
               ),
             ),
-          ],
-        ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: PullNotchBar(
+              title: l10n.media,
+              onOpenChanged: (open) => setState(() => _menuOpen = open),
+              menu: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 6,
+                children: [icon(false), icon(true)],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
