@@ -14,9 +14,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:sinai/common/chat_avatar.dart';
 import 'package:sinai/common/confirm_dialog.dart';
-import 'package:sinai/common/round_field.dart';
 import 'package:sinai/features/chats/models/chat_summary.dart';
+import 'package:sinai/features/chat/widgets/chat_header.dart';
+import 'package:sinai/features/chat/widgets/edge_tab.dart';
+import 'package:sinai/features/chats/widgets/chats_notch.dart';
 import 'package:sinai/features/chats/widgets/new_chat_menu.dart';
+import 'package:sinai/features/chat/widgets/chat_games.dart';
+import 'package:sinai/features/chat/widgets/watch_together.dart';
 import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 import 'package:sinai/notifications/notification_service.dart';
 import 'package:sinai/router/app_router.dart';
@@ -43,6 +47,11 @@ class _ChatsScreenState extends State<ChatsScreen>
   DateTime? _backAt;
   DateTime? _lastBackPressedAt;
   String _query = '';
+
+  /// The search field is in the notch in place of the title.
+  bool _searching = false;
+
+  final _notch = GlobalKey<ChatsNotchState>();
 
   /// The + menu: 0 shut, 1 open.
   late final AnimationController _menu = AnimationController(
@@ -170,6 +179,67 @@ class _ChatsScreenState extends State<ChatsScreen>
         .toList();
   }
 
+  /// The left tab: opens the search in the notch, or closes it and shows
+  /// every chat again.
+  void _toggleSearch() {
+    if (_searching) {
+      _searchController.clear();
+      _searchFocus.unfocus();
+      setState(() {
+        _searching = false;
+        _query = '';
+      });
+      return;
+    }
+    _notch.currentState?.set(false);
+    // A tap, not the navigator, so the focus guard lets it through; the
+    // field takes the focus itself when it shows (autofocus).
+    _backAt = null;
+    setState(() => _searching = true);
+  }
+
+  /// The search field shown in the notch while searching.
+  Widget _searchField() => TextField(
+        controller: _searchController,
+        focusNode: _searchFocus,
+        autofocus: true,
+        textAlign: TextAlign.center,
+        textInputAction: TextInputAction.search,
+        cursorColor: context.colorTheme.secondary,
+        style: context.textTheme.bodyLarge.copyWith(fontSize: 16),
+        decoration: InputDecoration(
+          isDense: true,
+          border: InputBorder.none,
+          hintText: l10n.searchChats,
+          hintStyle: context.textTheme.bodyLarge.copyWith(
+            fontSize: 16,
+            color: context.colorTheme.textSecondary,
+          ),
+        ),
+        onChanged: (value) => setState(() => _query = value),
+      );
+
+  /// Opens a live chat right on its board or video.
+  void _openLive(ChatSummary chat) {
+    _notch.currentState?.set(false);
+    final code = chat.code.toUpperCase();
+    if (chat.turnGame != null) {
+      boardOpenRequests.value = code;
+    } else if (chat.watching) {
+      watchOpenRequests.value = code;
+    }
+    context.router.push(ChatRoute(chatCode: chat.code, chatName: chat.name));
+  }
+
+  /// Chats with a move waiting on the user first, then videos.
+  static List<ChatSummary> _live(ChatState state) {
+    if (state is! ChatsLoaded) return const [];
+    return [
+      ...state.chats.where((c) => c.turnGame != null),
+      ...state.chats.where((c) => c.turnGame == null && c.watching),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     _followRoute(context);
@@ -187,7 +257,11 @@ class _ChatsScreenState extends State<ChatsScreen>
           canPop: false,
           onPopInvokedWithResult: (didPop, result) {
             if (didPop) return;
-            if (_menuOpen) {
+            if (_notch.currentState?.isOpen ?? false) {
+              _notch.currentState?.set(false);
+            } else if (_searching) {
+              _toggleSearch();
+            } else if (_menuOpen) {
               _menu.reverse();
             } else {
               _handleExitBack();
@@ -199,90 +273,55 @@ class _ChatsScreenState extends State<ChatsScreen>
               backgroundColor: colors.backgroundPrimary,
               body: Stack(
                 children: [
-                  SafeArea(
-                    bottom: false,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
-                          child: Row(
-                            children: [
-                              // Shrinks a long word ("Հաղորդագրություններ")
-                              // instead of breaking it over two lines.
-                              Expanded(
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: AlignmentDirectional.centerStart,
-                                  child: Text(
-                                    l10n.messages,
-                                    maxLines: 1,
-                                    style:
-                                        context.textTheme.titleLarge.copyWith(
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -0.5,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              // A white ring around it, as on the chats'
-                              // avatars (`ChatAvatar`).
-                              Container(
-                                foregroundDecoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                      color: Colors.white, width: 1.5),
-                                ),
-                                child: Material(
-                                  color: colors.backgroundSecondary,
-                                  shape: const CircleBorder(),
-                                  elevation: 2,
-                                  shadowColor: const Color(0x33000000),
-                                  clipBehavior: Clip.antiAlias,
-                                  child: ValueListenableBuilder(
-                                    valueListenable: AuthApi.instance.current,
-                                    builder: (context, me, _) {
-                                      final url = me?.photoUrl;
-                                      return IconButton(
-                                        tooltip: l10n.profile,
-                                        padding: EdgeInsets.zero,
-                                        constraints: BoxConstraints.tight(
-                                          const Size.square(
-                                              _ProfilePhoto._size),
-                                        ),
-                                        icon: url == null
-                                            ? const ProfileIcon(size: 22)
-                                            : _ProfilePhoto(url: url),
-                                        onPressed: () => context.router
-                                            .push(const ProfileRoute()),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          // The same field as message search.
-                          child: RoundField(
-                            controller: _searchController,
-                            focusNode: _searchFocus,
-                            hintText: l10n.searchChats,
-                            onChanged: (value) =>
-                                setState(() => _query = value),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Expanded(
-                          child: BlocBuilder<ChatBloc, ChatState>(
-                            builder: _buildBody,
-                          ),
-                        ),
-                      ],
+                  // The list runs under the notch and the tabs.
+                  BlocBuilder<ChatBloc, ChatState>(builder: _buildBody),
+                  // Search on the left, the profile on the right, at the
+                  // same level as a chat's back and search tabs.
+                  Positioned(
+                    left: 0,
+                    top: MediaQuery.paddingOf(context).top +
+                        ChatHeader.tabsBottom -
+                        EdgeTab.tabHeight -
+                        EdgeTab.fillet,
+                    child: EdgeTab(
+                      side: EdgeSide.left,
+                      icon: _searching ? AppIcons.close : AppIcons.search,
+                      tooltip: _searching ? l10n.close : l10n.search,
+                      onTap: _toggleSearch,
+                    ),
+                  ),
+                  Positioned(
+                    right: 0,
+                    top: MediaQuery.paddingOf(context).top +
+                        ChatHeader.tabsBottom -
+                        EdgeTab.tabHeight,
+                    child: ValueListenableBuilder(
+                      valueListenable: AuthApi.instance.current,
+                      builder: (context, me, _) {
+                        final url = me?.photoUrl;
+                        return EdgeTab(
+                          side: EdgeSide.right,
+                          icon: AppIcons.user,
+                          tooltip: l10n.profile,
+                          onTap: () =>
+                              context.router.push(const ProfileRoute()),
+                          child: url == null ? null : _ProfilePhoto(url: url),
+                        );
+                      },
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: BlocBuilder<ChatBloc, ChatState>(
+                      // Loading and errors keep the last list's live chats.
+                      buildWhen: (_, state) => state is ChatsLoaded,
+                      builder: (context, state) => ChatsNotch(
+                        key: _notch,
+                        title: l10n.messages,
+                        sideRoom: EdgeTab.width + 6,
+                        live: _live(state),
+                        search: _searching ? _searchField() : null,
+                        onOpenLive: _openLive,
+                      ),
                     ),
                   ),
                   // Dims the list while the + menu is open; a tap shuts it.
@@ -358,15 +397,18 @@ class _ChatsScreenState extends State<ChatsScreen>
       );
     }
 
+    // Below the folded notch and the tabs.
+    final top = ChatsNotch.extentOf(context) + 6;
     return RefreshIndicator(
       color: context.colorTheme.secondary,
+      edgeOffset: top,
       onRefresh: () async => refresh(),
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         // Leaves room for the floating button under the last row.
         padding: EdgeInsets.only(
-          top: 4,
+          top: top,
           bottom: 110 + MediaQuery.paddingOf(context).bottom,
         ),
         itemCount: chats.length,
@@ -612,15 +654,15 @@ class _UnreadBadge extends StatelessWidget {
   }
 }
 
-/// The user's photo filling the round profile button; the person icon
-/// while it loads or if it fails.
+/// The user's photo in the profile tab; the person icon while it loads or
+/// if it fails.
 class _ProfilePhoto extends StatelessWidget {
   const _ProfilePhoto({required this.url});
 
   final String url;
 
-  /// The round profile button's size.
-  static const _size = 43.0;
+  /// Fits the tab with a margin, like its icons.
+  static const _size = 30.0;
 
   @override
   Widget build(BuildContext context) {
@@ -633,8 +675,8 @@ class _ProfilePhoto extends StatelessWidget {
         height: _size,
         fit: BoxFit.cover,
         memCacheWidth: (_size * MediaQuery.devicePixelRatioOf(context)).round(),
-        placeholder: (_, __) => const Center(child: ProfileIcon(size: 22)),
-        errorWidget: (_, __, ___) => const Center(child: ProfileIcon(size: 22)),
+        placeholder: (_, __) => const Center(child: ProfileIcon(size: 18)),
+        errorWidget: (_, __, ___) => const Center(child: ProfileIcon(size: 18)),
       ),
     );
   }

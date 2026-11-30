@@ -1126,4 +1126,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tryAgain => 'Reintentar';
+
+  @override
+  String get watchingYouTube => 'Viendo YouTube';
 }

@@ -6,6 +6,10 @@ import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/api/current_user.dart';
 import 'package:sinai/features/chat/widgets/game_store.dart';
 
+/// Asks the chat with this code to open its notch on the game board when
+/// it shows, e.g. after "Your turn" in the chats list.
+final boardOpenRequests = ValueNotifier<String?>(null);
+
 enum ChatGameType {
   ticTacToe('ttt', 'Tic-tac-toe'),
   chess('chess', 'Chess'),

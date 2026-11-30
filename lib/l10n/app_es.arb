@@ -340,5 +340,6 @@
   "noPhotosHint": "Aquí aparecerán las fotos de este chat",
   "noVoiceHint": "Aquí aparecerán los mensajes de voz de este chat",
   "noBlockedPeopleHint": "Aquí aparecerán las personas que bloquees",
-  "tryAgain": "Reintentar"
+  "tryAgain": "Reintentar",
+  "watchingYouTube": "Viendo YouTube"
 }

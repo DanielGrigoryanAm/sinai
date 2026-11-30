@@ -240,6 +240,8 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
               unreadCount: chat.unreadCount,
               photoUrl: chat.photoUrl,
               direct: chat.direct,
+              turnGame: chat.turnGame,
+              watching: chat.watching,
             ));
     }
     emit(ChatsLoaded(rows));

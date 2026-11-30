@@ -2153,6 +2153,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get tryAgain;
+
+  /// No description provided for @watchingYouTube.
+  ///
+  /// In en, this message translates to:
+  /// **'Watching YouTube'**
+  String get watchingYouTube;
 }
 
 class _AppLocalizationsDelegate

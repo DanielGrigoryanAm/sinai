@@ -1139,4 +1139,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tryAgain => 'Erneut versuchen';
+
+  @override
+  String get watchingYouTube => 'Schauen YouTube';
 }

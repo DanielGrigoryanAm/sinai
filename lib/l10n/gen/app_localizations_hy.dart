@@ -1136,4 +1136,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get tryAgain => 'Կրկնել';
+
+  @override
+  String get watchingYouTube => 'Դիտում են YouTube';
 }

@@ -10,7 +10,7 @@ class StateMessage extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     this.actionLabel,
     this.onAction,
     this.padding = const EdgeInsets.fromLTRB(32, 0, 32, 120),
@@ -18,7 +18,7 @@ class StateMessage extends StatelessWidget {
 
   final IconData icon;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -54,15 +54,17 @@ class StateMessage extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: 6),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: text.bodyLarge.copyWith(
-                fontSize: 15,
-                color: colors.textSecondary,
+            if (subtitle case final subtitle?) ...[
+              const SizedBox(height: 6),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: text.bodyLarge.copyWith(
+                  fontSize: 15,
+                  color: colors.textSecondary,
+                ),
               ),
-            ),
+            ],
             if (actionLabel != null) ...[
               const SizedBox(height: 12),
               TextButton(

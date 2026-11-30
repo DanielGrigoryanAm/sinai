@@ -13,6 +13,7 @@ class EdgeTab extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onTap,
+    this.child,
   });
 
   static const width = 53.0;
@@ -23,6 +24,9 @@ class EdgeTab extends StatelessWidget {
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
+
+  /// Drawn instead of [icon], e.g. the user's photo.
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
@@ -51,11 +55,12 @@ class EdgeTab extends StatelessWidget {
                     right: isLeft ? 6 : 0,
                   ),
                   child: Center(
-                    child: Icon(
-                      icon,
-                      size: 20,
-                      color: context.colorTheme.textPrimary,
-                    ),
+                    child: child ??
+                        Icon(
+                          icon,
+                          size: 20,
+                          color: context.colorTheme.textPrimary,
+                        ),
                   ),
                 ),
               ),

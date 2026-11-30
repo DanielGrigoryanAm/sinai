@@ -1132,4 +1132,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tryAgain => 'Повторить';
+
+  @override
+  String get watchingYouTube => 'Смотрят YouTube';
 }

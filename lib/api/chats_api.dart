@@ -6,6 +6,8 @@ import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/api_config.dart';
 import 'package:sinai/api/local_cache.dart';
 import 'package:sinai/features/chat/models/chat_message_model.dart';
+import 'package:sinai/features/chat/widgets/chat_games.dart';
+import 'package:sinai/features/chat/widgets/watch_together.dart';
 import 'package:sinai/features/chats/models/chat_summary.dart';
 import 'package:sinai/l10n/l10n.dart';
 
@@ -340,6 +342,9 @@ class ChatsApi {
           lastAt ?? DateTime.tryParse('${c['createdAt']}')?.toLocal(),
       hasUnread: unread > 0,
       unreadCount: unread,
+      turnGame: ChatGames.waitsOnMe(c) ? ChatGames.playing(c) : null,
+      // The list sends `watch` from backend builds of 2026-11-30 on.
+      watching: WatchState.fromChat(c) != null,
     );
   }
 }

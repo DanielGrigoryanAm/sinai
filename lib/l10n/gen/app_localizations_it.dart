@@ -1129,4 +1129,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tryAgain => 'Riprova';
+
+  @override
+  String get watchingYouTube => 'Guardano YouTube';
 }

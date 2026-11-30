@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:sinai/features/chat/widgets/chat_games.dart';
 
 /// A chat as shown in the chats list.
 class ChatSummary extends Equatable {
@@ -16,6 +17,8 @@ class ChatSummary extends Equatable {
     this.unreadCount,
     this.photoUrl,
     this.direct = false,
+    this.turnGame,
+    this.watching = false,
   });
 
   final String code;
@@ -55,6 +58,16 @@ class ChatSummary extends Equatable {
   /// A one-to-one chat; [name] is then the other person's name.
   final bool direct;
 
+  /// The game in this chat that waits on the user's move; null when none
+  /// does.
+  final ChatGameType? turnGame;
+
+  /// The chat is watching a YouTube video together.
+  final bool watching;
+
+  /// Something in the chat is going on now: a move to make or a video.
+  bool get isLive => turnGame != null || watching;
+
   String get title => name ?? code;
 
   @override
@@ -72,5 +85,7 @@ class ChatSummary extends Equatable {
         unreadCount,
         photoUrl,
         direct,
+        turnGame,
+        watching,
       ];
 }

@@ -552,5 +552,6 @@
   "noPhotosHint": "Photos sent in this chat show up here",
   "noVoiceHint": "Voice messages from this chat show up here",
   "noBlockedPeopleHint": "People you block show up here",
-  "tryAgain": "Try again"
+  "tryAgain": "Try again",
+  "watchingYouTube": "Watching YouTube"
 }

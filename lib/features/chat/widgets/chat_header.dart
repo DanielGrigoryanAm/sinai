@@ -34,6 +34,10 @@ class ChatHeader extends StatefulWidget implements PreferredSizeWidget {
 
   static const height = 88.0;
 
+  /// Where the side tabs' bodies end below the status bar; other screens
+  /// with tabs (the chats list) put theirs at the same level.
+  static const tabsBottom = 47.1 + 11;
+
   final String chatCode;
   final String title;
   final ValueListenable<ChatStatus?> status;
@@ -207,7 +211,10 @@ class _ChatHeaderState extends State<ChatHeader> {
           // tall below the status bar, a tab
           // is curve + body tall.
           padding: EdgeInsets.only(
-            top: (top + 47.1 + 11 - EdgeTab.tabHeight - EdgeTab.fillet)
+            top: (top +
+                    ChatHeader.tabsBottom -
+                    EdgeTab.tabHeight -
+                    EdgeTab.fillet)
                 .clamp(0, double.infinity),
           ),
           child: Row(
@@ -345,8 +352,13 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     watchOpenRequests.addListener(_onWatchRequest);
+    boardOpenRequests.addListener(_onBoardRequest);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _syncHop();
+      if (!mounted) return;
+      _syncHop();
+      // Asked from the chats list before this chat opened.
+      _onWatchRequest();
+      _onBoardRequest();
     });
     if (_savedOpen == null) {
       SharedPreferences.getInstance().then((prefs) {
@@ -602,6 +614,19 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
     }
   }
 
+  /// "Your turn" in the chats list's notch opens this chat's board.
+  void _onBoardRequest() {
+    if (boardOpenRequests.value != widget.chatCode.toUpperCase()) return;
+    boardOpenRequests.value = null;
+    setState(() {
+      _showBoard = true;
+      _showMenu = false;
+      _showWatch = false;
+    });
+    _settle(true);
+    _syncHop();
+  }
+
   /// Folds the menu away (the notch stays as it was) and rings.
   void _call(bool video) {
     setState(() => _showMenu = false);
@@ -664,6 +689,7 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
   @override
   void dispose() {
     watchOpenRequests.removeListener(_onWatchRequest);
+    boardOpenRequests.removeListener(_onBoardRequest);
     _hop.dispose();
     _open.dispose();
     _snap.dispose();

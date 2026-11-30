@@ -340,5 +340,6 @@
   "noPhotosHint": "Здесь будут фото из этого чата",
   "noVoiceHint": "Здесь будут голосовые из этого чата",
   "noBlockedPeopleHint": "Здесь будут люди, которых вы заблокируете",
-  "tryAgain": "Повторить"
+  "tryAgain": "Повторить",
+  "watchingYouTube": "Смотрят YouTube"
 }

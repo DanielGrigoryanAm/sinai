@@ -924,6 +924,15 @@ class _DoubleTapLikeState extends State<_DoubleTapLike>
     _scrubber = null;
   }
 
+  /// A plain tap opens the menu too; links, photos and the voice player
+  /// inside the bubble keep their own taps.
+  void _onTap() {
+    if (_menuOpen) return;
+    HapticFeedback.selectionClick();
+    _menuOpen = true;
+    widget.onLongPress!(context).whenComplete(() => _menuOpen = false);
+  }
+
   void _onDoubleTap() {
     HapticFeedback.lightImpact();
     _heart.forward(from: 0);
@@ -933,6 +942,7 @@ class _DoubleTapLikeState extends State<_DoubleTapLike>
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      onTap: widget.onLongPress == null ? null : _onTap,
       onLongPressStart: widget.onLongPress == null ? null : _onLongPressStart,
       onLongPressMoveUpdate:
           widget.onLongPress == null ? null : _onLongPressMoveUpdate,
