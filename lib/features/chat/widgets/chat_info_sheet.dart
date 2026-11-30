@@ -16,6 +16,7 @@ import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/l10n/l10n.dart';
 import 'package:sinai/features/invite/invite_links.dart';
+import 'package:sinai/features/invite/invite_qr.dart';
 
 /// Bottom sheet with the chat details. Resolves to `true` when the user
 /// chose to leave (or, for the owner, delete) the chat.
@@ -102,6 +103,9 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
   // Live, so a new photo or a removed member shows at once.
   late final Stream<Map<String, dynamic>?> _chat = watchChat(widget.chatCode);
   bool _copied = false;
+
+  /// The chat's QR code shown under its code.
+  bool _showQr = false;
   bool _uploadingPhoto = false;
 
   String? get _me => currentUserId();
@@ -337,53 +341,90 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(color: colors.border),
                         ),
-                        child: Row(
+                        child: Column(
                           children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    l10n.chatCodeCaps,
-                                    style: text.bodySmall.copyWith(
-                                      fontSize: 12,
-                                      letterSpacing: 0.6,
-                                      color: colors.textSecondary,
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        l10n.chatCodeCaps,
+                                        style: text.bodySmall.copyWith(
+                                          fontSize: 12,
+                                          letterSpacing: 0.6,
+                                          color: colors.textSecondary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      SelectableText(
+                                        widget.chatCode,
+                                        style: text.titleSmall,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                // Shows or hides the chat's QR code below.
+                                IconButton(
+                                  tooltip: l10n.qrCode,
+                                  onPressed: () {
+                                    HapticFeedback.selectionClick();
+                                    setState(() => _showQr = !_showQr);
+                                  },
+                                  icon: Icon(
+                                    Icons.qr_code_2_rounded,
+                                    color: _showQr
+                                        ? colors.textPrimary
+                                        : colors.secondary,
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: l10n.copyCode,
+                                  onPressed: _copyCode,
+                                  icon: Icon(
+                                    _copied ? AppIcons.check : AppIcons.copy,
+                                    color: colors.secondary,
+                                  ),
+                                ),
+                                Builder(
+                                  builder: (button) => IconButton(
+                                    tooltip: l10n.share,
+                                    onPressed: () => shareText(
+                                      button,
+                                      l10n.shareChatText(
+                                        chatName.isNotEmpty
+                                            ? chatName
+                                            : widget.chatCode,
+                                        InviteLinks.chatUrl(widget.chatCode),
+                                      ),
+                                    ),
+                                    icon: Icon(
+                                      AppIcons.share,
+                                      color: colors.secondary,
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
-                                  SelectableText(
-                                    widget.chatCode,
-                                    style: text.titleSmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: l10n.copyCode,
-                              onPressed: _copyCode,
-                              icon: Icon(
-                                _copied ? AppIcons.check : AppIcons.copy,
-                                color: colors.secondary,
-                              ),
-                            ),
-                            Builder(
-                              builder: (button) => IconButton(
-                                tooltip: l10n.share,
-                                onPressed: () => shareText(
-                                  button,
-                                  l10n.shareChatText(
-                                    chatName.isNotEmpty
-                                        ? chatName
-                                        : widget.chatCode,
-                                    InviteLinks.chatUrl(widget.chatCode),
-                                  ),
                                 ),
-                                icon: Icon(
-                                  AppIcons.share,
-                                  color: colors.secondary,
-                                ),
-                              ),
+                              ],
+                            ),
+                            // A camera or the app's scanner joins the chat.
+                            AnimatedSize(
+                              duration: const Duration(milliseconds: 240),
+                              curve: Curves.easeOutCubic,
+                              alignment: Alignment.topCenter,
+                              child: _showQr
+                                  ? Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                          0, 12, 8, 6),
+                                      child: InviteQr(
+                                        url: InviteLinks.chatUrl(
+                                            widget.chatCode),
+                                        size: 200,
+                                        semanticLabel: l10n.qrCode,
+                                      ),
+                                    )
+                                  : const SizedBox(width: double.infinity),
                             ),
                           ],
                         ),

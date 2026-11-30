@@ -1139,4 +1139,23 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get watchingYouTube => 'Դիտում են YouTube';
+
+  @override
+  String get scanQr => 'Սկանավորել QR';
+
+  @override
+  String get scanQrHint => 'Ուղղեք տեսախցիկը SinaiSar-ի QR կոդին';
+
+  @override
+  String get notSinaiQr => 'Սա SinaiSar-ի կոդ չէ';
+
+  @override
+  String get ownQrCode => 'Սա ձեր սեփական կոդն է';
+
+  @override
+  String get noCameraForQr =>
+      'Տեսախցիկի հասանելիություն չկա։ Թույլատրեք այն հեռախոսի կարգավորումներում։';
+
+  @override
+  String get qrCode => 'QR կոդ';
 }

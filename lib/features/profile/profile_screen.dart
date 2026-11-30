@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sinai/common/chat_avatar.dart';
 import 'package:sinai/common/photo_crop_screen.dart';
 import 'package:sinai/api/auth_api.dart';
@@ -12,7 +13,9 @@ import 'package:sinai/features/account/account_options.dart';
 import 'package:sinai/features/chat/widgets/image_viewer_screen.dart';
 import 'package:sinai/common/toast.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:sinai/common/custom_app_bar.dart';
+import 'package:sinai/common/pull_notch_bar.dart';
+import 'package:sinai/features/invite/invite_qr.dart';
+import 'package:sinai/features/chat/widgets/notch_menu.dart';
 import 'package:sinai/common/settings_section.dart';
 import 'package:sinai/features/settings/app_colors_screen.dart';
 import 'package:sinai/features/settings/language_screen.dart';
@@ -174,10 +177,37 @@ class _ProfileViewState extends State<_ProfileView> {
   /// The user's own code, once known (saved or from the backend).
   late String? _code = _cached?.code.isNotEmpty == true ? _cached!.code : null;
 
+  /// The notch pulled down: the QR code and the code under the title.
+  bool _codeOpen = false;
+  final _notch = GlobalKey<PullNotchBarState>();
+
   @override
   void initState() {
     super.initState();
     _loadCode();
+    _showQrHint();
+  }
+
+  /// Set once the notch has shown the QR code by itself.
+  static const _qrHintKey = 'profile_qr_hint_shown';
+
+  /// The first time the profile opens, the notch opens by itself to show
+  /// the QR code, stays half a second and folds: a hint of where it is.
+  Future<void> _showQrHint() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_qrHintKey) ?? false) return;
+    // After the screen has slid in, and once there is a code to show.
+    await Future<void>.delayed(const Duration(milliseconds: 450));
+    for (var i = 0; i < 30 && mounted && _code == null; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    final notch = _notch.currentState;
+    if (!mounted || _code == null || notch == null || _codeOpen) return;
+    notch.set(true);
+    await prefs.setBool(_qrHintKey, true);
+    // The notch takes about a quarter second to open, then half a second.
+    await Future<void>.delayed(const Duration(milliseconds: 260 + 500));
+    if (mounted) _notch.currentState?.set(false);
   }
 
   /// The profile photo; null shows the first letter.
@@ -220,7 +250,8 @@ class _ProfileViewState extends State<_ProfileView> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
-    final barBottom = CustomAppBar.extentOf(context);
+    // The open notch lies over the profile; the profile stays put.
+    final barBottom = PullNotchBar.extentOf(context, open: false);
     final text = context.textTheme;
     final name = _nameController.text.trim();
     final canSave = name.isNotEmpty && name != _savedName && !_saving;
@@ -243,229 +274,265 @@ class _ProfileViewState extends State<_ProfileView> {
       child: GestureDetector(
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: Scaffold(
-          appBar: CustomAppBar(title: l10n.profile, showBackButton: true),
           backgroundColor: colors.backgroundPrimary,
-          extendBodyBehindAppBar: true,
-          body: SafeArea(
-            top: false,
-            // Scrollable so the form stays reachable above the keyboard.
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(20, barBottom + 12, 20, 32),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: _ProfilePhoto(
-                      title: initialSource.isEmpty ? '?' : initialSource,
-                      photoUrl: _photoUrl,
-                      busy: _uploadingPhoto,
-                      onPhotoTap: _uploadingPhoto ? null : _openPhoto,
-                      onCameraTap: _uploadingPhoto ? null : _onPhotoTap,
+          body: Stack(children: [
+            SafeArea(
+              top: false,
+              // Scrollable so the form stays reachable above the keyboard.
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(20, barBottom + 12, 20, 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: _ProfilePhoto(
+                        title: initialSource.isEmpty ? '?' : initialSource,
+                        photoUrl: _photoUrl,
+                        busy: _uploadingPhoto,
+                        onPhotoTap: _uploadingPhoto ? null : _openPhoto,
+                        onCameraTap: _uploadingPhoto ? null : _onPhotoTap,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    _savedName.isEmpty ? l10n.noNameYet : _savedName,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.titleLarge.copyWith(
-                      color: _savedName.isEmpty ? colors.textSecondary : null,
+                    const SizedBox(height: 12),
+                    Text(
+                      _savedName.isEmpty ? l10n.noNameYet : _savedName,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleLarge.copyWith(
+                        color: _savedName.isEmpty ? colors.textSecondary : null,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 28),
-                  SettingsSection(
-                    label: l10n.yourCode,
-                    rows: [_CodeRow(code: _code)],
-                  ),
-                  const SizedBox(height: 24),
-                  SettingsSection(
-                    label: l10n.yourName,
-                    rows: [
-                      SettingsRow(
-                        trailing: _saving
-                            ? SizedBox.square(
-                                dimension: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: colors.secondary,
-                                ),
-                              )
-                            : canSave
-                                ? GestureDetector(
-                                    onTap: () => _save(name),
-                                    child: Text(
-                                      l10n.save,
-                                      style: text.bodyLarge.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                        color: colors.secondary,
+                    const SizedBox(height: 28),
+                    SettingsSection(
+                      label: l10n.yourName,
+                      rows: [
+                        SettingsRow(
+                          trailing: _saving
+                              ? SizedBox.square(
+                                  dimension: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: colors.secondary,
+                                  ),
+                                )
+                              : canSave
+                                  ? GestureDetector(
+                                      onTap: () => _save(name),
+                                      child: Text(
+                                        l10n.save,
+                                        style: text.bodyLarge.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          color: colors.secondary,
+                                        ),
                                       ),
-                                    ),
-                                  )
-                                : null,
-                        child: TextField(
-                          controller: _nameController,
-                          cursorColor: colors.secondary,
-                          textCapitalization: TextCapitalization.words,
-                          textInputAction: TextInputAction.done,
-                          style: text.bodyLarge.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                          onChanged: (_) => setState(() {}),
-                          onSubmitted: (_) {
-                            if (canSave) _save(name);
-                          },
-                          decoration: InputDecoration(
-                            isDense: true,
-                            hintText: l10n.enterYourName,
-                            hintStyle: text.bodyLarge
-                                .copyWith(color: colors.textSecondary),
-                            border: InputBorder.none,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  SettingsSection(
-                    label: l10n.appearance,
-                    rows: [
-                      SettingsRow(
-                        leading: const Icon(AppIcons.palette),
-                        trailing: Icon(
-                          AppIcons.arrowRight,
-                          size: 18,
-                          color: colors.textSecondary,
-                        ),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const AppColorsScreen(),
-                          ),
-                        ),
-                        child: Text(l10n.appColors),
-                      ),
-                      SettingsRow(
-                        leading: const Icon(Icons.language_rounded),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              LocaleStore.instance.value == null
-                                  ? l10n.languageSystem
-                                  : appLanguages
-                                      .firstWhere((l) =>
-                                          l.code == LocaleStore.instance.value)
-                                      .name,
-                              style: text.bodySmall
+                                    )
+                                  : null,
+                          child: TextField(
+                            controller: _nameController,
+                            cursorColor: colors.secondary,
+                            textCapitalization: TextCapitalization.words,
+                            textInputAction: TextInputAction.done,
+                            style: text.bodyLarge.copyWith(
+                              fontWeight: FontWeight.w500,
+                            ),
+                            onChanged: (_) => setState(() {}),
+                            onSubmitted: (_) {
+                              if (canSave) _save(name);
+                            },
+                            decoration: InputDecoration(
+                              isDense: true,
+                              hintText: l10n.enterYourName,
+                              hintStyle: text.bodyLarge
                                   .copyWith(color: colors.textSecondary),
+                              border: InputBorder.none,
                             ),
-                            const SizedBox(width: 6),
-                            Icon(
-                              AppIcons.arrowRight,
-                              size: 18,
-                              color: colors.textSecondary,
-                            ),
-                          ],
-                        ),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const LanguageScreen(),
                           ),
                         ),
-                        child: Text(l10n.language),
-                      ),
-                    ],
-                  ),
-                  if (AccountSection.enabled) ...[
+                      ],
+                    ),
                     const SizedBox(height: 24),
-                    const AccountSection(),
+                    SettingsSection(
+                      label: l10n.appearance,
+                      rows: [
+                        SettingsRow(
+                          leading: const Icon(AppIcons.palette),
+                          trailing: Icon(
+                            AppIcons.arrowRight,
+                            size: 18,
+                            color: colors.textSecondary,
+                          ),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const AppColorsScreen(),
+                            ),
+                          ),
+                          child: Text(l10n.appColors),
+                        ),
+                        SettingsRow(
+                          leading: const Icon(Icons.language_rounded),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                LocaleStore.instance.value == null
+                                    ? l10n.languageSystem
+                                    : appLanguages
+                                        .firstWhere((l) =>
+                                            l.code ==
+                                            LocaleStore.instance.value)
+                                        .name,
+                                style: text.bodySmall
+                                    .copyWith(color: colors.textSecondary),
+                              ),
+                              const SizedBox(width: 6),
+                              Icon(
+                                AppIcons.arrowRight,
+                                size: 18,
+                                color: colors.textSecondary,
+                              ),
+                            ],
+                          ),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const LanguageScreen(),
+                            ),
+                          ),
+                          child: Text(l10n.language),
+                        ),
+                      ],
+                    ),
+                    if (AccountSection.enabled) ...[
+                      const SizedBox(height: 24),
+                      const AccountSection(),
+                    ],
+                    const SizedBox(height: 24),
+                    SettingsSection(
+                      rows: [
+                        SettingsRow(
+                          leading: const Icon(AppIcons.logout),
+                          color: const Color(0xFFDC2626),
+                          onTap: _signingOut ? null : _signOut,
+                          trailing: _signingOut
+                              ? const SizedBox.square(
+                                  dimension: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Color(0xFFDC2626),
+                                  ),
+                                )
+                              : null,
+                          child: Text(l10n.signOut),
+                        ),
+                        SettingsRow(
+                          leading: const Icon(AppIcons.trash),
+                          color: const Color(0xFFDC2626),
+                          onTap:
+                              _deleting || _signingOut ? null : _deleteAccount,
+                          trailing: _deleting
+                              ? const SizedBox.square(
+                                  dimension: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Color(0xFFDC2626),
+                                  ),
+                                )
+                              : null,
+                          child: Text(l10n.deleteAccount),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    SettingsSection(
+                      rows: [
+                        SettingsRow(
+                          leading: const Icon(AppIcons.block),
+                          onTap: () => BlockedPeopleScreen.open(context),
+                          child: Text(l10n.blockedPeople),
+                        ),
+                        SettingsRow(
+                          leading: const Icon(AppIcons.shieldCheck),
+                          onTap: () => launchUrl(
+                            Uri.parse('https://sinaisar.app/privacy'),
+                            mode: LaunchMode.externalApplication,
+                          ),
+                          child: Text(l10n.privacyPolicy),
+                        ),
+                        SettingsRow(
+                          leading: const Icon(AppIcons.link),
+                          onTap: () => launchUrl(
+                            Uri.parse('https://sinaisar.app/terms'),
+                            mode: LaunchMode.externalApplication,
+                          ),
+                          child: Text(l10n.termsOfUse),
+                        ),
+                      ],
+                    ),
                   ],
-                  const SizedBox(height: 24),
-                  SettingsSection(
-                    rows: [
-                      SettingsRow(
-                        leading: const Icon(AppIcons.logout),
-                        color: const Color(0xFFDC2626),
-                        onTap: _signingOut ? null : _signOut,
-                        trailing: _signingOut
-                            ? const SizedBox.square(
-                                dimension: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Color(0xFFDC2626),
-                                ),
-                              )
-                            : null,
-                        child: Text(l10n.signOut),
-                      ),
-                      SettingsRow(
-                        leading: const Icon(AppIcons.trash),
-                        color: const Color(0xFFDC2626),
-                        onTap: _deleting || _signingOut ? null : _deleteAccount,
-                        trailing: _deleting
-                            ? const SizedBox.square(
-                                dimension: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Color(0xFFDC2626),
-                                ),
-                              )
-                            : null,
-                        child: Text(l10n.deleteAccount),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  SettingsSection(
-                    rows: [
-                      SettingsRow(
-                        leading: const Icon(AppIcons.block),
-                        onTap: () => BlockedPeopleScreen.open(context),
-                        child: Text(l10n.blockedPeople),
-                      ),
-                      SettingsRow(
-                        leading: const Icon(AppIcons.shieldCheck),
-                        onTap: () => launchUrl(
-                          Uri.parse('https://sinaisar.app/privacy'),
-                          mode: LaunchMode.externalApplication,
-                        ),
-                        child: Text(l10n.privacyPolicy),
-                      ),
-                      SettingsRow(
-                        leading: const Icon(AppIcons.link),
-                        onTap: () => launchUrl(
-                          Uri.parse('https://sinaisar.app/terms'),
-                          mode: LaunchMode.externalApplication,
-                        ),
-                        child: Text(l10n.termsOfUse),
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
+            // Dims the profile while the code is shown; a tap or a swipe
+            // up folds it.
+            Positioned.fill(
+              child: IgnorePointer(
+                ignoring: !_codeOpen,
+                child: GestureDetector(
+                  onTap: () => _notch.currentState?.set(false),
+                  onVerticalDragUpdate: (d) {
+                    if (d.delta.dy < -4) _notch.currentState?.set(false);
+                  },
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 220),
+                    opacity: _codeOpen ? 1 : 0,
+                    child: ColoredBox(
+                      color: colors.backgroundPrimary.withValues(alpha: 0.7),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // The title in a notch; pulled down it shows the user's code
+            // as a big QR code, with the code and copy under it.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: PullNotchBar(
+                key: _notch,
+                title: l10n.profile,
+                initiallyOpen: false,
+                onOpenChanged: (open) => setState(() => _codeOpen = open),
+                menu: _CodeMenu(code: _code),
+              ),
+            ),
+          ]),
         ),
       ),
     );
   }
 }
 
-/// The user's code, spaced out; a tap copies it.
-class _CodeRow extends StatefulWidget {
-  const _CodeRow({required this.code});
+/// The user's code in the notch: a big QR code of the invite link (a phone
+/// camera opens it, the app or the store), and under it the code itself
+/// in a small box with a copy icon; a tap on the code copies too.
+class _CodeMenu extends StatefulWidget {
+  const _CodeMenu({required this.code});
 
   /// Null while it loads.
   final String? code;
 
+  static const _qrSize = 210.0;
+
   @override
-  State<_CodeRow> createState() => _CodeRowState();
+  State<_CodeMenu> createState() => _CodeMenuState();
 }
 
-class _CodeRowState extends State<_CodeRow> {
+class _CodeMenuState extends State<_CodeMenu> {
   bool _copied = false;
 
   Future<void> _copy(String code) async {
+    HapticFeedback.selectionClick();
     await Clipboard.setData(ClipboardData(text: code));
     if (!mounted) return;
     setState(() => _copied = true);
@@ -478,65 +545,63 @@ class _CodeRowState extends State<_CodeRow> {
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
     final code = widget.code;
-    return SettingsRow(
-      onTap: code == null ? null : () => _copy(code),
-      // A tap on the row copies; the share button sends the invite link.
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            _copied ? AppIcons.check : AppIcons.copy,
-            size: 18,
-            color: colors.secondary,
-          ),
-          if (code != null)
-            // Plain icon, no button padding: it sits right next to copy
-            // and as near the edge as the copy icon used to.
-            Builder(
-              builder: (button) => Semantics(
-                button: true,
-                label: l10n.share,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => shareText(
-                    button,
-                    l10n.sharePersonText(InviteLinks.personUrl(code)),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox.square(
+          dimension: _CodeMenu._qrSize,
+          child: code == null
+              ? Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: colors.secondary,
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 12, 0, 12),
-                    child: Icon(
-                      AppIcons.share,
-                      size: 18,
-                      color: colors.secondary,
-                    ),
+                )
+              : InviteQr(
+                  url: InviteLinks.personUrl(code),
+                  size: _CodeMenu._qrSize,
+                  semanticLabel: l10n.yourCode,
+                ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 6,
+          children: [
+            // In its own small box, like inline code in a message, so it
+            // reads as a value to copy.
+            GestureDetector(
+              onTap: code == null ? null : () => _copy(code),
+              child: Container(
+                height: 34,
+                padding: const EdgeInsets.fromLTRB(12, 0, 10, 0),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: colors.backgroundPrimary,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: colors.border),
+                ),
+                child: Text(
+                  code ?? '······',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 2.5,
+                    color: code == null ? colors.textSecondary : null,
                   ),
                 ),
               ),
             ),
-        ],
-      ),
-      // In its own small box, like inline code in a message, so it reads
-      // as a value to copy, not a field to edit (unlike the name).
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(10, 4, 8, 4),
-          decoration: BoxDecoration(
-            color: colors.backgroundPrimary,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: colors.border),
-          ),
-          child: Text(
-            code ?? '········',
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 2.5,
-              color: code == null ? colors.textSecondary : null,
+            NotchMenuIcon(
+              icon: _copied ? AppIcons.check : AppIcons.copy,
+              label: l10n.copy,
+              color: colors.secondary,
+              selected: _copied,
+              onTap: code == null ? () {} : () => _copy(code),
             ),
-          ),
+          ],
         ),
-      ),
+      ],
     );
   }
 }

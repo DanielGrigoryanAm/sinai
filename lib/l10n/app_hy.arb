@@ -341,5 +341,11 @@
   "noVoiceHint": "Այստեղ կլինեն այս զրույցի ձայնային հաղորդագրությունները",
   "noBlockedPeopleHint": "Այստեղ կլինեն ձեր արգելափակած մարդիկ",
   "tryAgain": "Կրկնել",
-  "watchingYouTube": "Դիտում են YouTube"
+  "watchingYouTube": "Դիտում են YouTube",
+  "scanQr": "Սկանավորել QR",
+  "scanQrHint": "Ուղղեք տեսախցիկը SinaiSar-ի QR կոդին",
+  "notSinaiQr": "Սա SinaiSar-ի կոդ չէ",
+  "ownQrCode": "Սա ձեր սեփական կոդն է",
+  "noCameraForQr": "Տեսախցիկի հասանելիություն չկա։ Թույլատրեք այն հեռախոսի կարգավորումներում։",
+  "qrCode": "QR կոդ"
 }

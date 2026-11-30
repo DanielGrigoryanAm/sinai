@@ -553,5 +553,11 @@
   "noVoiceHint": "Voice messages from this chat show up here",
   "noBlockedPeopleHint": "People you block show up here",
   "tryAgain": "Try again",
-  "watchingYouTube": "Watching YouTube"
+  "watchingYouTube": "Watching YouTube",
+  "scanQr": "Scan QR code",
+  "scanQrHint": "Point the camera at a SinaiSar QR code",
+  "notSinaiQr": "That's not a SinaiSar code",
+  "ownQrCode": "That's your own code",
+  "noCameraForQr": "No access to the camera. Allow it in the phone's settings.",
+  "qrCode": "QR code"
 }

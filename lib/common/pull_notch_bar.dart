@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sinai/common/app_icons.dart';
+import 'package:sinai/common/notch_stretch.dart';
+import 'package:sinai/features/chat/widgets/chat_header.dart';
 import 'package:sinai/features/chat/widgets/edge_tab.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/l10n/l10n.dart';
@@ -31,8 +33,10 @@ class PullNotchBar extends StatefulWidget {
   /// The menu was shown or folded away.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Below the status bar, like [CustomAppBar.height].
-  static const height = 58.0;
+  /// Where the title's row ends below the status bar: high enough that
+  /// the folded notch (title and grabber) ends level with the back tab,
+  /// as in a chat.
+  static const height = ChatHeader.tabsBottom - _grabberRoom;
 
   /// How much the open menu adds under the title.
   static const menuHeight = 38.0 + 6 + 10;
@@ -49,12 +53,21 @@ class PullNotchBar extends StatefulWidget {
   static const _grabberRoom = _grabber + _grabberGap;
 
   @override
-  State<PullNotchBar> createState() => _PullNotchBarState();
+  State<PullNotchBar> createState() => PullNotchBarState();
 }
 
-class _PullNotchBarState extends State<PullNotchBar> {
+class PullNotchBarState extends State<PullNotchBar>
+    with TickerProviderStateMixin, NotchStretch, SimpleNotchPull {
   late bool _open = widget.initiallyOpen;
-  double _dy = 0;
+
+  @override
+  bool get notchOpen => _open;
+
+  @override
+  void setNotchOpen(bool open) => _set(open);
+
+  /// Shows or folds the menu, e.g. on a tap beside the notch.
+  void set(bool open) => _set(open);
 
   void _set(bool open) {
     if (open == _open) return;
@@ -74,13 +87,11 @@ class _PullNotchBarState extends State<PullNotchBar> {
     final notch = GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => _set(!_open),
-      onVerticalDragStart: (_) => _dy = 0,
-      onVerticalDragUpdate: (d) {
-        _dy += d.delta.dy;
-        // One step each way: down shows the icons, up folds them.
-        if (_dy > 24) _set(true);
-        if (_dy < -24) _set(false);
-      },
+      // Down opens and then stretches like rubber, up folds (NotchStretch).
+      onVerticalDragStart: notchDragStart,
+      onVerticalDragUpdate: notchDragUpdate,
+      onVerticalDragEnd: notchDragEnd,
+      onVerticalDragCancel: notchDragEnd,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: math.max(minWidth, width - 2 * (EdgeTab.width + 6)),
@@ -134,6 +145,8 @@ class _PullNotchBarState extends State<PullNotchBar> {
                             )
                           : const SizedBox(width: 0),
                     ),
+                    // The stretch while pulled further than it opens.
+                    SizedBox(height: pull),
                     // A home-indicator bar hinting that it can be pulled.
                     Container(
                       width: 36,
@@ -159,9 +172,13 @@ class _PullNotchBarState extends State<PullNotchBar> {
         clipBehavior: Clip.none,
         children: [
           Align(alignment: Alignment.topCenter, child: notch),
+          // At the same level as a chat's back tab.
           Positioned(
             left: 0,
-            top: barHeight - EdgeTab.tabHeight,
+            top: top +
+                ChatHeader.tabsBottom -
+                EdgeTab.tabHeight -
+                EdgeTab.fillet,
             child: EdgeTab(
               side: EdgeSide.left,
               icon: AppIcons.arrowLeft,

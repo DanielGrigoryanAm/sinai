@@ -2159,6 +2159,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Watching YouTube'**
   String get watchingYouTube;
+
+  /// No description provided for @scanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get scanQr;
+
+  /// No description provided for @scanQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at a SinaiSar QR code'**
+  String get scanQrHint;
+
+  /// No description provided for @notSinaiQr.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s not a SinaiSar code'**
+  String get notSinaiQr;
+
+  /// No description provided for @ownQrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s your own code'**
+  String get ownQrCode;
+
+  /// No description provided for @noCameraForQr.
+  ///
+  /// In en, this message translates to:
+  /// **'No access to the camera. Allow it in the phone\'s settings.'**
+  String get noCameraForQr;
+
+  /// No description provided for @qrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code'**
+  String get qrCode;
 }
 
 class _AppLocalizationsDelegate

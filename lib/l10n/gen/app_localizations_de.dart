@@ -1142,4 +1142,23 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get watchingYouTube => 'Schauen YouTube';
+
+  @override
+  String get scanQr => 'QR-Code scannen';
+
+  @override
+  String get scanQrHint => 'Richte die Kamera auf einen SinaiSar-QR-Code';
+
+  @override
+  String get notSinaiQr => 'Das ist kein SinaiSar-Code';
+
+  @override
+  String get ownQrCode => 'Das ist dein eigener Code';
+
+  @override
+  String get noCameraForQr =>
+      'Kein Zugriff auf die Kamera. Erlaube ihn in den Einstellungen des Telefons.';
+
+  @override
+  String get qrCode => 'QR-Code';
 }

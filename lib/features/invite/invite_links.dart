@@ -40,6 +40,23 @@ class InviteLinks {
     AuthApi.instance.current.addListener(run);
   }
 
+  /// Whether [uri] is an invite link (`/u/…` or `/c/…` on the site).
+  static bool isInvite(Uri uri) => _Invite.parse(uri) != null;
+
+  /// Whether [uri] is the user's own personal link.
+  static bool isOwn(Uri uri) {
+    final invite = _Invite.parse(uri);
+    final me = AuthApi.instance.current.value;
+    return invite != null &&
+        invite.isPerson &&
+        me != null &&
+        invite.code == me.code.toUpperCase();
+  }
+
+  /// Opens a link that didn't come from the system, e.g. a scanned QR
+  /// code, the same way.
+  void open(Uri uri) => _take(uri);
+
   void _take(Uri uri) {
     final invite = _Invite.parse(uri);
     if (invite == null) return;

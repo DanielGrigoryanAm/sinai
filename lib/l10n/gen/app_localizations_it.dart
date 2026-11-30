@@ -1132,4 +1132,23 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get watchingYouTube => 'Guardano YouTube';
+
+  @override
+  String get scanQr => 'Scansiona QR';
+
+  @override
+  String get scanQrHint => 'Inquadra un codice QR di SinaiSar';
+
+  @override
+  String get notSinaiQr => 'Questo non è un codice SinaiSar';
+
+  @override
+  String get ownQrCode => 'Questo è il tuo codice';
+
+  @override
+  String get noCameraForQr =>
+      'Nessun accesso alla fotocamera. Consentilo nelle impostazioni del telefono.';
+
+  @override
+  String get qrCode => 'Codice QR';
 }

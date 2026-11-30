@@ -341,5 +341,11 @@
   "noVoiceHint": "Hier erscheinen die Sprachnachrichten aus diesem Chat",
   "noBlockedPeopleHint": "Hier erscheinen Personen, die du blockierst",
   "tryAgain": "Erneut versuchen",
-  "watchingYouTube": "Schauen YouTube"
+  "watchingYouTube": "Schauen YouTube",
+  "scanQr": "QR-Code scannen",
+  "scanQrHint": "Richte die Kamera auf einen SinaiSar-QR-Code",
+  "notSinaiQr": "Das ist kein SinaiSar-Code",
+  "ownQrCode": "Das ist dein eigener Code",
+  "noCameraForQr": "Kein Zugriff auf die Kamera. Erlaube ihn in den Einstellungen des Telefons.",
+  "qrCode": "QR-Code"
 }

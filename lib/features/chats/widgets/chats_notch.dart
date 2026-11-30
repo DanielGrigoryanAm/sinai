@@ -1,9 +1,13 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:sinai/api/chat_watch.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/common/chat_avatar.dart';
+import 'package:sinai/common/marquee_text.dart';
+import 'package:sinai/common/notch_stretch.dart';
 import 'package:sinai/features/chat/widgets/chat_games.dart';
 import 'package:sinai/features/chat/widgets/chat_header.dart';
 import 'package:sinai/features/chat/widgets/edge_tab.dart';
@@ -27,6 +31,7 @@ class ChatsNotch extends StatefulWidget {
     required this.title,
     required this.live,
     required this.onOpenLive,
+    required this.onOpenChat,
     required this.sideRoom,
     this.search,
   });
@@ -37,7 +42,12 @@ class ChatsNotch extends StatefulWidget {
 
   final String title;
   final List<ChatSummary> live;
+
+  /// Opens a live chat on its video (a tap on a video's icon).
   final ValueChanged<ChatSummary> onOpenLive;
+
+  /// Opens a chat as it is (a tap on its photo or name).
+  final ValueChanged<ChatSummary> onOpenChat;
 
   /// Kept free on each side of the folded notch (the profile button).
   final double sideRoom;
@@ -70,10 +80,18 @@ class ChatsNotch extends StatefulWidget {
 }
 
 class ChatsNotchState extends State<ChatsNotch>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin, NotchStretch, SimpleNotchPull {
   bool _open = false;
   final _scroll = ScrollController();
-  double _dy = 0;
+
+  @override
+  bool get notchOpen => _open;
+
+  @override
+  bool get notchCanOpen => widget.live.isNotEmpty && widget.search == null;
+
+  @override
+  void setNotchOpen(bool open) => set(open);
 
   bool get isOpen => _open;
 
@@ -101,10 +119,28 @@ class ChatsNotchState extends State<ChatsNotch>
     _syncHop();
   }
 
+  /// The chat whose game is played right in the notch; null shows the
+  /// list.
+  ChatSummary? _playing;
+
   @override
   void didUpdateWidget(ChatsNotch oldWidget) {
     super.didUpdateWidget(oldWidget);
     _syncHop();
+    // Nothing left to show once the last move is made.
+    if (_open && _playing == null && widget.live.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.live.isEmpty) set(false);
+      });
+    }
+  }
+
+  /// The move is made: back to the list, or folded if it's empty.
+  void _donePlaying() {
+    if (!mounted) return;
+    final code = _playing?.code;
+    setState(() => _playing = null);
+    if (widget.live.every((c) => c.code == code)) set(false);
   }
 
   void _syncHop() {
@@ -123,7 +159,10 @@ class ChatsNotchState extends State<ChatsNotch>
     final closed = widget.live.isEmpty || widget.search != null;
     if (open == _open || (open && closed)) return;
     HapticFeedback.selectionClick();
-    setState(() => _open = open);
+    setState(() {
+      _open = open;
+      if (!open) _playing = null;
+    });
     _syncHop();
   }
 
@@ -147,27 +186,38 @@ class ChatsNotchState extends State<ChatsNotch>
     final barHeight = top + ChatsNotch._titleBottom(count: showCount);
     // Searching, the field takes the room between the side tabs.
     final narrow = math.max(minWidth, width - 2 * widget.sideRoom);
+    // The open list: about two thirds of the screen.
+    final listWidth = math.max(narrow, (width - 24) * 0.65);
     final scrolls = live.length > ChatsNotch.visibleLive;
 
     final notch = GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: search != null ? null : () => set(!_open),
-      onVerticalDragStart: (_) => _dy = 0,
-      onVerticalDragUpdate: (d) {
-        _dy += d.delta.dy;
-        // One step each way: down shows the icons, up folds them.
-        if (_dy > 24) set(true);
-        if (_dy < -24) set(false);
-      },
+      // Down opens and then stretches like rubber, up folds (NotchStretch);
+      // with nothing to show it doesn't move.
+      onVerticalDragStart: notchDragStart,
+      onVerticalDragUpdate: notchDragUpdate,
+      onVerticalDragEnd: notchDragEnd,
+      onVerticalDragCancel: notchDragEnd,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           // Open, it takes nearly the whole width for the live rows.
-          maxWidth: _open ? width - 24 : narrow,
-          minWidth: _open && live.isNotEmpty
-              ? width - 24
-              : search != null
-                  ? narrow
-                  : minWidth,
+          // The wide boards (chess, checkers) take nearly all of it; the
+          // list two thirds (long names run); tic-tac-toe its own width.
+          maxWidth: !_open
+              ? narrow
+              : _playing != null
+                  ? width - 24
+                  : listWidth,
+          minWidth: _open && _playing != null
+              ? (_playing!.turnGame?.isWide ?? false)
+                  ? width - 24
+                  : minWidth
+              : _open && live.isNotEmpty
+                  ? listWidth
+                  : search != null
+                      ? narrow
+                      : minWidth,
         ),
         child: CustomPaint(
           painter: ClipShadowPainter(shape),
@@ -216,7 +266,16 @@ class ChatsNotchState extends State<ChatsNotch>
                               offset: const Offset(0, -ChatsNotch._countLift),
                               child: _LiveCount(count: live.length),
                             ),
-                          if (_open && live.isNotEmpty)
+                          if (_open && _playing != null)
+                            _InlineGame(
+                              key: ValueKey(_playing!.code),
+                              chat: _playing!,
+                              boardSize:
+                                  width - 24 - 2 * (NotchShape.fillet + 14),
+                              onDone: _donePlaying,
+                              onOpenChat: () => widget.onOpenChat(_playing!),
+                            )
+                          else if (_open && live.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 6),
                               // Three rows show; the rest scroll under them.
@@ -247,7 +306,13 @@ class ChatsNotchState extends State<ChatsNotch>
                                     itemCount: live.length,
                                     itemBuilder: (context, i) => _LiveRow(
                                       chat: live[i],
-                                      onTap: () => widget.onOpenLive(live[i]),
+                                      onOpenChat: () =>
+                                          widget.onOpenChat(live[i]),
+                                      // A game is played right here; a
+                                      // video opens in the chat.
+                                      onIconTap: () => live[i].turnGame != null
+                                          ? setState(() => _playing = live[i])
+                                          : widget.onOpenLive(live[i]),
                                     ),
                                   ),
                                 ),
@@ -256,13 +321,20 @@ class ChatsNotchState extends State<ChatsNotch>
                         ],
                       ),
                     ),
-                    // A home-indicator bar hinting that it can be pulled.
-                    Container(
-                      width: 36,
-                      height: ChatsNotch._grabber,
-                      decoration: BoxDecoration(
-                        color: Colors.black.withAlpha(45),
-                        borderRadius: BorderRadius.circular(2),
+                    // The stretch while pulled further than it opens.
+                    SizedBox(height: pull),
+                    // A home-indicator bar hinting that it can be pulled;
+                    // with nothing to pull down it isn't drawn (its room
+                    // stays, so the notch keeps level with the tabs).
+                    Opacity(
+                      opacity: search == null && live.isNotEmpty ? 1 : 0,
+                      child: Container(
+                        width: 36,
+                        height: ChatsNotch._grabber,
+                        decoration: BoxDecoration(
+                          color: Colors.black.withAlpha(45),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
                     ),
                     SizedBox(height: ChatsNotch._grabberGap + _hopOffset),
@@ -338,10 +410,15 @@ class _LiveCount extends StatelessWidget {
 /// A chat where something goes on now: its photo, name and what it is
 /// (your turn in a game, a video being watched). A tap opens it there.
 class _LiveRow extends StatelessWidget {
-  const _LiveRow({required this.chat, required this.onTap});
+  const _LiveRow({
+    required this.chat,
+    required this.onOpenChat,
+    required this.onIconTap,
+  });
 
   final ChatSummary chat;
-  final VoidCallback onTap;
+  final VoidCallback onOpenChat;
+  final VoidCallback onIconTap;
 
   static const _youtubeRed = Color(0xFFE62117);
 
@@ -377,56 +454,183 @@ class _LiveRow extends StatelessWidget {
           })()
         : (AppIcons.youtube, _youtubeRed, l10n.watchingYouTube);
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2),
-        child: Row(
-          children: [
-            ChatAvatar(title: chat.title, photoUrl: chat.photoUrl, size: 34),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      children: [
+        // The photo and name open the chat.
+        Expanded(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onOpenChat,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+              child: Row(
                 children: [
-                  Text(
-                    chat.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.titleSmall.copyWith(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 1),
-                  Text(
-                    what,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.bodySmall.copyWith(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: colors.textSecondary,
+                  ChatAvatar(
+                      title: chat.title, photoUrl: chat.photoUrl, size: 34),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // A name too long for the row runs back and forth.
+                        MarqueeText(
+                          chat.title,
+                          style: text.titleSmall.copyWith(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        MarqueeText(
+                          what,
+                          style: text.bodySmall.copyWith(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 10),
-            Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: color.withAlpha(32),
-              ),
-              alignment: Alignment.center,
-              child: Icon(icon, size: 16, color: color),
-            ),
-          ],
+          ),
         ),
+        // The game's icon plays it right here; a video's opens it.
+        Semantics(
+          button: true,
+          label: what,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onIconTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 6, 2, 6),
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: color.withAlpha(32),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, size: 17, color: color),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A live chat's game played right in the notch: its name, then the board,
+/// kept current from the chat. Once the user has moved (the game no longer
+/// waits on them) it waits a second, so the move can be seen, and calls
+/// [onDone].
+class _InlineGame extends StatefulWidget {
+  const _InlineGame({
+    super.key,
+    required this.chat,
+    required this.boardSize,
+    required this.onDone,
+    required this.onOpenChat,
+  });
+
+  final ChatSummary chat;
+  final double boardSize;
+  final VoidCallback onDone;
+  final VoidCallback onOpenChat;
+
+  @override
+  State<_InlineGame> createState() => _InlineGameState();
+}
+
+class _InlineGameState extends State<_InlineGame> {
+  StreamSubscription<Map<String, dynamic>?>? _sub;
+  Map<String, dynamic>? _chat;
+  bool _waited = false;
+  Timer? _close;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = watchChat(widget.chat.code).listen((chat) {
+      if (!mounted) return;
+      if (chat == null) {
+        widget.onDone();
+        return;
+      }
+      final waits = ChatGames.waitsOnMe(chat);
+      setState(() => _chat = chat);
+      if (waits) {
+        _waited = true;
+      } else if (_waited || ChatGames.playing(chat) == null) {
+        // Moved (or the game ended): a second to see it, then back.
+        _close ??= Timer(const Duration(seconds: 1), widget.onDone);
+      }
+    }, onError: (_) {});
+  }
+
+  @override
+  void dispose() {
+    _close?.cancel();
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Whose game it is; a tap opens that chat.
+          GestureDetector(
+            onTap: widget.onOpenChat,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ChatAvatar(
+                  title: widget.chat.title,
+                  photoUrl: widget.chat.photoUrl,
+                  size: 24,
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    widget.chat.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.titleSmall.copyWith(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _chat == null
+              ? Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: colors.secondary,
+                    ),
+                  ),
+                )
+              : ChatGames(
+                  chatCode: widget.chat.code,
+                  chat: _chat,
+                  chessSize: widget.boardSize,
+                ),
+        ],
       ),
     );
   }

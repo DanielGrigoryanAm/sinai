@@ -341,5 +341,11 @@
   "noVoiceHint": "Тут будуть голосові з цього чату",
   "noBlockedPeopleHint": "Тут будуть люди, яких ви заблокуєте",
   "tryAgain": "Повторити",
-  "watchingYouTube": "Дивляться YouTube"
+  "watchingYouTube": "Дивляться YouTube",
+  "scanQr": "Сканувати QR",
+  "scanQrHint": "Наведіть камеру на QR-код SinaiSar",
+  "notSinaiQr": "Це не код SinaiSar",
+  "ownQrCode": "Це ваш власний код",
+  "noCameraForQr": "Немає доступу до камери. Дозвольте його в налаштуваннях телефона.",
+  "qrCode": "QR-код"
 }

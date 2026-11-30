@@ -49,7 +49,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>SinaiSar uses the camera for video calls and to take photos you send in chats.</string>
+	<string>SinaiSar uses the camera for video calls, to take photos you send in chats and to scan QR codes.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>SinaiSar uses the microphone for calls and to record voice messages.</string>
 	<key>UIBackgroundModes</key>

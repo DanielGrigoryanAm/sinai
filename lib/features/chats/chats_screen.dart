@@ -18,6 +18,7 @@ import 'package:sinai/features/chats/models/chat_summary.dart';
 import 'package:sinai/features/chat/widgets/chat_header.dart';
 import 'package:sinai/features/chat/widgets/edge_tab.dart';
 import 'package:sinai/features/chats/widgets/chats_notch.dart';
+import 'package:sinai/features/invite/qr_scanner_screen.dart';
 import 'package:sinai/features/chats/widgets/new_chat_menu.dart';
 import 'package:sinai/features/chat/widgets/chat_games.dart';
 import 'package:sinai/features/chat/widgets/watch_together.dart';
@@ -321,6 +322,11 @@ class _ChatsScreenState extends State<ChatsScreen>
                         live: _live(state),
                         search: _searching ? _searchField() : null,
                         onOpenLive: _openLive,
+                        onOpenChat: (chat) {
+                          _notch.currentState?.set(false);
+                          context.router.push(ChatRoute(
+                              chatCode: chat.code, chatName: chat.name));
+                        },
                       ),
                     ),
                   ),
@@ -355,6 +361,14 @@ class _ChatsScreenState extends State<ChatsScreen>
                     label: l10n.newMessage,
                     icon: AppIcons.user,
                     onTap: () => _openFromMenu(const FindPersonRoute()),
+                  ),
+                  NewChatAction(
+                    label: l10n.scanQr,
+                    icon: Icons.qr_code_scanner_rounded,
+                    onTap: () {
+                      _menu.reverse();
+                      QrScannerScreen.open(context);
+                    },
                   ),
                 ],
               ),

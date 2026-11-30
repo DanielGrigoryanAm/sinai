@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sinai/features/call/call_service.dart';
 import 'package:sinai/common/app_icons.dart';
+import 'package:sinai/common/notch_stretch.dart';
 import 'package:sinai/features/chat/chat_status.dart';
 import 'package:sinai/features/chat/widgets/chat_games.dart';
 import 'package:sinai/features/chat/widgets/edge_tab.dart';
@@ -326,7 +327,8 @@ class _Notch extends StatefulWidget {
 /// it into the full notch with the chat name; pushing it up shrinks it back.
 /// Pulled past full size it stretches like rubber and wobbles back; pulled
 /// far enough, it opens the game board. Pushing up closes the board.
-class _NotchState extends State<_Notch> with TickerProviderStateMixin {
+class _NotchState extends State<_Notch>
+    with TickerProviderStateMixin, NotchStretch {
   static const _grabber = 4.0;
   static const _grabberGap = 7.0;
 
@@ -378,11 +380,6 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
     SharedPreferences.getInstance().then((p) => p.setBool(_prefKey, open));
   }
 
-  late final AnimationController _snap = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 700),
-  )..addListener(() => setState(() => _pull = _snapFrom * (1 - _curve())));
-
   /// How far past full size to pull to open the board.
   static const _boardPull = 120.0;
 
@@ -396,9 +393,6 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
 
   /// The YouTube panel.
   bool _showWatch = false;
-
-  /// Restart and cancel buttons under a game being played.
-  bool _showActions = false;
 
   /// Vertical travel of the current drag.
   double _gestureDy = 0;
@@ -437,16 +431,13 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
   @override
   void didUpdateWidget(_Notch oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!widget.playing) _showActions = false;
     _syncHop();
   }
 
   /// Finger travel: the first [_openDistance] opens, the rest stretches.
   double _drag = 0;
-  double _pull = 0;
-  double _snapFrom = 0;
-
-  double _curve() => Curves.elasticOut.transform(_snap.value);
+  // The stretch itself ([pull]) and its spring back are NotchStretch's,
+  // shared with the other notches.
 
   /// The gesture began with something shown under the name (menu, board,
   /// video): a swipe up then only folds that away, one step back, and the
@@ -455,20 +446,11 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
 
   void _start(DragStartDetails _) {
     _gestureDy = 0;
-    _stepBack = _open.value >= 1 &&
-        (_showBoard || _showMenu || _showWatch || _showActions);
+    _stepBack = _open.value >= 1 && (_showBoard || _showMenu || _showWatch);
     _open.stop();
-    _snap.stop();
-    _drag = _open.value * _openDistance + _stretchToDrag(_pull);
+    holdStretch();
+    _drag = _open.value * _openDistance + travelFor(pull);
   }
-
-  double get _limit => MediaQuery.sizeOf(context).height / 2;
-
-  // Follows the finger at first and gets harder to pull further down,
-  // reaching about half the screen.
-  double _dragToStretch(double d) => _limit * (1 - math.exp(-1.5 * d / _limit));
-  double _stretchToDrag(double s) =>
-      s <= 0 ? 0 : -_limit / 1.5 * math.log(1 - (s / _limit).clamp(0, 0.99));
 
   /// How far past full size to pull the open video into full screen.
   static const _fullscreenPull = 170.0;
@@ -478,7 +460,7 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
 
   /// How full the "pull for full screen" bar is.
   double get _fullscreenProgress =>
-      ((_pull - _boardPeek) / (_fullscreenPull - _boardPeek)).clamp(0.0, 1.0);
+      ((pull - _boardPeek) / (_fullscreenPull - _boardPeek)).clamp(0.0, 1.0);
 
   bool get _pullingToFullscreen => _showWatch && widget.watching;
 
@@ -493,14 +475,13 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
       _showBoard = false;
       _showMenu = false;
       _showWatch = false;
-      _showActions = false;
       _syncHop();
     }
     final wasOpen = _open.value;
-    final wasPull = _pull;
+    final wasPull = pull;
     setState(() {
       _open.value = (_drag / _openDistance).clamp(0, 1);
-      _pull = _dragToStretch(math.max(0, _drag - _openDistance));
+      pull = stretchFor(math.max(0, _drag - _openDistance));
     });
     // Small ticks at each step of the pull, down and back up: fully open,
     // far enough to show the menu/board, folded to the droplet.
@@ -509,16 +490,15 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
     } else if (wasOpen > 0 && _open.value <= 0) {
       HapticFeedback.selectionClick();
     }
-    if ((wasPull <= _boardPull) != (_pull <= _boardPull)) {
+    if ((wasPull <= _boardPull) != (pull <= _boardPull)) {
       HapticFeedback.lightImpact();
     }
     // Filled the bar: full screen right away, no need to let go.
-    if (_pullingToFullscreen && _pull >= _fullscreenPull) {
+    if (_pullingToFullscreen && pull >= _fullscreenPull) {
       _gestureSpent = true;
       HapticFeedback.mediumImpact();
       _drag = 0;
-      _snapFrom = _pull;
-      _snap.forward(from: 0);
+      springBack();
       _openFullscreen();
     }
   }
@@ -529,7 +509,7 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
       return;
     }
     _drag = 0;
-    if (_pull > _boardPull) {
+    if (pull > _boardPull) {
       if (widget.watching && !_showWatch) {
         // The video the chat is watching comes first.
         _showWatch = true;
@@ -538,8 +518,7 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
       } else if (widget.watching && _showWatch) {
         // Let go before the bar filled: nothing, it just springs back.
       } else if (widget.playing) {
-        // Already playing: the further pull brings up the game's buttons.
-        if (_showBoard) _showActions = true;
+        // Already playing: the board, with its restart and cancel buttons.
         _showBoard = true;
         // The menu may still be open from before the game started; the
         // board takes its place.
@@ -551,9 +530,8 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
       }
       _syncHop();
     }
-    if (_pull > 0) {
-      _snapFrom = _pull;
-      _snap.forward(from: 0);
+    if (pull > 0) {
+      springBack();
       _settle(true);
       return;
     }
@@ -643,44 +621,38 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
     widget.onStartGame(type);
   }
 
-  void _restart() {
-    setState(() => _showActions = false);
-    widget.onRestart();
-  }
+  void _restart() => widget.onRestart();
 
   /// Ends the game and folds the board away, leaving the notch open.
   void _cancel() {
-    setState(() {
-      _showActions = false;
-      _showBoard = false;
-    });
+    setState(() => _showBoard = false);
     _settle(true);
     _syncHop();
     widget.onCancel();
   }
 
+  /// Restart and cancel under a game being played: round icons, as in
+  /// the notch's menu, their names in the tooltips.
   Widget _actions() {
     final colors = context.colorTheme;
-    Widget button(String label, IconData icon, VoidCallback onTap) =>
-        TextButton.icon(
-          onPressed: onTap,
-          icon: Icon(icon, size: 16),
-          label: Text(label),
-          style: TextButton.styleFrom(
-            backgroundColor: colors.secondary.withAlpha(40),
-            foregroundColor: colors.textPrimary,
-            shape: const StadiumBorder(),
-            visualDensity: VisualDensity.compact,
-          ),
-        );
     return Padding(
       padding: const EdgeInsets.only(top: 10, bottom: 4),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: 10,
+        spacing: 12,
         children: [
-          button(l10n.restart, AppIcons.refresh, _restart),
-          button(l10n.cancel, AppIcons.close, _cancel),
+          NotchMenuIcon(
+            icon: AppIcons.refresh,
+            label: l10n.restart,
+            color: colors.secondary,
+            onTap: _restart,
+          ),
+          NotchMenuIcon(
+            icon: AppIcons.close,
+            label: l10n.cancel,
+            color: const Color(0xFFDC2626),
+            onTap: _cancel,
+          ),
         ],
       ),
     );
@@ -692,7 +664,6 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
     boardOpenRequests.removeListener(_onBoardRequest);
     _hop.dispose();
     _open.dispose();
-    _snap.dispose();
     super.dispose();
   }
 
@@ -703,7 +674,7 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
     final top = MediaQuery.paddingOf(context).top;
     // While a game is on, pulling peeks at its board; otherwise at the
     // menu, unless a game was just picked.
-    final peeking = _pull > _boardPeek;
+    final peeking = pull > _boardPeek;
     final watchShown = _showWatch;
     final boardShown = !watchShown &&
         ((widget.playing && peeking) || (_showBoard && !_showMenu));
@@ -807,14 +778,9 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
                                           child: Column(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              widget.board(_pull > _boardPull),
-                                              // Shown while pulling a game in
-                                              // play further, and kept after.
-                                              if (widget.playing &&
-                                                  (_showActions ||
-                                                      (_showBoard &&
-                                                          _pull > _boardPeek)))
-                                                _actions(),
+                                              widget.board(pull > _boardPull),
+                                              // Always under a game in play.
+                                              if (widget.playing) _actions(),
                                             ],
                                           ),
                                         ),
@@ -840,9 +806,9 @@ class _NotchState extends State<_Notch> with TickerProviderStateMixin {
                         // Overshoots up a little while wobbling back; never
                         // shrinks below its own size.
                         SizedBox(
-                          height: _pull.clamp(0, double.infinity) + _hopOffset,
+                          height: pull.clamp(0, double.infinity) + _hopOffset,
                           // With the video open, the pull says what it does.
-                          child: _pullingToFullscreen && _pull > _boardPeek
+                          child: _pullingToFullscreen && pull > _boardPeek
                               ? _FullscreenHint(progress: _fullscreenProgress)
                               : null,
                         ),
