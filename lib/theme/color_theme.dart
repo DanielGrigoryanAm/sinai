@@ -78,7 +78,7 @@ const lightColorTheme = ColorTheme(
   primary: Color(0xFF000000),
   // Matches the app icon: Tiffany accent, a light teal background.
   secondary: Color(0xFF0ABAB5),
-  backgroundPrimary: Color(0xFFEDF8F7),
+  backgroundPrimary: Color(0xFFE2EDEC),
   backgroundSecondary: Color(0xFFFFFFFF),
   textPrimary: Colors.black,
   textSecondary: Color(0xFF8A8A8A),

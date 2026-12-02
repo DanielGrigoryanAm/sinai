@@ -7,6 +7,8 @@ Update it when a feature lands or a plan changes.
 
 Newest first, one line per task (see the rule in `CLAUDE.md`).
 
+- 2026-12-03 — App Colors: every background a little darker (each RGB channel × 0.955): the 8 presets' backgrounds (`theme_store.dart`), the 11 background swatches (`app_colors_screen.dart`), the default theme's (`color_theme.dart`, tiffany EDF8F7 → E2EDEC). Presets apply at once (saved by id); a custom background picked before keeps its old value. Cards, accent, bubbles unchanged. Seen in the iOS simulator (tiffany); other presets and Android not looked at.
+
 - 2026-12-03 — Messages: the + button is now a tab out of the right screen edge, like the search/profile tabs at the top but bigger (62×54 vs 53×45), in the accent colour with a white +, curve below it; the menu's small buttons rise over it as before, + still turns into ×. `EdgeTab` got optional `size` and `color`; the menu moved from `floatingActionButton` into the screen's `Stack` so the tab sits flush on the edge. `new_chat_menu.dart`, `edge_tab.dart`, `chats_screen.dart`. Seen in the iOS simulator (closed and open menu); not checked on Android or a phone.
 
 - 2026-12-03 — Notch menu icons can be rearranged: a long press on any icon but the calls picks it up (bigger, with a shadow), the others wobble and hop to show they make room, dragging over one takes its place (the lines reflow with the glide); letting go drops it and the others stop wobbling. The order is this phone's (SharedPreferences `notch_menu_order`), calls always first. `notch_menu.dart`. Daniel tried it in the simulator. Not verified yet: Android.

@@ -22,21 +22,21 @@ class ColorPreset {
   /// The first one is the default and matches the app icon.
   static const all = [
     ColorPreset(
-        'tiffany', Color(0xFF0ABAB5), Color(0xFFEDF8F7), Color(0xFFFFFFFF)),
+        'tiffany', Color(0xFF0ABAB5), Color(0xFFE2EDEC), Color(0xFFFFFFFF)),
     ColorPreset(
-        'sand', Color(0xFFE1B866), Color(0xFFFDF7E9), Color(0xFFFFFFFF)),
+        'sand', Color(0xFFE1B866), Color(0xFFF2ECDF), Color(0xFFFFFFFF)),
     ColorPreset(
-        'ocean', Color(0xFF4A90D9), Color(0xFFEEF4FB), Color(0xFFFFFFFF)),
+        'ocean', Color(0xFF4A90D9), Color(0xFFE3E9F0), Color(0xFFFFFFFF)),
     ColorPreset(
-        'rose', Color(0xFFE86A8E), Color(0xFFFCEFF3), Color(0xFFFFFFFF)),
+        'rose', Color(0xFFE86A8E), Color(0xFFF1E4E8), Color(0xFFFFFFFF)),
     ColorPreset(
-        'lavender', Color(0xFF8E7CC3), Color(0xFFF3F0FA), Color(0xFFFFFFFF)),
+        'lavender', Color(0xFF8E7CC3), Color(0xFFE8E5EF), Color(0xFFFFFFFF)),
     ColorPreset(
-        'sage', Color(0xFF5FA777), Color(0xFFEEF6F0), Color(0xFFFFFFFF)),
+        'sage', Color(0xFF5FA777), Color(0xFFE3EBE5), Color(0xFFFFFFFF)),
     ColorPreset(
-        'coral', Color(0xFFF08A5D), Color(0xFFFFF2EA), Color(0xFFFFFFFF)),
+        'coral', Color(0xFFF08A5D), Color(0xFFF4E7DF), Color(0xFFFFFFFF)),
     ColorPreset(
-        'graphite', Color(0xFF5B6270), Color(0xFFF2F3F5), Color(0xFFFFFFFF)),
+        'graphite', Color(0xFF5B6270), Color(0xFFE7E8EA), Color(0xFFFFFFFF)),
   ];
 
   static ColorPreset get initial => all.first;
