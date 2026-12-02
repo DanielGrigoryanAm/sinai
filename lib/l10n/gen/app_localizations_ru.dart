@@ -1181,4 +1181,47 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pinnedEmpty => 'Пока ничего не закреплено';
+
+  @override
+  String get poll => 'Опрос';
+
+  @override
+  String get pollQuestion => 'Вопрос';
+
+  @override
+  String pollOption(int n) {
+    return 'Вариант $n';
+  }
+
+  @override
+  String get pollAddOption => 'Добавить вариант';
+
+  @override
+  String get pollStart => 'Начать';
+
+  @override
+  String get pollNew => 'Новый опрос';
+
+  @override
+  String get pollEnd => 'Завершить';
+
+  @override
+  String pollVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count голоса',
+      many: '$count голосов',
+      few: '$count голоса',
+      one: '$count голос',
+      zero: 'Пока никто не голосовал',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pollFailed => 'Не удалось изменить опрос';
+
+  @override
+  String get pollNeedsMore => 'Напишите вопрос и хотя бы два варианта';
 }

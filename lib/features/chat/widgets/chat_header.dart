@@ -19,6 +19,7 @@ import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/api/chat_watch.dart';
 import 'package:sinai/features/chat/widgets/pinned_list.dart';
+import 'package:sinai/features/chat/widgets/poll.dart';
 import 'package:sinai/l10n/l10n.dart';
 
 /// Chat header: the back and menu buttons are tabs growing out of the
@@ -154,6 +155,12 @@ class _ChatHeaderState extends State<ChatHeader> {
               width: width,
             ),
             watchWidth: chessSize,
+            pollPanel: (width) => PollPanel(
+              chatCode: widget.chatCode,
+              chat: _chat,
+              width: width,
+            ),
+            pollWaits: ChatPoll.waitsOnMe(_chat),
             pinnedPanel: (width) => PinnedPanel(
               chatCode: widget.chatCode,
               chat: _chat,
@@ -283,6 +290,8 @@ class _Notch extends StatefulWidget {
     required this.watchWidth,
     required this.todoPanel,
     required this.pinnedPanel,
+    required this.pollPanel,
+    required this.pollWaits,
     required this.chat,
     required this.watching,
     required this.chatCode,
@@ -327,6 +336,13 @@ class _Notch extends StatefulWidget {
 
   /// The chat's pinned messages, shown in the menu under their icon.
   final Widget Function(double width) pinnedPanel;
+
+  /// The chat's poll, shown in the menu under its icon.
+  final Widget Function(double width) pollPanel;
+
+  /// A poll waits on this user's vote: the notch hops, and the menu opens
+  /// on the poll.
+  final bool pollWaits;
 
   /// The chat as last loaded, handed to full screen.
   final Map<String, dynamic>? chat;
@@ -442,9 +458,11 @@ class _NotchState extends State<_Notch>
   }
 
   void _syncHop() {
-    // A game waiting on the user, or a video the chat watches without them.
-    final hop =
-        (widget.waiting && !_showBoard) || (widget.watching && !_showWatch);
+    // A game waiting on the user, a video the chat watches without them,
+    // or a poll they haven't voted in.
+    final hop = (widget.waiting && !_showBoard) ||
+        (widget.watching && !_showWatch) ||
+        (widget.pollWaits && !_showMenu);
     if (hop && !_hop.isAnimating) {
       _hop.repeat();
     } else if (!hop && _hop.isAnimating) {
@@ -786,6 +804,8 @@ class _NotchState extends State<_Notch>
                                             onYoutube: _openWatch,
                                             todoPanel: widget.todoPanel,
                                             pinnedPanel: widget.pinnedPanel,
+                                            pollPanel: widget.pollPanel,
+                                            pollWaits: widget.pollWaits,
                                             playing: widget.playing,
                                             onToggleBoard: _toggleBoard,
                                             // Under the top row in place of

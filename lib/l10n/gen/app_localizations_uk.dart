@@ -1181,4 +1181,47 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get pinnedEmpty => 'Поки нічого не закріплено';
+
+  @override
+  String get poll => 'Опитування';
+
+  @override
+  String get pollQuestion => 'Питання';
+
+  @override
+  String pollOption(int n) {
+    return 'Варіант $n';
+  }
+
+  @override
+  String get pollAddOption => 'Додати варіант';
+
+  @override
+  String get pollStart => 'Почати';
+
+  @override
+  String get pollNew => 'Нове опитування';
+
+  @override
+  String get pollEnd => 'Завершити';
+
+  @override
+  String pollVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count голосу',
+      many: '$count голосів',
+      few: '$count голоси',
+      one: '$count голос',
+      zero: 'Поки ніхто не голосував',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pollFailed => 'Не вдалося змінити опитування';
+
+  @override
+  String get pollNeedsMore => 'Напишіть питання і щонайменше два варіанти';
 }

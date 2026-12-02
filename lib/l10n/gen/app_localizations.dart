@@ -2249,6 +2249,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No pinned messages yet'**
   String get pinnedEmpty;
+
+  /// No description provided for @poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll'**
+  String get poll;
+
+  /// No description provided for @pollQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get pollQuestion;
+
+  /// No description provided for @pollOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Option {n}'**
+  String pollOption(int n);
+
+  /// No description provided for @pollAddOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Add option'**
+  String get pollAddOption;
+
+  /// No description provided for @pollStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get pollStart;
+
+  /// No description provided for @pollNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New poll'**
+  String get pollNew;
+
+  /// No description provided for @pollEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End poll'**
+  String get pollEnd;
+
+  /// No description provided for @pollVotes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No votes yet} =1{1 vote} other{{count} votes}}'**
+  String pollVotes(int count);
+
+  /// No description provided for @pollFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update the poll'**
+  String get pollFailed;
+
+  /// No description provided for @pollNeedsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a question and at least two options'**
+  String get pollNeedsMore;
 }
 
 class _AppLocalizationsDelegate

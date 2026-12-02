@@ -356,5 +356,15 @@
   "unpin": "Відкріпити",
   "pinFailed": "Не вдалося змінити закріплене повідомлення",
   "pinned": "Закріплені",
-  "pinnedEmpty": "Поки нічого не закріплено"
+  "pinnedEmpty": "Поки нічого не закріплено",
+  "poll": "Опитування",
+  "pollQuestion": "Питання",
+  "pollOption": "Варіант {n}",
+  "pollAddOption": "Додати варіант",
+  "pollStart": "Почати",
+  "pollNew": "Нове опитування",
+  "pollEnd": "Завершити",
+  "pollVotes": "{count, plural, =0{Поки ніхто не голосував} one{{count} голос} few{{count} голоси} many{{count} голосів} other{{count} голосу}}",
+  "pollFailed": "Не вдалося змінити опитування",
+  "pollNeedsMore": "Напишіть питання і щонайменше два варіанти"
 }

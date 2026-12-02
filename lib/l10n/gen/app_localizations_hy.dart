@@ -1185,4 +1185,45 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get pinnedEmpty => 'Դեռ ոչինչ ամրացված չէ';
+
+  @override
+  String get poll => 'Հարցում';
+
+  @override
+  String get pollQuestion => 'Հարց';
+
+  @override
+  String pollOption(int n) {
+    return 'Տարբերակ $n';
+  }
+
+  @override
+  String get pollAddOption => 'Ավելացնել տարբերակ';
+
+  @override
+  String get pollStart => 'Սկսել';
+
+  @override
+  String get pollNew => 'Նոր հարցում';
+
+  @override
+  String get pollEnd => 'Ավարտել';
+
+  @override
+  String pollVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ձայն',
+      one: '1 ձայն',
+      zero: 'Դեռ ոչ ոք չի քվեարկել',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pollFailed => 'Չհաջողվեց փոխել հարցումը';
+
+  @override
+  String get pollNeedsMore => 'Գրեք հարց և առնվազն երկու տարբերակ';
 }

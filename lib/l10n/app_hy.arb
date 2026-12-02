@@ -356,5 +356,15 @@
   "unpin": "Ապամրացնել",
   "pinFailed": "Չհաջողվեց փոխել ամրացված հաղորդագրությունը",
   "pinned": "Ամրացված",
-  "pinnedEmpty": "Դեռ ոչինչ ամրացված չէ"
+  "pinnedEmpty": "Դեռ ոչինչ ամրացված չէ",
+  "poll": "Հարցում",
+  "pollQuestion": "Հարց",
+  "pollOption": "Տարբերակ {n}",
+  "pollAddOption": "Ավելացնել տարբերակ",
+  "pollStart": "Սկսել",
+  "pollNew": "Նոր հարցում",
+  "pollEnd": "Ավարտել",
+  "pollVotes": "{count, plural, =0{Դեռ ոչ ոք չի քվեարկել} =1{1 ձայն} other{{count} ձայն}}",
+  "pollFailed": "Չհաջողվեց փոխել հարցումը",
+  "pollNeedsMore": "Գրեք հարց և առնվազն երկու տարբերակ"
 }

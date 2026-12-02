@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/features/chat/widgets/chat_games.dart';
 import 'package:sinai/features/chat/widgets/pinned_list.dart';
+import 'package:sinai/features/chat/widgets/poll.dart';
 import 'package:sinai/features/chat/widgets/todo_list.dart';
 import 'package:sinai/l10n/l10n.dart';
 
@@ -30,8 +31,8 @@ class _Item {
 
 /// The icons the notch shows when pulled down, in lines of four and three
 /// by turns, a line of three sitting between the icons of the four:
-/// calls (in chats of two), games, YouTube, then the to-do list and the
-/// pinned messages on the next line.
+/// calls (in chats of two), games, YouTube, then the to-do list, the
+/// pinned messages and the poll on the next line.
 ///
 /// What an icon opens takes the next line and pushes the rest down, and
 /// the lines after it keep taking four and three by turns: games opens a
@@ -51,6 +52,8 @@ class NotchMenu extends StatefulWidget {
     required this.onYoutube,
     required this.todoPanel,
     required this.pinnedPanel,
+    required this.pollPanel,
+    this.pollWaits = false,
     required this.playing,
     required this.onToggleBoard,
     this.board,
@@ -85,6 +88,12 @@ class NotchMenu extends StatefulWidget {
   /// The chat's pinned messages, as wide as a line of four icons.
   final Widget Function(double width) pinnedPanel;
 
+  /// The chat's poll, or the form to start one; as wide as a line of four.
+  final Widget Function(double width) pollPanel;
+
+  /// The poll waits on this user's vote: it starts open.
+  final bool pollWaits;
+
   /// The row under the icons for YouTube (the paste button); null while
   /// the chat watches a video, so YouTube opens it instead.
   final Widget? youtubeRow;
@@ -97,6 +106,7 @@ class _NotchMenuState extends State<NotchMenu> {
   _Row _row = _Row.none;
   bool _todo = false;
   bool _pins = false;
+  late bool _poll = widget.pollWaits;
 
   static const _duration = Duration(milliseconds: 260);
   static const _gap = 6.0;
@@ -269,6 +279,18 @@ class _NotchMenuState extends State<NotchMenu> {
         ),
         opener: true,
         opens: _pins ? (_) => widget.pinnedPanel(_lineWidth) : null,
+      ),
+      _Item(
+        'poll',
+        NotchMenuIcon(
+          icon: pollIcon,
+          label: l10n.poll,
+          color: pollColor,
+          selected: _poll,
+          onTap: () => _reflow(() => _poll = !_poll),
+        ),
+        opener: true,
+        opens: _poll ? (_) => widget.pollPanel(_lineWidth) : null,
       ),
     ];
 

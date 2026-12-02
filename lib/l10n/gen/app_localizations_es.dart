@@ -1175,4 +1175,45 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pinnedEmpty => 'Aún no hay mensajes fijados';
+
+  @override
+  String get poll => 'Encuesta';
+
+  @override
+  String get pollQuestion => 'Pregunta';
+
+  @override
+  String pollOption(int n) {
+    return 'Opción $n';
+  }
+
+  @override
+  String get pollAddOption => 'Añadir opción';
+
+  @override
+  String get pollStart => 'Empezar';
+
+  @override
+  String get pollNew => 'Nueva encuesta';
+
+  @override
+  String get pollEnd => 'Terminar';
+
+  @override
+  String pollVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count votos',
+      one: '1 voto',
+      zero: 'Aún no hay votos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pollFailed => 'No se pudo actualizar la encuesta';
+
+  @override
+  String get pollNeedsMore => 'Escribe una pregunta y al menos dos opciones';
 }

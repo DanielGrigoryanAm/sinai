@@ -1171,4 +1171,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pinnedEmpty => 'No pinned messages yet';
+
+  @override
+  String get poll => 'Poll';
+
+  @override
+  String get pollQuestion => 'Question';
+
+  @override
+  String pollOption(int n) {
+    return 'Option $n';
+  }
+
+  @override
+  String get pollAddOption => 'Add option';
+
+  @override
+  String get pollStart => 'Start';
+
+  @override
+  String get pollNew => 'New poll';
+
+  @override
+  String get pollEnd => 'End poll';
+
+  @override
+  String pollVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count votes',
+      one: '1 vote',
+      zero: 'No votes yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pollFailed => 'Couldn\'t update the poll';
+
+  @override
+  String get pollNeedsMore => 'Write a question and at least two options';
 }
