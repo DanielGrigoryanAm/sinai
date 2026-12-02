@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/common/chat_avatar.dart';
 import 'package:sinai/features/call/call_service.dart';
 import 'package:sinai/l10n/l10n.dart';
@@ -325,7 +326,7 @@ class _CallScreen extends StatelessWidget {
         _LabeledButton(
           label: over ? l10n.close : l10n.end,
           child: _RoundButton(
-            icon: over ? Icons.close_rounded : Icons.call_end_rounded,
+            icon: over ? AppIcons.close : Icons.call_end_rounded,
             color: _red,
             onTap: calls.hangUp,
           ),

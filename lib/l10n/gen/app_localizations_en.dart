@@ -1144,4 +1144,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrCode => 'QR code';
+
+  @override
+  String get todoList => 'To-do list';
+
+  @override
+  String get todoHint => 'New item';
+
+  @override
+  String get todoEmpty => 'Nothing here yet';
+
+  @override
+  String get todoFailed => 'Couldn\'t update the list';
 }

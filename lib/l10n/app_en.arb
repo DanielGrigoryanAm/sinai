@@ -559,5 +559,9 @@
   "notSinaiQr": "That's not a SinaiSar code",
   "ownQrCode": "That's your own code",
   "noCameraForQr": "No access to the camera. Allow it in the phone's settings.",
-  "qrCode": "QR code"
+  "qrCode": "QR code",
+  "todoList": "To-do list",
+  "todoHint": "New item",
+  "todoEmpty": "Nothing here yet",
+  "todoFailed": "Couldn't update the list"
 }

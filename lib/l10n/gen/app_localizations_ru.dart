@@ -1154,4 +1154,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get qrCode => 'QR-код';
+
+  @override
+  String get todoList => 'Список дел';
+
+  @override
+  String get todoHint => 'Новое дело';
+
+  @override
+  String get todoEmpty => 'Пока пусто';
+
+  @override
+  String get todoFailed => 'Не удалось изменить список';
 }

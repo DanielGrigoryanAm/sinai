@@ -4,6 +4,7 @@ import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/features/chat/widgets/link_text.dart';
 import 'package:sinai/l10n/l10n.dart';
 
@@ -182,7 +183,7 @@ class _UpdateBanner extends StatelessWidget {
             // No tooltip: this sits above the navigator, with no overlay.
             IconButton(
               onPressed: onClose,
-              icon: const Icon(Icons.close_rounded,
+              icon: const Icon(AppIcons.close,
                   size: 18, color: Color(0xFF6B7080)),
             ),
           ],

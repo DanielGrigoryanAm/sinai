@@ -2195,6 +2195,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'QR code'**
   String get qrCode;
+
+  /// No description provided for @todoList.
+  ///
+  /// In en, this message translates to:
+  /// **'To-do list'**
+  String get todoList;
+
+  /// No description provided for @todoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New item'**
+  String get todoHint;
+
+  /// No description provided for @todoEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get todoEmpty;
+
+  /// No description provided for @todoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update the list'**
+  String get todoFailed;
 }
 
 class _AppLocalizationsDelegate

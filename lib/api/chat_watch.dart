@@ -78,6 +78,7 @@ Map<String, dynamic> _shape(Map<String, dynamic> raw) {
         direct ? (peer?['photoUrl']) : ChatsApi.fileUrl(raw['photoUrl']),
     'game': raw['game'],
     'watch': raw['watch'],
+    'todo': raw['todo'],
     // The server's clock and ours when this arrived, to read the server's
     // clock later (see WatchState).
     'serverTime': raw['serverTime'],

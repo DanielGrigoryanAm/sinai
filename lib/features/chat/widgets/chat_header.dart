@@ -13,6 +13,7 @@ import 'package:sinai/features/chat/widgets/chat_games.dart';
 import 'package:sinai/features/chat/widgets/edge_tab.dart';
 import 'package:sinai/features/chat/widgets/notch_extras.dart';
 import 'package:sinai/features/chat/widgets/notch_menu.dart';
+import 'package:sinai/features/chat/widgets/todo_list.dart';
 import 'package:sinai/features/chat/widgets/watch_together.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
@@ -147,6 +148,11 @@ class _ChatHeaderState extends State<ChatHeader> {
               width: width,
             ),
             watchWidth: chessSize,
+            todoPanel: (width) => TodoPanel(
+              chatCode: widget.chatCode,
+              chat: _chat,
+              width: width,
+            ),
             chat: _chat,
             watching: WatchState.fromChat(_chat) != null,
             chatCode: widget.chatCode,
@@ -263,6 +269,7 @@ class _Notch extends StatefulWidget {
     required this.onStartGame,
     required this.watchPanel,
     required this.watchWidth,
+    required this.todoPanel,
     required this.chat,
     required this.watching,
     required this.chatCode,
@@ -301,6 +308,9 @@ class _Notch extends StatefulWidget {
   /// The YouTube panel: a link to paste, or the shared player.
   final Widget Function(double width) watchPanel;
   final double watchWidth;
+
+  /// The chat's to-do list, shown in the menu under its icon.
+  final Widget Function(double width) todoPanel;
 
   /// The chat as last loaded, handed to full screen.
   final Map<String, dynamic>? chat;
@@ -722,10 +732,14 @@ class _NotchState extends State<_Notch>
                             child: Opacity(
                               opacity: (open * open).clamp(0, 1),
                               // Grows and shrinks smoothly as the status
-                              // text changes.
+                              // text changes. Held at the top: when what's
+                              // inside animates its own size (a row of the
+                              // menu opening), this one snaps to it, and
+                              // centred that made everything jump.
                               child: AnimatedSize(
                                 duration: const Duration(milliseconds: 250),
                                 curve: Curves.easeOutCubic,
+                                alignment: Alignment.topCenter,
                                 // The one side margin for everything in the
                                 // notch; what goes inside adds none.
                                 child: Padding(
@@ -744,6 +758,7 @@ class _NotchState extends State<_Notch>
                                           child: NotchMenu(
                                             onGame: _startGame,
                                             onYoutube: _openWatch,
+                                            todoPanel: widget.todoPanel,
                                             // Paste under the icons; the
                                             // player once it starts.
                                             youtubeRow: widget.watching

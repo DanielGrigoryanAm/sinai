@@ -347,5 +347,9 @@
   "notSinaiQr": "Это не код SinaiSar",
   "ownQrCode": "Это ваш собственный код",
   "noCameraForQr": "Нет доступа к камере. Разрешите его в настройках телефона.",
-  "qrCode": "QR-код"
+  "qrCode": "QR-код",
+  "todoList": "Список дел",
+  "todoHint": "Новое дело",
+  "todoEmpty": "Пока пусто",
+  "todoFailed": "Не удалось изменить список"
 }

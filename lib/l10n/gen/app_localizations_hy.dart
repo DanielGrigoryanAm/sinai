@@ -1158,4 +1158,16 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get qrCode => 'QR կոդ';
+
+  @override
+  String get todoList => 'Անելիքների ցանկ';
+
+  @override
+  String get todoHint => 'Նոր գործ';
+
+  @override
+  String get todoEmpty => 'Դեռ դատարկ է';
+
+  @override
+  String get todoFailed => 'Չհաջողվեց փոխել ցանկը';
 }

@@ -1148,4 +1148,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get qrCode => 'Código QR';
+
+  @override
+  String get todoList => 'Lista de tareas';
+
+  @override
+  String get todoHint => 'Nueva tarea';
+
+  @override
+  String get todoEmpty => 'Aún no hay nada';
+
+  @override
+  String get todoFailed => 'No se pudo actualizar la lista';
 }

@@ -1,3 +1,4 @@
+import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/api/current_user.dart';
 import 'package:sinai/features/chat/widgets/game_store.dart';
 import 'package:flutter/material.dart';
@@ -258,18 +259,17 @@ class _Cell extends StatelessWidget {
           scale: mark.isEmpty ? 0 : 1,
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutBack,
-          child: Text(
-            mark == 'x'
-                ? '✕'
-                : mark == 'o'
-                    ? '◯'
-                    : '',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w600,
-              color: mark == 'x' ? colors.textPrimary : colors.secondary,
-            ),
-          ),
+          // The cross is the app's icon, not a letter.
+          child: mark == 'x'
+              ? Icon(AppIcons.close, size: 22, color: colors.textPrimary)
+              : Text(
+                  mark == 'o' ? '◯' : '',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                    color: colors.secondary,
+                  ),
+                ),
         ),
       ),
     );

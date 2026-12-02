@@ -1154,4 +1154,16 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get qrCode => 'QR-код';
+
+  @override
+  String get todoList => 'Список справ';
+
+  @override
+  String get todoHint => 'Нова справа';
+
+  @override
+  String get todoEmpty => 'Поки порожньо';
+
+  @override
+  String get todoFailed => 'Не вдалося змінити список';
 }

@@ -11,9 +11,10 @@ abstract final class AppIcons {
   static const block = Icons.block;
   static const offline = Icons.wifi_off_rounded;
   static const trash = IconData(0xf32d, fontFamily: 'UiconsThin');
-  static const close = IconData(0xf4e6, fontFamily: 'UiconsThin');
   static const edit = IconData(0xeda0, fontFamily: 'UiconsThin');
   static const copy = IconData(0xe53d, fontFamily: 'UiconsThin');
+
+  /// A plus in a circle.
   static const add = IconData(0xe02e, fontFamily: 'UiconsThin');
   static const camera = IconData(0xe330, fontFamily: 'UiconsThin');
   static const logout = IconData(0xf08b, fontFamily: 'UiconsThin');
@@ -29,6 +30,9 @@ abstract final class AppIcons {
   static const arrowRight = IconData(0xe0ec, fontFamily: 'UiconsThin');
   static const arrowLeft = IconData(0xe0e6, fontFamily: 'UiconsThin');
   static const check = IconData(0xe3d7, fontFamily: 'UiconsRegular');
+  // Regular rounded cross and plus: the thin cross read as a letter.
+  static const close = IconData(0xf4f7, fontFamily: 'UiconsRegular');
+  static const plus = IconData(0xfaac, fontFamily: 'UiconsRegular');
   static const search = IconData(0xf015, fontFamily: 'UiconsRegular');
   static const palette = IconData(0xed5c, fontFamily: 'UiconsRegular');
   static const game = IconData(0xe898, fontFamily: 'UiconsRegular');

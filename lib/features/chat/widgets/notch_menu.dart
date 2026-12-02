@@ -1,18 +1,49 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/features/chat/widgets/chat_games.dart';
+import 'package:sinai/features/chat/widgets/todo_list.dart';
 import 'package:sinai/l10n/l10n.dart';
 
-/// A row of small icons the notch shows when pulled down: a call and a
-/// video call (in chats of two, first), games and YouTube. Games opens a
-/// second row below (chess, tic-tac-toe, checkers); a game starts when
-/// picked. YouTube opens its paste button the same way while the chat
-/// watches nothing, and the player when it does.
+/// The row a first-line icon opens under its line.
+enum _Row { none, games, youtube }
+
+/// An icon of the menu and what it opens under its line when open.
+class _Item {
+  const _Item(this.key, this.icon, {this.opener = false, this.opens});
+
+  /// Names the slot of what it opens, so that keeps its state as the
+  /// lines around it move.
+  final String key;
+  final Widget icon;
+
+  /// It opens something under its line (now or later), which has a slot
+  /// there to fold in and out of.
+  final bool opener;
+
+  /// Builds what is open under the icon's line, told how many icons that
+  /// line has room for; null when nothing is open.
+  final Widget Function(int slots)? opens;
+}
+
+/// The icons the notch shows when pulled down, in lines of four and three
+/// by turns, a line of three sitting between the icons of the four:
+/// calls (in chats of two), games, YouTube, then the to-do list, which
+/// goes to the next line, under the first call.
+///
+/// What an icon opens takes the next line and pushes the rest down, and
+/// the lines after it keep taking four and three by turns: games opens a
+/// row of games (chess, tic-tac-toe, checkers; a game starts when
+/// picked), YouTube its paste button while the chat watches nothing (the
+/// player when it does), the to-do list the list. Tapping the icon again
+/// folds it back.
 class NotchMenu extends StatefulWidget {
   const NotchMenu({
     super.key,
     required this.onGame,
     required this.onYoutube,
+    required this.todoPanel,
     this.youtubeRow,
     this.onCall,
   });
@@ -27,6 +58,9 @@ class NotchMenu extends StatefulWidget {
   /// YouTube was picked while the chat watches a video: show it.
   final VoidCallback onYoutube;
 
+  /// The chat's to-do list, as wide as a line of four icons.
+  final Widget Function(double width) todoPanel;
+
   /// The row under the icons for YouTube (the paste button); null while
   /// the chat watches a video, so YouTube opens it instead.
   final Widget? youtubeRow;
@@ -36,124 +70,210 @@ class NotchMenu extends StatefulWidget {
 }
 
 class _NotchMenuState extends State<NotchMenu> {
-  bool _games = false;
-  bool _youtube = false;
+  _Row _row = _Row.none;
+  bool _todo = false;
 
   static const _duration = Duration(milliseconds: 260);
+  static const _gap = 6.0;
+
+  /// A line of four icons; every line is laid out in this width.
+  static const _lineWidth = 4 * NotchMenuIcon.size + 3 * _gap;
+
+  /// A line of three starts this far in, between the icons of the four.
+  static const _threeInset = (NotchMenuIcon.size + _gap) / 2;
+
+  /// Opens [row] under the first line, or folds it back when it is open.
+  void _toggle(_Row row) => _reflow(() {
+        _row = _row == row ? _Row.none : row;
+      });
+
+  /// Each icon's own key, so it moves between lines instead of being
+  /// built anew, and glides there.
+  final _glides = <String, GlobalKey<_GlideState>>{};
+
+  Widget _glide(_Item item) => _Glide(
+        key: _glides.putIfAbsent(item.key, GlobalKey<_GlideState>.new),
+        child: item.icon,
+      );
+
+  /// Changes what is open; the icons the change moves glide to their new
+  /// places from where they are.
+  void _reflow(VoidCallback change) {
+    for (final key in _glides.values) {
+      key.currentState?.remember();
+    }
+    setState(change);
+  }
+
+  /// Grows and shrinks with a fade, for what comes and goes in the menu.
+  Widget _animated(Key key, Widget child) => AnimatedSize(
+        key: key,
+        duration: _duration,
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: AnimatedSwitcher(
+          duration: _duration,
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween(
+                begin: const Offset(0, -0.4),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+          ),
+          child: child,
+        ),
+      );
+
+  /// [icons] in a line with room for [slots] (four or three), from its
+  /// left, so a line not full keeps its icons over the ones above.
+  Widget _line(List<Widget> icons, int slots) => SizedBox(
+        width: _lineWidth,
+        child: Padding(
+          padding: EdgeInsets.only(left: slots == 3 ? _threeInset : 0),
+          child: Row(spacing: _gap, children: icons),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
+    final calls = widget.onCall;
+    final items = [
+      if (calls != null) ...[
+        _Item(
+          'call',
+          NotchMenuIcon(
+            // The Uicons subsets have no solid phone.
+            icon: Icons.call_rounded,
+            label: l10n.call,
+            color: const Color(0xFF2FB463),
+            onTap: () => calls(false),
+          ),
+        ),
+        _Item(
+          'video',
+          NotchMenuIcon(
+            icon: Icons.videocam_rounded,
+            label: l10n.videoCall,
+            color: const Color(0xFF2F8CE0),
+            onTap: () => calls(true),
+          ),
+        ),
+      ],
+      _Item(
+        'games',
+        NotchMenuIcon(
+          icon: AppIcons.games,
+          label: l10n.games,
+          color: const Color(0xFF7C4DFF),
+          selected: _row == _Row.games,
+          onTap: () => _toggle(_Row.games),
+        ),
+        opener: true,
+        opens: _row != _Row.games
+            ? null
+            : (slots) => _line([
+                  NotchMenuIcon(
+                    icon: AppIcons.chess,
+                    label: l10n.chess,
+                    color: const Color(0xFF8D5524),
+                    onTap: () => widget.onGame(ChatGameType.chess),
+                  ),
+                  NotchMenuIcon(
+                    icon: AppIcons.ticTacToe,
+                    label: l10n.ticTacToe,
+                    color: const Color(0xFF1E88E5),
+                    onTap: () => widget.onGame(ChatGameType.ticTacToe),
+                  ),
+                  NotchMenuIcon(
+                    icon: AppIcons.checkers,
+                    label: l10n.checkers,
+                    color: const Color(0xFFE53935),
+                    onTap: () => widget.onGame(ChatGameType.checkers),
+                  ),
+                ], slots),
+      ),
+      _Item(
+        'youtube',
+        NotchMenuIcon(
+          icon: AppIcons.youtube,
+          label: 'YouTube',
+          color: const Color(0xFFFF0000),
+          selected: _row == _Row.youtube && widget.youtubeRow != null,
+          onTap: widget.youtubeRow == null
+              ? widget.onYoutube
+              : () => _toggle(_Row.youtube),
+        ),
+        opener: true,
+        opens: _row == _Row.youtube && widget.youtubeRow != null
+            ? (_) => widget.youtubeRow!
+            : null,
+      ),
+      _Item(
+        'todo',
+        NotchMenuIcon(
+          icon: todoIcon,
+          label: l10n.todoList,
+          color: todoColor,
+          selected: _todo,
+          onTap: () => _reflow(() => _todo = !_todo),
+        ),
+        opener: true,
+        opens: _todo ? (_) => widget.todoPanel(_lineWidth) : null,
+      ),
+    ];
+
+    // Lines of four and three by turns. What an icon opens is the next
+    // line; its slot is always there (empty when closed) so it can fold
+    // away with an animation.
+    final children = <Widget>[];
+    var line = 0;
+    for (var i = 0; i < items.length;) {
+      final slots = line.isEven ? 4 : 3;
+      final take = items.skip(i).take(slots).toList();
+      i += take.length;
+      children.add(
+        Padding(
+          key: ValueKey('line$line'),
+          padding: EdgeInsets.only(top: line == 0 ? 0 : _gap),
+          // A single line not full is centred, like the notch.
+          child: line == 0 && i >= items.length
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: _gap,
+                  children: [for (final it in take) _glide(it)],
+                )
+              : _line([for (final it in take) _glide(it)], slots),
+        ),
+      );
+      line++;
+      for (final it in take) {
+        final opens = it.opens;
+        if (!it.opener) continue;
+        final slotsThere = line.isEven ? 4 : 3;
+        children.add(
+          _animated(
+            ValueKey('open-${it.key}'),
+            opens == null
+                ? const SizedBox(key: ValueKey('none'), width: 0)
+                : Padding(
+                    key: const ValueKey('open'),
+                    padding: const EdgeInsets.only(top: _gap),
+                    child: opens(slotsThere),
+                  ),
+          ),
+        );
+        if (opens != null) line++;
+      }
+    }
+
     return Padding(
       padding: const EdgeInsets.only(top: 10, bottom: 4),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 6,
-            children: [
-              if (widget.onCall case final onCall?)
-                NotchMenuIcon(
-                  // The Uicons subsets have no solid phone.
-                  icon: Icons.call_rounded,
-                  label: l10n.call,
-                  color: const Color(0xFF2FB463),
-                  onTap: () => onCall(false),
-                ),
-              if (widget.onCall case final onCall?)
-                NotchMenuIcon(
-                  icon: Icons.videocam_rounded,
-                  label: l10n.videoCall,
-                  color: const Color(0xFF2F8CE0),
-                  onTap: () => onCall(true),
-                ),
-              // Tapping it again folds the games away.
-              NotchMenuIcon(
-                icon: AppIcons.games,
-                label: l10n.games,
-                color: const Color(0xFF7C4DFF),
-                selected: _games,
-                onTap: () => setState(() {
-                  _games = !_games;
-                  _youtube = false;
-                }),
-              ),
-              NotchMenuIcon(
-                icon: AppIcons.youtube,
-                label: 'YouTube',
-                color: const Color(0xFFFF0000),
-                selected: _youtube && widget.youtubeRow != null,
-                onTap: widget.youtubeRow == null
-                    ? widget.onYoutube
-                    : () => setState(() {
-                          _youtube = !_youtube;
-                          _games = false;
-                        }),
-              ),
-            ],
-          ),
-          // The games (or YouTube's paste) open in a row of their own
-          // below, so the top row never grows wider than the notch.
-          AnimatedSize(
-            duration: _duration,
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: AnimatedSwitcher(
-              duration: _duration,
-              switchInCurve: Curves.easeOutCubic,
-              switchOutCurve: Curves.easeInCubic,
-              transitionBuilder: (child, animation) => FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween(
-                    begin: const Offset(0, -0.4),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
-                ),
-              ),
-              child: _youtube && widget.youtubeRow != null
-                  ? Padding(
-                      key: const ValueKey('youtube'),
-                      padding: const EdgeInsets.only(top: 8),
-                      child: widget.youtubeRow,
-                    )
-                  : !_games
-                      ? const SizedBox(key: ValueKey('none'), width: 0)
-                      : Padding(
-                          key: const ValueKey('games'),
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            spacing: 6,
-                            children: [
-                              NotchMenuIcon(
-                                icon: AppIcons.chess,
-                                label: l10n.chess,
-                                color: const Color(0xFF8D5524),
-                                onTap: () => widget.onGame(ChatGameType.chess),
-                              ),
-                              NotchMenuIcon(
-                                icon: AppIcons.ticTacToe,
-                                label: l10n.ticTacToe,
-                                color: const Color(0xFF1E88E5),
-                                onTap: () =>
-                                    widget.onGame(ChatGameType.ticTacToe),
-                              ),
-                              NotchMenuIcon(
-                                icon: AppIcons.checkers,
-                                label: l10n.checkers,
-                                color: const Color(0xFFE53935),
-                                onTap: () =>
-                                    widget.onGame(ChatGameType.checkers),
-                              ),
-                            ],
-                          ),
-                        ),
-            ),
-          ),
-        ],
-      ),
+      child: Column(mainAxisSize: MainAxisSize.min, children: children),
     );
   }
 }
@@ -169,6 +289,9 @@ class NotchMenuIcon extends StatelessWidget {
     required this.onTap,
     this.selected = false,
   });
+
+  /// The circle's width and height.
+  static const size = 38.0;
 
   final IconData icon;
 
@@ -187,8 +310,8 @@ class NotchMenuIcon extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          width: 38,
-          height: 38,
+          width: size,
+          height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: color.withAlpha(selected ? 70 : 32),
@@ -199,5 +322,127 @@ class NotchMenuIcon extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Slides its child from where it was on screen to where a change of the
+/// layout put it, after [_GlideState.remember] was called before that
+/// change.
+class _Glide extends StatefulWidget {
+  const _Glide({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<_Glide> createState() => _GlideState();
+}
+
+class _GlideState extends State<_Glide> with SingleTickerProviderStateMixin {
+  late final AnimationController _move = AnimationController(
+    vsync: this,
+    duration: _NotchMenuState._duration,
+  )..addListener(() => _render?.markNeedsPaint());
+
+  _RenderGlide? _render;
+
+  /// Where it was laid out on screen when last painted.
+  Offset? _painted;
+
+  /// Where it was seen before the change, until it is painted after it.
+  Offset? _seen;
+
+  /// How far from its place the glide starts.
+  Offset _from = Offset.zero;
+
+  /// Found its new place in this frame's paint; the glide starts with the
+  /// next frame (no animation may start during paint), and meanwhile it
+  /// stays where it was.
+  bool _starting = false;
+
+  /// Its distance from its place now.
+  Offset get offset => _starting
+      ? _from
+      : _from * (1 - Curves.easeOutCubic.transform(_move.value));
+
+  /// Notes where it is seen now, before a change of the layout.
+  void remember() {
+    if (_painted case final painted?) _seen = painted + offset;
+    // Not painted in the next frame: it didn't move.
+    SchedulerBinding.instance.addPostFrameCallback((_) => _seen = null);
+  }
+
+  /// Painted at [at] (its place, without the glide).
+  void _paintedAt(Offset at) {
+    _painted = at;
+    final seen = _seen;
+    if (seen == null) return;
+    _seen = null;
+    final from = seen - at;
+    if (from.distance < 0.5) return;
+    _from = from;
+    _starting = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _starting = false;
+      _move.forward(from: 0);
+    });
+  }
+
+  @override
+  void dispose() {
+    _move.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _GlidePaint(state: this, child: widget.child);
+}
+
+class _GlidePaint extends SingleChildRenderObjectWidget {
+  const _GlidePaint({required this.state, super.child});
+
+  final _GlideState state;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      state._render = _RenderGlide(state);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderGlide renderObject) {
+    renderObject.state = state;
+    state._render = renderObject;
+  }
+}
+
+/// Paints its child moved by the glide and takes touches there; finds
+/// its new place on screen while painting, the moment it is known.
+class _RenderGlide extends RenderProxyBox {
+  _RenderGlide(this.state);
+
+  _GlideState state;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    state._paintedAt(localToGlobal(Offset.zero));
+    final child = this.child;
+    if (child != null) context.paintChild(child, offset + state.offset);
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    final child = this.child;
+    if (child == null) return false;
+    return result.addWithPaintOffset(
+      offset: state.offset,
+      position: position,
+      hitTest: (result, position) => child.hitTest(result, position: position),
+    );
+  }
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    final o = state.offset;
+    transform.translateByDouble(o.dx, o.dy, 0, 1);
   }
 }

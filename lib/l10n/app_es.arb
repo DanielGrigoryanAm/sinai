@@ -347,5 +347,9 @@
   "notSinaiQr": "Ese no es un código de SinaiSar",
   "ownQrCode": "Ese es tu propio código",
   "noCameraForQr": "Sin acceso a la cámara. Permítelo en los ajustes del teléfono.",
-  "qrCode": "Código QR"
+  "qrCode": "Código QR",
+  "todoList": "Lista de tareas",
+  "todoHint": "Nueva tarea",
+  "todoEmpty": "Aún no hay nada",
+  "todoFailed": "No se pudo actualizar la lista"
 }
