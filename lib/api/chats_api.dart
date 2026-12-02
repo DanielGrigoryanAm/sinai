@@ -353,6 +353,7 @@ class ChatsApi {
       turnGame: ChatGames.waitsOnMe(c) ? ChatGames.playing(c) : null,
       // The list sends `watch` from backend builds of 2026-11-30 on.
       watching: WatchState.fromChat(c) != null,
+      folder: c['folder'] as String?,
     );
   }
 }

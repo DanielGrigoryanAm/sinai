@@ -1275,4 +1275,39 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get alarmFailed => 'Wecker konnte nicht gestellt werden';
+
+  @override
+  String get folderMain => 'Hauptliste';
+
+  @override
+  String get newFolder => 'Neuer Ordner';
+
+  @override
+  String get folderName => 'Ordnername';
+
+  @override
+  String get folderChats => 'Chats im Ordner';
+
+  @override
+  String get moveToFolder => 'In Ordner verschieben';
+
+  @override
+  String get deleteFolder => 'Ordner löschen?';
+
+  @override
+  String get deleteFolderMessage =>
+      'Seine Chats kommen zurück in die Hauptliste.';
+
+  @override
+  String get folderFailed => 'Ordner konnte nicht gespeichert werden';
+
+  @override
+  String get folderEmpty => 'Hier ist noch nichts';
+
+  @override
+  String get folderEmptyHint =>
+      'Halte einen Chat in der Hauptliste gedrückt und wähle diesen Ordner';
+
+  @override
+  String get allInFolders => 'Alle Chats sind in Ordnern';
 }

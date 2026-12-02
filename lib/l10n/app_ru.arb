@@ -380,5 +380,16 @@
   "alarmTimeUp": "Время вышло!",
   "alarmStop": "Выключить",
   "alarmOpenChat": "Открыть чат",
-  "alarmFailed": "Не удалось поставить будильник"
+  "alarmFailed": "Не удалось поставить будильник",
+  "folderMain": "Главная",
+  "newFolder": "Создать папку",
+  "folderName": "Название папки",
+  "folderChats": "Чаты в папке",
+  "moveToFolder": "В папку",
+  "deleteFolder": "Удалить папку?",
+  "deleteFolderMessage": "Чаты из неё вернутся в главный список.",
+  "folderFailed": "Не удалось сохранить папку",
+  "folderEmpty": "Здесь пока пусто",
+  "folderEmptyHint": "Зажмите чат в главном списке и выберите эту папку",
+  "allInFolders": "Все чаты разложены по папкам"
 }

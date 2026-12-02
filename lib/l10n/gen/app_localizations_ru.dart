@@ -1270,4 +1270,38 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get alarmFailed => 'Не удалось поставить будильник';
+
+  @override
+  String get folderMain => 'Главная';
+
+  @override
+  String get newFolder => 'Создать папку';
+
+  @override
+  String get folderName => 'Название папки';
+
+  @override
+  String get folderChats => 'Чаты в папке';
+
+  @override
+  String get moveToFolder => 'В папку';
+
+  @override
+  String get deleteFolder => 'Удалить папку?';
+
+  @override
+  String get deleteFolderMessage => 'Чаты из неё вернутся в главный список.';
+
+  @override
+  String get folderFailed => 'Не удалось сохранить папку';
+
+  @override
+  String get folderEmpty => 'Здесь пока пусто';
+
+  @override
+  String get folderEmptyHint =>
+      'Зажмите чат в главном списке и выберите эту папку';
+
+  @override
+  String get allInFolders => 'Все чаты разложены по папкам';
 }

@@ -19,6 +19,7 @@ class ChatSummary extends Equatable {
     this.direct = false,
     this.turnGame,
     this.watching = false,
+    this.folder,
   });
 
   final String code;
@@ -65,6 +66,9 @@ class ChatSummary extends Equatable {
   /// The chat is watching a YouTube video together.
   final bool watching;
 
+  /// The user's folder the chat is in; null in the main list.
+  final String? folder;
+
   /// Something in the chat is going on now: a move to make or a video.
   bool get isLive => turnGame != null || watching;
 
@@ -87,5 +91,6 @@ class ChatSummary extends Equatable {
         direct,
         turnGame,
         watching,
+        folder,
       ];
 }

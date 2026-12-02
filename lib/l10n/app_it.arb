@@ -380,5 +380,16 @@
   "alarmTimeUp": "Tempo scaduto!",
   "alarmStop": "Spegni",
   "alarmOpenChat": "Apri chat",
-  "alarmFailed": "Impossibile impostare la sveglia"
+  "alarmFailed": "Impossibile impostare la sveglia",
+  "folderMain": "Principale",
+  "newFolder": "Nuova cartella",
+  "folderName": "Nome della cartella",
+  "folderChats": "Chat nella cartella",
+  "moveToFolder": "Sposta nella cartella",
+  "deleteFolder": "Eliminare la cartella?",
+  "deleteFolderMessage": "Le sue chat tornano nella lista principale.",
+  "folderFailed": "Impossibile salvare la cartella",
+  "folderEmpty": "Ancora niente qui",
+  "folderEmptyHint": "Tieni premuta una chat nella lista principale e scegli questa cartella",
+  "allInFolders": "Tutte le chat sono nelle cartelle"
 }

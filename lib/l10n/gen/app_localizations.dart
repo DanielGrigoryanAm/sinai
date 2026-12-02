@@ -2393,6 +2393,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t set the alarm'**
   String get alarmFailed;
+
+  /// No description provided for @folderMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Main'**
+  String get folderMain;
+
+  /// No description provided for @newFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get newFolder;
+
+  /// No description provided for @folderName.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name'**
+  String get folderName;
+
+  /// No description provided for @folderChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats in the folder'**
+  String get folderChats;
+
+  /// No description provided for @moveToFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to folder'**
+  String get moveToFolder;
+
+  /// No description provided for @deleteFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the folder?'**
+  String get deleteFolder;
+
+  /// No description provided for @deleteFolderMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Its chats go back to the main list.'**
+  String get deleteFolderMessage;
+
+  /// No description provided for @folderFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the folder'**
+  String get folderFailed;
+
+  /// No description provided for @folderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get folderEmpty;
+
+  /// No description provided for @folderEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a chat in the main list and pick this folder'**
+  String get folderEmptyHint;
+
+  /// No description provided for @allInFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Every chat is in a folder'**
+  String get allInFolders;
 }
 
 class _AppLocalizationsDelegate

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:sinai/common/state_message.dart';
@@ -17,11 +19,11 @@ import 'package:sinai/common/confirm_dialog.dart';
 import 'package:sinai/features/chats/models/chat_summary.dart';
 import 'package:sinai/features/chat/widgets/chat_header.dart';
 import 'package:sinai/features/chat/widgets/edge_tab.dart';
+import 'package:sinai/features/chats/folders.dart';
 import 'package:sinai/features/chats/widgets/chats_notch.dart';
+import 'package:sinai/features/chats/widgets/folder_menu.dart';
 import 'package:sinai/features/invite/qr_scanner_screen.dart';
 import 'package:sinai/features/chats/widgets/new_chat_menu.dart';
-import 'package:sinai/features/chat/widgets/chat_games.dart';
-import 'package:sinai/features/chat/widgets/watch_together.dart';
 import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 import 'package:sinai/notifications/notification_service.dart';
 import 'package:sinai/router/app_router.dart';
@@ -51,6 +53,64 @@ class _ChatsScreenState extends State<ChatsScreen>
 
   /// The search field is in the notch in place of the title.
   bool _searching = false;
+
+  final _folders = FolderStore.instance;
+
+  /// The folder shown; null is the main list (chats in no folder).
+  String? _folder;
+
+  /// A chat to put in a new folder: the notch opens on the editor.
+  String? _createWith;
+
+  void _showFolder(String? id) {
+    HapticFeedback.selectionClick();
+    setState(() => _folder = id);
+    _notch.currentState?.set(false);
+  }
+
+  /// The lists the title swipes through: the main one, then the folders.
+  List<String?> get _pages =>
+      [null, ..._folders.folders.value.map((f) => f.id)];
+
+  /// A swipe on the title: the next (+1) or the one before (-1); at
+  /// either end it stays.
+  void _swipeFolder(int step) {
+    final pages = _pages;
+    final next = pages.indexOf(_folder) + step;
+    if (next < 0 || next >= pages.length) {
+      HapticFeedback.lightImpact();
+      return;
+    }
+    _showFolder(pages[next]);
+  }
+
+  void _foldersChanged() {
+    if (!mounted) return;
+    setState(() {
+      // Deleted (here or on another phone): back to the main list.
+      if (_folders.byId(_folder) == null) _folder = null;
+    });
+  }
+
+  /// Asks where [chat] goes and moves it there.
+  Future<void> _moveChat(ChatSummary chat) async {
+    HapticFeedback.mediumImpact();
+    final to = await showFolderPicker(context, chat);
+    if (to == null || !mounted) return;
+    if (to == '+') {
+      setState(() => _createWith = chat.code);
+      _notch.currentState?.set(true);
+      return;
+    }
+    final folder = to.isEmpty ? null : to;
+    if (folder == _folders.folderOf(chat)) return;
+    try {
+      await _folders.move(chat.code, folder);
+    } catch (_) {
+      showToast(l10n.folderFailed, kind: ToastKind.error);
+      _bloc.add(const GetChatsEvent());
+    }
+  }
 
   final _notch = GlobalKey<ChatsNotchState>();
 
@@ -87,7 +147,16 @@ class _ChatsScreenState extends State<ChatsScreen>
     NotificationService.instance.init();
     // For the profile button's photo.
     AuthApi.instance.me().ignore();
+    _folders.start();
+    _folders.folders.addListener(_foldersChanged);
+    _folders.moved.addListener(_foldersChanged);
+    // A fresh list shows the moves made here: they need no laying over.
+    _chatsSeen = _bloc.stream.listen((state) {
+      if (state is ChatsLoaded) _folders.seen(state.chats);
+    });
   }
+
+  StreamSubscription<ChatState>? _chatsSeen;
 
   @override
   void didChangeDependencies() {
@@ -146,6 +215,9 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   void dispose() {
     SafetyApi.instance.blockedIds.removeListener(_reloadChats);
+    _folders.folders.removeListener(_foldersChanged);
+    _folders.moved.removeListener(_foldersChanged);
+    _chatsSeen?.cancel();
     _router?.removeListener(_onRoutesChanged);
     _searchFocus.dispose();
     _bloc.close();
@@ -168,9 +240,15 @@ class _ChatsScreenState extends State<ChatsScreen>
     showToast(l10n.tapAgainToExit, duration: const Duration(seconds: 2));
   }
 
+  /// The chats of the folder shown; a search looks through them all.
   List<ChatSummary> _filter(List<ChatSummary> chats) {
     final query = _query.trim().toLowerCase();
-    if (query.isEmpty) return chats;
+    if (query.isEmpty) {
+      return [
+        for (final c in chats)
+          if (_folders.folderOf(c) == _folder) c,
+      ];
+    }
     return chats
         .where(
           (chat) =>
@@ -220,27 +298,6 @@ class _ChatsScreenState extends State<ChatsScreen>
         onChanged: (value) => setState(() => _query = value),
       );
 
-  /// Opens a live chat right on its board or video.
-  void _openLive(ChatSummary chat) {
-    _notch.currentState?.set(false);
-    final code = chat.code.toUpperCase();
-    if (chat.turnGame != null) {
-      boardOpenRequests.value = code;
-    } else if (chat.watching) {
-      watchOpenRequests.value = code;
-    }
-    context.router.push(ChatRoute(chatCode: chat.code, chatName: chat.name));
-  }
-
-  /// Chats with a move waiting on the user first, then videos.
-  static List<ChatSummary> _live(ChatState state) {
-    if (state is! ChatsLoaded) return const [];
-    return [
-      ...state.chats.where((c) => c.turnGame != null),
-      ...state.chats.where((c) => c.turnGame == null && c.watching),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
     _followRoute(context);
@@ -262,6 +319,8 @@ class _ChatsScreenState extends State<ChatsScreen>
               _notch.currentState?.set(false);
             } else if (_searching) {
               _toggleSearch();
+            } else if (_folder != null) {
+              _showFolder(null);
             } else if (_menuOpen) {
               _menu.reverse();
             } else {
@@ -313,20 +372,30 @@ class _ChatsScreenState extends State<ChatsScreen>
                   ),
                   Positioned.fill(
                     child: BlocBuilder<ChatBloc, ChatState>(
-                      // Loading and errors keep the last list's live chats.
+                      // Loading and errors keep the last list's chats.
                       buildWhen: (_, state) => state is ChatsLoaded,
                       builder: (context, state) => ChatsNotch(
                         key: _notch,
-                        title: l10n.messages,
+                        title: _folders.byId(_folder)?.name ?? l10n.messages,
                         sideRoom: EdgeTab.width + 6,
-                        live: _live(state),
-                        search: _searching ? _searchField() : null,
-                        onOpenLive: _openLive,
-                        onOpenChat: (chat) {
-                          _notch.currentState?.set(false);
-                          context.router.push(ChatRoute(
-                              chatCode: chat.code, chatName: chat.name));
+                        pages: _pages.length,
+                        page: _pages.indexOf(_folder),
+                        onSwipe: _swipeFolder,
+                        menu: (wide) {
+                          final createWith = _createWith;
+                          // Taken once: the next opening shows the icons.
+                          _createWith = null;
+                          return FolderMenu(
+                            selected: _folder,
+                            onSelect: _showFolder,
+                            chats:
+                                state is ChatsLoaded ? state.chats : const [],
+                            onWide: wide,
+                            onClose: () => _notch.currentState?.set(false),
+                            createWith: createWith,
+                          );
                         },
+                        search: _searching ? _searchField() : null,
                       ),
                     ),
                   ),
@@ -407,6 +476,14 @@ class _ChatsScreenState extends State<ChatsScreen>
     }
 
     final chats = _filter(state.chats);
+    if (chats.isEmpty && _query.trim().isEmpty) {
+      return StateMessage(
+        icon: _folders.byId(_folder)?.iconData ?? AppIcons.chat,
+        padding: const EdgeInsets.fromLTRB(32, 0, 32, 80),
+        title: _folder == null ? l10n.allInFolders : l10n.folderEmpty,
+        subtitle: _folder == null ? null : l10n.folderEmptyHint,
+      );
+    }
     if (chats.isEmpty) {
       return StateMessage(
         icon: AppIcons.search,
@@ -437,8 +514,14 @@ class _ChatsScreenState extends State<ChatsScreen>
             key: ValueKey(chat.code),
             endActionPane: ActionPane(
               motion: const ScrollMotion(),
-              extentRatio: 0.2,
+              extentRatio: 0.4,
               children: [
+                SlidableAction(
+                  onPressed: (_) => _moveChat(chat),
+                  backgroundColor: context.colorTheme.secondary,
+                  foregroundColor: Colors.white,
+                  icon: Icons.drive_file_move_rounded,
+                ),
                 SlidableAction(
                   onPressed: (_) async {
                     final bloc = context.read<ChatBloc>();
@@ -457,6 +540,7 @@ class _ChatsScreenState extends State<ChatsScreen>
             ),
             child: _ChatRow(
               chat: chat,
+              onLongPress: () => _moveChat(chat),
               onTap: () => context.router.push(
                 ChatRoute(chatCode: chat.code, chatName: chat.name),
               ),
@@ -469,10 +553,17 @@ class _ChatsScreenState extends State<ChatsScreen>
 }
 
 class _ChatRow extends StatelessWidget {
-  const _ChatRow({required this.chat, required this.onTap});
+  const _ChatRow({
+    required this.chat,
+    required this.onTap,
+    required this.onLongPress,
+  });
 
   final ChatSummary chat;
   final VoidCallback onTap;
+
+  /// Asks which folder the chat goes to.
+  final VoidCallback onLongPress;
 
   String _preview() {
     final message = chat.lastMessage;
@@ -514,8 +605,9 @@ class _ChatRow extends StatelessWidget {
       color: colors.backgroundPrimary,
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           child: Row(
             children: [
               ChatAvatar(title: chat.title, photoUrl: chat.photoUrl),

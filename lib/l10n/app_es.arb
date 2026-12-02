@@ -380,5 +380,16 @@
   "alarmTimeUp": "¡Se acabó el tiempo!",
   "alarmStop": "Apagar",
   "alarmOpenChat": "Abrir chat",
-  "alarmFailed": "No se pudo poner la alarma"
+  "alarmFailed": "No se pudo poner la alarma",
+  "folderMain": "Principal",
+  "newFolder": "Nueva carpeta",
+  "folderName": "Nombre de la carpeta",
+  "folderChats": "Chats en la carpeta",
+  "moveToFolder": "Mover a carpeta",
+  "deleteFolder": "¿Eliminar la carpeta?",
+  "deleteFolderMessage": "Sus chats vuelven a la lista principal.",
+  "folderFailed": "No se pudo guardar la carpeta",
+  "folderEmpty": "Aún no hay nada aquí",
+  "folderEmptyHint": "Mantén pulsado un chat en la lista principal y elige esta carpeta",
+  "allInFolders": "Todos los chats están en carpetas"
 }

@@ -1265,4 +1265,39 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get alarmFailed => 'Impossibile impostare la sveglia';
+
+  @override
+  String get folderMain => 'Principale';
+
+  @override
+  String get newFolder => 'Nuova cartella';
+
+  @override
+  String get folderName => 'Nome della cartella';
+
+  @override
+  String get folderChats => 'Chat nella cartella';
+
+  @override
+  String get moveToFolder => 'Sposta nella cartella';
+
+  @override
+  String get deleteFolder => 'Eliminare la cartella?';
+
+  @override
+  String get deleteFolderMessage =>
+      'Le sue chat tornano nella lista principale.';
+
+  @override
+  String get folderFailed => 'Impossibile salvare la cartella';
+
+  @override
+  String get folderEmpty => 'Ancora niente qui';
+
+  @override
+  String get folderEmptyHint =>
+      'Tieni premuta una chat nella lista principale e scegli questa cartella';
+
+  @override
+  String get allInFolders => 'Tutte le chat sono nelle cartelle';
 }

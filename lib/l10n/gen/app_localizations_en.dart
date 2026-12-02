@@ -1258,4 +1258,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alarmFailed => 'Couldn\'t set the alarm';
+
+  @override
+  String get folderMain => 'Main';
+
+  @override
+  String get newFolder => 'New folder';
+
+  @override
+  String get folderName => 'Folder name';
+
+  @override
+  String get folderChats => 'Chats in the folder';
+
+  @override
+  String get moveToFolder => 'Move to folder';
+
+  @override
+  String get deleteFolder => 'Delete the folder?';
+
+  @override
+  String get deleteFolderMessage => 'Its chats go back to the main list.';
+
+  @override
+  String get folderFailed => 'Couldn\'t save the folder';
+
+  @override
+  String get folderEmpty => 'Nothing here yet';
+
+  @override
+  String get folderEmptyHint =>
+      'Hold a chat in the main list and pick this folder';
+
+  @override
+  String get allInFolders => 'Every chat is in a folder';
 }

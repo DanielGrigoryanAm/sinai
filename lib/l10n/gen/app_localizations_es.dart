@@ -1262,4 +1262,38 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get alarmFailed => 'No se pudo poner la alarma';
+
+  @override
+  String get folderMain => 'Principal';
+
+  @override
+  String get newFolder => 'Nueva carpeta';
+
+  @override
+  String get folderName => 'Nombre de la carpeta';
+
+  @override
+  String get folderChats => 'Chats en la carpeta';
+
+  @override
+  String get moveToFolder => 'Mover a carpeta';
+
+  @override
+  String get deleteFolder => '¿Eliminar la carpeta?';
+
+  @override
+  String get deleteFolderMessage => 'Sus chats vuelven a la lista principal.';
+
+  @override
+  String get folderFailed => 'No se pudo guardar la carpeta';
+
+  @override
+  String get folderEmpty => 'Aún no hay nada aquí';
+
+  @override
+  String get folderEmptyHint =>
+      'Mantén pulsado un chat en la lista principal y elige esta carpeta';
+
+  @override
+  String get allInFolders => 'Todos los chats están en carpetas';
 }

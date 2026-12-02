@@ -242,6 +242,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
               direct: chat.direct,
               turnGame: chat.turnGame,
               watching: chat.watching,
+              folder: chat.folder,
             ));
     }
     emit(ChatsLoaded(rows));
@@ -680,7 +681,9 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
     if (e.type == 'typing.stop') return;
 
     // The list follows anything that changes a chat's row.
-    if (e.type.startsWith('message.') || e.type.startsWith('chat.')) {
+    if (e.type.startsWith('message.') ||
+        e.type.startsWith('chat.') ||
+        e.type == 'folders.updated') {
       _reloadChatsSoon();
     }
 

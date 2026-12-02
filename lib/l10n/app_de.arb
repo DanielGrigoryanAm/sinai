@@ -380,5 +380,16 @@
   "alarmTimeUp": "Zeit ist um!",
   "alarmStop": "Ausschalten",
   "alarmOpenChat": "Chat öffnen",
-  "alarmFailed": "Wecker konnte nicht gestellt werden"
+  "alarmFailed": "Wecker konnte nicht gestellt werden",
+  "folderMain": "Hauptliste",
+  "newFolder": "Neuer Ordner",
+  "folderName": "Ordnername",
+  "folderChats": "Chats im Ordner",
+  "moveToFolder": "In Ordner verschieben",
+  "deleteFolder": "Ordner löschen?",
+  "deleteFolderMessage": "Seine Chats kommen zurück in die Hauptliste.",
+  "folderFailed": "Ordner konnte nicht gespeichert werden",
+  "folderEmpty": "Hier ist noch nichts",
+  "folderEmptyHint": "Halte einen Chat in der Hauptliste gedrückt und wähle diesen Ordner",
+  "allInFolders": "Alle Chats sind in Ordnern"
 }

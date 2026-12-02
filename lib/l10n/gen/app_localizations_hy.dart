@@ -1272,4 +1272,39 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get alarmFailed => 'Չհաջողվեց դնել զարթուցիչը';
+
+  @override
+  String get folderMain => 'Գլխավոր';
+
+  @override
+  String get newFolder => 'Ստեղծել թղթապանակ';
+
+  @override
+  String get folderName => 'Թղթապանակի անունը';
+
+  @override
+  String get folderChats => 'Զրույցները թղթապանակում';
+
+  @override
+  String get moveToFolder => 'Տեղափոխել թղթապանակ';
+
+  @override
+  String get deleteFolder => 'Ջնջե՞լ թղթապանակը';
+
+  @override
+  String get deleteFolderMessage =>
+      'Նրա զրույցները կվերադառնան գլխավոր ցուցակ։';
+
+  @override
+  String get folderFailed => 'Չհաջողվեց պահել թղթապանակը';
+
+  @override
+  String get folderEmpty => 'Այստեղ դեռ դատարկ է';
+
+  @override
+  String get folderEmptyHint =>
+      'Սեղմած պահեք զրույցը գլխավոր ցուցակում և ընտրեք այս թղթապանակը';
+
+  @override
+  String get allInFolders => 'Բոլոր զրույցները թղթապանակներում են';
 }
