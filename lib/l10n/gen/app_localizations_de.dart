@@ -1229,4 +1229,50 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pollNeedsMore => 'Schreib eine Frage und mindestens zwei Optionen';
+
+  @override
+  String get alarmMenu => 'Timer & Wecker';
+
+  @override
+  String get timer => 'Timer';
+
+  @override
+  String get alarm => 'Wecker';
+
+  @override
+  String get alarmLabelHint => 'Beschriftung (optional)';
+
+  @override
+  String get alarmStart => 'Starten';
+
+  @override
+  String get alarmCancel => 'Abbrechen';
+
+  @override
+  String get alarmClear => 'Entfernen';
+
+  @override
+  String get alarmPickTime => 'Zeit wählen';
+
+  @override
+  String alarmIn(String time) {
+    return 'in $time';
+  }
+
+  @override
+  String alarmRang(String time) {
+    return 'Hat um $time geklingelt';
+  }
+
+  @override
+  String get alarmTimeUp => 'Zeit ist um!';
+
+  @override
+  String get alarmStop => 'Ausschalten';
+
+  @override
+  String get alarmOpenChat => 'Chat öffnen';
+
+  @override
+  String get alarmFailed => 'Wecker konnte nicht gestellt werden';
 }

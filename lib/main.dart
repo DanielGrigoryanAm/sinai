@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:sinai/features/chat/widgets/alarm_ringer.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/auth_api.dart';
 import 'package:sinai/common/toast.dart';
@@ -92,6 +93,7 @@ void main() async {
     ..start()
     ..followAppLifecycle();
   CallService.instance.start();
+  AlarmRinger.instance.start();
 
   await DraftStore.instance.load();
   // What the user did offline last time goes out as soon as it can.
@@ -135,7 +137,9 @@ class MyApp extends StatelessWidget {
         themeMode: ThemeMode.light,
         routerConfig: appRouter.config(),
         builder: (context, child) => UpdateGate(
-          child: CallLayer(child: child ?? const SizedBox.shrink()),
+          child: AlarmLayer(
+            child: CallLayer(child: child ?? const SizedBox.shrink()),
+          ),
         ),
         theme: ThemeData(
           textTheme: GoogleFonts.interTextTheme(),

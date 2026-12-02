@@ -1224,4 +1224,50 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pollNeedsMore => 'Напишите вопрос и хотя бы два варианта';
+
+  @override
+  String get alarmMenu => 'Таймер и будильник';
+
+  @override
+  String get timer => 'Таймер';
+
+  @override
+  String get alarm => 'Будильник';
+
+  @override
+  String get alarmLabelHint => 'Надпись (необязательно)';
+
+  @override
+  String get alarmStart => 'Запустить';
+
+  @override
+  String get alarmCancel => 'Отменить';
+
+  @override
+  String get alarmClear => 'Убрать';
+
+  @override
+  String get alarmPickTime => 'Выбрать время';
+
+  @override
+  String alarmIn(String time) {
+    return 'через $time';
+  }
+
+  @override
+  String alarmRang(String time) {
+    return 'Сработал в $time';
+  }
+
+  @override
+  String get alarmTimeUp => 'Время вышло!';
+
+  @override
+  String get alarmStop => 'Выключить';
+
+  @override
+  String get alarmOpenChat => 'Открыть чат';
+
+  @override
+  String get alarmFailed => 'Не удалось поставить будильник';
 }

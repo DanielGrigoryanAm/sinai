@@ -1224,4 +1224,50 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get pollNeedsMore => 'Напишіть питання і щонайменше два варіанти';
+
+  @override
+  String get alarmMenu => 'Таймер і будильник';
+
+  @override
+  String get timer => 'Таймер';
+
+  @override
+  String get alarm => 'Будильник';
+
+  @override
+  String get alarmLabelHint => 'Напис (необов\'язково)';
+
+  @override
+  String get alarmStart => 'Запустити';
+
+  @override
+  String get alarmCancel => 'Скасувати';
+
+  @override
+  String get alarmClear => 'Прибрати';
+
+  @override
+  String get alarmPickTime => 'Вибрати час';
+
+  @override
+  String alarmIn(String time) {
+    return 'через $time';
+  }
+
+  @override
+  String alarmRang(String time) {
+    return 'Спрацював о $time';
+  }
+
+  @override
+  String get alarmTimeUp => 'Час вийшов!';
+
+  @override
+  String get alarmStop => 'Вимкнути';
+
+  @override
+  String get alarmOpenChat => 'Відкрити чат';
+
+  @override
+  String get alarmFailed => 'Не вдалося поставити будильник';
 }

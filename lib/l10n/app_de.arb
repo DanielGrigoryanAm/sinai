@@ -366,5 +366,19 @@
   "pollEnd": "Beenden",
   "pollVotes": "{count, plural, =0{Noch keine Stimmen} =1{1 Stimme} other{{count} Stimmen}}",
   "pollFailed": "Umfrage konnte nicht geändert werden",
-  "pollNeedsMore": "Schreib eine Frage und mindestens zwei Optionen"
+  "pollNeedsMore": "Schreib eine Frage und mindestens zwei Optionen",
+  "alarmMenu": "Timer & Wecker",
+  "timer": "Timer",
+  "alarm": "Wecker",
+  "alarmLabelHint": "Beschriftung (optional)",
+  "alarmStart": "Starten",
+  "alarmCancel": "Abbrechen",
+  "alarmClear": "Entfernen",
+  "alarmPickTime": "Zeit wählen",
+  "alarmIn": "in {time}",
+  "alarmRang": "Hat um {time} geklingelt",
+  "alarmTimeUp": "Zeit ist um!",
+  "alarmStop": "Ausschalten",
+  "alarmOpenChat": "Chat öffnen",
+  "alarmFailed": "Wecker konnte nicht gestellt werden"
 }

@@ -366,5 +366,19 @@
   "pollEnd": "Ավարտել",
   "pollVotes": "{count, plural, =0{Դեռ ոչ ոք չի քվեարկել} =1{1 ձայն} other{{count} ձայն}}",
   "pollFailed": "Չհաջողվեց փոխել հարցումը",
-  "pollNeedsMore": "Գրեք հարց և առնվազն երկու տարբերակ"
+  "pollNeedsMore": "Գրեք հարց և առնվազն երկու տարբերակ",
+  "alarmMenu": "Ժամաչափ և զարթուցիչ",
+  "timer": "Ժամաչափ",
+  "alarm": "Զարթուցիչ",
+  "alarmLabelHint": "Գրություն (ըստ ցանկության)",
+  "alarmStart": "Սկսել",
+  "alarmCancel": "Չեղարկել",
+  "alarmClear": "Հեռացնել",
+  "alarmPickTime": "Ընտրել ժամը",
+  "alarmIn": "{time} հետո",
+  "alarmRang": "Զանգեց {time}-ին",
+  "alarmTimeUp": "Ժամանակը լրացավ",
+  "alarmStop": "Անջատել",
+  "alarmOpenChat": "Բացել զրույցը",
+  "alarmFailed": "Չհաջողվեց դնել զարթուցիչը"
 }

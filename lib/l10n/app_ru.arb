@@ -366,5 +366,19 @@
   "pollEnd": "Завершить",
   "pollVotes": "{count, plural, =0{Пока никто не голосовал} one{{count} голос} few{{count} голоса} many{{count} голосов} other{{count} голоса}}",
   "pollFailed": "Не удалось изменить опрос",
-  "pollNeedsMore": "Напишите вопрос и хотя бы два варианта"
+  "pollNeedsMore": "Напишите вопрос и хотя бы два варианта",
+  "alarmMenu": "Таймер и будильник",
+  "timer": "Таймер",
+  "alarm": "Будильник",
+  "alarmLabelHint": "Надпись (необязательно)",
+  "alarmStart": "Запустить",
+  "alarmCancel": "Отменить",
+  "alarmClear": "Убрать",
+  "alarmPickTime": "Выбрать время",
+  "alarmIn": "через {time}",
+  "alarmRang": "Сработал в {time}",
+  "alarmTimeUp": "Время вышло!",
+  "alarmStop": "Выключить",
+  "alarmOpenChat": "Открыть чат",
+  "alarmFailed": "Не удалось поставить будильник"
 }

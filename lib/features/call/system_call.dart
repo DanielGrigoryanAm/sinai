@@ -7,6 +7,7 @@ import 'package:flutter_callkit_incoming/entities/entities.dart';
 import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
 import 'package:http/http.dart' as http;
 import 'package:sinai/api/api_config.dart';
+import 'package:sinai/features/chat/widgets/alarm_ringer.dart';
 import 'package:sinai/l10n/l10n.dart';
 
 /// The phone's own incoming-call screen (`flutter_callkit_incoming`): full
@@ -138,6 +139,8 @@ Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
   switch (data['type']) {
     case 'call':
       await SystemCall.showIncoming(data);
+    case 'alarm':
+      await showSystemAlarm(data);
     case 'call.answered' || 'call.ended':
       final id = data['callId'];
       if (id is String) await SystemCall.stopRinging(id);

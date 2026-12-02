@@ -9,6 +9,7 @@ import 'package:sinai/features/call/call_service.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/common/notch_stretch.dart';
 import 'package:sinai/features/chat/chat_status.dart';
+import 'package:sinai/features/chat/widgets/chat_alarm.dart';
 import 'package:sinai/features/chat/widgets/chat_games.dart';
 import 'package:sinai/features/chat/widgets/edge_tab.dart';
 import 'package:sinai/features/chat/widgets/notch_extras.dart';
@@ -161,6 +162,11 @@ class _ChatHeaderState extends State<ChatHeader> {
               width: width,
             ),
             pollWaits: ChatPoll.waitsOnMe(_chat),
+            alarmPanel: (width) => AlarmPanel(
+              chatCode: widget.chatCode,
+              chat: _chat,
+              width: width,
+            ),
             pinnedPanel: (width) => PinnedPanel(
               chatCode: widget.chatCode,
               chat: _chat,
@@ -292,6 +298,7 @@ class _Notch extends StatefulWidget {
     required this.pinnedPanel,
     required this.pollPanel,
     required this.pollWaits,
+    required this.alarmPanel,
     required this.chat,
     required this.watching,
     required this.chatCode,
@@ -343,6 +350,9 @@ class _Notch extends StatefulWidget {
   /// A poll waits on this user's vote: the notch hops, and the menu opens
   /// on the poll.
   final bool pollWaits;
+
+  /// The chat's timer or alarm, shown in the menu under its icon.
+  final Widget Function(double width) alarmPanel;
 
   /// The chat as last loaded, handed to full screen.
   final Map<String, dynamic>? chat;
@@ -806,6 +816,7 @@ class _NotchState extends State<_Notch>
                                             pinnedPanel: widget.pinnedPanel,
                                             pollPanel: widget.pollPanel,
                                             pollWaits: widget.pollWaits,
+                                            alarmPanel: widget.alarmPanel,
                                             playing: widget.playing,
                                             onToggleBoard: _toggleBoard,
                                             // Under the top row in place of

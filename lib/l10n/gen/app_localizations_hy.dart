@@ -1226,4 +1226,50 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get pollNeedsMore => 'Գրեք հարց և առնվազն երկու տարբերակ';
+
+  @override
+  String get alarmMenu => 'Ժամաչափ և զարթուցիչ';
+
+  @override
+  String get timer => 'Ժամաչափ';
+
+  @override
+  String get alarm => 'Զարթուցիչ';
+
+  @override
+  String get alarmLabelHint => 'Գրություն (ըստ ցանկության)';
+
+  @override
+  String get alarmStart => 'Սկսել';
+
+  @override
+  String get alarmCancel => 'Չեղարկել';
+
+  @override
+  String get alarmClear => 'Հեռացնել';
+
+  @override
+  String get alarmPickTime => 'Ընտրել ժամը';
+
+  @override
+  String alarmIn(String time) {
+    return '$time հետո';
+  }
+
+  @override
+  String alarmRang(String time) {
+    return 'Զանգեց $time-ին';
+  }
+
+  @override
+  String get alarmTimeUp => 'Ժամանակը լրացավ';
+
+  @override
+  String get alarmStop => 'Անջատել';
+
+  @override
+  String get alarmOpenChat => 'Բացել զրույցը';
+
+  @override
+  String get alarmFailed => 'Չհաջողվեց դնել զարթուցիչը';
 }

@@ -1212,4 +1212,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pollNeedsMore => 'Write a question and at least two options';
+
+  @override
+  String get alarmMenu => 'Timer & alarm';
+
+  @override
+  String get timer => 'Timer';
+
+  @override
+  String get alarm => 'Alarm';
+
+  @override
+  String get alarmLabelHint => 'Label (optional)';
+
+  @override
+  String get alarmStart => 'Start';
+
+  @override
+  String get alarmCancel => 'Cancel';
+
+  @override
+  String get alarmClear => 'Take down';
+
+  @override
+  String get alarmPickTime => 'Pick a time';
+
+  @override
+  String alarmIn(String time) {
+    return 'in $time';
+  }
+
+  @override
+  String alarmRang(String time) {
+    return 'Rang at $time';
+  }
+
+  @override
+  String get alarmTimeUp => 'Time\'s up!';
+
+  @override
+  String get alarmStop => 'Turn off';
+
+  @override
+  String get alarmOpenChat => 'Open chat';
+
+  @override
+  String get alarmFailed => 'Couldn\'t set the alarm';
 }

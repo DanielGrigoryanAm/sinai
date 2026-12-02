@@ -366,5 +366,19 @@
   "pollEnd": "Terminar",
   "pollVotes": "{count, plural, =0{Aún no hay votos} =1{1 voto} other{{count} votos}}",
   "pollFailed": "No se pudo actualizar la encuesta",
-  "pollNeedsMore": "Escribe una pregunta y al menos dos opciones"
+  "pollNeedsMore": "Escribe una pregunta y al menos dos opciones",
+  "alarmMenu": "Temporizador y alarma",
+  "timer": "Temporizador",
+  "alarm": "Alarma",
+  "alarmLabelHint": "Etiqueta (opcional)",
+  "alarmStart": "Iniciar",
+  "alarmCancel": "Cancelar",
+  "alarmClear": "Quitar",
+  "alarmPickTime": "Elegir hora",
+  "alarmIn": "en {time}",
+  "alarmRang": "Sonó a las {time}",
+  "alarmTimeUp": "¡Se acabó el tiempo!",
+  "alarmStop": "Apagar",
+  "alarmOpenChat": "Abrir chat",
+  "alarmFailed": "No se pudo poner la alarma"
 }

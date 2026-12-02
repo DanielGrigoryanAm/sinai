@@ -2309,6 +2309,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Write a question and at least two options'**
   String get pollNeedsMore;
+
+  /// No description provided for @alarmMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer & alarm'**
+  String get alarmMenu;
+
+  /// No description provided for @timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer'**
+  String get timer;
+
+  /// No description provided for @alarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm'**
+  String get alarm;
+
+  /// No description provided for @alarmLabelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Label (optional)'**
+  String get alarmLabelHint;
+
+  /// No description provided for @alarmStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get alarmStart;
+
+  /// No description provided for @alarmCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get alarmCancel;
+
+  /// No description provided for @alarmClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Take down'**
+  String get alarmClear;
+
+  /// No description provided for @alarmPickTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time'**
+  String get alarmPickTime;
+
+  /// No description provided for @alarmIn.
+  ///
+  /// In en, this message translates to:
+  /// **'in {time}'**
+  String alarmIn(String time);
+
+  /// No description provided for @alarmRang.
+  ///
+  /// In en, this message translates to:
+  /// **'Rang at {time}'**
+  String alarmRang(String time);
+
+  /// No description provided for @alarmTimeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Time\'s up!'**
+  String get alarmTimeUp;
+
+  /// No description provided for @alarmStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get alarmStop;
+
+  /// No description provided for @alarmOpenChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Open chat'**
+  String get alarmOpenChat;
+
+  /// No description provided for @alarmFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t set the alarm'**
+  String get alarmFailed;
 }
 
 class _AppLocalizationsDelegate

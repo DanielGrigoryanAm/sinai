@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:sinai/common/app_icons.dart';
+import 'package:sinai/features/chat/widgets/chat_alarm.dart';
 import 'package:sinai/features/chat/widgets/chat_games.dart';
 import 'package:sinai/features/chat/widgets/pinned_list.dart';
 import 'package:sinai/features/chat/widgets/poll.dart';
@@ -32,7 +33,8 @@ class _Item {
 /// The icons the notch shows when pulled down, in lines of four and three
 /// by turns, a line of three sitting between the icons of the four:
 /// calls (in chats of two), games, YouTube, then the to-do list, the
-/// pinned messages and the poll on the next line.
+/// pinned messages and the poll on the next line, the timer on the one
+/// after.
 ///
 /// What an icon opens takes the next line and pushes the rest down, and
 /// the lines after it keep taking four and three by turns: games opens a
@@ -53,6 +55,7 @@ class NotchMenu extends StatefulWidget {
     required this.todoPanel,
     required this.pinnedPanel,
     required this.pollPanel,
+    required this.alarmPanel,
     this.pollWaits = false,
     required this.playing,
     required this.onToggleBoard,
@@ -91,6 +94,9 @@ class NotchMenu extends StatefulWidget {
   /// The chat's poll, or the form to start one; as wide as a line of four.
   final Widget Function(double width) pollPanel;
 
+  /// The chat's timer or alarm, as wide as a line of four.
+  final Widget Function(double width) alarmPanel;
+
   /// The poll waits on this user's vote: it starts open.
   final bool pollWaits;
 
@@ -107,6 +113,7 @@ class _NotchMenuState extends State<NotchMenu> {
   bool _todo = false;
   bool _pins = false;
   late bool _poll = widget.pollWaits;
+  bool _alarm = false;
 
   static const _duration = Duration(milliseconds: 260);
   static const _gap = 6.0;
@@ -291,6 +298,18 @@ class _NotchMenuState extends State<NotchMenu> {
         ),
         opener: true,
         opens: _poll ? (_) => widget.pollPanel(_lineWidth) : null,
+      ),
+      _Item(
+        'alarm',
+        NotchMenuIcon(
+          icon: alarmIcon,
+          label: l10n.alarmMenu,
+          color: alarmColor,
+          selected: _alarm,
+          onTap: () => _reflow(() => _alarm = !_alarm),
+        ),
+        opener: true,
+        opens: _alarm ? (_) => widget.alarmPanel(_lineWidth) : null,
       ),
     ];
 
