@@ -1,6 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/features/chat/widgets/chat_alarm.dart';
 import 'package:sinai/features/chat/widgets/chat_games.dart';
@@ -11,6 +15,9 @@ import 'package:sinai/l10n/l10n.dart';
 
 /// The row a first-line icon opens under its line.
 enum _Row { none, games, youtube }
+
+/// The panel open under all the lines.
+enum _Panel { none, todo, pinned, poll, alarm }
 
 /// An icon of the menu and what it opens under its line when open.
 class _Item {
@@ -36,13 +43,13 @@ class _Item {
 /// pinned messages and the poll on the next line, the timer on the one
 /// after.
 ///
-/// What an icon opens takes the next line and pushes the rest down, and
-/// the lines after it keep taking four and three by turns: games opens a
-/// row of games (chess, tic-tac-toe, checkers; a game starts when
-/// picked), YouTube its paste button while the chat watches nothing (the
-/// player when it does), the to-do list the list, the pin the pinned
-/// messages. Tapping the icon again
-/// folds it back.
+/// Games and YouTube open a row under the first line and push the rest
+/// down, the lines after it keeping four and three by turns: a row of
+/// games (chess, tic-tac-toe, checkers; a game starts when picked), or
+/// YouTube's paste button while the chat watches nothing (the player when
+/// it does). The to-do list, the pinned messages, the poll and the timer
+/// open one at a time under all the lines, so no icon moves for them;
+/// opening one closes the other. Tapping an icon again folds it back.
 ///
 /// A game's board (once one is picked, or while one is played) takes the
 /// place of everything under the top line, which stays. The games icon
@@ -108,12 +115,174 @@ class NotchMenu extends StatefulWidget {
   State<NotchMenu> createState() => _NotchMenuState();
 }
 
-class _NotchMenuState extends State<NotchMenu> {
+class _NotchMenuState extends State<NotchMenu>
+    with SingleTickerProviderStateMixin {
+  // Arranging the icons: a long press on one (not the calls) picks it up,
+  // the others shake to show they make room, and it is dropped on another
+  // one's place; letting go ends it. The order is this phone's, kept
+  // between chats and launches.
+
+  /// The movable icons' keys in the user's order; null keeps the default.
+  static List<String>? _order;
+  static const _orderKey = 'notch_menu_order';
+  static bool _orderLoaded = false;
+
+  /// The icons can be moved and shake.
+  bool _arranging = false;
+
+  /// The icon being carried.
+  String? _carried;
+
+  late final AnimationController _shake = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_orderLoaded) {
+      _orderLoaded = true;
+      SharedPreferences.getInstance().then((prefs) {
+        _order = prefs.getStringList(_orderKey);
+        if (mounted && _order != null) setState(() {});
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _shake.dispose();
+    super.dispose();
+  }
+
+  void _startArranging(String key) {
+    HapticFeedback.mediumImpact();
+    setState(() {
+      _arranging = true;
+      _carried = key;
+    });
+    _shake.repeat();
+  }
+
+  void _stopArranging() {
+    _shake
+      ..stop()
+      ..value = 0;
+    setState(() {
+      _arranging = false;
+      _carried = null;
+    });
+  }
+
+  /// Puts the carried icon in [target]'s place, the others moving over.
+  void _moveTo(List<String> keys, String target) {
+    final carried = _carried;
+    if (carried == null || carried == target) return;
+    final order = [...keys]..remove(carried);
+    order.insert(keys.indexOf(target), carried);
+    HapticFeedback.selectionClick();
+    _reflow(() => _order = order);
+  }
+
+  /// The carried icon was let go where it is now: the others stop
+  /// shaking.
+  void _dropped() {
+    if (!mounted || !_arranging) return;
+    _stopArranging();
+    _saveOrder();
+  }
+
+  void _saveOrder() {
+    final order = _order;
+    if (order == null) return;
+    SharedPreferences.getInstance()
+        .then((prefs) => prefs.setStringList(_orderKey, order));
+  }
+
+  /// Each movable icon's own key, so its drag survives a move.
+  final _movables = <String, GlobalKey>{};
+
+  /// [item]'s icon, which can be picked up and moved unless [fixed].
+  Widget _movable(_Item item, List<String> keys, {required bool fixed}) {
+    final glide = _glide(item);
+    if (fixed) return glide;
+    final carried = _carried == item.key;
+    final icon = AnimatedBuilder(
+      animation: _shake,
+      builder: (context, child) {
+        if (!_arranging || carried) return child!;
+        // Each icon a little out of step with the others: a wobble and a
+        // small hop, so it is plain they can be moved.
+        final phase = keys.indexOf(item.key) * 1.3;
+        final t = _shake.value * 2 * math.pi + phase;
+        return Transform.translate(
+          offset: Offset(0, 1.2 * math.sin(2 * t)),
+          child: Transform.rotate(angle: 0.09 * math.sin(t), child: child),
+        );
+      },
+      child: AnimatedScale(
+        duration: const Duration(milliseconds: 150),
+        scale: _arranging && !carried ? 0.92 : 1,
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 150),
+          // The place the carried icon will drop into: a faint ghost.
+          opacity: carried ? 0.2 : 1,
+          // While carried nothing under it opens.
+          child: IgnorePointer(ignoring: _arranging, child: glide),
+        ),
+      ),
+    );
+    final feedback = Transform.scale(
+      scale: 1.3,
+      child: Material(
+        type: MaterialType.transparency,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Theme.of(context).colorScheme.surface,
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x55000000),
+                blurRadius: 14,
+                offset: Offset(0, 5),
+              ),
+            ],
+          ),
+          child: IgnorePointer(child: item.icon),
+        ),
+      ),
+    );
+
+    // Kept by a global key: moving to another line must not end the drag.
+    return KeyedSubtree(
+      key: _movables.putIfAbsent(item.key, GlobalKey.new),
+      child: DragTarget<String>(
+        onWillAcceptWithDetails: (d) {
+          _moveTo(keys, item.key);
+          return true;
+        },
+        builder: (context, _, __) => LongPressDraggable<String>(
+          data: item.key,
+          delay: const Duration(milliseconds: 350),
+          hapticFeedbackOnStart: false,
+          onDragStarted: () => _startArranging(item.key),
+          onDragEnd: (_) => _dropped(),
+          feedback: feedback,
+          child: icon,
+        ),
+      ),
+    );
+  }
+
   _Row _row = _Row.none;
-  bool _todo = false;
-  bool _pins = false;
-  late bool _poll = widget.pollWaits;
-  bool _alarm = false;
+
+  /// The one panel open under all the lines: the to-do list, the pinned
+  /// messages, the poll or the timer; opening one closes the other.
+  late _Panel _panel = widget.pollWaits ? _Panel.poll : _Panel.none;
+
+  void _togglePanel(_Panel panel) =>
+      setState(() => _panel = _panel == panel ? _Panel.none : panel);
 
   static const _duration = Duration(milliseconds: 260);
   static const _gap = 6.0;
@@ -269,11 +438,9 @@ class _NotchMenuState extends State<NotchMenu> {
           icon: todoIcon,
           label: l10n.todoList,
           color: todoColor,
-          selected: _todo,
-          onTap: () => _reflow(() => _todo = !_todo),
+          selected: _panel == _Panel.todo,
+          onTap: () => _togglePanel(_Panel.todo),
         ),
-        opener: true,
-        opens: _todo ? (_) => widget.todoPanel(_lineWidth) : null,
       ),
       _Item(
         'pinned',
@@ -281,11 +448,9 @@ class _NotchMenuState extends State<NotchMenu> {
           icon: AppIcons.pin,
           label: l10n.pinned,
           color: pinnedColor,
-          selected: _pins,
-          onTap: () => _reflow(() => _pins = !_pins),
+          selected: _panel == _Panel.pinned,
+          onTap: () => _togglePanel(_Panel.pinned),
         ),
-        opener: true,
-        opens: _pins ? (_) => widget.pinnedPanel(_lineWidth) : null,
       ),
       _Item(
         'poll',
@@ -293,11 +458,9 @@ class _NotchMenuState extends State<NotchMenu> {
           icon: pollIcon,
           label: l10n.poll,
           color: pollColor,
-          selected: _poll,
-          onTap: () => _reflow(() => _poll = !_poll),
+          selected: _panel == _Panel.poll,
+          onTap: () => _togglePanel(_Panel.poll),
         ),
-        opener: true,
-        opens: _poll ? (_) => widget.pollPanel(_lineWidth) : null,
       ),
       _Item(
         'alarm',
@@ -305,17 +468,41 @@ class _NotchMenuState extends State<NotchMenu> {
           icon: alarmIcon,
           label: l10n.alarmMenu,
           color: alarmColor,
-          selected: _alarm,
-          onTap: () => _reflow(() => _alarm = !_alarm),
+          selected: _panel == _Panel.alarm,
+          onTap: () => _togglePanel(_Panel.alarm),
         ),
-        opener: true,
-        opens: _alarm ? (_) => widget.alarmPanel(_lineWidth) : null,
       ),
     ];
 
     // Lines of four and three by turns. What an icon opens is the next
     // line; its slot is always there (empty when closed) so it can fold
     // away with an animation.
+    // The calls stay first; the others in the user's order.
+    const fixedKeys = {'call', 'video'};
+    final fixed = [
+      for (final it in items)
+        if (fixedKeys.contains(it.key)) it
+    ];
+    final movable = [
+      for (final it in items)
+        if (!fixedKeys.contains(it.key)) it,
+    ];
+    final order = _order;
+    if (order != null) {
+      int rank(_Item it) {
+        final i = order.indexOf(it.key);
+        return i < 0 ? order.length + movable.indexOf(it) : i;
+      }
+
+      movable.sort((a, b) => rank(a).compareTo(rank(b)));
+    }
+    items
+      ..clear()
+      ..addAll([...fixed, ...movable]);
+    final keys = [for (final it in movable) it.key];
+    Widget icon(_Item it) =>
+        _movable(it, keys, fixed: fixedKeys.contains(it.key));
+
     final children = <Widget>[];
     var line = 0;
     for (var i = 0; i < items.length;) {
@@ -331,9 +518,9 @@ class _NotchMenuState extends State<NotchMenu> {
               ? Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: _gap,
-                  children: [for (final it in take) _glide(it)],
+                  children: [for (final it in take) icon(it)],
                 )
-              : _line([for (final it in take) _glide(it)], slots),
+              : _line([for (final it in take) icon(it)], slots),
         ),
       );
       line++;
@@ -357,6 +544,36 @@ class _NotchMenuState extends State<NotchMenu> {
       }
     }
 
+    // The open panel goes under all the lines, so no icon moves for it.
+    children.add(
+      _animated(
+        const ValueKey('panel'),
+        switch (_panel) {
+          _Panel.none => const SizedBox(key: ValueKey('none'), width: 0),
+          final panel => Padding(
+              key: ValueKey(panel),
+              padding: const EdgeInsets.only(top: _gap + 2),
+              child: switch (panel) {
+                _Panel.todo => widget.todoPanel(_lineWidth),
+                _Panel.pinned => widget.pinnedPanel(_lineWidth),
+                _Panel.poll => widget.pollPanel(_lineWidth),
+                _ => widget.alarmPanel(_lineWidth),
+              },
+            ),
+        },
+      ),
+    );
+
+    // The finger lifting anywhere in the menu ends arranging, even if
+    // the icon's own draggable missed it.
+    return Listener(
+      onPointerUp: (_) => _dropped(),
+      onPointerCancel: (_) => _dropped(),
+      child: _menu(children),
+    );
+  }
+
+  Widget _menu(List<Widget> children) {
     return Padding(
       padding: const EdgeInsets.only(top: 10, bottom: 4),
       child: Column(
