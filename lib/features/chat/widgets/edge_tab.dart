@@ -14,6 +14,8 @@ class EdgeTab extends StatelessWidget {
     required this.tooltip,
     required this.onTap,
     this.child,
+    this.size,
+    this.color,
   });
 
   static const width = 53.0;
@@ -28,6 +30,13 @@ class EdgeTab extends StatelessWidget {
   /// Drawn instead of [icon], e.g. the user's photo.
   final Widget? child;
 
+  /// The tab's own width and height (the curve not counted); null is
+  /// [width] by [tabHeight].
+  final Size? size;
+
+  /// The tab's fill; null is white.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     final shape = EdgeTabShape(side);
@@ -36,14 +45,14 @@ class EdgeTab extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: SizedBox(
-        width: width,
-        height: tabHeight + fillet,
+        width: size?.width ?? width,
+        height: (size?.height ?? tabHeight) + fillet,
         child: CustomPaint(
           painter: ClipShadowPainter(shape),
           child: ClipPath(
             clipper: shape,
             child: Material(
-              color: Colors.white,
+              color: color ?? Colors.white,
               child: InkWell(
                 onTap: onTap,
                 child: Padding(

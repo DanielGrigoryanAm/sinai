@@ -346,29 +346,34 @@ class _ChatsScreenState extends State<ChatsScreen>
                       ),
                     ),
                   ),
-                ],
-              ),
-              floatingActionButton: NewChatMenu(
-                animation: _menu,
-                onToggle: _toggleMenu,
-                actions: [
-                  NewChatAction(
-                    label: l10n.newChat,
-                    icon: AppIcons.chat,
-                    onTap: () => _openFromMenu(const StartChatRoute()),
-                  ),
-                  NewChatAction(
-                    label: l10n.newMessage,
-                    icon: AppIcons.user,
-                    onTap: () => _openFromMenu(const FindPersonRoute()),
-                  ),
-                  NewChatAction(
-                    label: l10n.scanQr,
-                    icon: Icons.qr_code_scanner_rounded,
-                    onTap: () {
-                      _menu.reverse();
-                      QrScannerScreen.open(context);
-                    },
+                  // The + tab out of the right edge, over the dimming.
+                  Positioned(
+                    right: 0,
+                    bottom: MediaQuery.paddingOf(context).bottom + 8,
+                    child: NewChatMenu(
+                      animation: _menu,
+                      onToggle: _toggleMenu,
+                      actions: [
+                        NewChatAction(
+                          label: l10n.newChat,
+                          icon: AppIcons.chat,
+                          onTap: () => _openFromMenu(const StartChatRoute()),
+                        ),
+                        NewChatAction(
+                          label: l10n.newMessage,
+                          icon: AppIcons.user,
+                          onTap: () => _openFromMenu(const FindPersonRoute()),
+                        ),
+                        NewChatAction(
+                          label: l10n.scanQr,
+                          icon: Icons.qr_code_scanner_rounded,
+                          onTap: () {
+                            _menu.reverse();
+                            QrScannerScreen.open(context);
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

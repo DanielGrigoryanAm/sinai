@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sinai/common/app_icons.dart';
+import 'package:sinai/features/chat/widgets/edge_tab.dart';
+import 'package:sinai/l10n/l10n.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 
@@ -16,8 +18,9 @@ class NewChatAction {
   final VoidCallback onTap;
 }
 
-/// The + button of the chats list. A tap lifts small buttons up out of it,
-/// each with its label; the + turns into ×. [animation] runs 0 (shut) to
+/// The + button of the chats list: a tab out of the right screen edge,
+/// like the ones at the top but a little bigger. A tap lifts small
+/// buttons up out of it, each with its label; the + turns into ×. [animation] runs 0 (shut) to
 /// 1 (open) and is driven by the screen, which also dims the list behind.
 class NewChatMenu extends StatelessWidget {
   const NewChatMenu({
@@ -33,9 +36,15 @@ class NewChatMenu extends StatelessWidget {
   final List<NewChatAction> actions;
   final VoidCallback onToggle;
 
-  static const _size = 56.0;
+  /// The tab, a little bigger than the top ones (53 × 45).
+  static const _tabWidth = 62.0;
+  static const _tabHeight = 54.0;
   static const _miniSize = 44.0;
   static const _gap = 14.0;
+
+  /// The + sits this far from the screen edge (the tab's content leaves
+  /// 6 at its open side).
+  static const _plusFromEdge = (_tabWidth - 6) / 2;
 
   @override
   Widget build(BuildContext context) {
@@ -56,23 +65,25 @@ class NewChatMenu extends StatelessWidget {
                   Interval(i * 0.1, 0.6 + i * 0.1, curve: Curves.easeIn),
             ),
             // Rises from the + button's centre to its own place.
-            rise: (_size - _miniSize) / 2 + (i + 1) * (_miniSize + _gap),
+            rise:
+                _tabHeight / 2 + _gap + _miniSize / 2 + i * (_miniSize + _gap),
           ),
-        SizedBox.square(
-          dimension: _size,
-          child: FloatingActionButton(
-            heroTag: null,
-            onPressed: onToggle,
-            backgroundColor: colors.secondary,
-            foregroundColor: Colors.white,
-            elevation: 4,
-            shape: const CircleBorder(),
-            child: RotationTransition(
-              // A quarter of a half turn: + becomes ×.
-              turns: Tween(begin: 0.0, end: 0.125).animate(
-                CurvedAnimation(parent: animation, curve: Curves.easeOut),
-              ),
-              child: const PlusIcon(size: 26, strokeWidth: 2.2),
+        EdgeTab(
+          side: EdgeSide.right,
+          size: const Size(_tabWidth, _tabHeight),
+          color: colors.secondary,
+          icon: AppIcons.add,
+          tooltip: l10n.newChat,
+          onTap: onToggle,
+          child: RotationTransition(
+            // A quarter of a half turn: + becomes ×.
+            turns: Tween(begin: 0.0, end: 0.125).animate(
+              CurvedAnimation(parent: animation, curve: Curves.easeOut),
+            ),
+            child: const PlusIcon(
+              size: 26,
+              strokeWidth: 2.4,
+              color: Colors.white,
             ),
           ),
         ),
@@ -119,7 +130,7 @@ class _Item extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.only(
           bottom: NewChatMenu._gap,
-          right: (NewChatMenu._size - NewChatMenu._miniSize) / 2,
+          right: NewChatMenu._plusFromEdge - NewChatMenu._miniSize / 2,
         ),
         child: GestureDetector(
           onTap: action.onTap,
