@@ -351,5 +351,10 @@
   "todoList": "Lista de tareas",
   "todoHint": "Nueva tarea",
   "todoEmpty": "Aún no hay nada",
-  "todoFailed": "No se pudo actualizar la lista"
+  "todoFailed": "No se pudo actualizar la lista",
+  "pin": "Fijar",
+  "unpin": "Desfijar",
+  "pinFailed": "No se pudo cambiar el mensaje fijado",
+  "pinned": "Fijados",
+  "pinnedEmpty": "Aún no hay mensajes fijados"
 }

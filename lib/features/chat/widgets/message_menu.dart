@@ -32,7 +32,17 @@ class MessageMenuEditQuick extends MessageMenuResult {
   final int slot;
 }
 
-enum MessageMenuAction { reply, forward, copy, edit, delete, report, block }
+enum MessageMenuAction {
+  reply,
+  forward,
+  copy,
+  pin,
+  unpin,
+  edit,
+  delete,
+  report,
+  block,
+}
 
 class MessageMenuActionResult extends MessageMenuResult {
   const MessageMenuActionResult(this.action);
@@ -69,6 +79,8 @@ Future<MessageMenuResult?> showMessageMenu(
   required bool canReply,
   required bool canCopy,
   bool canForward = false,
+  bool canPin = false,
+  bool isPinned = false,
   required bool canEdit,
   required bool canDelete,
   bool canReport = false,
@@ -89,6 +101,10 @@ Future<MessageMenuResult?> showMessageMenu(
     if (canForward)
       (MessageMenuAction.forward, l10n.forward, AppIcons.forward, null),
     if (canCopy) (MessageMenuAction.copy, l10n.copy, AppIcons.copy, null),
+    if (canPin)
+      isPinned
+          ? (MessageMenuAction.unpin, l10n.unpin, AppIcons.pin, null)
+          : (MessageMenuAction.pin, l10n.pin, AppIcons.pin, null),
     if (canEdit) (MessageMenuAction.edit, l10n.edit, AppIcons.edit, null),
     if (canDelete)
       (MessageMenuAction.delete, l10n.delete, AppIcons.trash, _deleteColor),

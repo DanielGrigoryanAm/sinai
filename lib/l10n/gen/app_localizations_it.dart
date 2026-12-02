@@ -1163,4 +1163,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get todoFailed => 'Impossibile aggiornare la lista';
+
+  @override
+  String get pin => 'Fissa';
+
+  @override
+  String get unpin => 'Sblocca';
+
+  @override
+  String get pinFailed => 'Impossibile modificare il messaggio fissato';
+
+  @override
+  String get pinned => 'Fissati';
+
+  @override
+  String get pinnedEmpty => 'Ancora nessun messaggio fissato';
 }

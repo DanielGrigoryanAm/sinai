@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/features/chat/widgets/chat_games.dart';
+import 'package:sinai/features/chat/widgets/pinned_list.dart';
 import 'package:sinai/features/chat/widgets/todo_list.dart';
 import 'package:sinai/l10n/l10n.dart';
 
@@ -29,24 +30,44 @@ class _Item {
 
 /// The icons the notch shows when pulled down, in lines of four and three
 /// by turns, a line of three sitting between the icons of the four:
-/// calls (in chats of two), games, YouTube, then the to-do list, which
-/// goes to the next line, under the first call.
+/// calls (in chats of two), games, YouTube, then the to-do list and the
+/// pinned messages on the next line.
 ///
 /// What an icon opens takes the next line and pushes the rest down, and
 /// the lines after it keep taking four and three by turns: games opens a
 /// row of games (chess, tic-tac-toe, checkers; a game starts when
 /// picked), YouTube its paste button while the chat watches nothing (the
-/// player when it does), the to-do list the list. Tapping the icon again
+/// player when it does), the to-do list the list, the pin the pinned
+/// messages. Tapping the icon again
 /// folds it back.
+///
+/// A game's board (once one is picked, or while one is played) takes the
+/// place of everything under the top line, which stays. The games icon
+/// then folds the board away and brings it back as it was.
 class NotchMenu extends StatefulWidget {
   const NotchMenu({
     super.key,
     required this.onGame,
     required this.onYoutube,
     required this.todoPanel,
+    required this.pinnedPanel,
+    required this.playing,
+    required this.onToggleBoard,
+    this.board,
     this.youtubeRow,
     this.onCall,
   });
+
+  /// The game's board, shown under the top line in place of the rest;
+  /// null while folded away or with no game.
+  final Widget? board;
+
+  /// A game is being played: the games icon shows its board, not the
+  /// row of games to pick from.
+  final bool playing;
+
+  /// Folds the board away, or brings it back.
+  final VoidCallback onToggleBoard;
 
   /// A call was picked, with video or without; null hides both (chats of
   /// more than two).
@@ -61,6 +82,9 @@ class NotchMenu extends StatefulWidget {
   /// The chat's to-do list, as wide as a line of four icons.
   final Widget Function(double width) todoPanel;
 
+  /// The chat's pinned messages, as wide as a line of four icons.
+  final Widget Function(double width) pinnedPanel;
+
   /// The row under the icons for YouTube (the paste button); null while
   /// the chat watches a video, so YouTube opens it instead.
   final Widget? youtubeRow;
@@ -72,6 +96,7 @@ class NotchMenu extends StatefulWidget {
 class _NotchMenuState extends State<NotchMenu> {
   _Row _row = _Row.none;
   bool _todo = false;
+  bool _pins = false;
 
   static const _duration = Duration(milliseconds: 260);
   static const _gap = 6.0;
@@ -86,6 +111,12 @@ class _NotchMenuState extends State<NotchMenu> {
   void _toggle(_Row row) => _reflow(() {
         _row = _row == row ? _Row.none : row;
       });
+
+  /// Starts [type]: its board replaces the row of games.
+  void _pick(ChatGameType type) {
+    setState(() => _row = _Row.none);
+    widget.onGame(type);
+  }
 
   /// Each icon's own key, so it moves between lines instead of being
   /// built anew, and glides there.
@@ -170,8 +201,10 @@ class _NotchMenuState extends State<NotchMenu> {
           icon: AppIcons.games,
           label: l10n.games,
           color: const Color(0xFF7C4DFF),
-          selected: _row == _Row.games,
-          onTap: () => _toggle(_Row.games),
+          selected: _row == _Row.games || widget.board != null,
+          onTap: widget.board != null || widget.playing
+              ? widget.onToggleBoard
+              : () => _toggle(_Row.games),
         ),
         opener: true,
         opens: _row != _Row.games
@@ -181,19 +214,19 @@ class _NotchMenuState extends State<NotchMenu> {
                     icon: AppIcons.chess,
                     label: l10n.chess,
                     color: const Color(0xFF8D5524),
-                    onTap: () => widget.onGame(ChatGameType.chess),
+                    onTap: () => _pick(ChatGameType.chess),
                   ),
                   NotchMenuIcon(
                     icon: AppIcons.ticTacToe,
                     label: l10n.ticTacToe,
                     color: const Color(0xFF1E88E5),
-                    onTap: () => widget.onGame(ChatGameType.ticTacToe),
+                    onTap: () => _pick(ChatGameType.ticTacToe),
                   ),
                   NotchMenuIcon(
                     icon: AppIcons.checkers,
                     label: l10n.checkers,
                     color: const Color(0xFFE53935),
-                    onTap: () => widget.onGame(ChatGameType.checkers),
+                    onTap: () => _pick(ChatGameType.checkers),
                   ),
                 ], slots),
       ),
@@ -224,6 +257,18 @@ class _NotchMenuState extends State<NotchMenu> {
         ),
         opener: true,
         opens: _todo ? (_) => widget.todoPanel(_lineWidth) : null,
+      ),
+      _Item(
+        'pinned',
+        NotchMenuIcon(
+          icon: AppIcons.pin,
+          label: l10n.pinned,
+          color: pinnedColor,
+          selected: _pins,
+          onTap: () => _reflow(() => _pins = !_pins),
+        ),
+        opener: true,
+        opens: _pins ? (_) => widget.pinnedPanel(_lineWidth) : null,
       ),
     ];
 
@@ -273,7 +318,43 @@ class _NotchMenuState extends State<NotchMenu> {
 
     return Padding(
       padding: const EdgeInsets.only(top: 10, bottom: 4),
-      child: Column(mainAxisSize: MainAxisSize.min, children: children),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          children.first,
+          // Under the top line: the board, or the rest of the lines. The
+          // one going away goes at once (the lines' icons have global keys,
+          // so two copies can't fade across); the other fades in as the
+          // size follows.
+          AnimatedSize(
+            duration: _duration,
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: TweenAnimationBuilder<double>(
+              key: ValueKey(widget.board != null),
+              tween: Tween(begin: 0, end: 1),
+              duration: _duration,
+              curve: Curves.easeOutCubic,
+              builder: (context, t, child) => Opacity(
+                opacity: t,
+                child: Transform.translate(
+                  offset: Offset(0, -12 * (1 - t)),
+                  child: child,
+                ),
+              ),
+              child: widget.board != null
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: _gap),
+                      child: widget.board,
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: children.sublist(1),
+                    ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

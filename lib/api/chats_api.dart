@@ -235,6 +235,14 @@ class ChatsApi {
   Future<void> edit(String code, String id, String text) =>
       _api.patch('${_chat(code)}/messages/$id', {'text': text});
 
+  /// Pins message [id] in the chat for everyone.
+  Future<void> pin(String code, String id) =>
+      _api.put('${_chat(code)}/pins/$id', const {});
+
+  /// Takes message [id] off the chat's pinned ones.
+  Future<void> unpin(String code, String id) =>
+      _api.delete('${_chat(code)}/pins/$id');
+
   Future<void> deleteMessage(String code, String id) =>
       _api.delete('${_chat(code)}/messages/$id');
 

@@ -18,6 +18,7 @@ import 'package:sinai/features/chat/widgets/watch_together.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/api/chat_watch.dart';
+import 'package:sinai/features/chat/widgets/pinned_list.dart';
 import 'package:sinai/l10n/l10n.dart';
 
 /// Chat header: the back and menu buttons are tabs growing out of the
@@ -32,6 +33,7 @@ class ChatHeader extends StatefulWidget implements PreferredSizeWidget {
     required this.onBack,
     required this.onInfo,
     required this.onSearch,
+    required this.onOpenMessage,
   });
 
   static const height = 88.0;
@@ -46,6 +48,9 @@ class ChatHeader extends StatefulWidget implements PreferredSizeWidget {
   final VoidCallback onBack;
   final VoidCallback onInfo;
   final VoidCallback onSearch;
+
+  /// Scrolls to a message: a pinned one tapped in the menu.
+  final ValueChanged<String> onOpenMessage;
 
   @override
   Size get preferredSize => const Size.fromHeight(height);
@@ -95,8 +100,9 @@ class _ChatHeaderState extends State<ChatHeader> {
         .min(
           // The notch's side margin inside its walls.
           width - 2 * (NotchShape.fillet + _notchInset),
-          // Everything else in the notch: name, status and grabber.
-          constraints.maxHeight / 2 - top - 105,
+          // Everything else in the notch: name, status, grabber and the
+          // menu's top row of icons above the board.
+          constraints.maxHeight / 2 - top - 105 - 48,
         )
         .clamp(120.0, double.infinity);
 
@@ -148,6 +154,12 @@ class _ChatHeaderState extends State<ChatHeader> {
               width: width,
             ),
             watchWidth: chessSize,
+            pinnedPanel: (width) => PinnedPanel(
+              chatCode: widget.chatCode,
+              chat: _chat,
+              width: width,
+              onOpen: widget.onOpenMessage,
+            ),
             todoPanel: (width) => TodoPanel(
               chatCode: widget.chatCode,
               chat: _chat,
@@ -270,6 +282,7 @@ class _Notch extends StatefulWidget {
     required this.watchPanel,
     required this.watchWidth,
     required this.todoPanel,
+    required this.pinnedPanel,
     required this.chat,
     required this.watching,
     required this.chatCode,
@@ -311,6 +324,9 @@ class _Notch extends StatefulWidget {
 
   /// The chat's to-do list, shown in the menu under its icon.
   final Widget Function(double width) todoPanel;
+
+  /// The chat's pinned messages, shown in the menu under their icon.
+  final Widget Function(double width) pinnedPanel;
 
   /// The chat as last loaded, handed to full screen.
   final Map<String, dynamic>? chat;
@@ -528,11 +544,10 @@ class _NotchState extends State<_Notch>
       } else if (widget.watching && _showWatch) {
         // Let go before the bar filled: nothing, it just springs back.
       } else if (widget.playing) {
-        // Already playing: the board, with its restart and cancel buttons.
+        // Already playing: the board under the menu's top row, with its
+        // restart and cancel buttons.
         _showBoard = true;
-        // The menu may still be open from before the game started; the
-        // board takes its place.
-        _showMenu = false;
+        _showMenu = true;
       } else {
         // Otherwise the menu: games, YouTube.
         _showMenu = true;
@@ -608,10 +623,20 @@ class _NotchState extends State<_Notch>
     boardOpenRequests.value = null;
     setState(() {
       _showBoard = true;
-      _showMenu = false;
+      _showMenu = true;
       _showWatch = false;
     });
     _settle(true);
+    _syncHop();
+  }
+
+  /// The games icon with a game on: folds the board away under the top
+  /// row, or brings it back as it was.
+  void _toggleBoard() {
+    setState(() {
+      _showBoard = !_showBoard;
+      _showMenu = true;
+    });
     _syncHop();
   }
 
@@ -621,10 +646,10 @@ class _NotchState extends State<_Notch>
     widget.onCall?.call(video);
   }
 
-  /// Starts the picked game and shows its board in place of the menu.
+  /// Starts the picked game and shows its board under the top row.
   void _startGame(ChatGameType type) {
     setState(() {
-      _showMenu = false;
+      _showMenu = true;
       _showBoard = true;
     });
     _syncHop();
@@ -633,9 +658,12 @@ class _NotchState extends State<_Notch>
 
   void _restart() => widget.onRestart();
 
-  /// Ends the game and folds the board away, leaving the notch open.
+  /// Ends the game and folds the board away, leaving the menu open.
   void _cancel() {
-    setState(() => _showBoard = false);
+    setState(() {
+      _showBoard = false;
+      _showMenu = true;
+    });
     _settle(true);
     _syncHop();
     widget.onCancel();
@@ -682,15 +710,13 @@ class _NotchState extends State<_Notch>
     final shape = NotchShape(widget.top);
     final open = _open.value;
     final top = MediaQuery.paddingOf(context).top;
-    // While a game is on, pulling peeks at its board; otherwise at the
-    // menu, unless a game was just picked.
+    // Pulling peeks at the menu; while a game is on (and nothing else is
+    // open), at its board under the menu's top row.
     final peeking = pull > _boardPeek;
     final watchShown = _showWatch;
     final boardShown = !watchShown &&
-        ((widget.playing && peeking) || (_showBoard && !_showMenu));
-    final menuShown = !watchShown &&
-        !boardShown &&
-        (_showMenu || (peeking && !widget.playing));
+        (_showBoard || (peeking && widget.playing && !_showMenu));
+    final menuShown = !watchShown && (_showMenu || boardShown || peeking);
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: (boardShown && widget.wide) || watchShown
@@ -759,6 +785,35 @@ class _NotchState extends State<_Notch>
                                             onGame: _startGame,
                                             onYoutube: _openWatch,
                                             todoPanel: widget.todoPanel,
+                                            pinnedPanel: widget.pinnedPanel,
+                                            playing: widget.playing,
+                                            onToggleBoard: _toggleBoard,
+                                            // Under the top row in place of
+                                            // the rest; taps on it stay in
+                                            // the game and close the
+                                            // keyboard, letting it grow back.
+                                            board: !boardShown
+                                                ? null
+                                                : GestureDetector(
+                                                    behavior:
+                                                        HitTestBehavior.opaque,
+                                                    onTap: () => FocusManager
+                                                        .instance.primaryFocus
+                                                        ?.unfocus(),
+                                                    child: Column(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: [
+                                                        widget.board(
+                                                          pull > _boardPull,
+                                                        ),
+                                                        // Always under a
+                                                        // game in play.
+                                                        if (widget.playing)
+                                                          _actions(),
+                                                      ],
+                                                    ),
+                                                  ),
                                             // Paste under the icons; the
                                             // player once it starts.
                                             youtubeRow: widget.watching
@@ -778,25 +833,6 @@ class _NotchState extends State<_Notch>
                                           onTap: () {},
                                           child: widget.watchPanel(
                                             widget.watchWidth,
-                                          ),
-                                        ),
-                                      if (boardShown)
-                                        // Taps on the game stay in the game instead of
-                                        // opening the chat info.
-                                        GestureDetector(
-                                          behavior: HitTestBehavior.opaque,
-                                          // Also closes the keyboard, letting
-                                          // the board grow back.
-                                          onTap: () => FocusManager
-                                              .instance.primaryFocus
-                                              ?.unfocus(),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              widget.board(pull > _boardPull),
-                                              // Always under a game in play.
-                                              if (widget.playing) _actions(),
-                                            ],
                                           ),
                                         ),
                                     ],

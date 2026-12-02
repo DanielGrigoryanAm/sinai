@@ -2219,6 +2219,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t update the list'**
   String get todoFailed;
+
+  /// No description provided for @pin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get pin;
+
+  /// No description provided for @unpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get unpin;
+
+  /// No description provided for @pinFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the pinned message'**
+  String get pinFailed;
+
+  /// No description provided for @pinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get pinned;
+
+  /// No description provided for @pinnedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No pinned messages yet'**
+  String get pinnedEmpty;
 }
 
 class _AppLocalizationsDelegate

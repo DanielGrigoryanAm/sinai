@@ -31,6 +31,8 @@ class MessageBubble extends StatelessWidget {
     this.onReact,
     this.onReply,
     this.onForward,
+    this.onPin,
+    this.pinned = false,
     this.onWatchTogether,
     this.onEdit,
     this.onDelete,
@@ -77,6 +79,12 @@ class MessageBubble extends StatelessWidget {
   final VoidCallback? onReply;
   final VoidCallback? onForward;
 
+  /// Pins the message at the top of the chat, or unpins it when [pinned].
+  final VoidCallback? onPin;
+
+  /// It is the chat's pinned message.
+  final bool pinned;
+
   /// Starts watching a YouTube video from this message with the chat.
   final ValueChanged<String>? onWatchTogether;
   final VoidCallback? onEdit;
@@ -114,6 +122,8 @@ class MessageBubble extends StatelessWidget {
       currentReaction: message.reactions[myId],
       canReply: onReply != null,
       canForward: onForward != null,
+      canPin: onPin != null,
+      isPinned: pinned,
       canCopy: canCopy,
       canEdit: onEdit != null,
       canDelete: onDelete != null,
@@ -140,6 +150,10 @@ class MessageBubble extends StatelessWidget {
         if (bubbleContext.mounted) {
           showToast(l10n.copied, kind: ToastKind.success);
         }
+      case MessageMenuActionResult(
+          action: MessageMenuAction.pin || MessageMenuAction.unpin
+        ):
+        onPin?.call();
       case MessageMenuActionResult(action: MessageMenuAction.edit):
         onEdit?.call();
       case MessageMenuActionResult(action: MessageMenuAction.delete):

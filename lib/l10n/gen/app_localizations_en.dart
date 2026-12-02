@@ -1156,4 +1156,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todoFailed => 'Couldn\'t update the list';
+
+  @override
+  String get pin => 'Pin';
+
+  @override
+  String get unpin => 'Unpin';
+
+  @override
+  String get pinFailed => 'Couldn\'t change the pinned message';
+
+  @override
+  String get pinned => 'Pinned';
+
+  @override
+  String get pinnedEmpty => 'No pinned messages yet';
 }

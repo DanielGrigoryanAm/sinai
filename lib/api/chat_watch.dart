@@ -79,6 +79,8 @@ Map<String, dynamic> _shape(Map<String, dynamic> raw) {
     'game': raw['game'],
     'watch': raw['watch'],
     'todo': raw['todo'],
+    // [{id, text, kind, senderName, by}], newest pin first.
+    'pinned': raw['pinned'],
     // The server's clock and ours when this arrived, to read the server's
     // clock later (see WatchState).
     'serverTime': raw['serverTime'],

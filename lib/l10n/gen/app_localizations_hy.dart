@@ -1170,4 +1170,19 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get todoFailed => 'Չհաջողվեց փոխել ցանկը';
+
+  @override
+  String get pin => 'Ամրացնել';
+
+  @override
+  String get unpin => 'Ապամրացնել';
+
+  @override
+  String get pinFailed => 'Չհաջողվեց փոխել ամրացված հաղորդագրությունը';
+
+  @override
+  String get pinned => 'Ամրացված';
+
+  @override
+  String get pinnedEmpty => 'Դեռ ոչինչ ամրացված չէ';
 }

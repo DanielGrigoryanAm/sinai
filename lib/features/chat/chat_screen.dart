@@ -5,7 +5,9 @@ import 'package:sinai/common/app_icons.dart';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:sinai/api/chat_watch.dart';
+import 'package:sinai/api/chats_api.dart';
 import 'package:sinai/api/current_user.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
 import 'package:sinai/theme/chat_colors_store.dart';
 import 'package:sinai/common/toast.dart';
@@ -188,6 +190,21 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     if (messageId != null && mounted) await _scrollToMessage(messageId);
   }
 
+  /// Pins [message] in the chat, or unpins it if it is.
+  Future<void> _togglePin(ChatMessage message) async {
+    final unpin = _pinnedIds.contains(message.id);
+    try {
+      if (unpin) {
+        await ChatsApi.instance.unpin(widget.chatCode, message.id);
+      } else {
+        await ChatsApi.instance.pin(widget.chatCode, message.id);
+      }
+    } catch (e) {
+      debugPrint('Pinning failed: $e');
+      if (mounted) showToast(l10n.pinFailed, kind: ToastKind.error);
+    }
+  }
+
   void _highlight(String messageId) {
     _highlightTimer?.cancel();
     setState(() => _highlightedId = messageId);
@@ -272,6 +289,9 @@ class _ChatScreenViewState extends State<ChatScreenView> {
   /// Live chat name, so a rename shows up without reopening the chat.
   String? _liveName;
   String? _photoUrl;
+
+  /// The chat's pinned messages, so their menu offers to unpin them.
+  Set<String> _pinnedIds = const {};
   StreamSubscription<Map<String, dynamic>?>? _nameSub;
 
   @override
@@ -283,7 +303,14 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     _nameSub = chat.listen((data) {
       final name = (data?['name'] as String?)?.trim();
       final photoUrl = data?['photoUrl'] as String?;
+      final pinnedIds = {
+        for (final p in (data?['pinned'] as List? ?? const []))
+          if (p is Map && p['id'] is String) p['id'] as String,
+      };
       if (!mounted) return;
+      if (!setEquals(pinnedIds, _pinnedIds)) {
+        setState(() => _pinnedIds = pinnedIds);
+      }
       if ((name != null && name.isNotEmpty && name != _liveName) ||
           photoUrl != _photoUrl) {
         setState(() {
@@ -521,6 +548,11 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                               message,
                                               fromChat: widget.chatCode,
                                             ),
+                                    // Any member pins a message for all.
+                                    pinned: _pinnedIds.contains(message.id),
+                                    onPin: message.createdAt == null
+                                        ? null
+                                        : () => _togglePin(message),
                                     onEdit: isMe &&
                                             message.createdAt != null &&
                                             !message.isImage &&
@@ -677,6 +709,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                   onBack: _handleExitToChats,
                   onInfo: _openChatInfo,
                   onSearch: _openSearch,
+                  onOpenMessage: _scrollToMessage,
                 ),
               ),
             ],

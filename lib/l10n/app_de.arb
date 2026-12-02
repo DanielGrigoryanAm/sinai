@@ -351,5 +351,10 @@
   "todoList": "To-do-Liste",
   "todoHint": "Neuer Eintrag",
   "todoEmpty": "Noch nichts hier",
-  "todoFailed": "Liste konnte nicht geändert werden"
+  "todoFailed": "Liste konnte nicht geändert werden",
+  "pin": "Anheften",
+  "unpin": "Lösen",
+  "pinFailed": "Angeheftete Nachricht konnte nicht geändert werden",
+  "pinned": "Angeheftet",
+  "pinnedEmpty": "Noch nichts angeheftet"
 }

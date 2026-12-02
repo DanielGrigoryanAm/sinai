@@ -563,5 +563,10 @@
   "todoList": "To-do list",
   "todoHint": "New item",
   "todoEmpty": "Nothing here yet",
-  "todoFailed": "Couldn't update the list"
+  "todoFailed": "Couldn't update the list",
+  "pin": "Pin",
+  "unpin": "Unpin",
+  "pinFailed": "Couldn't change the pinned message",
+  "pinned": "Pinned",
+  "pinnedEmpty": "No pinned messages yet"
 }

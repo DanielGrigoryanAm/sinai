@@ -1166,4 +1166,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get todoFailed => 'Не вдалося змінити список';
+
+  @override
+  String get pin => 'Закріпити';
+
+  @override
+  String get unpin => 'Відкріпити';
+
+  @override
+  String get pinFailed => 'Не вдалося змінити закріплене повідомлення';
+
+  @override
+  String get pinned => 'Закріплені';
+
+  @override
+  String get pinnedEmpty => 'Поки нічого не закріплено';
 }

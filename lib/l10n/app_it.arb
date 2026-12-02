@@ -351,5 +351,10 @@
   "todoList": "Lista di cose da fare",
   "todoHint": "Nuova voce",
   "todoEmpty": "Ancora niente",
-  "todoFailed": "Impossibile aggiornare la lista"
+  "todoFailed": "Impossibile aggiornare la lista",
+  "pin": "Fissa",
+  "unpin": "Sblocca",
+  "pinFailed": "Impossibile modificare il messaggio fissato",
+  "pinned": "Fissati",
+  "pinnedEmpty": "Ancora nessun messaggio fissato"
 }

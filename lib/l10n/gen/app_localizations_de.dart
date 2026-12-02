@@ -1173,4 +1173,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get todoFailed => 'Liste konnte nicht geändert werden';
+
+  @override
+  String get pin => 'Anheften';
+
+  @override
+  String get unpin => 'Lösen';
+
+  @override
+  String get pinFailed => 'Angeheftete Nachricht konnte nicht geändert werden';
+
+  @override
+  String get pinned => 'Angeheftet';
+
+  @override
+  String get pinnedEmpty => 'Noch nichts angeheftet';
 }

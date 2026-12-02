@@ -1166,4 +1166,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get todoFailed => 'Не удалось изменить список';
+
+  @override
+  String get pin => 'Закрепить';
+
+  @override
+  String get unpin => 'Открепить';
+
+  @override
+  String get pinFailed => 'Не удалось изменить закреплённое сообщение';
+
+  @override
+  String get pinned => 'Закреплённые';
+
+  @override
+  String get pinnedEmpty => 'Пока ничего не закреплено';
 }
