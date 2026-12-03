@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_sheet.dart';
 import 'package:sinai/common/toast.dart';
 import 'package:sinai/features/settings/app_colors_screen.dart';
 import 'package:sinai/features/chat/widgets/chat_media_screen.dart';
@@ -25,10 +26,10 @@ Future<bool> showChatInfoSheet(
   String chatCode, {
   VoidCallback? onSearch,
 }) async {
-  final result = await showModalBottomSheet<Object>(
+  final result = await showAppSheet<Object>(
     context: context,
+    wide: true,
     isScrollControlled: true,
-    backgroundColor: Colors.transparent,
     builder: (_) =>
         ChatInfoSheet(chatCode: chatCode, canSearch: onSearch != null),
   );
@@ -193,387 +194,367 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
     final colors = context.colorTheme;
     final text = context.textTheme;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.backgroundSecondary,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-          child: StreamBuilder<Map<String, dynamic>?>(
-            stream: _chat,
-            builder: (context, snapshot) {
-              final data = snapshot.data;
-              // Names and online status, when the backend sends them.
-              final memberInfo =
-                  data?['members'] as Map<String, Map<String, dynamic>>?;
-              final memberIds = ((data?['participantIds'] as List?) ?? [])
-                  .whereType<String>()
-                  .toList();
-              final chatName = (data?['name'] as String?)?.trim() ?? '';
-              final ownerId = data?['ownerId'] as String?;
-              final isOwner = data != null && ownerId == _me;
-              // A direct chat is named after the other person and has no
-              // code to share: nothing to rename, nothing to copy.
-              final direct = data?['direct'] == true;
-              final canEdit = isOwner && !direct;
-              final photoUrl = data?['photoUrl'] as String?;
-              // Owner first, then the user, then everyone else.
-              memberIds.sort((a, b) {
-                int rank(String uid) =>
-                    uid == ownerId ? 0 : (uid == _me ? 1 : 2);
-                return rank(a).compareTo(rank(b));
-              });
+    // The sheet (`showAppSheet`) gives the shape and the bar on top.
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+        child: StreamBuilder<Map<String, dynamic>?>(
+          stream: _chat,
+          builder: (context, snapshot) {
+            final data = snapshot.data;
+            // Names and online status, when the backend sends them.
+            final memberInfo =
+                data?['members'] as Map<String, Map<String, dynamic>>?;
+            final memberIds = ((data?['participantIds'] as List?) ?? [])
+                .whereType<String>()
+                .toList();
+            final chatName = (data?['name'] as String?)?.trim() ?? '';
+            final ownerId = data?['ownerId'] as String?;
+            final isOwner = data != null && ownerId == _me;
+            // A direct chat is named after the other person and has no
+            // code to share: nothing to rename, nothing to copy.
+            final direct = data?['direct'] == true;
+            final canEdit = isOwner && !direct;
+            final photoUrl = data?['photoUrl'] as String?;
+            // Owner first, then the user, then everyone else.
+            memberIds.sort((a, b) {
+              int rank(String uid) => uid == ownerId ? 0 : (uid == _me ? 1 : 2);
+              return rank(a).compareTo(rank(b));
+            });
 
-              return SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: colors.border,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Center(
-                      child: GestureDetector(
-                        // The owner changes a group's photo; in a direct
-                        // chat it is the other person's, opening their
-                        // profile.
-                        onTap: canEdit && !_uploadingPhoto
-                            ? () => _changePhoto(photoUrl)
-                            : direct
-                                ? () => _openPeer(memberIds, memberInfo)
-                                : null,
-                        child: Stack(
-                          children: [
-                            ChatAvatar(
-                              title: chatName.isNotEmpty
-                                  ? chatName
-                                  : widget.chatCode,
-                              photoUrl: photoUrl,
-                              size: 84,
-                            ),
-                            if (_uploadingPhoto)
-                              Positioned.fill(
-                                child: Container(
-                                  decoration: const BoxDecoration(
-                                    color: Color(0x66000000),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Center(
-                                    child: SizedBox.square(
-                                      dimension: 24,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.5,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            // Only the owner can change the photo.
-                            if (canEdit && !_uploadingPhoto)
-                              Positioned(
-                                right: 0,
-                                bottom: 0,
-                                child: Container(
-                                  padding: const EdgeInsets.all(6),
-                                  decoration: BoxDecoration(
-                                    color: colors.secondary,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: colors.backgroundSecondary,
-                                      width: 2,
-                                    ),
-                                  ),
-                                  child: Icon(
-                                    AppIcons.camera,
-                                    size: 16,
-                                    color: Colors.white,
-                                    semanticLabel: l10n.changeChatPhoto,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    GestureDetector(
-                      onTap: canEdit ? () => _rename(chatName) : null,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+            return SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: GestureDetector(
+                      // The owner changes a group's photo; in a direct
+                      // chat it is the other person's, opening their
+                      // profile.
+                      onTap: canEdit && !_uploadingPhoto
+                          ? () => _changePhoto(photoUrl)
+                          : direct
+                              ? () => _openPeer(memberIds, memberInfo)
+                              : null,
+                      child: Stack(
                         children: [
-                          Flexible(
-                            child: Text(
-                              chatName.isNotEmpty ? chatName : widget.chatCode,
-                              textAlign: TextAlign.center,
-                              style: text.titleLarge,
-                            ),
+                          ChatAvatar(
+                            title: chatName.isNotEmpty
+                                ? chatName
+                                : widget.chatCode,
+                            photoUrl: photoUrl,
+                            size: 84,
                           ),
-                          if (canEdit) ...[
-                            const SizedBox(width: 6),
-                            Icon(
-                              AppIcons.edit,
-                              size: 18,
-                              color: colors.secondary,
-                              semanticLabel: l10n.renameChat,
+                          if (_uploadingPhoto)
+                            Positioned.fill(
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  color: Color(0x66000000),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Center(
+                                  child: SizedBox.square(
+                                    dimension: 24,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.5,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
-                          ],
+                          // Only the owner can change the photo.
+                          if (canEdit && !_uploadingPhoto)
+                            Positioned(
+                              right: 0,
+                              bottom: 0,
+                              child: Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: colors.secondary,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: colors.backgroundSecondary,
+                                    width: 2,
+                                  ),
+                                ),
+                                child: Icon(
+                                  AppIcons.camera,
+                                  size: 16,
+                                  color: Colors.white,
+                                  semanticLabel: l10n.changeChatPhoto,
+                                ),
+                              ),
+                            ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    if (!direct) ...[
-                      Container(
-                        padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
-                        decoration: BoxDecoration(
-                          color: colors.backgroundPrimary,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: colors.border),
+                  ),
+                  const SizedBox(height: 14),
+                  GestureDetector(
+                    onTap: canEdit ? () => _rename(chatName) : null,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            chatName.isNotEmpty ? chatName : widget.chatCode,
+                            textAlign: TextAlign.center,
+                            style: text.titleLarge,
+                          ),
                         ),
-                        child: Column(
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        l10n.chatCodeCaps,
-                                        style: text.bodySmall.copyWith(
-                                          fontSize: 12,
-                                          letterSpacing: 0.6,
-                                          color: colors.textSecondary,
-                                        ),
+                        if (canEdit) ...[
+                          const SizedBox(width: 6),
+                          Icon(
+                            AppIcons.edit,
+                            size: 18,
+                            color: colors.secondary,
+                            semanticLabel: l10n.renameChat,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  if (!direct) ...[
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+                      decoration: BoxDecoration(
+                        color: colors.backgroundPrimary,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: colors.border),
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      l10n.chatCodeCaps,
+                                      style: text.bodySmall.copyWith(
+                                        fontSize: 12,
+                                        letterSpacing: 0.6,
+                                        color: colors.textSecondary,
                                       ),
-                                      const SizedBox(height: 2),
-                                      SelectableText(
-                                        widget.chatCode,
-                                        style: text.titleSmall,
-                                      ),
-                                    ],
-                                  ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    SelectableText(
+                                      widget.chatCode,
+                                      style: text.titleSmall,
+                                    ),
+                                  ],
                                 ),
-                                // Shows or hides the chat's QR code below.
-                                IconButton(
-                                  tooltip: l10n.qrCode,
-                                  onPressed: () {
-                                    HapticFeedback.selectionClick();
-                                    setState(() => _showQr = !_showQr);
-                                  },
-                                  icon: Icon(
-                                    Icons.qr_code_2_rounded,
-                                    color: _showQr
-                                        ? colors.textPrimary
-                                        : colors.secondary,
-                                  ),
+                              ),
+                              // Shows or hides the chat's QR code below.
+                              IconButton(
+                                tooltip: l10n.qrCode,
+                                onPressed: () {
+                                  HapticFeedback.selectionClick();
+                                  setState(() => _showQr = !_showQr);
+                                },
+                                icon: Icon(
+                                  Icons.qr_code_2_rounded,
+                                  color: _showQr
+                                      ? colors.textPrimary
+                                      : colors.secondary,
                                 ),
-                                IconButton(
-                                  tooltip: l10n.copyCode,
-                                  onPressed: _copyCode,
+                              ),
+                              IconButton(
+                                tooltip: l10n.copyCode,
+                                onPressed: _copyCode,
+                                icon: Icon(
+                                  _copied ? AppIcons.check : AppIcons.copy,
+                                  color: colors.secondary,
+                                ),
+                              ),
+                              Builder(
+                                builder: (button) => IconButton(
+                                  tooltip: l10n.share,
+                                  onPressed: () => shareText(
+                                    button,
+                                    l10n.shareChatText(
+                                      chatName.isNotEmpty
+                                          ? chatName
+                                          : widget.chatCode,
+                                      InviteLinks.chatUrl(widget.chatCode),
+                                    ),
+                                  ),
                                   icon: Icon(
-                                    _copied ? AppIcons.check : AppIcons.copy,
+                                    AppIcons.share,
                                     color: colors.secondary,
                                   ),
                                 ),
-                                Builder(
-                                  builder: (button) => IconButton(
-                                    tooltip: l10n.share,
-                                    onPressed: () => shareText(
-                                      button,
-                                      l10n.shareChatText(
-                                        chatName.isNotEmpty
-                                            ? chatName
-                                            : widget.chatCode,
-                                        InviteLinks.chatUrl(widget.chatCode),
-                                      ),
+                              ),
+                            ],
+                          ),
+                          // A camera or the app's scanner joins the chat.
+                          AnimatedSize(
+                            duration: const Duration(milliseconds: 240),
+                            curve: Curves.easeOutCubic,
+                            alignment: Alignment.topCenter,
+                            child: _showQr
+                                ? Padding(
+                                    padding:
+                                        const EdgeInsets.fromLTRB(0, 12, 8, 6),
+                                    child: InviteQr(
+                                      url: InviteLinks.chatUrl(widget.chatCode),
+                                      size: 200,
+                                      semanticLabel: l10n.qrCode,
                                     ),
-                                    icon: Icon(
-                                      AppIcons.share,
-                                      color: colors.secondary,
-                                    ),
-                                  ),
+                                  )
+                                : const SizedBox(width: double.infinity),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  // This chat's own colors; the app's are in the profile.
+                  _SheetRow(
+                    icon: AppIcons.palette,
+                    label: l10n.chatColors,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            ChatColorsScreen(chatCode: widget.chatCode),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Material(
+                    color: colors.backgroundPrimary,
+                    borderRadius: BorderRadius.circular(18),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              ChatMediaScreen(chatCode: widget.chatCode),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(AppIcons.images, color: colors.secondary),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                l10n.photosAndVoice,
+                                style: text.bodyLarge.copyWith(
+                                  color: colors.textPrimary,
                                 ),
-                              ],
+                              ),
                             ),
-                            // A camera or the app's scanner joins the chat.
-                            AnimatedSize(
-                              duration: const Duration(milliseconds: 240),
-                              curve: Curves.easeOutCubic,
-                              alignment: Alignment.topCenter,
-                              child: _showQr
-                                  ? Padding(
-                                      padding: const EdgeInsets.fromLTRB(
-                                          0, 12, 8, 6),
-                                      child: InviteQr(
-                                        url: InviteLinks.chatUrl(
-                                            widget.chatCode),
-                                        size: 200,
-                                        semanticLabel: l10n.qrCode,
-                                      ),
-                                    )
-                                  : const SizedBox(width: double.infinity),
+                            Icon(
+                              AppIcons.arrowRight,
+                              size: 18,
+                              color: colors.textSecondary,
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 12),
-                    ],
-                    // This chat's own colors; the app's are in the profile.
-                    _SheetRow(
-                      icon: AppIcons.palette,
-                      label: l10n.chatColors,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) =>
-                              ChatColorsScreen(chatCode: widget.chatCode),
-                        ),
+                    ),
+                  ),
+                  // A direct chat is two people: its photo leads to the
+                  // other one's profile instead.
+                  if (memberIds.isNotEmpty && !direct) ...[
+                    const SizedBox(height: 24),
+                    Text(
+                      l10n.membersCaps(memberIds.length),
+                      style: text.bodySmall.copyWith(
+                        fontSize: 12,
+                        letterSpacing: 0.6,
+                        color: colors.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Material(
-                      color: colors.backgroundPrimary,
-                      borderRadius: BorderRadius.circular(18),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) =>
-                                ChatMediaScreen(chatCode: widget.chatCode),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 14,
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(AppIcons.images, color: colors.secondary),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  l10n.photosAndVoice,
-                                  style: text.bodyLarge.copyWith(
-                                    color: colors.textPrimary,
-                                  ),
+                    const SizedBox(height: 6),
+                    for (final uid in memberIds)
+                      _MemberRow(
+                        chatCode: widget.chatCode,
+                        uid: uid,
+                        isMe: uid == _me,
+                        isOwner: uid == ownerId,
+                        info: memberInfo?[uid],
+                        onRemove: isOwner && uid != _me
+                            ? (name) => _removeMember(uid, name)
+                            : null,
+                        onTap: uid == _me
+                            ? null
+                            : () => PersonProfileScreen.open(
+                                  context,
+                                  chatCode: widget.chatCode,
+                                  userId: uid,
+                                  name: memberInfo?[uid]?['name'] as String?,
+                                  photoUrl:
+                                      memberInfo?[uid]?['photoUrl'] as String?,
                                 ),
-                              ),
-                              Icon(
-                                AppIcons.arrowRight,
-                                size: 18,
-                                color: colors.textSecondary,
-                              ),
-                            ],
-                          ),
-                        ),
                       ),
-                    ),
-                    // A direct chat is two people: its photo leads to the
-                    // other one's profile instead.
-                    if (memberIds.isNotEmpty && !direct) ...[
-                      const SizedBox(height: 24),
-                      Text(
-                        l10n.membersCaps(memberIds.length),
-                        style: text.bodySmall.copyWith(
-                          fontSize: 12,
-                          letterSpacing: 0.6,
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      for (final uid in memberIds)
-                        _MemberRow(
-                          chatCode: widget.chatCode,
-                          uid: uid,
-                          isMe: uid == _me,
-                          isOwner: uid == ownerId,
-                          info: memberInfo?[uid],
-                          onRemove: isOwner && uid != _me
-                              ? (name) => _removeMember(uid, name)
-                              : null,
-                          onTap: uid == _me
-                              ? null
-                              : () => PersonProfileScreen.open(
-                                    context,
-                                    chatCode: widget.chatCode,
-                                    userId: uid,
-                                    name: memberInfo?[uid]?['name'] as String?,
-                                    photoUrl: memberInfo?[uid]?['photoUrl']
-                                        as String?,
-                                  ),
-                        ),
-                    ],
-                    const SizedBox(height: 16),
-                    Material(
-                      color: _dangerColor.withAlpha(18),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        side: BorderSide(color: _dangerColor.withAlpha(40)),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: () async {
-                          final confirmed = await confirmRemoveChat(
-                            context,
-                            chatTitle: chatName.isNotEmpty
-                                ? chatName
-                                : widget.chatCode,
-                            isOwner: isOwner,
-                          );
-                          if (confirmed && context.mounted) {
-                            Navigator.of(context).pop(true);
-                          }
-                        },
-                        child: SizedBox(
-                          height: 56,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            spacing: 8,
-                            children: [
-                              Icon(
-                                isOwner ? AppIcons.trash : AppIcons.logout,
-                                color: _dangerColor,
-                                size: 20,
-                              ),
-                              Text(
-                                isOwner ? l10n.deleteChat : l10n.leaveChat,
-                                style: text.titleSmall
-                                    .copyWith(color: _dangerColor),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(false),
-                      child: Text(
-                        l10n.close,
-                        style: text.bodyLarge.copyWith(
-                          color: colors.textSecondary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
                   ],
-                ),
-              );
-            },
-          ),
+                  const SizedBox(height: 16),
+                  Material(
+                    color: _dangerColor.withAlpha(18),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(color: _dangerColor.withAlpha(40)),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () async {
+                        final confirmed = await confirmRemoveChat(
+                          context,
+                          chatTitle:
+                              chatName.isNotEmpty ? chatName : widget.chatCode,
+                          isOwner: isOwner,
+                        );
+                        if (confirmed && context.mounted) {
+                          Navigator.of(context).pop(true);
+                        }
+                      },
+                      child: SizedBox(
+                        height: 56,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          spacing: 8,
+                          children: [
+                            Icon(
+                              isOwner ? AppIcons.trash : AppIcons.logout,
+                              color: _dangerColor,
+                              size: 20,
+                            ),
+                            Text(
+                              isOwner ? l10n.deleteChat : l10n.leaveChat,
+                              style:
+                                  text.titleSmall.copyWith(color: _dangerColor),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: Text(
+                      l10n.close,
+                      style: text.bodyLarge.copyWith(
+                        color: colors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );

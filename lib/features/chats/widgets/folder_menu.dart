@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:sinai/common/app_sheet.dart';
 import 'package:sinai/common/chat_avatar.dart';
 import 'package:sinai/common/confirm_dialog.dart';
 import 'package:sinai/common/toast.dart';
@@ -790,28 +791,17 @@ class _FolderEditorState extends State<_FolderEditor> {
 Future<String?> showFolderPicker(BuildContext context, ChatSummary chat) {
   final store = FolderStore.instance;
   final current = store.folderOf(chat);
-  return showModalBottomSheet<String>(
+  return showAppSheet<String>(
     context: context,
-    backgroundColor: context.colorTheme.backgroundSecondary,
-    showDragHandle: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
     builder: (context) {
       final colors = context.colorTheme;
       Widget row(IconData icon, Color color, String label, String value,
               {bool picked = false}) =>
-          ListTile(
-            leading: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: color.withAlpha(32),
-              ),
-              child: Icon(icon, size: 20, color: color),
-            ),
-            title: Text(label, style: context.textTheme.bodyLarge),
+          SheetAction(
+            icon: icon,
+            color: color,
+            round: true,
+            label: label,
             trailing: picked
                 ? Icon(Icons.check_rounded, color: colors.secondary)
                 : null,
@@ -821,11 +811,13 @@ Future<String?> showFolderPicker(BuildContext context, ChatSummary chat) {
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
                   l10n.moveToFolder,
+                  textAlign: TextAlign.center,
                   style: context.textTheme.titleLarge.copyWith(fontSize: 17),
                 ),
               ),

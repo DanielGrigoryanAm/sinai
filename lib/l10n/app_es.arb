@@ -350,6 +350,7 @@
   "qrCode": "Código QR",
   "todoList": "Lista de tareas",
   "todoHint": "Nueva tarea",
+  "todoTitle": "Título (opcional)",
   "todoEmpty": "Aún no hay nada",
   "todoFailed": "No se pudo actualizar la lista",
   "pin": "Fijar",
@@ -391,5 +392,19 @@
   "folderFailed": "No se pudo guardar la carpeta",
   "folderEmpty": "Aún no hay nada aquí",
   "folderEmptyHint": "Mantén pulsado un chat en la lista principal y elige esta carpeta",
-  "allInFolders": "Todos los chats están en carpetas"
+  "allInFolders": "Todos los chats están en carpetas",
+  "attachPdf": "Archivo PDF",
+  "fileTooBig": "El archivo supera los 20 MB",
+  "sendingFile": "Enviando el archivo…",
+  "couldNotSendFile": "No se pudo enviar el archivo",
+  "couldNotOpenFile": "No se pudo abrir el archivo",
+  "fileMessage": "Archivo",
+  "sizeKb": "{n} KB",
+  "sizeMb": "{n} MB",
+  "attachPhotos": "Fotos",
+  "cameraUnavailable": "Cámara no disponible",
+  "reactionStyle": "Reacciones",
+  "reactionStyleHint": "Cómo se ven las reacciones en este chat. Solo para ti.",
+  "reactionsBackdrop": "De fondo",
+  "reactionsChips": "Debajo del mensaje"
 }

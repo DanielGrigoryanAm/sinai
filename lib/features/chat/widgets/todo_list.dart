@@ -2,63 +2,41 @@ import 'package:flutter/material.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/common/toast.dart';
+import 'package:sinai/features/chat/models/chat_message_model.dart';
 import 'package:sinai/l10n/l10n.dart';
 import 'package:sinai/theme/color_theme.dart';
 
-/// The icon of the chat's to-do list in the notch's menu.
+/// The icon of the to-do list in the notch's menu.
 const todoIcon = Icons.checklist_rounded;
 const todoColor = Color(0xFFF59E0B);
 
-/// One item of a chat's to-do list.
-class TodoItem {
-  const TodoItem({required this.id, required this.text, required this.done});
-
-  final String id;
-  final String text;
-  final bool done;
-
-  /// The list in the chat's `todo` field, `[{id, text, done, by}]`.
-  static List<TodoItem> listIn(Map<String, dynamic>? chat) => [
-        for (final it in (chat?['todo'] as List? ?? const []))
-          if (it is Map && it['id'] is String)
-            TodoItem(
-              id: it['id'] as String,
-              text: '${it['text'] ?? ''}',
-              done: it['done'] == true,
-            ),
-      ];
-}
-
-/// Changes a chat's to-do list one item at a time; the server applies it
-/// to the list as it is then, so members editing at once don't clash.
+/// Sends to-do lists into a chat as messages and ticks their items; the
+/// server ticks one item at a time, so members ticking at once don't
+/// clash.
 abstract final class TodoStore {
-  static Future<void> _op(String chat, Map<String, dynamic> op) =>
-      ApiClient.instance.post('/v1/chats/${chat.toUpperCase()}/todo', op);
+  static String _path(String chat) =>
+      '/v1/chats/${chat.toUpperCase()}/messages';
 
-  static Future<void> add(String chat, String text) => _op(chat, {'add': text});
+  /// Sends a list; it comes back into the chat as a new message.
+  static Future<void> send(String chat, String title, List<String> items) =>
+      ApiClient.instance.post(_path(chat), {
+        'todo': {'title': title, 'items': items},
+      });
 
-  static Future<void> setDone(String chat, String id, bool done) =>
-      _op(chat, {'id': id, 'done': done});
-
-  static Future<void> remove(String chat, String id) =>
-      _op(chat, {'id': id, 'remove': true});
+  /// Marks item [index] of the list [messageId] done or not.
+  static Future<void> tick(
+          String chat, String messageId, int index, bool done) =>
+      ApiClient.instance
+          .put('${_path(chat)}/$messageId/todo/$index', {'done': done});
 }
 
-/// The chat's shared to-do list in the pulled-down notch: tick an item,
-/// remove it, or add one in the field below. Changes show at once and are
-/// put right by the server's copy when it comes.
+/// The notch's form for a new to-do list: an optional title, and items
+/// added one by one in the field below. Send puts the list into the chat
+/// as a message and empties the form.
 class TodoPanel extends StatefulWidget {
-  const TodoPanel({
-    super.key,
-    required this.chatCode,
-    required this.chat,
-    required this.width,
-  });
+  const TodoPanel({super.key, required this.chatCode, required this.width});
 
   final String chatCode;
-
-  /// The chat as last loaded, with its `todo`.
-  final Map<String, dynamic>? chat;
   final double width;
 
   @override
@@ -66,77 +44,56 @@ class TodoPanel extends StatefulWidget {
 }
 
 class _TodoPanelState extends State<TodoPanel> {
-  late List<TodoItem> _items = TodoItem.listIn(widget.chat);
-  final _field = TextEditingController();
-  int _localIds = 0;
+  static const _maxItems = 30;
 
-  @override
-  void didUpdateWidget(TodoPanel oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.chat?['todo'], widget.chat?['todo'])) {
-      _items = TodoItem.listIn(widget.chat);
-    }
-  }
+  final _title = TextEditingController();
+  final _field = TextEditingController();
+  final _fieldFocus = FocusNode();
+  final _items = <String>[];
+  bool _busy = false;
 
   @override
   void dispose() {
+    _title.dispose();
     _field.dispose();
+    _fieldFocus.dispose();
     super.dispose();
   }
 
-  /// Shows [change] at once and sends [send]; on failure goes back to the
-  /// server's list and says so.
-  Future<void> _apply(
-    List<TodoItem> Function(List<TodoItem>) change,
-    Future<void> Function() send,
-  ) async {
-    setState(() => _items = change(_items));
-    try {
-      await send();
-    } catch (e) {
-      debugPrint('Changing the to-do list failed: $e');
-      if (!mounted) return;
-      setState(() => _items = TodoItem.listIn(widget.chat));
-      showToast(l10n.todoFailed, kind: ToastKind.error);
-    }
-  }
-
+  /// Puts what the field says on the list; the field stays focused for
+  /// the next one.
   void _add() {
     final text = _field.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty || _items.length >= _maxItems) return;
+    setState(() => _items.add(text));
     _field.clear();
-    final local = TodoItem(id: 'local-${_localIds++}', text: text, done: false);
-    _apply((l) => [...l, local], () => TodoStore.add(widget.chatCode, text));
+    _fieldFocus.requestFocus();
   }
 
-  void _toggle(TodoItem item) {
-    // Not on the server yet: wait for it.
-    if (item.id.startsWith('local-')) return;
-    _apply(
-      (l) => [
-        for (final it in l)
-          it.id == item.id
-              ? TodoItem(id: it.id, text: it.text, done: !it.done)
-              : it,
-      ],
-      () => TodoStore.setDone(widget.chatCode, item.id, !item.done),
-    );
-  }
-
-  void _remove(TodoItem item) {
-    if (item.id.startsWith('local-')) return;
-    _apply(
-      (l) => [
-        for (final it in l)
-          if (it.id != item.id) it
-      ],
-      () => TodoStore.remove(widget.chatCode, item.id),
-    );
+  Future<void> _send() async {
+    // What is still in the field goes too.
+    final items = [..._items, if (_field.text.trim().isNotEmpty) _field.text];
+    if (items.isEmpty) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _busy = true);
+    try {
+      await TodoStore.send(widget.chatCode, _title.text.trim(), items);
+      if (!mounted) return;
+      // Sent: the form starts over.
+      _title.clear();
+      _field.clear();
+      _items.clear();
+    } catch (e) {
+      debugPrint('Sending the to-do list failed: $e');
+      if (mounted) showToast(l10n.todoFailed, kind: ToastKind.error);
+    }
+    if (mounted) setState(() => _busy = false);
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
+    final canSend = _items.isNotEmpty || _field.text.trim().isNotEmpty;
     return Padding(
       // A little in from the sides, the same for the list and the field.
       padding: const EdgeInsets.fromLTRB(6, 4, 6, 0),
@@ -146,54 +103,29 @@ class _TodoPanelState extends State<TodoPanel> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_items.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  l10n.todoEmpty,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
-                ),
-              )
-            else
+            _input(_title, l10n.todoTitle, 100, colors),
+            if (_items.isNotEmpty)
               ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 220),
+                constraints: const BoxConstraints(maxHeight: 180),
                 child: ListView(
                   shrinkWrap: true,
-                  padding: EdgeInsets.zero,
-                  children: [for (final it in _items) _row(it, colors)],
+                  padding: const EdgeInsets.only(top: 6),
+                  children: [
+                    for (var i = 0; i < _items.length; i++) _row(i, colors),
+                  ],
                 ),
               ),
             const SizedBox(height: 6),
             Row(
               children: [
                 Expanded(
-                  child: TextField(
-                    controller: _field,
-                    maxLength: 200,
-                    textInputAction: TextInputAction.done,
+                  child: _input(
+                    _field,
+                    l10n.todoHint,
+                    200,
+                    colors,
+                    focus: _fieldFocus,
                     onSubmitted: (_) => _add(),
-                    style: TextStyle(fontSize: 14, color: colors.textPrimary),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      counterText: '',
-                      hintText: l10n.todoHint,
-                      hintStyle: TextStyle(
-                        fontSize: 14,
-                        color: colors.textSecondary,
-                      ),
-                      filled: true,
-                      // Seen on the notch's white.
-                      fillColor: Colors.black.withAlpha(10),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(19),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -214,52 +146,256 @@ class _TodoPanelState extends State<TodoPanel> {
                 ),
               ],
             ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _busy || !canSend ? null : _send,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    l10n.send,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: _busy || !canSend
+                          ? todoColor.withAlpha(110)
+                          : todoColor,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _row(TodoItem item, ColorTheme colors) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _toggle(item),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          children: [
-            Icon(
-              item.done
-                  ? Icons.check_circle_rounded
-                  : Icons.radio_button_unchecked_rounded,
-              size: 20,
-              color: item.done ? todoColor : colors.textSecondary,
+  Widget _input(
+    TextEditingController controller,
+    String hint,
+    int max,
+    ColorTheme colors, {
+    FocusNode? focus,
+    ValueChanged<String>? onSubmitted,
+  }) {
+    return TextField(
+      controller: controller,
+      focusNode: focus,
+      maxLength: max,
+      textInputAction:
+          onSubmitted == null ? TextInputAction.next : TextInputAction.done,
+      onSubmitted: onSubmitted,
+      // Send lights up as soon as there is something to send.
+      onChanged: (_) => setState(() {}),
+      style: TextStyle(fontSize: 14, color: colors.textPrimary),
+      decoration: InputDecoration(
+        isDense: true,
+        counterText: '',
+        hintText: hint,
+        hintStyle: TextStyle(fontSize: 14, color: colors.textSecondary),
+        filled: true,
+        // Seen on the notch's white.
+        fillColor: Colors.black.withAlpha(10),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 10,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(19),
+          borderSide: BorderSide.none,
+        ),
+      ),
+    );
+  }
+
+  /// An item added so far, with a cross to take it off.
+  Widget _row(int i, ColorTheme colors) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Icon(
+            Icons.radio_button_unchecked_rounded,
+            size: 20,
+            color: colors.textSecondary,
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              _items[i],
+              style: TextStyle(fontSize: 14, color: colors.textPrimary),
             ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                item.text,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: item.done ? colors.textSecondary : colors.textPrimary,
-                  decoration: item.done ? TextDecoration.lineThrough : null,
+          ),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => _items.removeAt(i)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 6, 2, 6),
+              child:
+                  Icon(AppIcons.close, size: 14, color: colors.textSecondary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A to-do list in the chat: its title and items; any member taps an item
+/// to tick it off or back.
+class TodoBubble extends StatefulWidget {
+  const TodoBubble({
+    super.key,
+    required this.todo,
+    required this.color,
+    required this.radius,
+    required this.meta,
+    this.onTick,
+  });
+
+  final MessageTodo todo;
+  final Color color;
+  final BorderRadius radius;
+
+  /// The time (and ticks) under the list.
+  final Widget meta;
+
+  /// Marks an item done or not; null while the list can't be ticked yet
+  /// (still sending).
+  final Future<void> Function(int index, bool done)? onTick;
+
+  static const width = 260.0;
+
+  @override
+  State<TodoBubble> createState() => _TodoBubbleState();
+}
+
+class _TodoBubbleState extends State<TodoBubble> {
+  /// Ticks shown until the server's copy comes, by item.
+  final _shown = <int, bool>{};
+
+  @override
+  void didUpdateWidget(TodoBubble oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.todo != widget.todo) _shown.clear();
+  }
+
+  Future<void> _tick(int index, bool done) async {
+    final tick = widget.onTick;
+    if (tick == null) return;
+    setState(() => _shown[index] = done);
+    try {
+      await tick(index, done);
+    } catch (e) {
+      debugPrint('Ticking failed: $e');
+      if (!mounted) return;
+      setState(() => _shown.remove(index));
+      showToast(l10n.todoFailed, kind: ToastKind.error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    final todo = widget.todo;
+    final done = [
+      for (var i = 0; i < todo.items.length; i++)
+        _shown[i] ?? todo.items[i].done,
+    ];
+
+    return Container(
+      width: TodoBubble.width,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+      decoration: BoxDecoration(
+        color: widget.color,
+        borderRadius: widget.radius,
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x14000000),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(todoIcon, size: 16, color: todoColor),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  l10n.todoList,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: todoColor,
+                  ),
                 ),
               ),
-            ),
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => _remove(item),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(4, 6, 0, 6),
-                child: Icon(
-                  AppIcons.close,
-                  size: 14,
+              Text(
+                '${done.where((d) => d).length}/${done.length}',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
                   color: colors.textSecondary,
                 ),
               ),
+            ],
+          ),
+          if (todo.title.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              todo.title,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: colors.textPrimary,
+              ),
             ),
           ],
-        ),
+          const SizedBox(height: 4),
+          for (var i = 0; i < todo.items.length; i++)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onTick == null ? null : () => _tick(i, !done[i]),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      done[i]
+                          ? Icons.check_circle_rounded
+                          : Icons.radio_button_unchecked_rounded,
+                      size: 20,
+                      color: done[i] ? todoColor : colors.textSecondary,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        todo.items[i].text,
+                        style: TextStyle(
+                          fontSize: 14,
+                          height: 1.4,
+                          color: done[i]
+                              ? colors.textSecondary
+                              : colors.textPrimary,
+                          decoration:
+                              done[i] ? TextDecoration.lineThrough : null,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          Align(alignment: Alignment.centerRight, child: widget.meta),
+        ],
       ),
     );
   }

@@ -158,10 +158,8 @@ class _ChatHeaderState extends State<ChatHeader> {
             watchWidth: chessSize,
             pollPanel: (width) => PollPanel(
               chatCode: widget.chatCode,
-              chat: _chat,
               width: width,
             ),
-            pollWaits: ChatPoll.waitsOnMe(_chat),
             alarmPanel: (width) => AlarmPanel(
               chatCode: widget.chatCode,
               chat: _chat,
@@ -175,7 +173,6 @@ class _ChatHeaderState extends State<ChatHeader> {
             ),
             todoPanel: (width) => TodoPanel(
               chatCode: widget.chatCode,
-              chat: _chat,
               width: width,
             ),
             chat: _chat,
@@ -211,25 +208,46 @@ class _ChatHeaderState extends State<ChatHeader> {
                   ),
                   ValueListenableBuilder<ChatStatus?>(
                     valueListenable: status,
-                    builder: (context, status, _) => AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
-                      child: Text(
-                        status?.text ?? '',
-                        key: ValueKey(status?.text),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          height: 1.3,
-                          fontWeight: status?.active ?? false
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                          color: status?.active ?? false
-                              ? colors.secondary
-                              : colors.textSecondary,
+                    builder: (context, status, _) {
+                      final line = AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 200),
+                        child: Text(
+                          status?.text ?? '',
+                          key: ValueKey(status?.text),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            height: 1.3,
+                            fontWeight: status?.active ?? false
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                            color: status?.active ?? false
+                                ? colors.secondary
+                                : colors.textSecondary,
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                      // A waiting timer or alarm goes first, in orange.
+                      final alarm = ChatAlarm.fromChat(_chat);
+                      if (alarm == null || alarm.rang) return line;
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AlarmCountdown(alarm: alarm),
+                          if ((status?.text ?? '').isNotEmpty)
+                            Text(
+                              '  ·  ',
+                              style: TextStyle(
+                                fontSize: 11,
+                                height: 1.3,
+                                color: colors.textSecondary,
+                              ),
+                            ),
+                          Flexible(child: line),
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),
@@ -297,7 +315,6 @@ class _Notch extends StatefulWidget {
     required this.todoPanel,
     required this.pinnedPanel,
     required this.pollPanel,
-    required this.pollWaits,
     required this.alarmPanel,
     required this.chat,
     required this.watching,
@@ -346,10 +363,6 @@ class _Notch extends StatefulWidget {
 
   /// The chat's poll, shown in the menu under its icon.
   final Widget Function(double width) pollPanel;
-
-  /// A poll waits on this user's vote: the notch hops, and the menu opens
-  /// on the poll.
-  final bool pollWaits;
 
   /// The chat's timer or alarm, shown in the menu under its icon.
   final Widget Function(double width) alarmPanel;
@@ -443,6 +456,9 @@ class _NotchState extends State<_Notch>
   /// The icon menu (games, YouTube), when no game is being played.
   bool _showMenu = false;
 
+  /// The menu shows all its lines, not just the top one: the second pull.
+  bool _menuAll = false;
+
   /// The YouTube panel.
   bool _showWatch = false;
 
@@ -470,9 +486,8 @@ class _NotchState extends State<_Notch>
   void _syncHop() {
     // A game waiting on the user, a video the chat watches without them,
     // or a poll they haven't voted in.
-    final hop = (widget.waiting && !_showBoard) ||
-        (widget.watching && !_showWatch) ||
-        (widget.pollWaits && !_showMenu);
+    final hop =
+        (widget.waiting && !_showBoard) || (widget.watching && !_showWatch);
     if (hop && !_hop.isAnimating) {
       _hop.repeat();
     } else if (!hop && _hop.isAnimating) {
@@ -528,6 +543,7 @@ class _NotchState extends State<_Notch>
       HapticFeedback.selectionClick();
       _showBoard = false;
       _showMenu = false;
+      _menuAll = false;
       _showWatch = false;
       _syncHop();
     }
@@ -568,6 +584,7 @@ class _NotchState extends State<_Notch>
         // The video the chat is watching comes first.
         _showWatch = true;
         _showMenu = false;
+        _menuAll = false;
         _showBoard = false;
       } else if (widget.watching && _showWatch) {
         // Let go before the bar filled: nothing, it just springs back.
@@ -576,10 +593,15 @@ class _NotchState extends State<_Notch>
         // restart and cancel buttons.
         _showBoard = true;
         _showMenu = true;
+      } else if (_showMenu && !_showBoard) {
+        // Pulled again with the top line shown: all the lines.
+        _menuAll = true;
       } else {
-        // Otherwise the menu: games, YouTube.
+        // Otherwise the menu's top line, a chevron under it saying a
+        // second pull brings the rest.
         _showMenu = true;
         _showBoard = false;
+        _menuAll = false;
       }
       _syncHop();
     }
@@ -614,6 +636,7 @@ class _NotchState extends State<_Notch>
     setState(() {
       _showWatch = true;
       _showMenu = false;
+      _menuAll = false;
       _showBoard = false;
     });
     _settle(true);
@@ -670,7 +693,10 @@ class _NotchState extends State<_Notch>
 
   /// Folds the menu away (the notch stays as it was) and rings.
   void _call(bool video) {
-    setState(() => _showMenu = false);
+    setState(() {
+      _showMenu = false;
+      _menuAll = false;
+    });
     widget.onCall?.call(video);
   }
 
@@ -815,7 +841,6 @@ class _NotchState extends State<_Notch>
                                             todoPanel: widget.todoPanel,
                                             pinnedPanel: widget.pinnedPanel,
                                             pollPanel: widget.pollPanel,
-                                            pollWaits: widget.pollWaits,
                                             alarmPanel: widget.alarmPanel,
                                             playing: widget.playing,
                                             onToggleBoard: _toggleBoard,
@@ -856,6 +881,10 @@ class _NotchState extends State<_Notch>
                                             onCall: widget.onCall == null
                                                 ? null
                                                 : _call,
+                                            expanded: _menuAll,
+                                            onExpand: () => setState(
+                                              () => _menuAll = true,
+                                            ),
                                           ),
                                         ),
                                       if (watchShown)
@@ -883,6 +912,7 @@ class _NotchState extends State<_Notch>
                           child: NotchExtras(
                             status: widget.status,
                             folded: open < 0.5,
+                            alarm: ChatAlarm.fromChat(widget.chat),
                           ),
                         ),
                         // Overshoots up a little while wobbling back; never

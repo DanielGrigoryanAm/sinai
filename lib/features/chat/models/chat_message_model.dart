@@ -38,6 +38,15 @@ class ChatMessage {
   /// Set on the message a finished call leaves in its chat.
   final CallRecord? call;
 
+  /// Set on a poll; [text] is its question.
+  final MessagePoll? poll;
+
+  /// Set on a to-do list; [text] is its title (or its items).
+  final MessageTodo? todo;
+
+  /// A file sent in the message (a PDF for now).
+  final MessageFile? file;
+
   ChatMessage({
     required this.id,
     required this.text,
@@ -55,6 +64,9 @@ class ChatMessage {
     this.forwardedFrom,
     this.clientId,
     this.call,
+    this.poll,
+    this.todo,
+    this.file,
   });
 
   /// Not on the backend yet: shown while it waits to be sent.
@@ -85,6 +97,13 @@ class ChatMessage {
         'forwardedFrom': forwardedFrom,
         'clientId': clientId,
         if (call case final call?) 'call': call.toJson(),
+        if (poll case final poll?) 'poll': poll.toJson(),
+        if (todo case final todo?) 'todo': todo.toJson(),
+        if (file case final file?) ...{
+          'fileUrl': file.url,
+          'fileName': file.name,
+          'fileSize': file.size,
+        },
       };
 
   /// The same message with some fields changed.
@@ -110,6 +129,9 @@ class ChatMessage {
         forwardedFrom: forwardedFrom,
         clientId: clientId,
         call: call,
+        poll: poll,
+        todo: todo,
+        file: file,
       );
 
   bool get isVoice => audioUrl != null && audioUrl!.isNotEmpty;
@@ -118,13 +140,93 @@ class ChatMessage {
 
   bool get isCall => call != null;
 
+  bool get isPoll => poll != null;
+
+  bool get isTodo => todo != null;
+
+  bool get isFile => file != null;
+
   /// Short text describing the message, for reply quotes.
   String get previewText {
     if (isImage) return text.trim().isNotEmpty ? '📷 $text' : l10n.photo;
     if (isVoice) return l10n.voiceMessage;
     if (call case final call?) return call.video ? l10n.videoCall : l10n.call;
+    if (isPoll) return '📊 $text';
+    if (isTodo) return '☑️ $text';
+    if (file case final file? when text.trim().isEmpty) {
+      return '📄 ${file.name}';
+    }
     return text;
   }
+}
+
+/// A poll sent as a message: its options and who voted for which.
+class MessagePoll {
+  const MessagePoll({
+    required this.question,
+    required this.options,
+    this.votes = const {},
+  });
+
+  static MessagePoll? fromJson(Object? json) {
+    if (json is! Map) return null;
+    return MessagePoll(
+      question: '${json['question'] ?? ''}',
+      options: [for (final o in (json['options'] as List? ?? const [])) '$o'],
+      votes: {
+        if (json['votes'] case final Map votes)
+          for (final e in votes.entries)
+            if (e.value is num) '${e.key}': (e.value as num).toInt(),
+      },
+    );
+  }
+
+  final String question;
+  final List<String> options;
+
+  /// User id → the option they voted for.
+  final Map<String, int> votes;
+
+  Map<String, dynamic> toJson() =>
+      {'question': question, 'options': options, 'votes': votes};
+}
+
+/// A file sent in a message: where to load it, its name and size.
+class MessageFile {
+  const MessageFile({required this.url, required this.name, this.size});
+
+  final String url;
+  final String name;
+
+  /// Bytes; null when the sender's app didn't say.
+  final int? size;
+}
+
+/// A to-do list sent as a message; any member ticks its items.
+class MessageTodo {
+  const MessageTodo({required this.title, required this.items});
+
+  static MessageTodo? fromJson(Object? json) {
+    if (json is! Map) return null;
+    return MessageTodo(
+      title: '${json['title'] ?? ''}',
+      items: [
+        for (final it in (json['items'] as List? ?? const []))
+          if (it is Map)
+            (text: '${it['text'] ?? ''}', done: it['done'] == true),
+      ],
+    );
+  }
+
+  final String title;
+  final List<({String text, bool done})> items;
+
+  Map<String, dynamic> toJson() => {
+        'title': title,
+        'items': [
+          for (final it in items) {'text': it.text, 'done': it.done},
+        ],
+      };
 }
 
 /// How a call went, as its message in the chat tells it. The message is

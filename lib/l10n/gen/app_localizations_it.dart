@@ -1159,6 +1159,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get todoHint => 'Nuova voce';
 
   @override
+  String get todoTitle => 'Titolo (facoltativo)';
+
+  @override
   String get todoEmpty => 'Ancora niente';
 
   @override
@@ -1300,4 +1303,51 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get allInFolders => 'Tutte le chat sono nelle cartelle';
+
+  @override
+  String get attachPdf => 'File PDF';
+
+  @override
+  String get fileTooBig => 'Il file supera i 20 MB';
+
+  @override
+  String get sendingFile => 'Invio del file…';
+
+  @override
+  String get couldNotSendFile => 'Impossibile inviare il file';
+
+  @override
+  String get couldNotOpenFile => 'Impossibile aprire il file';
+
+  @override
+  String get fileMessage => 'File';
+
+  @override
+  String sizeKb(String n) {
+    return '$n KB';
+  }
+
+  @override
+  String sizeMb(String n) {
+    return '$n MB';
+  }
+
+  @override
+  String get attachPhotos => 'Foto';
+
+  @override
+  String get cameraUnavailable => 'Fotocamera non disponibile';
+
+  @override
+  String get reactionStyle => 'Reazioni';
+
+  @override
+  String get reactionStyleHint =>
+      'Come appaiono le reazioni in questa chat. Solo per te.';
+
+  @override
+  String get reactionsBackdrop => 'Sullo sfondo';
+
+  @override
+  String get reactionsChips => 'Sotto il messaggio';
 }

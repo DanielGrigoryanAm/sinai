@@ -6,6 +6,12 @@
     <!-- Calls (WebRTC): the camera for video, speaker/earpiece switching,
          Bluetooth headsets, noticing network changes. -->
     <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- The latest photos under the camera when attaching (photo_manager). -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32"/>
     <!-- The camera permission would otherwise hide the app from phones
          without a camera. -->
     <uses-feature android:name="android.hardware.camera" android:required="false"/>

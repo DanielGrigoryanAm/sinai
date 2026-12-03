@@ -1166,6 +1166,9 @@ class AppLocalizationsHy extends AppLocalizations {
   String get todoHint => 'Նոր գործ';
 
   @override
+  String get todoTitle => 'Անվանում (ըստ ցանկության)';
+
+  @override
   String get todoEmpty => 'Դեռ դատարկ է';
 
   @override
@@ -1307,4 +1310,51 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get allInFolders => 'Բոլոր զրույցները թղթապանակներում են';
+
+  @override
+  String get attachPdf => 'PDF ֆայլ';
+
+  @override
+  String get fileTooBig => 'Ֆայլը 20 ՄԲ-ից մեծ է';
+
+  @override
+  String get sendingFile => 'Ֆայլն ուղարկվում է…';
+
+  @override
+  String get couldNotSendFile => 'Չհաջողվեց ուղարկել ֆայլը';
+
+  @override
+  String get couldNotOpenFile => 'Չհաջողվեց բացել ֆայլը';
+
+  @override
+  String get fileMessage => 'Ֆայլ';
+
+  @override
+  String sizeKb(String n) {
+    return '$n ԿԲ';
+  }
+
+  @override
+  String sizeMb(String n) {
+    return '$n ՄԲ';
+  }
+
+  @override
+  String get attachPhotos => 'Լուսանկարներ';
+
+  @override
+  String get cameraUnavailable => 'Տեսախցիկը հասանելի չէ';
+
+  @override
+  String get reactionStyle => 'Ռեակցիաներ';
+
+  @override
+  String get reactionStyleHint =>
+      'Ինչպես են ռեակցիաները երևում այս զրույցում։ Միայն ձեզ մոտ։';
+
+  @override
+  String get reactionsBackdrop => 'Հաղորդագրության ֆոնին';
+
+  @override
+  String get reactionsChips => 'Հաղորդագրության տակ';
 }

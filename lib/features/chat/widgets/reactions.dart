@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_sheet.dart';
 import 'package:sinai/common/emoji_text.dart';
 import 'package:flutter/services.dart';
 import 'package:sinai/features/chat/quick_reactions_store.dart';
@@ -54,13 +55,10 @@ final _emojiStyle = emojiStyle.copyWith(height: 1.15);
 /// [editSlot] the sheet opens straight in edit mode on that slot and closes
 /// once it is replaced.
 Future<String?> showEmojiPicker(BuildContext context, {int? editSlot}) {
-  return showModalBottomSheet<String>(
+  return showAppSheet<String>(
     context: context,
+    wide: true,
     isScrollControlled: true,
-    backgroundColor: context.colorTheme.backgroundSecondary,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
     builder: (context) => _EmojiPickerSheet(editSlot: editSlot),
   );
 }

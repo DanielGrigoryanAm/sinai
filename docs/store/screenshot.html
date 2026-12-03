@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- Play Store phone screenshot frame, 1080×1920. Open as
+     screenshot.html?img=shots/2_chat.png&t=Title&s=Subtitle and render with
+     headless Chrome at --window-size=1080,1920. -->
+<html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  body { background: #FFF8EC; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; position: relative; }
+  .glow { position: absolute; left: 50%; top: 520px; width: 1300px; height: 1300px; margin-left: -650px; border-radius: 50%; background: #0ABAB5; opacity: .10; }
+  .text { position: absolute; top: 110px; left: 70px; right: 70px; text-align: center; }
+  h1 { margin: 0; font-size: 76px; line-height: 1.12; font-weight: 800; letter-spacing: -1.5px; color: #0B2B2A; }
+  h1 span { color: #0ABAB5; }
+  p { margin: 22px 0 0; font-size: 40px; font-weight: 500; color: #5C6B6A; }
+  .phone { box-sizing: border-box; position: absolute; left: 50%; top: 420px; width: 676px; margin-left: -338px; padding: 14px; border-radius: 74px; background: #0B2B2A; box-shadow: 0 30px 80px rgba(11,43,42,.25); }
+  .phone img { display: block; width: 100%; border-radius: 60px; }
+</style></head>
+<body>
+  <div class="glow"></div>
+  <div class="text"><h1 id="t"></h1><p id="s"></p></div>
+  <div class="phone"><img id="img"></div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    document.getElementById('t').innerHTML = q.get('t');
+    document.getElementById('s').textContent = q.get('s');
+    document.getElementById('img').src = q.get('img');
+  </script>
+</body></html>

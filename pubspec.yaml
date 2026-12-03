@@ -2,7 +2,7 @@ name: sinai
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.0.0+2
+version: 1.0.0+3
 
 environment:
   sdk: ^3.6.0
@@ -52,6 +52,10 @@ dependencies:
   wakelock_plus: ^1.8.2
   qr_flutter: ^4.1.0
   mobile_scanner: ^7.5.0
+  file_picker: ^13.4.1
+  pdfx: ^2.11.1
+  camera: ^0.12.2
+  photo_manager: ^3.12.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

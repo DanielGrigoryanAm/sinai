@@ -541,3 +541,91 @@ class _TimerWheelsState extends State<_TimerWheels> {
     );
   }
 }
+
+/// The chat's waiting timer or alarm in a few orange characters, for the
+/// closed notch and the droplet: a timer counts down ("4:32", "1:04:32"),
+/// an alarm says when it rings ("07:30"). Nothing once it rang.
+class AlarmCountdown extends StatefulWidget {
+  const AlarmCountdown({super.key, required this.alarm, this.fontSize = 11});
+
+  final ChatAlarm alarm;
+  final double fontSize;
+
+  @override
+  State<AlarmCountdown> createState() => _AlarmCountdownState();
+}
+
+class _AlarmCountdownState extends State<AlarmCountdown> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(AlarmCountdown oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _sync();
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  /// A timer ticks every second; an alarm's time doesn't change.
+  void _sync() {
+    final ticking = widget.alarm.timer && !widget.alarm.rang;
+    if (ticking && _tick == null) {
+      _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() {});
+      });
+    } else if (!ticking) {
+      _tick?.cancel();
+      _tick = null;
+    }
+  }
+
+  static String _two(int n) => n.toString().padLeft(2, '0');
+
+  @override
+  Widget build(BuildContext context) {
+    final alarm = widget.alarm;
+    if (alarm.rang) return const SizedBox.shrink();
+    final String text;
+    if (alarm.timer) {
+      final left = alarm.left.isNegative ? Duration.zero : alarm.left;
+      // Counted up to the next second, so it reads 0:01 until it rings.
+      final s = (left.inMilliseconds / 1000).ceil();
+      text = formatLeft(Duration(seconds: s));
+    } else {
+      final at = alarm.localAt;
+      text = '${_two(at.hour)}:${_two(at.minute)}';
+    }
+    final size = widget.fontSize;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          alarm.timer ? Icons.timer_outlined : alarmIcon,
+          size: size + 1,
+          color: alarmColor,
+        ),
+        const SizedBox(width: 3),
+        Text(
+          text,
+          style: TextStyle(
+            fontSize: size,
+            height: 1.3,
+            fontWeight: FontWeight.w700,
+            color: alarmColor,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+  }
+}

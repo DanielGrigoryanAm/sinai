@@ -1162,6 +1162,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get todoHint => 'Новое дело';
 
   @override
+  String get todoTitle => 'Название (необязательно)';
+
+  @override
   String get todoEmpty => 'Пока пусто';
 
   @override
@@ -1304,4 +1307,51 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get allInFolders => 'Все чаты разложены по папкам';
+
+  @override
+  String get attachPdf => 'Файл PDF';
+
+  @override
+  String get fileTooBig => 'Файл больше 20 МБ';
+
+  @override
+  String get sendingFile => 'Отправляю файл…';
+
+  @override
+  String get couldNotSendFile => 'Не удалось отправить файл';
+
+  @override
+  String get couldNotOpenFile => 'Не удалось открыть файл';
+
+  @override
+  String get fileMessage => 'Файл';
+
+  @override
+  String sizeKb(String n) {
+    return '$n КБ';
+  }
+
+  @override
+  String sizeMb(String n) {
+    return '$n МБ';
+  }
+
+  @override
+  String get attachPhotos => 'Фото';
+
+  @override
+  String get cameraUnavailable => 'Камера недоступна';
+
+  @override
+  String get reactionStyle => 'Реакции';
+
+  @override
+  String get reactionStyleHint =>
+      'Как реакции выглядят в этом чате. Только у вас.';
+
+  @override
+  String get reactionsBackdrop => 'Фоном сообщения';
+
+  @override
+  String get reactionsChips => 'Кружком снизу';
 }

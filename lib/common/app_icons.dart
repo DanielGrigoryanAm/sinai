@@ -46,6 +46,9 @@ abstract final class AppIcons {
   // The message field's buttons (Regular rounded: picture, microphone,
   // paper-plane-top).
   static const photo = IconData(0xfa78, fontFamily: 'UiconsRegular');
+  // The Uicons subsets have no paperclip or PDF.
+  static const attach = Icons.attach_file_rounded;
+  static const pdf = Icons.picture_as_pdf_rounded;
   static const microphone = IconData(0xf944, fontFamily: 'UiconsRegular');
   static const send = IconData(0xf9f6, fontFamily: 'UiconsRegular');
   static const forward = IconData(0xe0fe, fontFamily: 'UiconsThin');

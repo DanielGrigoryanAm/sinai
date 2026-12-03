@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:sinai/theme/reaction_style_store.dart';
 import 'package:sinai/common/custom_button.dart';
 import 'package:sinai/common/emoji_text.dart';
 import 'package:sinai/common/toast.dart';
@@ -50,13 +51,20 @@ class ChatColorsScreen extends StatelessWidget {
       child: _ColorsScreen(
         title: l10n.chatColors,
         chatCode: chatCode,
-        top: _WallpaperPicker(chatCode: chatCode),
+        top: Column(
+          children: [
+            _WallpaperPicker(chatCode: chatCode),
+            const SizedBox(height: 20),
+            _ReactionStylePicker(chatCode: chatCode),
+          ],
+        ),
         slots: ColorSlot.chat,
         onPick: (slot, color) =>
             ChatColorsStore.instance.set(chatCode, slot, color),
         onReset: () {
           ChatColorsStore.instance.reset(chatCode);
           ChatWallpaperStore.instance.set(chatCode, null);
+          ReactionStyleStore.instance.setChips(chatCode, false);
         },
       ),
     );
@@ -301,7 +309,13 @@ class _SlotPicker extends StatelessWidget {
       Color(0xFFFFFAF5),
     ],
     ColorSlot.myBubble: [
-      Color(0xFF9CC4F0),
+      // The default first.
+      Color(0xFFEAF5FF),
+      Color(0xFFE3F6D3),
+      Color(0xFFFFF0D2),
+      Color(0xFFE6E3FA),
+      Color(0xFFFFE4DA),
+      Color(0xFF0ABAB5),
       Color(0xFFF3D9A4),
       Color(0xFFB9E4C9),
       Color(0xFFF7C1CF),
@@ -621,4 +635,164 @@ class _WallpaperPickerState extends State<_WallpaperPicker> {
       },
     );
   }
+}
+
+/// How reactions look in one chat, for this user only: emoji filling the
+/// bubble, or a small round chip under it. Each picture shows a bubble
+/// with a heart the chosen way.
+class _ReactionStylePicker extends StatelessWidget {
+  const _ReactionStylePicker({required this.chatCode});
+
+  final String chatCode;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    final store = ReactionStyleStore.instance;
+    return ValueListenableBuilder(
+      valueListenable: store,
+      builder: (context, _, __) {
+        final chips = store.chips(chatCode);
+        Widget option(bool value, String label) {
+          final picked = chips == value;
+          return Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => store.setChips(chatCode, value),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
+                decoration: BoxDecoration(
+                  color: colors.backgroundPrimary,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: picked ? colors.secondary : Colors.transparent,
+                    width: 2,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    _ReactionSample(chips: value),
+                    const SizedBox(height: 8),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: picked ? FontWeight.w600 : FontWeight.w400,
+                        color:
+                            picked ? colors.textPrimary : colors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: colors.backgroundSecondary,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.reactionStyle,
+                style: context.textTheme.bodyLarge.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colors.textPrimary,
+                ),
+              ),
+              Text(
+                l10n.reactionStyleHint,
+                style: TextStyle(fontSize: 13, color: colors.textSecondary),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  option(false, l10n.reactionsBackdrop),
+                  const SizedBox(width: 10),
+                  option(true, l10n.reactionsChips),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A small bubble with a heart: filling it, or in a chip under it.
+class _ReactionSample extends StatelessWidget {
+  const _ReactionSample({required this.chips});
+
+  final bool chips;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    const heart = '❤️';
+    final bubble = Container(
+      width: 96,
+      height: 34,
+      decoration: BoxDecoration(
+        color: colors.myBubble,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: chips
+          ? null
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: const Stack(
+                children: [
+                  Positioned(left: 6, top: 2, child: _Emoji(heart, 13)),
+                  Positioned(left: 38, top: 12, child: _Emoji(heart, 16)),
+                  Positioned(right: 8, top: 1, child: _Emoji(heart, 12)),
+                  Positioned(left: 22, bottom: -3, child: _Emoji(heart, 11)),
+                  Positioned(right: 26, bottom: -2, child: _Emoji(heart, 13)),
+                ],
+              ),
+            ),
+    );
+    return SizedBox(
+      height: 62,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          bubble,
+          if (chips)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: colors.backgroundSecondary,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: colors.border),
+                ),
+                child: const _Emoji(heart, 12),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Emoji extends StatelessWidget {
+  const _Emoji(this.emoji, this.size);
+
+  final String emoji;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Text(
+        emoji,
+        style: emojiStyle.copyWith(fontSize: size, height: 1),
+      );
 }

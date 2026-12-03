@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1024px; height: 500px; overflow: hidden; }
+  body {
+    background: #FFF8EC;
+    font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
+    position: relative;
+  }
+  .glow {
+    position: absolute; right: -140px; top: -120px; width: 620px; height: 620px;
+    border-radius: 50%; background: #0ABAB5; opacity: .10;
+  }
+  .left { position: absolute; left: 84px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+  .brand { display: flex; align-items: center; gap: 22px; }
+  .brand svg { width: 112px; height: 112px; }
+  .name { font-size: 72px; font-weight: 800; letter-spacing: -2px; color: #0B2B2A; }
+  .tag { margin-top: 26px; font-size: 30px; line-height: 1.3; font-weight: 600; color: #0B2B2A; }
+  .tag span { color: #0ABAB5; }
+  .sub { margin-top: 14px; font-size: 21px; color: #5C6B6A; font-weight: 500; }
+
+  .bubbles { position: absolute; right: 70px; top: 0; bottom: 0; width: 330px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+  .b { display: inline-flex; align-items: center; gap: 12px; padding: 14px 20px; border-radius: 22px; font-size: 21px; font-weight: 600; color: #0B2B2A; background: #fff; box-shadow: 0 6px 18px rgba(11,43,42,.10); width: fit-content; }
+  .b.me { align-self: flex-end; background: #0ABAB5; color: #fff; border-bottom-right-radius: 6px; }
+  .b.them { border-bottom-left-radius: 6px; }
+  .ic { font-size: 26px; line-height: 1; }
+  .wave { display: inline-flex; gap: 4px; align-items: center; }
+  .wave i { display: block; width: 4px; border-radius: 2px; background: #fff; }
+</style></head>
+<body>
+  <div class="glow"></div>
+  <div class="left">
+    <div class="brand">
+      <svg viewBox="8 8 134 134"><defs><clipPath id="b"><circle cx="77" cy="70" r="40"/></clipPath></defs><circle cx="75" cy="75" r="67" fill="#0ABAB5"/><g transform="translate(75,75) scale(1.12784) translate(-77,-70)"><circle cx="77" cy="70" r="38" fill="#FFF8EC"/><g clip-path="url(#b)"><path transform="translate(-9.25,-17.4) scale(1.15)" d="M102 48 C98 32 50 30 50 56 C50 78 100 70 100 96 C100 122 52 122 48 104" fill="none" stroke="#0ABAB5" stroke-width="10.5" stroke-linecap="round"/></g><path d="M53 97 L42 118 L68 105 Z" fill="#FFF8EC"/></g></svg>
+      <div class="name">SinaiSar</div>
+    </div>
+    <div class="tag">Private chats <span>by code</span><br>with the people you know</div>
+    <div class="sub">Photos · voice · calls · games · YouTube together</div>
+  </div>
+
+  <div class="bubbles">
+    <div class="b them"><span class="ic">♟️</span> Your move!</div>
+    <div class="b me"><span class="ic">▶️</span> Watching together</div>
+    <div class="b them"><span class="ic">📷</span> Photo · <span class="ic">❤️</span>3</div>
+    <div class="b me"><span class="ic">🎙️</span>
+      <span class="wave"><i style="height:10px"></i><i style="height:20px"></i><i style="height:14px"></i><i style="height:24px"></i><i style="height:12px"></i><i style="height:18px"></i><i style="height:8px"></i><i style="height:16px"></i></span> 0:12</div>
+  </div>
+</body></html>

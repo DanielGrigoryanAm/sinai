@@ -2208,6 +2208,12 @@ abstract class AppLocalizations {
   /// **'New item'**
   String get todoHint;
 
+  /// No description provided for @todoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title (optional)'**
+  String get todoTitle;
+
   /// No description provided for @todoEmpty.
   ///
   /// In en, this message translates to:
@@ -2459,6 +2465,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every chat is in a folder'**
   String get allInFolders;
+
+  /// No description provided for @attachPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF file'**
+  String get attachPdf;
+
+  /// No description provided for @fileTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is over 20 MB'**
+  String get fileTooBig;
+
+  /// No description provided for @sendingFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending the file…'**
+  String get sendingFile;
+
+  /// No description provided for @couldNotSendFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the file'**
+  String get couldNotSendFile;
+
+  /// No description provided for @couldNotOpenFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the file'**
+  String get couldNotOpenFile;
+
+  /// No description provided for @fileMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get fileMessage;
+
+  /// No description provided for @sizeKb.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} KB'**
+  String sizeKb(String n);
+
+  /// No description provided for @sizeMb.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} MB'**
+  String sizeMb(String n);
+
+  /// No description provided for @attachPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get attachPhotos;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable'**
+  String get cameraUnavailable;
+
+  /// No description provided for @reactionStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactions'**
+  String get reactionStyle;
+
+  /// No description provided for @reactionStyleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How reactions look in this chat. Only for you.'**
+  String get reactionStyleHint;
+
+  /// No description provided for @reactionsBackdrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the message'**
+  String get reactionsBackdrop;
+
+  /// No description provided for @reactionsChips.
+  ///
+  /// In en, this message translates to:
+  /// **'Under the message'**
+  String get reactionsChips;
 }
 
 class _AppLocalizationsDelegate

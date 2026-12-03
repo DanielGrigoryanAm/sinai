@@ -350,6 +350,7 @@
   "qrCode": "QR կոդ",
   "todoList": "Անելիքների ցանկ",
   "todoHint": "Նոր գործ",
+  "todoTitle": "Անվանում (ըստ ցանկության)",
   "todoEmpty": "Դեռ դատարկ է",
   "todoFailed": "Չհաջողվեց փոխել ցանկը",
   "pin": "Ամրացնել",
@@ -391,5 +392,19 @@
   "folderFailed": "Չհաջողվեց պահել թղթապանակը",
   "folderEmpty": "Այստեղ դեռ դատարկ է",
   "folderEmptyHint": "Սեղմած պահեք զրույցը գլխավոր ցուցակում և ընտրեք այս թղթապանակը",
-  "allInFolders": "Բոլոր զրույցները թղթապանակներում են"
+  "allInFolders": "Բոլոր զրույցները թղթապանակներում են",
+  "attachPdf": "PDF ֆայլ",
+  "fileTooBig": "Ֆայլը 20 ՄԲ-ից մեծ է",
+  "sendingFile": "Ֆայլն ուղարկվում է…",
+  "couldNotSendFile": "Չհաջողվեց ուղարկել ֆայլը",
+  "couldNotOpenFile": "Չհաջողվեց բացել ֆայլը",
+  "fileMessage": "Ֆայլ",
+  "sizeKb": "{n} ԿԲ",
+  "sizeMb": "{n} ՄԲ",
+  "attachPhotos": "Լուսանկարներ",
+  "cameraUnavailable": "Տեսախցիկը հասանելի չէ",
+  "reactionStyle": "Ռեակցիաներ",
+  "reactionStyleHint": "Ինչպես են ռեակցիաները երևում այս զրույցում։ Միայն ձեզ մոտ։",
+  "reactionsBackdrop": "Հաղորդագրության ֆոնին",
+  "reactionsChips": "Հաղորդագրության տակ"
 }

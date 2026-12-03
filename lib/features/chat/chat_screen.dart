@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:sinai/theme/reaction_style_store.dart';
 import 'package:sinai/common/state_message.dart';
 import 'package:sinai/features/call/call_service.dart';
 import 'package:sinai/common/app_icons.dart';
@@ -22,6 +23,8 @@ import 'package:sinai/features/chat/typing_reporter.dart';
 import 'package:sinai/features/chat/quick_reactions_store.dart';
 import 'package:sinai/features/chat/widgets/composer_controller.dart';
 import 'package:sinai/features/chat/widgets/chat_header.dart';
+import 'package:sinai/features/chat/widgets/poll.dart';
+import 'package:sinai/features/chat/widgets/todo_list.dart';
 import 'package:sinai/features/chat/widgets/chat_info_sheet.dart';
 import 'package:sinai/features/chat/widgets/message_bubble.dart';
 import 'package:sinai/features/chat/widgets/message_field.dart';
@@ -299,6 +302,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     super.initState();
     _blocked = SafetyApi.instance.blockedIds.value;
     SafetyApi.instance.blockedIds.addListener(_onBlockedChanged);
+    ReactionStyleStore.instance.addListener(_onReactionStyle);
     final chat = watchChat(widget.chatCode);
     _nameSub = chat.listen((data) {
       final name = (data?['name'] as String?)?.trim();
@@ -378,9 +382,15 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     );
   }
 
+  /// Reactions were switched between filling the bubble and chips.
+  void _onReactionStyle() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
     SafetyApi.instance.blockedIds.removeListener(_onBlockedChanged);
+    ReactionStyleStore.instance.removeListener(_onReactionStyle);
     _nameSub?.cancel();
     VoicePlayer.instance.stop();
     // The menu lives in the app-wide overlay; don't leave it behind.
@@ -512,6 +522,8 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                   MessageBubble(
                                     message: message,
                                     isMe: isMe,
+                                    reactionChips: ReactionStyleStore.instance
+                                        .chips(widget.chatCode),
                                     isSeen: isMe &&
                                         message.createdAt != null &&
                                         state.seenAt != null &&
@@ -550,6 +562,17 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                             ),
                                     // Any member pins a message for all.
                                     pinned: _pinnedIds.contains(message.id),
+                                    onVote: (option) => PollStore.vote(
+                                      widget.chatCode,
+                                      message.id,
+                                      option,
+                                    ),
+                                    onTick: (index, done) => TodoStore.tick(
+                                      widget.chatCode,
+                                      message.id,
+                                      index,
+                                      done,
+                                    ),
                                     onPin: message.createdAt == null
                                         ? null
                                         : () => _togglePin(message),
@@ -557,7 +580,10 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                             message.createdAt != null &&
                                             !message.isImage &&
                                             !message.isVoice &&
-                                            !message.isCall
+                                            !message.isCall &&
+                                            !message.isPoll &&
+                                            !message.isTodo &&
+                                            !message.isFile
                                         ? () => _edit(message)
                                         : null,
                                     onDelete: isMe && message.createdAt != null

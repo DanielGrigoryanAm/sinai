@@ -83,7 +83,8 @@ const lightColorTheme = ColorTheme(
   textPrimary: Colors.black,
   textSecondary: Color(0xFF8A8A8A),
   border: Color(0xFFDCDCDC),
-  myBubble: Color(0xFF9CC4F0),
+  // A light blue, the first of "My messages" in App Colors.
+  myBubble: Color(0xFFEAF5FF),
 );
 
 const darkColorTheme = ColorTheme(

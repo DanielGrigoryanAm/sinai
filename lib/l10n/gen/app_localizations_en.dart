@@ -1152,6 +1152,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todoHint => 'New item';
 
   @override
+  String get todoTitle => 'Title (optional)';
+
+  @override
   String get todoEmpty => 'Nothing here yet';
 
   @override
@@ -1292,4 +1295,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allInFolders => 'Every chat is in a folder';
+
+  @override
+  String get attachPdf => 'PDF file';
+
+  @override
+  String get fileTooBig => 'The file is over 20 MB';
+
+  @override
+  String get sendingFile => 'Sending the file…';
+
+  @override
+  String get couldNotSendFile => 'Couldn\'t send the file';
+
+  @override
+  String get couldNotOpenFile => 'Couldn\'t open the file';
+
+  @override
+  String get fileMessage => 'File';
+
+  @override
+  String sizeKb(String n) {
+    return '$n KB';
+  }
+
+  @override
+  String sizeMb(String n) {
+    return '$n MB';
+  }
+
+  @override
+  String get attachPhotos => 'Photos';
+
+  @override
+  String get cameraUnavailable => 'Camera unavailable';
+
+  @override
+  String get reactionStyle => 'Reactions';
+
+  @override
+  String get reactionStyleHint =>
+      'How reactions look in this chat. Only for you.';
+
+  @override
+  String get reactionsBackdrop => 'Fill the message';
+
+  @override
+  String get reactionsChips => 'Under the message';
 }

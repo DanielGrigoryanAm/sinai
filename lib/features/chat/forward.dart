@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_sheet.dart';
 import 'package:sinai/common/toast.dart';
 import 'package:sinai/common/chat_avatar.dart';
 import 'package:sinai/features/chat/models/chat_message_model.dart';
@@ -13,13 +14,10 @@ Future<void> forwardMessage(
   ChatMessage message, {
   required String fromChat,
 }) async {
-  final target = await showModalBottomSheet<_ChatOption>(
+  final target = await showAppSheet<_ChatOption>(
     context: context,
+    wide: true,
     isScrollControlled: true,
-    backgroundColor: context.colorTheme.backgroundSecondary,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
     builder: (_) => const _ForwardSheet(),
   );
   if (target == null) return;

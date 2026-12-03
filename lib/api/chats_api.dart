@@ -312,6 +312,16 @@ class ChatsApi {
       forwardedFrom: m['forwardedFrom'] as String?,
       clientId: m['clientId'] as String?,
       call: CallRecord.fromJson(m['call']),
+      poll: MessagePoll.fromJson(m['poll']),
+      todo: MessageTodo.fromJson(m['todo']),
+      file: switch (fileUrl(m['fileUrl'])) {
+        final url? => MessageFile(
+            url: url,
+            name: (m['fileName'] as String?) ?? 'file.pdf',
+            size: (m['fileSize'] as num?)?.toInt(),
+          ),
+        null => null,
+      },
     );
   }
 
@@ -323,6 +333,9 @@ class ChatsApi {
       'image' => l10n.photo,
       'voice' => l10n.voiceMessage,
       'call' => l10n.call,
+      'poll' => l10n.poll,
+      'todo' => l10n.todoList,
+      'file' => l10n.fileMessage,
       _ => '',
     };
   }

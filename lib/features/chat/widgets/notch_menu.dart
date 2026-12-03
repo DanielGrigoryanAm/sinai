@@ -49,7 +49,12 @@ class _Item {
 /// YouTube's paste button while the chat watches nothing (the player when
 /// it does). The to-do list, the pinned messages, the poll and the timer
 /// open one at a time under all the lines, so no icon moves for them;
-/// opening one closes the other. Tapping an icon again folds it back.
+/// opening any of these, a row or a game's board closes whatever else is
+/// open. Tapping an icon again folds it back.
+///
+/// The first pull shows only the top line, with a small chevron under it
+/// saying there is more; the next pull (or a tap on the chevron) brings
+/// the other lines.
 ///
 /// A game's board (once one is picked, or while one is played) takes the
 /// place of everything under the top line, which stays. The games icon
@@ -63,13 +68,20 @@ class NotchMenu extends StatefulWidget {
     required this.pinnedPanel,
     required this.pollPanel,
     required this.alarmPanel,
-    this.pollWaits = false,
     required this.playing,
     required this.onToggleBoard,
     this.board,
     this.youtubeRow,
     this.onCall,
+    this.expanded = true,
+    this.onExpand,
   });
+
+  /// All the lines are shown, not just the top one.
+  final bool expanded;
+
+  /// The chevron under the top line was tapped: show all the lines.
+  final VoidCallback? onExpand;
 
   /// The game's board, shown under the top line in place of the rest;
   /// null while folded away or with no game.
@@ -103,9 +115,6 @@ class NotchMenu extends StatefulWidget {
 
   /// The chat's timer or alarm, as wide as a line of four.
   final Widget Function(double width) alarmPanel;
-
-  /// The poll waits on this user's vote: it starts open.
-  final bool pollWaits;
 
   /// The row under the icons for YouTube (the paste button); null while
   /// the chat watches a video, so YouTube opens it instead.
@@ -279,10 +288,34 @@ class _NotchMenuState extends State<NotchMenu>
 
   /// The one panel open under all the lines: the to-do list, the pinned
   /// messages, the poll or the timer; opening one closes the other.
-  late _Panel _panel = widget.pollWaits ? _Panel.poll : _Panel.none;
+  _Panel _panel = _Panel.none;
 
-  void _togglePanel(_Panel panel) =>
-      setState(() => _panel = _panel == panel ? _Panel.none : panel);
+  /// Opens [panel], closing whatever else is open, or folds it back.
+  void _togglePanel(_Panel panel) {
+    final open = _panel != panel;
+    _reflow(() {
+      _panel = open ? panel : _Panel.none;
+      if (open) _row = _Row.none;
+    });
+    if (open) _foldBoard();
+  }
+
+  /// One thing open at a time: the game's board folds away for another.
+  void _foldBoard() {
+    if (widget.board != null) widget.onToggleBoard();
+  }
+
+  /// The games icon with a game on: brings the board back, closing what
+  /// else is open, or folds it away.
+  void _toggleBoard() {
+    if (widget.board == null) {
+      _reflow(() {
+        _row = _Row.none;
+        _panel = _Panel.none;
+      });
+    }
+    widget.onToggleBoard();
+  }
 
   static const _duration = Duration(milliseconds: 260);
   static const _gap = 6.0;
@@ -294,9 +327,14 @@ class _NotchMenuState extends State<NotchMenu>
   static const _threeInset = (NotchMenuIcon.size + _gap) / 2;
 
   /// Opens [row] under the first line, or folds it back when it is open.
-  void _toggle(_Row row) => _reflow(() {
-        _row = _row == row ? _Row.none : row;
-      });
+  void _toggle(_Row row) {
+    final open = _row != row;
+    _reflow(() {
+      _row = open ? row : _Row.none;
+      if (open) _panel = _Panel.none;
+    });
+    if (open) _foldBoard();
+  }
 
   /// Starts [type]: its board replaces the row of games.
   void _pick(ChatGameType type) {
@@ -389,7 +427,7 @@ class _NotchMenuState extends State<NotchMenu>
           color: const Color(0xFF7C4DFF),
           selected: _row == _Row.games || widget.board != null,
           onTap: widget.board != null || widget.playing
-              ? widget.onToggleBoard
+              ? _toggleBoard
               : () => _toggle(_Row.games),
         ),
         opener: true,
@@ -504,6 +542,8 @@ class _NotchMenuState extends State<NotchMenu>
         _movable(it, keys, fixed: fixedKeys.contains(it.key));
 
     final children = <Widget>[];
+    // Where the top line and the rows it opens end.
+    int? topEnd;
     var line = 0;
     for (var i = 0; i < items.length;) {
       final slots = line.isEven ? 4 : 3;
@@ -542,7 +582,25 @@ class _NotchMenuState extends State<NotchMenu>
         );
         if (opens != null) line++;
       }
+      topEnd ??= children.length;
     }
+
+    // The other lines, or the chevron that brings them.
+    final rest = children.sublist(topEnd ?? children.length);
+    children.removeRange(topEnd ?? children.length, children.length);
+    final folded = !widget.expanded && rest.isNotEmpty;
+    children.add(
+      _animated(
+        const ValueKey('rest'),
+        folded
+            ? const SizedBox(key: ValueKey('none'), width: 0)
+            : Column(
+                key: const ValueKey('all'),
+                mainAxisSize: MainAxisSize.min,
+                children: rest,
+              ),
+      ),
+    );
 
     // The open panel goes under all the lines, so no icon moves for it.
     children.add(
@@ -563,6 +621,18 @@ class _NotchMenuState extends State<NotchMenu>
         },
       ),
     );
+
+    if (rest.isNotEmpty) {
+      children.add(
+        _animated(
+          const ValueKey('chevron'),
+          folded
+              ? _MoreChevron(
+                  key: const ValueKey('more'), onTap: widget.onExpand)
+              : const SizedBox(key: ValueKey('none'), width: 0),
+        ),
+      );
+    }
 
     // The finger lifting anywhere in the menu ends arranging, even if
     // the icon's own draggable missed it.
@@ -615,6 +685,55 @@ class _NotchMenuState extends State<NotchMenu>
       ),
     );
   }
+}
+
+/// A small chevron pointing down under the top line: pull again (or tap)
+/// for the other icons.
+class _MoreChevron extends StatelessWidget {
+  const _MoreChevron({super.key, this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: const SizedBox(
+        width: 48,
+        height: 18,
+        child: CustomPaint(painter: _ChevronPainter()),
+      ),
+    );
+  }
+}
+
+class _ChevronPainter extends CustomPainter {
+  const _ChevronPainter();
+
+  static const _width = 14.0;
+  static const _height = 5.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(const Offset(0, 1));
+    final paint = Paint()
+      ..color = Colors.black.withAlpha(70)
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+    canvas.drawPath(
+      Path()
+        ..moveTo(c.dx - _width / 2, c.dy - _height / 2)
+        ..lineTo(c.dx, c.dy + _height / 2)
+        ..lineTo(c.dx + _width / 2, c.dy - _height / 2),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ChevronPainter oldDelegate) => false;
 }
 
 /// A round icon of a notch's menu: a light tint of [color] behind it,

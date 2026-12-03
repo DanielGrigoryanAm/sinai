@@ -350,6 +350,7 @@
   "qrCode": "QR-код",
   "todoList": "Список справ",
   "todoHint": "Нова справа",
+  "todoTitle": "Назва (необов’язково)",
   "todoEmpty": "Поки порожньо",
   "todoFailed": "Не вдалося змінити список",
   "pin": "Закріпити",
@@ -391,5 +392,19 @@
   "folderFailed": "Не вдалося зберегти папку",
   "folderEmpty": "Тут поки порожньо",
   "folderEmptyHint": "Затисніть чат у головному списку й виберіть цю папку",
-  "allInFolders": "Усі чати розкладено по папках"
+  "allInFolders": "Усі чати розкладено по папках",
+  "attachPdf": "Файл PDF",
+  "fileTooBig": "Файл більший за 20 МБ",
+  "sendingFile": "Надсилаю файл…",
+  "couldNotSendFile": "Не вдалося надіслати файл",
+  "couldNotOpenFile": "Не вдалося відкрити файл",
+  "fileMessage": "Файл",
+  "sizeKb": "{n} КБ",
+  "sizeMb": "{n} МБ",
+  "attachPhotos": "Фото",
+  "cameraUnavailable": "Камера недоступна",
+  "reactionStyle": "Реакції",
+  "reactionStyleHint": "Як реакції виглядають у цьому чаті. Лише у вас.",
+  "reactionsBackdrop": "Фоном повідомлення",
+  "reactionsChips": "Кружечком знизу"
 }

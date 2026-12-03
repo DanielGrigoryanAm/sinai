@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_sheet.dart';
 import 'package:sinai/api/safety_api.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/common/confirm_dialog.dart';
@@ -18,14 +19,10 @@ Future<void> reportFlow(
   required String userId,
   required String name,
 }) async {
-  final colors = context.colorTheme;
-  final picked = await showModalBottomSheet<(ReportReason, bool)>(
+  final picked = await showAppSheet<(ReportReason, bool)>(
     context: context,
+    wide: true,
     isScrollControlled: true,
-    backgroundColor: colors.backgroundSecondary,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
     builder: (_) => _ReportSheet(
       name: name,
       canBlock: !SafetyApi.instance.blockedIds.value.contains(userId),

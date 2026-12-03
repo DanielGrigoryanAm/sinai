@@ -350,6 +350,7 @@
   "qrCode": "QR-код",
   "todoList": "Список дел",
   "todoHint": "Новое дело",
+  "todoTitle": "Название (необязательно)",
   "todoEmpty": "Пока пусто",
   "todoFailed": "Не удалось изменить список",
   "pin": "Закрепить",
@@ -391,5 +392,19 @@
   "folderFailed": "Не удалось сохранить папку",
   "folderEmpty": "Здесь пока пусто",
   "folderEmptyHint": "Зажмите чат в главном списке и выберите эту папку",
-  "allInFolders": "Все чаты разложены по папкам"
+  "allInFolders": "Все чаты разложены по папкам",
+  "attachPdf": "Файл PDF",
+  "fileTooBig": "Файл больше 20 МБ",
+  "sendingFile": "Отправляю файл…",
+  "couldNotSendFile": "Не удалось отправить файл",
+  "couldNotOpenFile": "Не удалось открыть файл",
+  "fileMessage": "Файл",
+  "sizeKb": "{n} КБ",
+  "sizeMb": "{n} МБ",
+  "attachPhotos": "Фото",
+  "cameraUnavailable": "Камера недоступна",
+  "reactionStyle": "Реакции",
+  "reactionStyleHint": "Как реакции выглядят в этом чате. Только у вас.",
+  "reactionsBackdrop": "Фоном сообщения",
+  "reactionsChips": "Кружком снизу"
 }

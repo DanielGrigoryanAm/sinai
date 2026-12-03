@@ -4,15 +4,25 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/features/chat/chat_status.dart';
+import 'package:sinai/features/chat/widgets/chat_alarm.dart';
 import 'package:sinai/features/chat/widgets/voice_player.dart';
 import 'package:sinai/theme/color_theme.dart';
 
 /// Small live bits the notch shows even folded into a droplet: the voice
 /// message playing and someone typing.
 class NotchExtras extends StatelessWidget {
-  const NotchExtras({super.key, required this.status, required this.folded});
+  const NotchExtras({
+    super.key,
+    required this.status,
+    required this.folded,
+    this.alarm,
+  });
 
   final ValueListenable<ChatStatus?> status;
+
+  /// The chat's timer or alarm; folded, the droplet shows it while it
+  /// waits (open, the status line does).
+  final ChatAlarm? alarm;
 
   /// The notch is a droplet, so the name and status line aren't visible.
   final bool folded;
@@ -35,6 +45,11 @@ class NotchExtras extends StatelessWidget {
               return _MiniPlayer(playback: playback, url: url);
             },
           ),
+          if (folded && alarm != null && !alarm!.rang)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 2),
+              child: AlarmCountdown(alarm: alarm!, fontSize: 12),
+            ),
           // The status line says it when the notch is open.
           if (folded)
             ValueListenableBuilder<ChatStatus?>(

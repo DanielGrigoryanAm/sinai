@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sinai/common/app_sheet.dart';
 import 'package:sinai/common/chat_avatar.dart';
 import 'package:sinai/common/photo_crop_screen.dart';
 import 'package:sinai/api/auth_api.dart';
@@ -79,34 +80,27 @@ class _ProfileViewState extends State<_ProfileView> {
   /// Asks what to do with the photo: pick one, or remove the current one.
   Future<void> _onPhotoTap() async {
     if (_photoUrl == null) return _pickPhoto();
-    final colors = context.colorTheme;
-    final choice = await showModalBottomSheet<String>(
+    final choice = await showAppSheet<String>(
       context: context,
-      backgroundColor: colors.backgroundSecondary,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: Icon(AppIcons.addImage, color: colors.secondary),
-                title: Text(l10n.chooseNewPhoto),
-                onTap: () => Navigator.pop(context, 'pick'),
-              ),
-              ListTile(
-                leading: const Icon(AppIcons.trash, color: Color(0xFFDC2626)),
-                title: Text(
-                  l10n.removePhoto,
-                  style: TextStyle(color: Color(0xFFDC2626)),
-                ),
-                onTap: () => Navigator.pop(context, 'remove'),
-              ),
-            ],
-          ),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SheetAction(
+              icon: AppIcons.addImage,
+              label: l10n.chooseNewPhoto,
+              onTap: () => Navigator.pop(context, 'pick'),
+            ),
+            SheetAction(
+              icon: AppIcons.trash,
+              color: const Color(0xFFDC2626),
+              labelColor: const Color(0xFFDC2626),
+              label: l10n.removePhoto,
+              onTap: () => Navigator.pop(context, 'remove'),
+            ),
+          ],
         ),
       ),
     );

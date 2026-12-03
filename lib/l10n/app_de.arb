@@ -350,6 +350,7 @@
   "qrCode": "QR-Code",
   "todoList": "To-do-Liste",
   "todoHint": "Neuer Eintrag",
+  "todoTitle": "Titel (optional)",
   "todoEmpty": "Noch nichts hier",
   "todoFailed": "Liste konnte nicht geändert werden",
   "pin": "Anheften",
@@ -391,5 +392,19 @@
   "folderFailed": "Ordner konnte nicht gespeichert werden",
   "folderEmpty": "Hier ist noch nichts",
   "folderEmptyHint": "Halte einen Chat in der Hauptliste gedrückt und wähle diesen Ordner",
-  "allInFolders": "Alle Chats sind in Ordnern"
+  "allInFolders": "Alle Chats sind in Ordnern",
+  "attachPdf": "PDF-Datei",
+  "fileTooBig": "Die Datei ist größer als 20 MB",
+  "sendingFile": "Datei wird gesendet…",
+  "couldNotSendFile": "Datei konnte nicht gesendet werden",
+  "couldNotOpenFile": "Datei konnte nicht geöffnet werden",
+  "fileMessage": "Datei",
+  "sizeKb": "{n} KB",
+  "sizeMb": "{n} MB",
+  "attachPhotos": "Fotos",
+  "cameraUnavailable": "Kamera nicht verfügbar",
+  "reactionStyle": "Reaktionen",
+  "reactionStyleHint": "Wie Reaktionen in diesem Chat aussehen. Nur für dich.",
+  "reactionsBackdrop": "Im Hintergrund",
+  "reactionsChips": "Unter der Nachricht"
 }

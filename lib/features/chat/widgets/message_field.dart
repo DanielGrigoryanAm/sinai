@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:wakelock_plus/wakelock_plus.dart';
+import 'package:sinai/common/attach_menu.dart';
 import 'package:sinai/common/app_icons.dart';
 
 import 'package:flutter/material.dart';
@@ -9,10 +10,11 @@ import 'package:sinai/features/call/call_service.dart';
 import 'package:sinai/features/chat/widgets/watch_together.dart';
 import 'package:sinai/common/photo_compress.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:sinai/features/chat/models/chat_message_model.dart';
+import 'package:sinai/features/chat/widgets/camera_gallery_screen.dart';
+import 'package:sinai/features/chat/widgets/chat_file.dart';
 import 'package:sinai/features/chat/widgets/composer_controller.dart';
 import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
@@ -239,43 +241,39 @@ class _MessageFieldState extends State<MessageField> {
     widget.chatController.clear();
   }
 
-  /// Lets the user pick a photo from the gallery or take one. The photo is
-  /// only attached; it is sent with the send button.
+  /// The paperclip, which the attach bubbles rise from.
+  final _clipKey = GlobalKey();
+
+  /// The paperclip's bubbles: photos (the camera with the gallery under
+  /// it; they are attached and sent with the send button), or a PDF (sent
+  /// at once).
   Future<void> _attachImage() async {
-    final source = await showModalBottomSheet<ImageSource>(
+    const photos = 'photos', pdf = 'pdf';
+    final choice = await showAttachMenu<String>(
       context: context,
-      backgroundColor: context.colorTheme.backgroundSecondary,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 8),
-            // Accent icons, like the profile's photo menu.
-            ListTile(
-              leading: Icon(
-                AppIcons.addImage,
-                color: context.colorTheme.secondary,
-              ),
-              title: Text(l10n.chooseFromGallery),
-              onTap: () => Navigator.of(context).pop(ImageSource.gallery),
-            ),
-            ListTile(
-              leading: Icon(
-                AppIcons.camera,
-                color: context.colorTheme.secondary,
-              ),
-              title: Text(l10n.takePhoto),
-              onTap: () => Navigator.of(context).pop(ImageSource.camera),
-            ),
-            const SizedBox(height: 8),
-          ],
+      anchor: _clipKey,
+      options: [
+        AttachOption(
+          value: photos,
+          icon: AppIcons.camera,
+          color: context.colorTheme.secondary,
+          label: l10n.attachPhotos,
         ),
-      ),
+        AttachOption(
+          value: pdf,
+          icon: AppIcons.pdf,
+          color: const Color(0xFFE5484D),
+          label: l10n.attachPdf,
+        ),
+      ],
     );
-    if (source == null) return;
+    if (choice == pdf) {
+      final reply = widget.composer.replyTo;
+      if (reply != null) widget.composer.clear();
+      await sendPdf(widget.chatCode, replyTo: reply?.id);
+      return;
+    }
+    if (choice != photos || !mounted) return;
 
     final room = _maxImages - _pendingImages.length;
     if (room <= 0) {
@@ -283,31 +281,12 @@ class _MessageFieldState extends State<MessageField> {
       return;
     }
 
+    final picked = await CameraGalleryScreen.open(context, room: room);
+    if (picked == null || picked.isEmpty) return;
     try {
-      // Downscaled and re-encoded by the picker, so uploads stay small.
-      final picker = ImagePicker();
-      final List<XFile> picked = source == ImageSource.gallery
-          ? await picker.pickMultiImage(
-              maxWidth: 1600,
-              maxHeight: 1600,
-              imageQuality: 80,
-              limit: room > 1 ? room : null,
-            )
-          : [
-              if (await picker.pickImage(
-                source: source,
-                maxWidth: 1600,
-                maxHeight: 1600,
-                imageQuality: 80,
-              )
-                  case final XFile file)
-                file,
-            ];
-      if (picked.isEmpty) return;
-
       final added = <({Uint8List bytes, String type})>[];
       for (final file in picked.take(room)) {
-        // Re-encoded small: PNGs and screenshots stay large otherwise.
+        // Shrunk and re-encoded: camera photos and HEICs are large.
         added.add(await compressPhoto(
           await file.readAsBytes(),
           file.mimeType ?? 'image/jpeg',
@@ -415,9 +394,10 @@ class _MessageFieldState extends State<MessageField> {
                         : Padding(
                             padding: const EdgeInsets.only(left: 5),
                             child: IconButton(
+                              key: _clipKey,
                               tooltip: l10n.attachPhoto,
                               icon: Icon(
-                                AppIcons.photo,
+                                AppIcons.attach,
                                 size: 24,
                                 color: colors.secondary,
                               ),

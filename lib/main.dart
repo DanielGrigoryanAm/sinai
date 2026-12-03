@@ -31,6 +31,7 @@ import 'package:sinai/theme/text_theme.dart';
 import 'package:sinai/theme/theme_store.dart';
 import 'package:sinai/theme/chat_colors_store.dart';
 import 'package:sinai/theme/chat_wallpaper.dart';
+import 'package:sinai/theme/reaction_style_store.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 
@@ -102,6 +103,7 @@ void main() async {
   await ThemeStore.instance.load();
   await ChatColorsStore.instance.load();
   await ChatWallpaperStore.instance.load();
+  await ReactionStyleStore.instance.load();
 
   final signedIn = hasAccount && await OnboardingPrefs.isSignedIn();
   appRouter = AppRouter(showOnboarding: !signedIn);
