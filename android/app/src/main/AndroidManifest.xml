@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Needed to show push notifications on Android 13 and newer. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Recording voice messages. -->
@@ -25,10 +26,12 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA"/>
     <!-- The screen turns off at the ear during a call. -->
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
-    <!-- Saving chat photos to the gallery on Android 9 and older. -->
+    <!-- Saving chat photos to the gallery on Android 9 and older. The camera
+         plugin asks for it up to 28; ours (29) wins. -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="29" />
+        android:maxSdkVersion="29"
+        tools:replace="android:maxSdkVersion" />
     <application
         android:label="SinaiSar"
         android:name="${applicationName}"
