@@ -57,6 +57,7 @@ class _ProfileViewState extends State<_ProfileView> {
       : FirebaseAuth.instance.currentUser?.displayName?.trim() ?? '';
   late final TextEditingController _nameController =
       TextEditingController(text: _savedName);
+  final _nameFocus = FocusNode();
   bool _saving = false;
 
   bool _signingOut = false;
@@ -232,6 +233,7 @@ class _ProfileViewState extends State<_ProfileView> {
   @override
   void dispose() {
     _nameController.dispose();
+    _nameFocus.dispose();
     super.dispose();
   }
 
@@ -321,9 +323,19 @@ class _ProfileViewState extends State<_ProfileView> {
                                         ),
                                       ),
                                     )
-                                  : null,
+                                  // Shows the name can be changed; a tap
+                                  // opens the keyboard.
+                                  : GestureDetector(
+                                      onTap: _nameFocus.requestFocus,
+                                      child: Icon(
+                                        AppIcons.edit,
+                                        size: 18,
+                                        color: colors.textSecondary,
+                                      ),
+                                    ),
                           child: TextField(
                             controller: _nameController,
+                            focusNode: _nameFocus,
                             cursorColor: colors.secondary,
                             textCapitalization: TextCapitalization.words,
                             textInputAction: TextInputAction.done,

@@ -541,7 +541,8 @@ class _WallpaperPickerState extends State<_WallpaperPicker> {
         Widget pattern(ChatWallpaper w) => ColoredBox(
               color: colors.backgroundPrimary,
               child: CustomPaint(
-                painter: WallpaperPainter(w, scale: 0.42, opacity: 0.75),
+                painter: WallpaperPainter(w,
+                    scale: 0.42, opacity: 0.75, lineColor: colors.textPrimary),
               ),
             );
 

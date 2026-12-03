@@ -34,7 +34,7 @@
   "chatCodeCaps": "ԶՐՈՒՅՑԻ ԿՈԴ",
   "chatColors": "Զրույցի գույներ",
   "chatWallpaper": "Ֆոնի նախշ",
-  "chatWallpaperHint": "Փոքր էմոջիներ զրույցի ֆոնի վրա։ Ընտրեք պատրաստը կամ ստեղծեք ձերը՝ գրեք էմոջիներ և սեղմեք «Ստեղծել»։",
+  "chatWallpaperHint": "Նախշ զրույցի ֆոնի վրա։ Ընտրեք պատրաստը կամ ստեղծեք ձերը էմոջիներից՝ գրեք էմոջիներ և սեղմեք «Ստեղծել»։",
   "wallpaperEmojiHint": "Գրեք էմոջիներ, օրինակ՝ 🐱🌙⭐",
   "wallpaperGenerate": "Ստեղծել",
   "wallpaperNeedEmoji": "Ավելացրեք գոնե մեկ էմոջի",
@@ -44,6 +44,7 @@
   "colorSetsCustomHint": "Սեփական գույներ. ընտրեք յուրաքանչյուրը ներքևում կամ սեղմեք հավաքածուին։",
   "noMessagesYet": "Հաղորդագրություններ դեռ չկան",
   "newChat": "Նոր զրույց",
+  "newGroup": "Նոր խումբ",
   "newMessage": "Նոր հաղորդագրություն",
   "createChat": "Ստեղծել զրույց",
   "chatName": "Զրույցի անվանում",
@@ -406,5 +407,12 @@
   "reactionStyle": "Ռեակցիաներ",
   "reactionStyleHint": "Ինչպես են ռեակցիաները երևում այս զրույցում։ Միայն ձեզ մոտ։",
   "reactionsBackdrop": "Հաղորդագրության ֆոնին",
-  "reactionsChips": "Հաղորդագրության տակ"
+  "reactionsChips": "Հաղորդագրության տակ",
+  "battleship": "Ծովային մարտ",
+  "seaPlaceShips": "Դասավորեք նավերը",
+  "seaShuffle": "Խառնել",
+  "seaReady": "Պատրաստ է",
+  "seaOpponentPlacing": "Մրցակիցը դասավորում է նավերը",
+  "seaMyField": "Իմ դաշտը",
+  "seaTheirField": "Մրցակից"
 }

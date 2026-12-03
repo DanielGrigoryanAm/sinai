@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sinai/features/chat/widgets/checkers_game.dart';
 import 'package:sinai/features/chat/widgets/chess_game.dart';
+import 'package:sinai/features/chat/widgets/sea_battle.dart';
 import 'package:sinai/features/chat/widgets/tic_tac_toe.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/api/current_user.dart';
@@ -13,9 +14,10 @@ final boardOpenRequests = ValueNotifier<String?>(null);
 enum ChatGameType {
   ticTacToe('ttt', 'Tic-tac-toe'),
   chess('chess', 'Chess'),
-  checkers('checkers', 'Checkers');
+  checkers('checkers', 'Checkers'),
+  sea('sea', 'Battleship');
 
-  /// Played on a full 8×8 board, which needs the notch's whole width.
+  /// Played on a full 8×8 (10×10) board, which needs the notch's whole width.
   bool get isWide => this != ticTacToe;
 
   const ChatGameType(this.id, this.label);
@@ -43,6 +45,8 @@ enum ChatGameType {
     final current = game is Map
         ? (game['type'] ?? (game['board'] == null ? null : 'ttt'))
         : null;
+    // A sea game is the server's to write; it is already the pick.
+    if (current == 'sea' && type == sea) return Future.value();
     // Not stamped: picking doesn't notify anyone.
     return current == null || current == type.id
         ? GameStore.change(
@@ -63,6 +67,8 @@ class ChatGames extends StatelessWidget {
     required this.chatCode,
     required this.chat,
     required this.chessSize,
+    required this.seaSize,
+    this.actions = const [],
   });
 
   final String chatCode;
@@ -71,6 +77,19 @@ class ChatGames extends StatelessWidget {
   final Map<String, dynamic>? chat;
 
   final double chessSize;
+
+  /// Battleship's field: its cells are tapped, so it is bigger.
+  final double seaSize;
+
+  /// The restart and cancel icons, for a board that puts them in its own
+  /// row (see [showsActions]).
+  final List<Widget> actions;
+
+  /// Whether the board shows [actions] itself: battleship while the user
+  /// places ships, in one row with Shuffle and Ready.
+  static bool showsActions(Map<String, dynamic>? chat) =>
+      shown(chat) == ChatGameType.sea &&
+      (SeaGame.fromChat(chat)?.placesFleet(currentUserId() ?? '') ?? false);
 
   /// The game being played, if one is and isn't finished.
   static ChatGameType? playing(Map<String, dynamic>? chat) {
@@ -81,6 +100,7 @@ class ChatGames extends StatelessWidget {
     if (CheckersGame.fromChat(chat)?.isOver == false) {
       return ChatGameType.checkers;
     }
+    if (SeaGame.fromChat(chat)?.isOver == false) return ChatGameType.sea;
     return null;
   }
 
@@ -94,7 +114,8 @@ class ChatGames extends StatelessWidget {
     final uid = currentUserId() ?? '';
     return (TicTacToe.fromChat(chat)?.isTurnOf(uid) ?? false) ||
         (ChessGame.fromChat(chat)?.isTurnOf(uid) ?? false) ||
-        (CheckersGame.fromChat(chat)?.isTurnOf(uid) ?? false);
+        (CheckersGame.fromChat(chat)?.isTurnOf(uid) ?? false) ||
+        (SeaGame.fromChat(chat)?.isTurnOf(uid) ?? false);
   }
 
   /// Starts the game being played over again.
@@ -107,6 +128,7 @@ class ChatGames extends StatelessWidget {
         ChatGameType.ticTacToe => TicTacToe.start(chatCode),
         ChatGameType.chess => ChessGame.start(chatCode),
         ChatGameType.checkers => CheckersGame.start(chatCode),
+        ChatGameType.sea => SeaGame.start(chatCode),
       };
 
   /// Ends the game without a result, keeping the pick.
@@ -128,6 +150,7 @@ class ChatGames extends StatelessWidget {
     final ttt = TicTacToe.fromChat(chat);
     final chess = ChessGame.fromChat(chat);
     final checkers = CheckersGame.fromChat(chat);
+    final sea = SeaGame.fromChat(chat);
     final type = playing ?? ChatGameType.pickedIn(chat);
 
     // The finished game stays on screen above the picker, so the result
@@ -140,6 +163,19 @@ class ChatGames extends StatelessWidget {
         chatCode: chatCode,
         game: checkers,
         size: chessSize,
+      );
+    } else if (type == ChatGameType.sea && sea != null) {
+      final members = chat?['members'];
+      board = SeaBoardView(
+        chatCode: chatCode,
+        game: sea,
+        size: seaSize,
+        actions: actions,
+        names: {
+          if (members is Map)
+            for (final e in members.entries)
+              '${e.key}': '${(e.value as Map?)?['name'] ?? ''}',
+        },
       );
     } else if (type == ChatGameType.ticTacToe && ttt != null) {
       board = TicTacToeBoard(chatCode: chatCode, game: ttt);

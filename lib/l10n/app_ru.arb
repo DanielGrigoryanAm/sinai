@@ -34,7 +34,7 @@
   "chatCodeCaps": "КОД ЧАТА",
   "chatColors": "Цвета чата",
   "chatWallpaper": "Узор фона",
-  "chatWallpaperHint": "Маленькие смайлики поверх фона чата. Выберите готовый или создайте свой: впишите смайлики и нажмите «Сгенерировать».",
+  "chatWallpaperHint": "Узор поверх фона чата. Выберите готовый или создайте свой из смайликов: впишите смайлики и нажмите «Сгенерировать».",
   "wallpaperEmojiHint": "Впишите смайлики, например 🐱🌙⭐",
   "wallpaperGenerate": "Сгенерировать",
   "wallpaperNeedEmoji": "Добавьте хотя бы один смайлик",
@@ -44,6 +44,7 @@
   "colorSetsCustomHint": "Свои цвета: выберите каждый ниже или нажмите на набор.",
   "noMessagesYet": "Сообщений пока нет",
   "newChat": "Новый чат",
+  "newGroup": "Новая группа",
   "newMessage": "Новое сообщение",
   "createChat": "Создать чат",
   "chatName": "Название чата",
@@ -406,5 +407,12 @@
   "reactionStyle": "Реакции",
   "reactionStyleHint": "Как реакции выглядят в этом чате. Только у вас.",
   "reactionsBackdrop": "Фоном сообщения",
-  "reactionsChips": "Кружком снизу"
+  "reactionsChips": "Кружком снизу",
+  "battleship": "Морской бой",
+  "seaPlaceShips": "Расставьте корабли",
+  "seaShuffle": "Перемешать",
+  "seaReady": "Готов",
+  "seaOpponentPlacing": "Соперник расставляет корабли",
+  "seaMyField": "Моё поле",
+  "seaTheirField": "Соперник"
 }

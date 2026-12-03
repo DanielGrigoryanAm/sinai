@@ -53,7 +53,7 @@ class _StartChatScreenState extends State<StartChatScreen> {
       child: GestureDetector(
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: Scaffold(
-          appBar: CustomAppBar(title: l10n.newChat, showBackButton: true),
+          appBar: CustomAppBar(title: l10n.newGroup, showBackButton: true),
           extendBodyBehindAppBar: true,
           backgroundColor: colors.backgroundPrimary,
           body: BlocConsumer<ChatBloc, ChatState>(

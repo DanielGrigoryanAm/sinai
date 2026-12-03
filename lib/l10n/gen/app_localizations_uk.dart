@@ -112,7 +112,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get chatWallpaperHint =>
-      'Маленькі смайлики поверх фону чату. Оберіть готовий або створіть свій: впишіть смайлики й натисніть «Згенерувати».';
+      'Візерунок поверх фону чату. Оберіть готовий або створіть свій зі смайликів: впишіть смайлики й натисніть «Згенерувати».';
 
   @override
   String get wallpaperEmojiHint => 'Впишіть смайлики, наприклад 🐱🌙⭐';
@@ -142,6 +142,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get newChat => 'Новий чат';
+
+  @override
+  String get newGroup => 'Нова група';
 
   @override
   String get newMessage => 'Нове повідомлення';
@@ -1355,4 +1358,25 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get reactionsChips => 'Кружечком знизу';
+
+  @override
+  String get battleship => 'Морський бій';
+
+  @override
+  String get seaPlaceShips => 'Розставте кораблі';
+
+  @override
+  String get seaShuffle => 'Перемішати';
+
+  @override
+  String get seaReady => 'Готово';
+
+  @override
+  String get seaOpponentPlacing => 'Суперник розставляє кораблі';
+
+  @override
+  String get seaMyField => 'Моє поле';
+
+  @override
+  String get seaTheirField => 'Суперник';
 }

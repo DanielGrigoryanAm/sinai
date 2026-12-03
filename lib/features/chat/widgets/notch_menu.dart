@@ -21,7 +21,13 @@ enum _Panel { none, todo, pinned, poll, alarm }
 
 /// An icon of the menu and what it opens under its line when open.
 class _Item {
-  const _Item(this.key, this.icon, {this.opener = false, this.opens});
+  const _Item(
+    this.key,
+    this.icon, {
+    this.opener = false,
+    this.opens,
+    this.opensSlots,
+  });
 
   /// Names the slot of what it opens, so that keeps its state as the
   /// lines around it move.
@@ -35,6 +41,10 @@ class _Item {
   /// Builds what is open under the icon's line, told how many icons that
   /// line has room for; null when nothing is open.
   final Widget Function(int slots)? opens;
+
+  /// The room the opened line always takes, whatever line it lands on
+  /// (the four games need a line of four); null takes the line's turn.
+  final int? opensSlots;
 }
 
 /// The icons the notch shows when pulled down, in lines of four and three
@@ -45,7 +55,7 @@ class _Item {
 ///
 /// Games and YouTube open a row under the first line and push the rest
 /// down, the lines after it keeping four and three by turns: a row of
-/// games (chess, tic-tac-toe, checkers; a game starts when picked), or
+/// games (chess, tic-tac-toe, checkers, battleship; a game starts when picked), or
 /// YouTube's paste button while the chat watches nothing (the player when
 /// it does). The to-do list, the pinned messages, the poll and the timer
 /// open one at a time under all the lines, so no icon moves for them;
@@ -431,6 +441,7 @@ class _NotchMenuState extends State<NotchMenu>
               : () => _toggle(_Row.games),
         ),
         opener: true,
+        opensSlots: 4,
         opens: _row != _Row.games
             ? null
             : (slots) => _line([
@@ -451,6 +462,12 @@ class _NotchMenuState extends State<NotchMenu>
                     label: l10n.checkers,
                     color: const Color(0xFFE53935),
                     onTap: () => _pick(ChatGameType.checkers),
+                  ),
+                  NotchMenuIcon(
+                    icon: AppIcons.battleship,
+                    label: l10n.battleship,
+                    color: const Color(0xFF2F8CE0),
+                    onTap: () => _pick(ChatGameType.sea),
                   ),
                 ], slots),
       ),
@@ -567,7 +584,7 @@ class _NotchMenuState extends State<NotchMenu>
       for (final it in take) {
         final opens = it.opens;
         if (!it.opener) continue;
-        final slotsThere = line.isEven ? 4 : 3;
+        final slotsThere = it.opensSlots ?? (line.isEven ? 4 : 3);
         children.add(
           _animated(
             ValueKey('open-${it.key}'),
@@ -580,7 +597,10 @@ class _NotchMenuState extends State<NotchMenu>
                   ),
           ),
         );
-        if (opens != null) line++;
+        if (opens != null) {
+          // A line of four where a three was due: the next one is three.
+          line += slotsThere == 4 && line.isOdd ? 2 : 1;
+        }
       }
       topEnd ??= children.length;
     }

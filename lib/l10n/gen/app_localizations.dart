@@ -315,7 +315,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatWallpaperHint.
   ///
   /// In en, this message translates to:
-  /// **'Small emoji over the chat background. Pick a ready one or make your own: type a few emoji and tap Generate.'**
+  /// **'A pattern over the chat background. Pick a ready one or make your own from emoji: type a few emoji and tap Generate.'**
   String get chatWallpaperHint;
 
   /// No description provided for @wallpaperEmojiHint.
@@ -371,6 +371,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New chat'**
   String get newChat;
+
+  /// No description provided for @newGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get newGroup;
 
   /// No description provided for @newMessage.
   ///
@@ -2549,6 +2555,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Under the message'**
   String get reactionsChips;
+
+  /// No description provided for @battleship.
+  ///
+  /// In en, this message translates to:
+  /// **'Battleship'**
+  String get battleship;
+
+  /// No description provided for @seaPlaceShips.
+  ///
+  /// In en, this message translates to:
+  /// **'Place your ships'**
+  String get seaPlaceShips;
+
+  /// No description provided for @seaShuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get seaShuffle;
+
+  /// No description provided for @seaReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get seaReady;
+
+  /// No description provided for @seaOpponentPlacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Opponent is placing ships'**
+  String get seaOpponentPlacing;
+
+  /// No description provided for @seaMyField.
+  ///
+  /// In en, this message translates to:
+  /// **'My field'**
+  String get seaMyField;
+
+  /// No description provided for @seaTheirField.
+  ///
+  /// In en, this message translates to:
+  /// **'Opponent'**
+  String get seaTheirField;
 }
 
 class _AppLocalizationsDelegate

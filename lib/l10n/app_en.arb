@@ -34,7 +34,7 @@
   "chatCodeCaps": "CHAT CODE",
   "chatColors": "Chat colors",
   "chatWallpaper": "Background pattern",
-  "chatWallpaperHint": "Small emoji over the chat background. Pick a ready one or make your own: type a few emoji and tap Generate.",
+  "chatWallpaperHint": "A pattern over the chat background. Pick a ready one or make your own from emoji: type a few emoji and tap Generate.",
   "wallpaperEmojiHint": "Type emoji, e.g. 🐱🌙⭐",
   "wallpaperGenerate": "Generate",
   "wallpaperNeedEmoji": "Add at least one emoji",
@@ -44,6 +44,7 @@
   "colorSetsCustomHint": "Your own colors: pick each one below, or tap a set.",
   "noMessagesYet": "No messages yet",
   "newChat": "New chat",
+  "newGroup": "New group",
   "newMessage": "New message",
   "createChat": "Create a chat",
   "chatName": "Chat name",
@@ -624,5 +625,12 @@
   "reactionStyle": "Reactions",
   "reactionStyleHint": "How reactions look in this chat. Only for you.",
   "reactionsBackdrop": "Fill the message",
-  "reactionsChips": "Under the message"
+  "reactionsChips": "Under the message",
+  "battleship": "Battleship",
+  "seaPlaceShips": "Place your ships",
+  "seaShuffle": "Shuffle",
+  "seaReady": "Ready",
+  "seaOpponentPlacing": "Opponent is placing ships",
+  "seaMyField": "My field",
+  "seaTheirField": "Opponent"
 }

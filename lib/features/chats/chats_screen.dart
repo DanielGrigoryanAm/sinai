@@ -424,7 +424,7 @@ class _ChatsScreenState extends State<ChatsScreen>
                       onToggle: _toggleMenu,
                       actions: [
                         NewChatAction(
-                          label: l10n.newChat,
+                          label: l10n.newGroup,
                           icon: AppIcons.chat,
                           onTap: () => _openFromMenu(const StartChatRoute()),
                         ),

@@ -107,6 +107,14 @@ class _ChatHeaderState extends State<ChatHeader> {
           constraints.maxHeight / 2 - top - 105 - 48,
         )
         .clamp(120.0, double.infinity);
+    // Battleship's cells are tapped, so its field takes the notch's whole
+    // width, as long as the screen above the keyboard has room for it.
+    final seaSize = math
+        .min(
+          width - 2 * (NotchShape.fillet + _notchInset),
+          constraints.maxHeight - top - 330,
+        )
+        .clamp(120.0, double.infinity);
 
     return Stack(
       // The fade reaches below the header; clipping would cut it as a line.
@@ -145,11 +153,14 @@ class _ChatHeaderState extends State<ChatHeader> {
             wide: ChatGames.shown(_chat).isWide,
             top: 0,
             onTap: onInfo,
-            board: (_) => ChatGames(
+            board: (_, actions) => ChatGames(
               chatCode: widget.chatCode,
               chat: _chat,
               chessSize: chessSize,
+              seaSize: seaSize,
+              actions: actions,
             ),
+            boardHasActions: ChatGames.showsActions(_chat),
             watchPanel: (width) => WatchPanel(
               chatCode: widget.chatCode,
               chat: _chat,
@@ -309,6 +320,7 @@ class _Notch extends StatefulWidget {
     required this.narrowWidth,
     required this.wide,
     required this.board,
+    this.boardHasActions = false,
     required this.onStartGame,
     required this.watchPanel,
     required this.watchWidth,
@@ -345,8 +357,13 @@ class _Notch extends StatefulWidget {
   final bool wide;
 
   /// Shown under the name while the notch is pulled far down; armed once
-  /// it's pulled far enough that letting go starts a game.
-  final Widget Function(bool armed) board;
+  /// it's pulled far enough that letting go starts a game. [actions] are
+  /// the restart and cancel icons, for a board that wants them in its own
+  /// row (battleship's placing) and says so with [boardHasActions].
+  final Widget Function(bool armed, List<Widget> actions) board;
+
+  /// The board shows the restart and cancel icons itself.
+  final bool boardHasActions;
 
   /// A game was picked in the pulled-down menu.
   final ValueChanged<ChatGameType> onStartGame;
@@ -725,30 +742,29 @@ class _NotchState extends State<_Notch>
 
   /// Restart and cancel under a game being played: round icons, as in
   /// the notch's menu, their names in the tooltips.
-  Widget _actions() {
-    final colors = context.colorTheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 10, bottom: 4),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 12,
-        children: [
-          NotchMenuIcon(
-            icon: AppIcons.refresh,
-            label: l10n.restart,
-            color: colors.secondary,
-            onTap: _restart,
-          ),
-          NotchMenuIcon(
-            icon: AppIcons.close,
-            label: l10n.cancel,
-            color: const Color(0xFFDC2626),
-            onTap: _cancel,
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _actions() => Padding(
+        padding: const EdgeInsets.only(top: 10, bottom: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 12,
+          children: _actionIcons(),
+        ),
+      );
+
+  List<Widget> _actionIcons() => [
+        NotchMenuIcon(
+          icon: AppIcons.refresh,
+          label: l10n.restart,
+          color: context.colorTheme.secondary,
+          onTap: _restart,
+        ),
+        NotchMenuIcon(
+          icon: AppIcons.close,
+          label: l10n.cancel,
+          color: const Color(0xFFDC2626),
+          onTap: _cancel,
+        ),
+      ];
 
   @override
   void dispose() {
@@ -862,10 +878,13 @@ class _NotchState extends State<_Notch>
                                                       children: [
                                                         widget.board(
                                                           pull > _boardPull,
+                                                          _actionIcons(),
                                                         ),
                                                         // Always under a
                                                         // game in play.
-                                                        if (widget.playing)
+                                                        if (widget.playing &&
+                                                            !widget
+                                                                .boardHasActions)
                                                           _actions(),
                                                       ],
                                                     ),

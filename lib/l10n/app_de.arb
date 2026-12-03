@@ -34,7 +34,7 @@
   "chatCodeCaps": "CHAT-CODE",
   "chatColors": "Chatfarben",
   "chatWallpaper": "Hintergrundmuster",
-  "chatWallpaperHint": "Kleine Emojis über dem Chat-Hintergrund. Wähle ein fertiges oder erstelle dein eigenes: Emojis eingeben und auf „Erstellen“ tippen.",
+  "chatWallpaperHint": "Ein Muster über dem Chat-Hintergrund. Wähle ein fertiges oder erstelle dein eigenes aus Emojis: Emojis eingeben und auf „Erstellen“ tippen.",
   "wallpaperEmojiHint": "Emojis eingeben, z. B. 🐱🌙⭐",
   "wallpaperGenerate": "Erstellen",
   "wallpaperNeedEmoji": "Füge mindestens ein Emoji hinzu",
@@ -44,6 +44,7 @@
   "colorSetsCustomHint": "Eigene Farben: wähle unten jede einzeln oder tippe auf ein Set.",
   "noMessagesYet": "Noch keine Nachrichten",
   "newChat": "Neuer Chat",
+  "newGroup": "Neue Gruppe",
   "newMessage": "Neue Nachricht",
   "createChat": "Chat erstellen",
   "chatName": "Chatname",
@@ -406,5 +407,12 @@
   "reactionStyle": "Reaktionen",
   "reactionStyleHint": "Wie Reaktionen in diesem Chat aussehen. Nur für dich.",
   "reactionsBackdrop": "Im Hintergrund",
-  "reactionsChips": "Unter der Nachricht"
+  "reactionsChips": "Unter der Nachricht",
+  "battleship": "Schiffe versenken",
+  "seaPlaceShips": "Stell deine Schiffe auf",
+  "seaShuffle": "Mischen",
+  "seaReady": "Fertig",
+  "seaOpponentPlacing": "Gegner stellt Schiffe auf",
+  "seaMyField": "Mein Feld",
+  "seaTheirField": "Gegner"
 }

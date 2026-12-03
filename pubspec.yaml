@@ -56,6 +56,7 @@ dependencies:
   pdfx: ^2.11.1
   camera: ^0.12.2
   photo_manager: ^3.12.0
+  path_parsing: ^1.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

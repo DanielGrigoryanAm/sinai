@@ -112,7 +112,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get chatWallpaperHint =>
-      'Piccole emoji sopra lo sfondo della chat. Scegline uno pronto o creane uno tuo: scrivi alcune emoji e tocca Genera.';
+      'Un motivo sopra lo sfondo della chat. Scegline uno pronto o creane uno tuo con le emoji: scrivi alcune emoji e tocca Genera.';
 
   @override
   String get wallpaperEmojiHint => 'Scrivi emoji, ad es. 🐱🌙⭐';
@@ -142,6 +142,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get newChat => 'Nuova chat';
+
+  @override
+  String get newGroup => 'Nuovo gruppo';
 
   @override
   String get newMessage => 'Nuovo messaggio';
@@ -1350,4 +1353,25 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get reactionsChips => 'Sotto il messaggio';
+
+  @override
+  String get battleship => 'Battaglia navale';
+
+  @override
+  String get seaPlaceShips => 'Disponi le tue navi';
+
+  @override
+  String get seaShuffle => 'Mescola';
+
+  @override
+  String get seaReady => 'Pronto';
+
+  @override
+  String get seaOpponentPlacing => 'L\'avversario dispone le navi';
+
+  @override
+  String get seaMyField => 'Il mio campo';
+
+  @override
+  String get seaTheirField => 'Avversario';
 }

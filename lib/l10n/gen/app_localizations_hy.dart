@@ -112,7 +112,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get chatWallpaperHint =>
-      'Փոքր էմոջիներ զրույցի ֆոնի վրա։ Ընտրեք պատրաստը կամ ստեղծեք ձերը՝ գրեք էմոջիներ և սեղմեք «Ստեղծել»։';
+      'Նախշ զրույցի ֆոնի վրա։ Ընտրեք պատրաստը կամ ստեղծեք ձերը էմոջիներից՝ գրեք էմոջիներ և սեղմեք «Ստեղծել»։';
 
   @override
   String get wallpaperEmojiHint => 'Գրեք էմոջիներ, օրինակ՝ 🐱🌙⭐';
@@ -142,6 +142,9 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get newChat => 'Նոր զրույց';
+
+  @override
+  String get newGroup => 'Նոր խումբ';
 
   @override
   String get newMessage => 'Նոր հաղորդագրություն';
@@ -1357,4 +1360,25 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get reactionsChips => 'Հաղորդագրության տակ';
+
+  @override
+  String get battleship => 'Ծովային մարտ';
+
+  @override
+  String get seaPlaceShips => 'Դասավորեք նավերը';
+
+  @override
+  String get seaShuffle => 'Խառնել';
+
+  @override
+  String get seaReady => 'Պատրաստ է';
+
+  @override
+  String get seaOpponentPlacing => 'Մրցակիցը դասավորում է նավերը';
+
+  @override
+  String get seaMyField => 'Իմ դաշտը';
+
+  @override
+  String get seaTheirField => 'Մրցակից';
 }

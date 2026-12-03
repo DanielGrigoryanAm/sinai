@@ -34,7 +34,7 @@
   "chatCodeCaps": "CODICE CHAT",
   "chatColors": "Colori della chat",
   "chatWallpaper": "Motivo di sfondo",
-  "chatWallpaperHint": "Piccole emoji sopra lo sfondo della chat. Scegline uno pronto o creane uno tuo: scrivi alcune emoji e tocca Genera.",
+  "chatWallpaperHint": "Un motivo sopra lo sfondo della chat. Scegline uno pronto o creane uno tuo con le emoji: scrivi alcune emoji e tocca Genera.",
   "wallpaperEmojiHint": "Scrivi emoji, ad es. 🐱🌙⭐",
   "wallpaperGenerate": "Genera",
   "wallpaperNeedEmoji": "Aggiungi almeno un'emoji",
@@ -44,6 +44,7 @@
   "colorSetsCustomHint": "I tuoi colori: scegli ciascuno qui sotto o tocca un set.",
   "noMessagesYet": "Ancora nessun messaggio",
   "newChat": "Nuova chat",
+  "newGroup": "Nuovo gruppo",
   "newMessage": "Nuovo messaggio",
   "createChat": "Crea una chat",
   "chatName": "Nome della chat",
@@ -406,5 +407,12 @@
   "reactionStyle": "Reazioni",
   "reactionStyleHint": "Come appaiono le reazioni in questa chat. Solo per te.",
   "reactionsBackdrop": "Sullo sfondo",
-  "reactionsChips": "Sotto il messaggio"
+  "reactionsChips": "Sotto il messaggio",
+  "battleship": "Battaglia navale",
+  "seaPlaceShips": "Disponi le tue navi",
+  "seaShuffle": "Mescola",
+  "seaReady": "Pronto",
+  "seaOpponentPlacing": "L'avversario dispone le navi",
+  "seaMyField": "Il mio campo",
+  "seaTheirField": "Avversario"
 }
