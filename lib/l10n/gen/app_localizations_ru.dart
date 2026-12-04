@@ -1512,4 +1512,69 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get blotDeckSimple => 'Простые';
+
+  @override
+  String get blotTerz => 'Терц';
+
+  @override
+  String get blotFour => '4 карты';
+
+  @override
+  String get blotBlot => 'Блот';
+
+  @override
+  String get blotDealMade => 'Заказ сыгран';
+
+  @override
+  String get blotDealFailed => 'Заказ не сыгран';
+
+  @override
+  String get blotScoreBid => 'Заказ';
+
+  @override
+  String get blotScorePoints => 'Очки';
+
+  @override
+  String get blotScoreTotal => 'Итого';
+
+  @override
+  String get blotGameOver => 'Игра окончена';
+
+  @override
+  String get blotNewGame => 'Новая игра';
+
+  @override
+  String get blotAllPassed => 'Все пас';
+
+  @override
+  String get blotAnnounce => 'Объявить:';
+
+  @override
+  String get blotPickSeat => 'Нажмите на свободное место';
+
+  @override
+  String get blotInProgress => 'Идёт игра в блот';
+
+  @override
+  String get blotOpenTable => 'Открыть стол';
+
+  @override
+  String get blotReady => 'Готов';
+
+  @override
+  String get blotJoin => 'Играю';
+
+  @override
+  String get blotRandomHint => 'Места распределятся случайно';
+
+  @override
+  String blotReadyCount(int n) {
+    return 'Готовы: $n из 4';
+  }
+
+  @override
+  String get blotSeatsPick => 'Выбор мест';
+
+  @override
+  String get blotSeatsRandom => 'Случайные места';
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sinai/features/blot/blot_server_table.dart';
 import 'package:sinai/features/chat/widgets/checkers_game.dart';
 import 'package:sinai/features/chat/widgets/chess_game.dart';
 import 'package:sinai/features/chat/widgets/sea_battle.dart';
@@ -15,7 +16,14 @@ enum ChatGameType {
   ticTacToe('ttt', 'Tic-tac-toe'),
   chess('chess', 'Chess'),
   checkers('checkers', 'Checkers'),
-  sea('sea', 'Battleship');
+  sea('sea', 'Battleship'),
+  blot('blot', 'Blot'),
+
+  /// Blot with the places drawn at random; the same game once started.
+  blotRandom('blotr', 'Blot');
+
+  /// A blot room: a message of its own, not the chat's game.
+  bool get isBlot => this == blot || this == blotRandom;
 
   /// Played on a full 8×8 (10×10) board, which needs the notch's whole width.
   bool get isWide => this != ticTacToe;
@@ -30,7 +38,10 @@ enum ChatGameType {
   static ChatGameType pickedIn(Map<String, dynamic>? chat) {
     final game = chat?['game'];
     final id = game is Map ? game['pick'] : null;
-    return values.firstWhere((t) => t.id == id, orElse: () => ticTacToe);
+    return values.firstWhere(
+      (t) => t.id == id && !t.isBlot,
+      orElse: () => ticTacToe,
+    );
   }
 
   /// Sets the game the notch starts for everyone in the chat. Kept inside
@@ -87,9 +98,9 @@ class ChatGames extends StatelessWidget {
 
   /// Whether the board shows [actions] itself: battleship while the user
   /// places ships, in one row with Shuffle and Ready.
-  static bool showsActions(Map<String, dynamic>? chat) =>
-      shown(chat) == ChatGameType.sea &&
-      (SeaGame.fromChat(chat)?.placesFleet(currentUserId() ?? '') ?? false);
+  static bool showsActions(Map<String, dynamic>? chat) => (shown(chat) ==
+          ChatGameType.sea &&
+      (SeaGame.fromChat(chat)?.placesFleet(currentUserId() ?? '') ?? false));
 
   /// The game being played, if one is and isn't finished.
   static ChatGameType? playing(Map<String, dynamic>? chat) {
@@ -120,15 +131,26 @@ class ChatGames extends StatelessWidget {
 
   /// Starts the game being played over again.
   static Future<void> restart(String chatCode, Map<String, dynamic>? chat) =>
-      startType(chatCode, playing(chat) ?? ChatGameType.pickedIn(chat));
+      startType(
+        chatCode,
+        playing(chat) ?? ChatGameType.pickedIn(chat),
+        chat: chat,
+      );
 
-  /// Starts a new game of [type]; it becomes the chat's pick.
-  static Future<void> startType(String chatCode, ChatGameType type) =>
+  /// Starts a new game of [type]; it becomes the chat's pick. Blot opens
+  /// one more room in the chat instead.
+  static Future<void> startType(
+    String chatCode,
+    ChatGameType type, {
+    Map<String, dynamic>? chat,
+  }) =>
       switch (type) {
         ChatGameType.ticTacToe => TicTacToe.start(chatCode),
         ChatGameType.chess => ChessGame.start(chatCode),
         ChatGameType.checkers => CheckersGame.start(chatCode),
         ChatGameType.sea => SeaGame.start(chatCode),
+        ChatGameType.blot => BlotApi.create(chatCode),
+        ChatGameType.blotRandom => BlotApi.create(chatCode, random: true),
       };
 
   /// Ends the game without a result, keeping the pick.
@@ -141,7 +163,7 @@ class ChatGames extends StatelessWidget {
 
   /// Starts the picked game, keeping the pick.
   static Future<void> start(String chatCode, Map<String, dynamic>? chat) =>
-      startType(chatCode, ChatGameType.pickedIn(chat));
+      startType(chatCode, ChatGameType.pickedIn(chat), chat: chat);
 
   @override
   Widget build(BuildContext context) {

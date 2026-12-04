@@ -1513,4 +1513,69 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get blotDeckSimple => 'Прості';
+
+  @override
+  String get blotTerz => 'Терц';
+
+  @override
+  String get blotFour => '4 карти';
+
+  @override
+  String get blotBlot => 'Блот';
+
+  @override
+  String get blotDealMade => 'Замовлення зіграно';
+
+  @override
+  String get blotDealFailed => 'Замовлення не зіграно';
+
+  @override
+  String get blotScoreBid => 'Замовлення';
+
+  @override
+  String get blotScorePoints => 'Очки';
+
+  @override
+  String get blotScoreTotal => 'Разом';
+
+  @override
+  String get blotGameOver => 'Гру завершено';
+
+  @override
+  String get blotNewGame => 'Нова гра';
+
+  @override
+  String get blotAllPassed => 'Усі пас';
+
+  @override
+  String get blotAnnounce => 'Оголосити:';
+
+  @override
+  String get blotPickSeat => 'Натисніть на вільне місце';
+
+  @override
+  String get blotInProgress => 'Триває гра в блот';
+
+  @override
+  String get blotOpenTable => 'Відкрити стіл';
+
+  @override
+  String get blotReady => 'Готовий';
+
+  @override
+  String get blotJoin => 'Граю';
+
+  @override
+  String get blotRandomHint => 'Місця розподіляться випадково';
+
+  @override
+  String blotReadyCount(int n) {
+    return 'Готові: $n з 4';
+  }
+
+  @override
+  String get blotSeatsPick => 'Вибір місць';
+
+  @override
+  String get blotSeatsRandom => 'Випадкові місця';
 }

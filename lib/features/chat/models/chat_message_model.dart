@@ -47,6 +47,10 @@ class ChatMessage {
   /// A file sent in the message (a PDF for now).
   final MessageFile? file;
 
+  /// Set on a blot room: what everyone sees of it, as the server sends it
+  /// (see `BlotRoom`); [text] names it.
+  final Map<String, dynamic>? blot;
+
   ChatMessage({
     required this.id,
     required this.text,
@@ -67,6 +71,7 @@ class ChatMessage {
     this.poll,
     this.todo,
     this.file,
+    this.blot,
   });
 
   /// Not on the backend yet: shown while it waits to be sent.
@@ -99,6 +104,7 @@ class ChatMessage {
         if (call case final call?) 'call': call.toJson(),
         if (poll case final poll?) 'poll': poll.toJson(),
         if (todo case final todo?) 'todo': todo.toJson(),
+        if (blot case final blot?) 'blot': blot,
         if (file case final file?) ...{
           'fileUrl': file.url,
           'fileName': file.name,
@@ -132,6 +138,7 @@ class ChatMessage {
         poll: poll,
         todo: todo,
         file: file,
+        blot: blot,
       );
 
   bool get isVoice => audioUrl != null && audioUrl!.isNotEmpty;
@@ -146,6 +153,8 @@ class ChatMessage {
 
   bool get isFile => file != null;
 
+  bool get isBlot => blot != null;
+
   /// Short text describing the message, for reply quotes.
   String get previewText {
     if (isImage) return text.trim().isNotEmpty ? '📷 $text' : l10n.photo;
@@ -153,6 +162,7 @@ class ChatMessage {
     if (call case final call?) return call.video ? l10n.videoCall : l10n.call;
     if (isPoll) return '📊 $text';
     if (isTodo) return '☑️ $text';
+    if (isBlot) return '🃏 $text';
     if (file case final file? when text.trim().isEmpty) {
       return '📄 ${file.name}';
     }

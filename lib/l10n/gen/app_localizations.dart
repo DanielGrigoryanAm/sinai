@@ -2849,6 +2849,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Simple'**
   String get blotDeckSimple;
+
+  /// No description provided for @blotTerz.
+  ///
+  /// In en, this message translates to:
+  /// **'Terz'**
+  String get blotTerz;
+
+  /// No description provided for @blotFour.
+  ///
+  /// In en, this message translates to:
+  /// **'Four of a kind'**
+  String get blotFour;
+
+  /// No description provided for @blotBlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Belote'**
+  String get blotBlot;
+
+  /// No description provided for @blotDealMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid made'**
+  String get blotDealMade;
+
+  /// No description provided for @blotDealFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid lost'**
+  String get blotDealFailed;
+
+  /// No description provided for @blotScoreBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid'**
+  String get blotScoreBid;
+
+  /// No description provided for @blotScorePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get blotScorePoints;
+
+  /// No description provided for @blotScoreTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get blotScoreTotal;
+
+  /// No description provided for @blotGameOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Game over'**
+  String get blotGameOver;
+
+  /// No description provided for @blotNewGame.
+  ///
+  /// In en, this message translates to:
+  /// **'New game'**
+  String get blotNewGame;
+
+  /// No description provided for @blotAllPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'All passed'**
+  String get blotAllPassed;
+
+  /// No description provided for @blotAnnounce.
+  ///
+  /// In en, this message translates to:
+  /// **'Announce:'**
+  String get blotAnnounce;
+
+  /// No description provided for @blotPickSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a free seat'**
+  String get blotPickSeat;
+
+  /// No description provided for @blotInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Blot is on'**
+  String get blotInProgress;
+
+  /// No description provided for @blotOpenTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the table'**
+  String get blotOpenTable;
+
+  /// No description provided for @blotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get blotReady;
+
+  /// No description provided for @blotJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get blotJoin;
+
+  /// No description provided for @blotRandomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Places will be drawn at random'**
+  String get blotRandomHint;
+
+  /// No description provided for @blotReadyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready: {n} of 4'**
+  String blotReadyCount(int n);
+
+  /// No description provided for @blotSeatsPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick places'**
+  String get blotSeatsPick;
+
+  /// No description provided for @blotSeatsRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Random places'**
+  String get blotSeatsRandom;
 }
 
 class _AppLocalizationsDelegate

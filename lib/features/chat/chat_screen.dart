@@ -521,6 +521,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                   if (isNewDay) MessageDatePill(date: date),
                                   MessageBubble(
                                     message: message,
+                                    chatCode: widget.chatCode,
                                     isMe: isMe,
                                     reactionChips: ReactionStyleStore.instance
                                         .chips(widget.chatCode),
@@ -553,7 +554,8 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                         watchTogether(widget.chatCode, videoId)
                                             .catchError((Object _) {}),
                                     onForward: message.createdAt == null ||
-                                            message.isCall
+                                            message.isCall ||
+                                            message.isBlot
                                         ? null
                                         : () => forwardMessage(
                                               context,
@@ -583,10 +585,14 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                             !message.isCall &&
                                             !message.isPoll &&
                                             !message.isTodo &&
-                                            !message.isFile
+                                            !message.isFile &&
+                                            !message.isBlot
                                         ? () => _edit(message)
                                         : null,
-                                    onDelete: isMe && message.createdAt != null
+                                    // A blot room stays.
+                                    onDelete: isMe &&
+                                            message.createdAt != null &&
+                                            !message.isBlot
                                         ? () => _delete(message)
                                         : null,
                                     onReport: _canReport(message, isMe)

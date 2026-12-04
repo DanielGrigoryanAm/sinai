@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:sinai/features/blot/blot_models.dart';
 
@@ -50,6 +51,27 @@ class BlotSeat extends StatelessWidget {
         ),
       ),
     );
+    final photo = player.photoUrl;
+    final face = photo == null || photo.isEmpty
+        ? avatar
+        : Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: partner && !active
+                  ? Border.all(color: accent, width: 2.5)
+                  : null,
+            ),
+            child: ClipOval(
+              child: CachedNetworkImage(
+                imageUrl: photo,
+                fit: BoxFit.cover,
+                errorWidget: (_, __, ___) => avatar,
+                placeholder: (_, __) => avatar,
+              ),
+            ),
+          );
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -66,7 +88,7 @@ class BlotSeat extends StatelessWidget {
                     painter: TimerRingPainter(timeLeft!.value, accent),
                   ),
                 ),
-              avatar,
+              face,
             ],
           ),
         ),

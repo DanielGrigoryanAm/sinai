@@ -9,6 +9,7 @@ import 'package:sinai/features/chat/widgets/image_viewer_screen.dart';
 import 'package:sinai/features/chat/widgets/link_player.dart';
 import 'package:sinai/features/chat/widgets/link_text.dart';
 import 'package:sinai/features/chat/widgets/message_menu.dart';
+import 'package:sinai/features/blot/blot_online.dart';
 import 'package:sinai/features/chat/widgets/poll.dart';
 import 'package:sinai/features/chat/widgets/todo_list.dart';
 import 'package:sinai/features/chat/widgets/reactions.dart';
@@ -27,6 +28,7 @@ class MessageBubble extends StatelessWidget {
   const MessageBubble({
     super.key,
     required this.message,
+    this.chatCode,
     required this.isMe,
     required this.startsGroup,
     this.isSeen = false,
@@ -54,6 +56,9 @@ class MessageBubble extends StatelessWidget {
 
   /// A call's message was tapped: call back.
   final VoidCallback? onCall;
+
+  /// The chat the message is in, for a blot room's moves.
+  final String? chatCode;
 
   /// A poll's option was voted for (null takes the vote back).
   final Future<void> Function(int? option)? onVote;
@@ -513,7 +518,13 @@ class MessageBubble extends StatelessWidget {
                         ? null
                         : _pickFromScrubber,
                     currentReaction: message.reactions[myId],
-                    child: message.isImage
+                    child: message.blot != null && chatCode != null
+                        ? BlotRoomBubble(
+                            chatCode: chatCode!,
+                            messageId: message.id,
+                            view: message.blot!,
+                          )
+                        : message.isImage
                         ? _buildImage(
                             context,
                             bubbleRadius,
@@ -677,6 +688,7 @@ class MessageBubble extends StatelessWidget {
                         message.isImage ||
                         message.call != null ||
                         message.poll != null ||
+                        message.blot != null ||
                         message.todo != null ||
                         message.file != null))
                   // Pulled up onto the bubble's lower edge, touching it.

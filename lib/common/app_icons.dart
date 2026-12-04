@@ -62,6 +62,7 @@ abstract final class AppIcons {
   static const ticTacToe = IconData(0xe983, fontFamily: 'UiconsSolid');
   static const checkers = IconData(0xe437, fontFamily: 'UiconsSolid');
   static const battleship = Icons.directions_boat_filled_rounded;
+  static const blot = Icons.style_rounded;
   static const shuffle = Icons.shuffle_rounded;
   static const youtube = IconData(0xf4f9, fontFamily: 'UiconsBrands');
 }

@@ -1500,4 +1500,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get blotDeckSimple => 'Simple';
+
+  @override
+  String get blotTerz => 'Terz';
+
+  @override
+  String get blotFour => 'Four of a kind';
+
+  @override
+  String get blotBlot => 'Belote';
+
+  @override
+  String get blotDealMade => 'Bid made';
+
+  @override
+  String get blotDealFailed => 'Bid lost';
+
+  @override
+  String get blotScoreBid => 'Bid';
+
+  @override
+  String get blotScorePoints => 'Points';
+
+  @override
+  String get blotScoreTotal => 'Total';
+
+  @override
+  String get blotGameOver => 'Game over';
+
+  @override
+  String get blotNewGame => 'New game';
+
+  @override
+  String get blotAllPassed => 'All passed';
+
+  @override
+  String get blotAnnounce => 'Announce:';
+
+  @override
+  String get blotPickSeat => 'Tap a free seat';
+
+  @override
+  String get blotInProgress => 'Blot is on';
+
+  @override
+  String get blotOpenTable => 'Open the table';
+
+  @override
+  String get blotReady => 'Ready';
+
+  @override
+  String get blotJoin => 'Join';
+
+  @override
+  String get blotRandomHint => 'Places will be drawn at random';
+
+  @override
+  String blotReadyCount(int n) {
+    return 'Ready: $n of 4';
+  }
+
+  @override
+  String get blotSeatsPick => 'Pick places';
+
+  @override
+  String get blotSeatsRandom => 'Random places';
 }

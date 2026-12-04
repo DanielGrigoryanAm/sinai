@@ -81,13 +81,13 @@ class BlotCard {
   int get hashCode => Object.hash(rank, suit);
 }
 
-/// The four places at the table, going round counterclockwise from the
-/// player holding the phone: me → right → partner → left.
+/// The four places at the table in the order of play, clockwise from the
+/// player holding the phone: me → left → partner → right.
 enum Seat {
   me,
-  right,
+  left,
   partner,
-  left;
+  right;
 
   Seat get next => Seat.values[(index + 1) % 4];
 
@@ -131,11 +131,16 @@ class BlotPlayer {
     required this.name,
     required this.background,
     required this.ink,
+    this.photoUrl,
   });
 
   final String name;
   final Color background;
   final Color ink;
+
+  /// The player's photo in the chat; without one, [initial] on
+  /// [background].
+  final String? photoUrl;
 
   String get initial => name.isEmpty ? '?' : name.characters.first;
 }

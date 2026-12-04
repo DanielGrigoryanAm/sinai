@@ -53,28 +53,28 @@ void main() {
     test('the highest of the suit led takes', () {
       final t = table([
         (Seat.me, 'Ks'),
-        (Seat.right, 'As'),
+        (Seat.left, 'As'),
         (Seat.partner, 'Ah'),
-        (Seat.left, 'Ts'),
+        (Seat.right, 'Ts'),
       ]);
-      expect(trickWinner(t, Suit.clubs), Seat.right);
+      expect(trickWinner(t, Suit.clubs), Seat.left);
     });
 
     test('any trump beats the suit led; J and 9 are the top trumps', () {
       final t = table([
         (Seat.me, 'As'),
-        (Seat.right, '7c'),
+        (Seat.left, '7c'),
         (Seat.partner, 'Ac'),
-        (Seat.left, '9c'),
+        (Seat.right, '9c'),
       ]);
-      expect(trickWinner(t, Suit.clubs), Seat.left);
+      expect(trickWinner(t, Suit.clubs), Seat.right);
     });
   });
 
   group('legal cards', () {
     test('must follow suit', () {
       final legal = legalCards(
-        seat: Seat.right,
+        seat: Seat.left,
         hand: cs('7s Ah Kc'),
         trick: table([(Seat.me, 'As')]),
         trump: Suit.clubs,
@@ -84,7 +84,7 @@ void main() {
 
     test('without the suit, must trump when the opponents take', () {
       final legal = legalCards(
-        seat: Seat.right,
+        seat: Seat.left,
         hand: cs('Ah Kc 7c'),
         trick: table([(Seat.me, 'As')]),
         trump: Suit.clubs,
@@ -96,7 +96,7 @@ void main() {
       final legal = legalCards(
         seat: Seat.partner,
         hand: cs('Ah Kc 7c'),
-        trick: table([(Seat.me, 'As'), (Seat.right, '7s')]),
+        trick: table([(Seat.me, 'As'), (Seat.left, '7s')]),
         trump: Suit.clubs,
       );
       expect(legal, cs('Ah Kc 7c'));
@@ -106,7 +106,7 @@ void main() {
       final legal = legalCards(
         seat: Seat.partner,
         hand: cs('Ah 9c 7c'),
-        trick: table([(Seat.me, 'As'), (Seat.right, 'Ac')]),
+        trick: table([(Seat.me, 'As'), (Seat.left, 'Ac')]),
         trump: Suit.clubs,
       );
       expect(legal, cs('9c'));
@@ -115,7 +115,7 @@ void main() {
     test('trumps led: higher trump if possible, else any trump', () {
       expect(
         legalCards(
-          seat: Seat.right,
+          seat: Seat.left,
           hand: cs('Jc 8c Ah'),
           trick: table([(Seat.me, 'Ac')]),
           trump: Suit.clubs,
@@ -124,7 +124,7 @@ void main() {
       );
       expect(
         legalCards(
-          seat: Seat.right,
+          seat: Seat.left,
           hand: cs('Kc 8c Ah'),
           trick: table([(Seat.me, 'Ac')]),
           trump: Suit.clubs,
@@ -136,7 +136,7 @@ void main() {
     test('no trumps: follow suit or any card', () {
       expect(
         legalCards(
-          seat: Seat.right,
+          seat: Seat.left,
           hand: cs('Ah Kc'),
           trick: table([(Seat.me, 'As')]),
           trump: null,
@@ -188,20 +188,20 @@ void main() {
 
   group('bazar', () {
     test('a bid and three passes make the contract', () {
-      final b = Bazar(first: Seat.right);
-      expect(b.say(Seat.right, const CallBid(Bid(8, Suit.spades))), isTrue);
+      final b = Bazar(first: Seat.left);
+      expect(b.say(Seat.left, const CallBid(Bid(8, Suit.spades))), isTrue);
       expect(b.say(Seat.partner, const CallPass()), isTrue);
-      expect(b.say(Seat.left, const CallPass()), isTrue);
+      expect(b.say(Seat.right, const CallPass()), isTrue);
       expect(b.over, isFalse);
       expect(b.say(Seat.me, const CallPass()), isTrue);
       expect(b.over, isTrue);
-      expect(b.contract!.by, Seat.right);
+      expect(b.contract!.by, Seat.left);
       expect(b.contract!.multiplier, 1);
     });
 
     test('four passes: no contract', () {
       final b = Bazar(first: Seat.me);
-      for (final s in [Seat.me, Seat.right, Seat.partner, Seat.left]) {
+      for (final s in [Seat.me, Seat.left, Seat.partner, Seat.right]) {
         b.say(s, const CallPass());
       }
       expect(b.over, isTrue);
@@ -211,22 +211,22 @@ void main() {
     test('a bid must be higher; capot starts at 25', () {
       final b = Bazar(first: Seat.me);
       b.say(Seat.me, const CallBid(Bid(10, Suit.hearts)));
-      expect(b.say(Seat.right, const CallBid(Bid(10, Suit.clubs))), isFalse);
-      expect(b.minBid(Seat.right), 11);
-      expect(b.minBid(Seat.right, capot: true), 25);
+      expect(b.say(Seat.left, const CallBid(Bid(10, Suit.clubs))), isFalse);
+      expect(b.minBid(Seat.left), 11);
+      expect(b.minBid(Seat.left, capot: true), 25);
       expect(
-        b.say(Seat.right, const CallBid(Bid(20, Suit.clubs, capot: true))),
+        b.say(Seat.left, const CallBid(Bid(20, Suit.clubs, capot: true))),
         isFalse,
       );
-      expect(b.say(Seat.right, const CallBid(Bid(57, Suit.clubs))), isFalse);
-      expect(b.say(Seat.left, const CallPass()), isFalse, reason: 'not turn');
+      expect(b.say(Seat.left, const CallBid(Bid(57, Suit.clubs))), isFalse);
+      expect(b.say(Seat.right, const CallPass()), isFalse, reason: 'not turn');
     });
 
     test('contra by an opponent, Սուր by the bidders: ×4', () {
       final b = Bazar(first: Seat.me);
       b.say(Seat.me, const CallBid(Bid(9, Suit.hearts)));
-      expect(b.canContra(Seat.right), isTrue);
-      b.say(Seat.right, const CallContra());
+      expect(b.canContra(Seat.left), isTrue);
+      b.say(Seat.left, const CallContra());
       expect(b.turn, Seat.me);
       expect(b.say(Seat.me, const CallRecontra()), isTrue);
       expect(b.contract!.multiplier, 4);
@@ -235,7 +235,7 @@ void main() {
     test('contra and both bidders pass: ×2', () {
       final b = Bazar(first: Seat.me);
       b.say(Seat.me, const CallBid(Bid(9, Suit.hearts)));
-      b.say(Seat.right, const CallContra());
+      b.say(Seat.left, const CallContra());
       b.say(Seat.me, const CallPass());
       expect(b.turn, Seat.partner);
       b.say(Seat.partner, const CallPass());
@@ -245,7 +245,7 @@ void main() {
     test('no contra on the own team', () {
       final b = Bazar(first: Seat.me);
       b.say(Seat.me, const CallBid(Bid(9, Suit.hearts)));
-      b.say(Seat.right, const CallPass());
+      b.say(Seat.left, const CallPass());
       expect(b.canContra(Seat.partner), isFalse);
     });
   });
@@ -257,8 +257,8 @@ void main() {
         final trump = n % 5 == 4 ? null : Suit.values[n % 4];
         final deal = BlotDeal(
           hands: dealHands(random),
-          contract: Contract(bid: Bid(8, trump), by: Seat.right),
-          leader: Seat.right,
+          contract: Contract(bid: Bid(8, trump), by: Seat.left),
+          leader: Seat.left,
         );
         while (!deal.over) {
           final seat = deal.turn!;
@@ -282,25 +282,25 @@ void main() {
       final deal = BlotDeal(
         hands: {
           Seat.me: cs('As Ks Qs Js Ts 9s 8s 7s'),
-          Seat.right: cs('Ah Kh Qh Jh Th 9h 8h 7h'),
+          Seat.left: cs('Ah Kh Qh Jh Th 9h 8h 7h'),
           Seat.partner: cs('Ad Kd Qd Jd Td 9d 8d 7d'),
-          Seat.left: cs('Ac Kc Qc Jc Tc 9c 8c 7c'),
+          Seat.right: cs('Ac Kc Qc Jc Tc 9c 8c 7c'),
         },
         contract: const Contract(bid: Bid(8, Suit.spades), by: Seat.me),
         leader: Seat.me,
       );
-      expect(deal.play(Seat.right, c('Ah')), isFalse, reason: 'not turn');
+      expect(deal.play(Seat.left, c('Ah')), isFalse, reason: 'not turn');
       expect(deal.play(Seat.me, c('As')), isTrue);
-      expect(deal.turn, Seat.right);
+      expect(deal.turn, Seat.left);
     });
 
     test('all spades with spades trump: capot, blot, a hundred', () {
       final deal = BlotDeal(
         hands: {
           Seat.me: cs('As Ks Qs Js Ts 9s 8s 7s'),
-          Seat.right: cs('Ah Kh Qh Jh Th 9h 8h 7h'),
+          Seat.left: cs('Ah Kh Qh Jh Th 9h 8h 7h'),
           Seat.partner: cs('Ad Kd Qd Jd Td 9d 8d 7d'),
-          Seat.left: cs('Ac Kc Qc Jc Tc 9c 8c 7c'),
+          Seat.right: cs('Ac Kc Qc Jc Tc 9c 8c 7c'),
         },
         contract: const Contract(
           bid: Bid(25, Suit.spades, capot: true),
@@ -319,7 +319,7 @@ void main() {
             seat == Seat.me && legal.contains(c('Qs')) ? c('Qs') : legal.first;
         deal.play(seat, card,
             announce: first ? deal.combosToAnnounce(seat) : const []);
-        if (seat == Seat.left) first = false;
+        if (seat == Seat.right) first = false;
       }
       final score = deal.score();
       expect(score.capot, Team.us);
@@ -431,9 +431,9 @@ void main() {
     final deal = BlotDeal(
       hands: {
         Seat.me: cs('7s 8s 9s Ah Kd Qc 7h 8d'),
-        Seat.right: cs('7c 8c 9c As Kh Qd 9h 9d'),
+        Seat.left: cs('7c 8c 9c As Kh Qd 9h 9d'),
         Seat.partner: cs('Ts Js Qs Ks Th Jh Qh Td'),
-        Seat.left: cs('Tc Jc Kc Ac Ad Jd 8h 8c'),
+        Seat.right: cs('Tc Jc Kc Ac Ad Jd 8h 8c'),
       },
       contract: const Contract(bid: Bid(8, Suit.hearts), by: Seat.me),
       leader: Seat.me,
@@ -441,9 +441,9 @@ void main() {
     // Partner's run (T J Q K of spades) is a 50: take it out of play.
     final mine = deal.combosToAnnounce(Seat.me).single;
     expect(deal.play(Seat.me, c('7s'), announce: [mine]), isTrue);
-    final theirs = deal.combosToAnnounce(Seat.right).single;
+    final theirs = deal.combosToAnnounce(Seat.left).single;
     expect(mine.compareTo(theirs, Suit.hearts), 0);
-    expect(deal.play(Seat.right, c('As'), announce: [theirs]), isTrue);
+    expect(deal.play(Seat.left, c('As'), announce: [theirs]), isTrue);
     expect(deal.comboTeam, Team.us);
   });
 }

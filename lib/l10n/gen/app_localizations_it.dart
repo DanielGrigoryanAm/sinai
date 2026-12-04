@@ -1508,4 +1508,69 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get blotDeckSimple => 'Semplici';
+
+  @override
+  String get blotTerz => 'Terza';
+
+  @override
+  String get blotFour => 'Poker';
+
+  @override
+  String get blotBlot => 'Belote';
+
+  @override
+  String get blotDealMade => 'Contratto fatto';
+
+  @override
+  String get blotDealFailed => 'Contratto perso';
+
+  @override
+  String get blotScoreBid => 'Contratto';
+
+  @override
+  String get blotScorePoints => 'Punti';
+
+  @override
+  String get blotScoreTotal => 'Totale';
+
+  @override
+  String get blotGameOver => 'Partita finita';
+
+  @override
+  String get blotNewGame => 'Nuova partita';
+
+  @override
+  String get blotAllPassed => 'Tutti passano';
+
+  @override
+  String get blotAnnounce => 'Dichiara:';
+
+  @override
+  String get blotPickSeat => 'Tocca un posto libero';
+
+  @override
+  String get blotInProgress => 'Partita a blot in corso';
+
+  @override
+  String get blotOpenTable => 'Apri il tavolo';
+
+  @override
+  String get blotReady => 'Pronto';
+
+  @override
+  String get blotJoin => 'Gioco';
+
+  @override
+  String get blotRandomHint => 'I posti saranno sorteggiati';
+
+  @override
+  String blotReadyCount(int n) {
+    return 'Pronti: $n su 4';
+  }
+
+  @override
+  String get blotSeatsPick => 'Scegli i posti';
+
+  @override
+  String get blotSeatsRandom => 'Posti a caso';
 }

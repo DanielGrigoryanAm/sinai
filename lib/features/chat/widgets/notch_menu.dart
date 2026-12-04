@@ -346,9 +346,17 @@ class _NotchMenuState extends State<NotchMenu>
     if (open) _foldBoard();
   }
 
+  /// Blot was tapped: its two kinds of room show under it.
+  bool _blotModes = false;
+
+  static const _blotColor = Color(0xFF0F6B67);
+
   /// Starts [type]: its board replaces the row of games.
   void _pick(ChatGameType type) {
-    setState(() => _row = _Row.none);
+    setState(() {
+      _row = _Row.none;
+      _blotModes = false;
+    });
     widget.onGame(type);
   }
 
@@ -444,32 +452,68 @@ class _NotchMenuState extends State<NotchMenu>
         opensSlots: 4,
         opens: _row != _Row.games
             ? null
-            : (slots) => _line([
-                  NotchMenuIcon(
-                    icon: AppIcons.chess,
-                    label: l10n.chess,
-                    color: const Color(0xFF8D5524),
-                    onTap: () => _pick(ChatGameType.chess),
+            : (slots) => Column(mainAxisSize: MainAxisSize.min, children: [
+                  _line([
+                    NotchMenuIcon(
+                      icon: AppIcons.chess,
+                      label: l10n.chess,
+                      color: const Color(0xFF8D5524),
+                      onTap: () => _pick(ChatGameType.chess),
+                    ),
+                    NotchMenuIcon(
+                      icon: AppIcons.ticTacToe,
+                      label: l10n.ticTacToe,
+                      color: const Color(0xFF1E88E5),
+                      onTap: () => _pick(ChatGameType.ticTacToe),
+                    ),
+                    NotchMenuIcon(
+                      icon: AppIcons.checkers,
+                      label: l10n.checkers,
+                      color: const Color(0xFFE53935),
+                      onTap: () => _pick(ChatGameType.checkers),
+                    ),
+                    NotchMenuIcon(
+                      icon: AppIcons.battleship,
+                      label: l10n.battleship,
+                      color: const Color(0xFF2F8CE0),
+                      onTap: () => _pick(ChatGameType.sea),
+                    ),
+                  ], slots),
+                  // The fifth game on a line of its own.
+                  const SizedBox(height: _gap),
+                  _line([
+                    NotchMenuIcon(
+                      icon: AppIcons.blot,
+                      label: l10n.blotTitle,
+                      color: _blotColor,
+                      selected: _blotModes,
+                      onTap: () => setState(() => _blotModes = !_blotModes),
+                    ),
+                  ], slots),
+                  // Blot's two rooms: places picked, or drawn.
+                  _animated(
+                    const ValueKey('blotModes'),
+                    !_blotModes
+                        ? const SizedBox(width: _lineWidth)
+                        : Padding(
+                            padding: const EdgeInsets.only(top: _gap),
+                            child: _line([
+                              NotchMenuIcon(
+                                icon: Icons.event_seat_rounded,
+                                label: l10n.blotSeatsPick,
+                                color: _blotColor,
+                                onTap: () => _pick(ChatGameType.blot),
+                              ),
+                              NotchMenuIcon(
+                                icon: Icons.casino_rounded,
+                                label: l10n.blotSeatsRandom,
+                                color: _blotColor,
+                                onTap: () => _pick(ChatGameType.blotRandom),
+                              ),
+                            ], slots),
+                          ),
                   ),
-                  NotchMenuIcon(
-                    icon: AppIcons.ticTacToe,
-                    label: l10n.ticTacToe,
-                    color: const Color(0xFF1E88E5),
-                    onTap: () => _pick(ChatGameType.ticTacToe),
-                  ),
-                  NotchMenuIcon(
-                    icon: AppIcons.checkers,
-                    label: l10n.checkers,
-                    color: const Color(0xFFE53935),
-                    onTap: () => _pick(ChatGameType.checkers),
-                  ),
-                  NotchMenuIcon(
-                    icon: AppIcons.battleship,
-                    label: l10n.battleship,
-                    color: const Color(0xFF2F8CE0),
-                    onTap: () => _pick(ChatGameType.sea),
-                  ),
-                ], slots),
+                ]),
       ),
       _Item(
         'youtube',

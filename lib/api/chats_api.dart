@@ -314,6 +314,8 @@ class ChatsApi {
       call: CallRecord.fromJson(m['call']),
       poll: MessagePoll.fromJson(m['poll']),
       todo: MessageTodo.fromJson(m['todo']),
+      blot:
+          m['blot'] is Map ? Map<String, dynamic>.from(m['blot'] as Map) : null,
       file: switch (fileUrl(m['fileUrl'])) {
         final url? => MessageFile(
             url: url,
@@ -336,6 +338,7 @@ class ChatsApi {
       'poll' => l10n.poll,
       'todo' => l10n.todoList,
       'file' => l10n.fileMessage,
+      'blot' => l10n.blotTitle,
       _ => '',
     };
   }

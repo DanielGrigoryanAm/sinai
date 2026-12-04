@@ -221,19 +221,20 @@ DealScore scoreDeal({
   int own(Team t) => cards[t]! + combos[t]! + blot[t]!;
   final allCombos = combos[Team.us]! + combos[Team.them]!;
 
-  final points = <Team, int>{};
+  // What each team writes for the bid and for the cards, combinations
+  // and blot.
+  final forBid = {Team.us: 0, Team.them: 0};
+  final forPlay = {Team.us: 0, Team.them: 0};
   if (made && m == 1) {
-    points[bidders] = bid.value * factor + own(bidders);
-    points[defenders] = own(defenders);
+    forBid[bidders] = bid.value * factor;
+    forPlay[bidders] = own(bidders);
+    forPlay[defenders] = own(defenders);
   } else {
     final winner = made ? bidders : defenders;
-    points[winner] = bid.value * factor +
-        allCards +
-        allCombos +
-        blot[Team.us]! +
-        blot[Team.them]!;
-    points[winner.other] = 0;
+    forBid[winner] = bid.value * factor;
+    forPlay[winner] = allCards + allCombos + blot[Team.us]! + blot[Team.them]!;
   }
+  final points = {for (final t in Team.values) t: forBid[t]! + forPlay[t]!};
 
   return DealScore(
     cardPoints: cardPoints,
@@ -243,6 +244,8 @@ DealScore scoreDeal({
     blot: blot,
     made: made,
     capot: capotTeam,
+    forBid: forBid,
+    forPlay: forPlay,
     points: points,
   );
 }
@@ -258,6 +261,8 @@ class DealScore {
     required this.blot,
     required this.made,
     required this.capot,
+    required this.forBid,
+    required this.forPlay,
     required this.points,
   });
 
@@ -275,6 +280,12 @@ class DealScore {
 
   /// The team that took every trick.
   final Team? capot;
+
+  /// The part of [points] for the bid (the bid, doubled and so on).
+  final Map<Team, int> forBid;
+
+  /// The part of [points] for the cards, combinations and blot.
+  final Map<Team, int> forPlay;
 
   final Map<Team, int> points;
 }

@@ -190,7 +190,8 @@ class _ChatHeaderState extends State<ChatHeader> {
             watching: WatchState.fromChat(_chat) != null,
             chatCode: widget.chatCode,
             onStartGame: (type) =>
-                ChatGames.startType(widget.chatCode, type).catchError((_) {}),
+                ChatGames.startType(widget.chatCode, type, chat: _chat)
+                    .catchError((_) {}),
             status: status,
             waiting: ChatGames.waitsOnMe(_chat),
             playing: ChatGames.playing(_chat) != null,
@@ -719,6 +720,16 @@ class _NotchState extends State<_Notch>
 
   /// Starts the picked game and shows its board under the top row.
   void _startGame(ChatGameType type) {
+    // A blot room is a message in the chat: the menu folds away, and the
+    // table opens from the room.
+    if (type.isBlot) {
+      setState(() {
+        _showMenu = false;
+        _menuAll = false;
+      });
+      widget.onStartGame(type);
+      return;
+    }
     setState(() {
       _showMenu = true;
       _showBoard = true;

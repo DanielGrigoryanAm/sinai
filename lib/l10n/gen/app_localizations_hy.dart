@@ -1515,4 +1515,69 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get blotDeckSimple => 'Պարզ';
+
+  @override
+  String get blotTerz => 'Թերզ';
+
+  @override
+  String get blotFour => '4 թուղթ';
+
+  @override
+  String get blotBlot => 'Բլոտ';
+
+  @override
+  String get blotDealMade => 'Պատվերը կատարվեց';
+
+  @override
+  String get blotDealFailed => 'Պատվերը չկատարվեց';
+
+  @override
+  String get blotScoreBid => 'Պատվեր';
+
+  @override
+  String get blotScorePoints => 'Միավորներ';
+
+  @override
+  String get blotScoreTotal => 'Ընդամենը';
+
+  @override
+  String get blotGameOver => 'Խաղն ավարտվեց';
+
+  @override
+  String get blotNewGame => 'Նոր խաղ';
+
+  @override
+  String get blotAllPassed => 'Բոլորը պաս';
+
+  @override
+  String get blotAnnounce => 'Հայտարարել՝';
+
+  @override
+  String get blotPickSeat => 'Ընտրեք ազատ տեղ';
+
+  @override
+  String get blotInProgress => 'Բլոտը ընթացքի մեջ է';
+
+  @override
+  String get blotOpenTable => 'Բացել սեղանը';
+
+  @override
+  String get blotReady => 'Պատրաստ եմ';
+
+  @override
+  String get blotJoin => 'Խաղում եմ';
+
+  @override
+  String get blotRandomHint => 'Տեղերը կբաշխվեն պատահականորեն';
+
+  @override
+  String blotReadyCount(int n) {
+    return 'Պատրաստ են՝ $n/4';
+  }
+
+  @override
+  String get blotSeatsPick => 'Ընտրել տեղերը';
+
+  @override
+  String get blotSeatsRandom => 'Պատահական տեղեր';
 }
