@@ -4,12 +4,13 @@ import 'package:sinai/features/blot/blot_palette.dart';
 import 'package:sinai/features/blot/widgets/blot_card.dart';
 import 'package:sinai/l10n/l10n.dart';
 
-/// The player's own look of the table: one of the palettes and the
-/// four-colour deck. Changes show right away and stay on the device.
+/// The player's own look of the table: one of the palettes and the deck
+/// of cards. Changes show right away and stay on the device.
 Future<void> showBlotSettings(BuildContext context) => showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
       showDragHandle: true,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -26,56 +27,61 @@ class _BlotSettingsSheet extends StatelessWidget {
       listenable: settings,
       builder: (context, _) => SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.blotTableColors,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF111111),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                spacing: 10,
-                children: [
-                  for (final p in BlotPalette.all)
-                    Expanded(
-                      child: _PaletteTile(
-                        palette: p,
-                        selected: settings.palette.id == p.id,
-                        fourColor: settings.fourColor,
-                        onTap: () => settings.setPalette(p),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                value: settings.fourColor,
-                activeTrackColor: settings.palette.inner,
-                onChanged: settings.setFourColor,
-                title: Text(
-                  l10n.blotFourColor,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.blotTableColors,
                   style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
                     color: Color(0xFF111111),
                   ),
                 ),
-                subtitle: Text(
-                  l10n.blotFourColorHint,
-                  style:
-                      const TextStyle(fontSize: 13, color: Color(0xFF4F6463)),
+                const SizedBox(height: 14),
+                Row(
+                  spacing: 10,
+                  children: [
+                    for (final p in BlotPalette.all)
+                      Expanded(
+                        child: _PaletteTile(
+                          palette: p,
+                          selected: settings.palette.id == p.id,
+                          onTap: () => settings.setPalette(p),
+                        ),
+                      ),
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 22),
+                Text(
+                  l10n.blotCards,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF111111),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  spacing: 10,
+                  children: [
+                    for (final d in BlotDeck.values)
+                      Expanded(
+                        child: _DeckTile(
+                          deck: d,
+                          selected: settings.deck == d,
+                          accent: settings.palette.inner,
+                          onTap: () => settings.setDeck(d),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -87,13 +93,11 @@ class _PaletteTile extends StatelessWidget {
   const _PaletteTile({
     required this.palette,
     required this.selected,
-    required this.fourColor,
     required this.onTap,
   });
 
   final BlotPalette palette;
   final bool selected;
-  final bool fourColor;
   final VoidCallback onTap;
 
   @override
@@ -130,13 +134,11 @@ class _PaletteTile extends StatelessWidget {
                       BlotCardView(
                         card: const BlotCard(Rank.ace, Suit.spades),
                         width: 28,
-                        fourColor: fourColor,
                         ring: palette.accent,
                       ),
                       BlotCardView(
                         card: const BlotCard(Rank.jack, Suit.diamonds),
                         width: 28,
-                        fourColor: fourColor,
                       ),
                     ],
                   ),
@@ -149,6 +151,93 @@ class _PaletteTile extends StatelessWidget {
                   fontSize: 14,
                   fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                   color: const Color(0xFF111111),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+class _DeckTile extends StatelessWidget {
+  const _DeckTile({
+    required this.deck,
+    required this.selected,
+    required this.accent,
+    required this.onTap,
+  });
+
+  final BlotDeck deck;
+  final bool selected;
+  final Color accent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: selected,
+        label: deck.title,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Column(
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                height: 96,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEEF3F2),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: selected ? accent : Colors.transparent,
+                    width: 3,
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: SizedBox(
+                  width: 74,
+                  height: 66,
+                  child: Stack(
+                    children: [
+                      Positioned(
+                        left: 0,
+                        top: 4,
+                        child: Transform.rotate(
+                          angle: -0.12,
+                          child: BlotCardView(
+                            card: const BlotCard(Rank.king, Suit.hearts),
+                            width: 42,
+                            deck: deck,
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        right: 0,
+                        top: 4,
+                        child: Transform.rotate(
+                          angle: 0.12,
+                          child: BlotCardView(
+                            card: const BlotCard(Rank.ace, Suit.spades),
+                            width: 42,
+                            deck: deck,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              // One line: a long name (Ֆրանսիական) gets smaller instead.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  deck.title,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    color: const Color(0xFF111111),
+                  ),
                 ),
               ),
             ],

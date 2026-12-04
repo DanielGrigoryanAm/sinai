@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sinai/features/blot/blot_models.dart';
 import 'package:sinai/l10n/l10n.dart';
 
 /// The colours of the blot table. Cards stay white in every palette.
@@ -63,6 +66,36 @@ class BlotPalette {
   static const all = [tiffany, classic, night];
 }
 
+/// The look of the card faces. [english] and [french] are pictures in
+/// `assets/blot/<name>/`, [simple] is drawn.
+enum BlotDeck {
+  english,
+  french,
+  simple;
+
+  String get title => switch (this) {
+        english => l10n.blotDeckEnglish,
+        french => l10n.blotDeckFrench,
+        simple => l10n.blotDeckSimple,
+      };
+
+  /// The picture of [card], null for the drawn deck.
+  String? asset(BlotCard card) => this == simple
+      ? null
+      : 'assets/blot/$name/${card.rank.label.toLowerCase()}'
+          '${card.suit.name[0]}.webp';
+}
+
+/// Adds the licences of the card pictures to the app's licence page.
+void registerBlotLicenses() {
+  for (final deck in ['english', 'french']) {
+    LicenseRegistry.addLicense(() async* {
+      final text = await rootBundle.loadString('assets/blot/LICENSE-$deck.txt');
+      yield LicenseEntryWithLineBreaks(['Sinai: blot cards ($deck)'], text);
+    });
+  }
+}
+
 /// The player's own look of the table, kept on the device.
 class BlotSettings extends ChangeNotifier {
   BlotSettings._();
@@ -70,10 +103,10 @@ class BlotSettings extends ChangeNotifier {
   static final instance = BlotSettings._();
 
   static const _paletteKey = 'blot_palette';
-  static const _fourColorKey = 'blot_four_color';
+  static const _deckKey = 'blot_deck';
 
   BlotPalette palette = BlotPalette.tiffany;
-  bool fourColor = true;
+  BlotDeck deck = BlotDeck.english;
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -82,7 +115,11 @@ class BlotSettings extends ChangeNotifier {
       (p) => p.id == id,
       orElse: () => BlotPalette.tiffany,
     );
-    fourColor = prefs.getBool(_fourColorKey) ?? true;
+    final deckName = prefs.getString(_deckKey);
+    deck = BlotDeck.values.firstWhere(
+      (d) => d.name == deckName,
+      orElse: () => BlotDeck.english,
+    );
     notifyListeners();
   }
 
@@ -93,10 +130,10 @@ class BlotSettings extends ChangeNotifier {
     await prefs.setString(_paletteKey, value.id);
   }
 
-  Future<void> setFourColor(bool value) async {
-    fourColor = value;
+  Future<void> setDeck(BlotDeck value) async {
+    deck = value;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_fourColorKey, value);
+    await prefs.setString(_deckKey, value.name);
   }
 }

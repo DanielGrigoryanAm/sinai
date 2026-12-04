@@ -657,8 +657,6 @@
   "blotPaletteTiffany": "Tiffany",
   "blotPaletteFelt": "Felt",
   "blotPaletteNight": "Night",
-  "blotFourColor": "Four-colour deck",
-  "blotFourColorHint": "Diamonds blue, clubs green: easier to tell apart",
   "blotNewDeal": "New deal",
   "blotBidding": "Bidding · deal {n}",
   "@blotBidding": {"placeholders": {"n": {"type": "int"}}},
@@ -674,5 +672,11 @@
   "blotHearts": "Hearts",
   "blotDiamonds": "Diamonds",
   "blotClubs": "Clubs",
-  "blotSettings": "Game settings"
+  "blotSettings": "Game settings",
+  "blotRecontra": "Recontra",
+  "blotCapotShort": "CP",
+  "blotCards": "Cards",
+  "blotDeckEnglish": "English",
+  "blotDeckFrench": "French",
+  "blotDeckSimple": "Simple"
 }

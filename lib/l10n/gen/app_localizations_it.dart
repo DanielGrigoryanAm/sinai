@@ -1445,13 +1445,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get blotPaletteNight => 'Notte';
 
   @override
-  String get blotFourColor => 'Mazzo a quattro colori';
-
-  @override
-  String get blotFourColorHint =>
-      'Quadri blu, fiori verdi: più facili da distinguere';
-
-  @override
   String get blotNewDeal => 'Nuova mano';
 
   @override
@@ -1497,4 +1490,22 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get blotSettings => 'Impostazioni di gioco';
+
+  @override
+  String get blotRecontra => 'Surcontro';
+
+  @override
+  String get blotCapotShort => 'CP';
+
+  @override
+  String get blotCards => 'Carte';
+
+  @override
+  String get blotDeckEnglish => 'Inglesi';
+
+  @override
+  String get blotDeckFrench => 'Francesi';
+
+  @override
+  String get blotDeckSimple => 'Semplici';
 }

@@ -436,8 +436,6 @@
   "blotPaletteTiffany": "Tiffany",
   "blotPaletteFelt": "Panno",
   "blotPaletteNight": "Notte",
-  "blotFourColor": "Mazzo a quattro colori",
-  "blotFourColorHint": "Quadri blu, fiori verdi: più facili da distinguere",
   "blotNewDeal": "Nuova mano",
   "blotBidding": "Asta · mano {n}",
   "blotYourCall": "Tocca a te",
@@ -452,5 +450,11 @@
   "blotHearts": "Cuori",
   "blotDiamonds": "Quadri",
   "blotClubs": "Fiori",
-  "blotSettings": "Impostazioni di gioco"
+  "blotSettings": "Impostazioni di gioco",
+  "blotRecontra": "Surcontro",
+  "blotCapotShort": "CP",
+  "blotCards": "Carte",
+  "blotDeckEnglish": "Inglesi",
+  "blotDeckFrench": "Francesi",
+  "blotDeckSimple": "Semplici"
 }

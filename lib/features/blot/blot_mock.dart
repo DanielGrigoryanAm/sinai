@@ -3,25 +3,30 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:sinai/features/blot/blot_models.dart';
+import 'package:sinai/features/blot/engine/blot_rules.dart';
 import 'package:sinai/features/blot/widgets/blot_bid_dialog.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 enum BlotPhase { bidding, playing, dealOver }
 
-/// What a player said in the bazar: a bid, a pass or a contra.
+/// What a player said in the bazar.
+enum WordKind { bid, pass, contra, recontra }
+
 @immutable
 class BlotWord {
-  const BlotWord.bid(Bid this.bid) : contra = false;
+  const BlotWord.bid(Bid this.bid) : kind = WordKind.bid;
   const BlotWord.pass()
       : bid = null,
-        contra = false;
+        kind = WordKind.pass;
   const BlotWord.contra()
       : bid = null,
-        contra = true;
+        kind = WordKind.contra;
+  const BlotWord.recontra()
+      : bid = null,
+        kind = WordKind.recontra;
 
   final Bid? bid;
-  final bool contra;
-
-  bool get isPass => bid == null && !contra;
+  final WordKind kind;
 }
 
 /// A table with made-up players and bots, to look at the screen before
@@ -34,30 +39,35 @@ class BlotMockTable extends ChangeNotifier {
 
   final Random _random;
 
-  static const players = {
-    Seat.me: BlotPlayer(
-      name: 'Вы',
-      background: Color(0xFFCDEDEB),
-      ink: Color(0xFF0B4F4C),
-    ),
-    Seat.partner: BlotPlayer(
-      name: 'Аня',
-      background: Color(0xFFF3D9C4),
-      ink: Color(0xFF6A3A1A),
-    ),
-    Seat.left: BlotPlayer(
-      name: 'Гор',
-      background: Color(0xFFD6E4F5),
-      ink: Color(0xFF1B3A66),
-    ),
-    Seat.right: BlotPlayer(
-      name: 'Лиана',
-      background: Color(0xFFE6DAF2),
-      ink: Color(0xFF4A2A6A),
-    ),
+  /// Made-up players, named in the app's language (Armenian or Russian).
+  static Map<Seat, BlotPlayer> get players =>
+      LocaleStore.instance.locale.languageCode == 'hy'
+          ? _playersHy
+          : _playersRu;
+
+  static const _playersRu = {
+    Seat.me: BlotPlayer(name: 'Вы', background: _meBg, ink: _meInk),
+    Seat.partner: BlotPlayer(name: 'Аня', background: _aBg, ink: _aInk),
+    Seat.left: BlotPlayer(name: 'Гор', background: _gBg, ink: _gInk),
+    Seat.right: BlotPlayer(name: 'Лиана', background: _lBg, ink: _lInk),
   };
 
+  static const _playersHy = {
+    Seat.me: BlotPlayer(name: 'Դուք', background: _meBg, ink: _meInk),
+    Seat.partner: BlotPlayer(name: 'Անի', background: _aBg, ink: _aInk),
+    Seat.left: BlotPlayer(name: 'Գոռ', background: _gBg, ink: _gInk),
+    Seat.right: BlotPlayer(name: 'Լիանա', background: _lBg, ink: _lInk),
+  };
+
+  static const _meBg = Color(0xFFCDEDEB), _meInk = Color(0xFF0B4F4C);
+  static const _aBg = Color(0xFFF3D9C4), _aInk = Color(0xFF6A3A1A);
+  static const _gBg = Color(0xFFD6E4F5), _gInk = Color(0xFF1B3A66);
+  static const _lBg = Color(0xFFE6DAF2), _lInk = Color(0xFF4A2A6A);
+
   static const goal = 301;
+
+  /// How long the taken cards take to reach the winner.
+  static const sweepMs = 560;
   int scoreUs = 143;
   int scoreThem = 98;
   int dealNumber = 6;
@@ -71,6 +81,12 @@ class BlotMockTable extends ChangeNotifier {
   Seat? topBidBy;
   Contract? contract;
 
+  /// The opponent who doubled our bid, waiting for our answer.
+  Seat? contraBy;
+
+  /// The bazar waits for the player's word.
+  bool myWordDue = false;
+
   final hands = <Seat, List<BlotCard>>{};
   Seat leader = Seat.right;
 
@@ -83,6 +99,9 @@ class BlotMockTable extends ChangeNotifier {
 
   /// The trick is full and about to be taken by this seat.
   Seat? taking;
+
+  /// The taken trick's cards are on their way to [taking].
+  bool sweeping = false;
 
   /// Phrases said at the table, shown for a moment by the seat.
   final phrases = <Seat, String>{};
@@ -112,10 +131,13 @@ class BlotMockTable extends ChangeNotifier {
     topBid = const Bid(10, Suit.diamonds);
     topBidBy = Seat.right;
     contract = null;
+    contraBy = null;
+    myWordDue = true;
     trick.clear();
     lastTrick = {};
     lastTrickWinner = null;
     taking = null;
+    sweeping = false;
     tricksUs = 0;
     tricksThem = 0;
     hands
@@ -125,18 +147,37 @@ class BlotMockTable extends ChangeNotifier {
     _notify();
   }
 
-  /// The player's word in the bazar. In this mock the bazar ends with it.
+  /// The player's word in the bazar. In this mock a bid of ours is
+  /// always doubled (Լիանա says contra), to show the answer to it; any
+  /// other word ends the bazar.
   void answer(BidAnswer answer) {
+    myWordDue = false;
     switch (answer) {
       case BidMade(:final bid):
         words[Seat.me] = BlotWord.bid(bid);
-        contract = Contract(bid: bid, by: Seat.me);
+        topBid = bid;
+        topBidBy = Seat.me;
+        _notify();
+        _later(1100, () {
+          words[Seat.right] = const BlotWord.contra();
+          contraBy = Seat.right;
+          myWordDue = true;
+          _notify();
+        });
+        return;
+      case BidRecontra():
+        words[Seat.me] = const BlotWord.recontra();
+        contract = Contract(bid: topBid!, by: Seat.me, multiplier: 4);
       case BidContra():
         words[Seat.me] = const BlotWord.contra();
         contract = Contract(bid: topBid!, by: topBidBy!, multiplier: 2);
       case BidPass():
         words[Seat.me] = const BlotWord.pass();
-        contract = Contract(bid: topBid!, by: topBidBy!);
+        contract = Contract(
+          bid: topBid!,
+          by: topBidBy!,
+          multiplier: contraBy != null ? 2 : 1,
+        );
     }
     _notify();
     _later(900, _startPlay);
@@ -180,39 +221,22 @@ class BlotMockTable extends ChangeNotifier {
       taking == null &&
       _legal(Seat.me, card);
 
-  /// Must follow suit; without it, must trump unless the partner is
-  /// already taking the trick.
-  bool _legal(Seat seat, BlotCard card) {
-    final hand = hands[seat]!;
-    final led = ledSuit;
-    if (trick.isEmpty || led == null) return true;
-    if (hand.any((c) => c.suit == led)) return card.suit == led;
-    final t = trump;
-    final partnerTakes = _winner() == _partnerOf(seat);
-    if (t != null && !partnerTakes && hand.any((c) => c.suit == t)) {
-      return card.suit == t;
-    }
-    return true;
-  }
+  /// The trick in the order the cards were put, from [leader].
+  List<Played> get _played => [
+        for (var seat = leader, i = 0; i < 4; seat = seat.next, i++)
+          if (trick[seat] != null) (seat: seat, card: trick[seat]!),
+      ];
 
-  Seat _partnerOf(Seat seat) => Seat.values[(seat.index + 2) % 4];
+  /// By the rules in `engine/blot_rules.dart`.
+  bool _legal(Seat seat, BlotCard card) => legalCards(
+        seat: seat,
+        hand: hands[seat]!,
+        trick: _played,
+        trump: trump,
+      ).contains(card);
 
   /// Who takes the trick as it lies now.
-  Seat? _winner() {
-    if (trick.isEmpty) return null;
-    final led = ledSuit!;
-    final t = trump;
-    Seat? best;
-    int score(BlotCard c) => c.suit == t
-        ? 100 + c.rank.trumpStrength
-        : c.suit == led
-            ? c.rank.plainStrength
-            : 0;
-    for (final e in trick.entries) {
-      if (best == null || score(e.value) > score(trick[best]!)) best = e.key;
-    }
-    return best;
-  }
+  Seat? _winner() => trickWinner(_played, trump);
 
   void play(BlotCard card) {
     if (!canPlay(card)) return;
@@ -226,7 +250,12 @@ class BlotMockTable extends ChangeNotifier {
     if (trick.length == 4) {
       taking = _winner();
       _notify();
-      _later(1300, _collect);
+      // A moment to see who takes it, then the cards go to them.
+      _later(900, () {
+        sweeping = true;
+        _notify();
+      });
+      _later(900 + sweepMs, _collect);
     } else {
       turn = seat.next;
       _notify();
@@ -251,6 +280,7 @@ class BlotMockTable extends ChangeNotifier {
     lastTrickWinner = winner;
     trick.clear();
     taking = null;
+    sweeping = false;
     leader = winner;
     turn = winner;
     if (hands[Seat.me]!.isEmpty) {

@@ -1449,12 +1449,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get blotPaletteNight => 'Ночь';
 
   @override
-  String get blotFourColor => 'Четыре цвета мастей';
-
-  @override
-  String get blotFourColorHint => 'Бубны синие, трефы зелёные: проще различать';
-
-  @override
   String get blotNewDeal => 'Новая раздача';
 
   @override
@@ -1500,4 +1494,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get blotSettings => 'Настройки игры';
+
+  @override
+  String get blotRecontra => 'Реконтра';
+
+  @override
+  String get blotCapotShort => 'КП';
+
+  @override
+  String get blotCards => 'Карты';
+
+  @override
+  String get blotDeckEnglish => 'Английские';
+
+  @override
+  String get blotDeckFrench => 'Французские';
+
+  @override
+  String get blotDeckSimple => 'Простые';
 }

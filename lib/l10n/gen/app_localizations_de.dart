@@ -1455,13 +1455,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get blotPaletteNight => 'Nacht';
 
   @override
-  String get blotFourColor => 'Vierfarbiges Blatt';
-
-  @override
-  String get blotFourColorHint =>
-      'Karo blau, Kreuz grün: leichter zu unterscheiden';
-
-  @override
   String get blotNewDeal => 'Neues Spiel';
 
   @override
@@ -1507,4 +1500,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get blotSettings => 'Spieleinstellungen';
+
+  @override
+  String get blotRecontra => 'Rekontra';
+
+  @override
+  String get blotCapotShort => 'KP';
+
+  @override
+  String get blotCards => 'Karten';
+
+  @override
+  String get blotDeckEnglish => 'Englisch';
+
+  @override
+  String get blotDeckFrench => 'Französisch';
+
+  @override
+  String get blotDeckSimple => 'Schlicht';
 }

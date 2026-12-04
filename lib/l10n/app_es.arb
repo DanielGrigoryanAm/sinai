@@ -436,8 +436,6 @@
   "blotPaletteTiffany": "Tiffany",
   "blotPaletteFelt": "Tapete",
   "blotPaletteNight": "Noche",
-  "blotFourColor": "Baraja de cuatro colores",
-  "blotFourColorHint": "Diamantes azules, tréboles verdes: más fáciles de distinguir",
   "blotNewDeal": "Nueva mano",
   "blotBidding": "Subasta · mano {n}",
   "blotYourCall": "Te toca",
@@ -452,5 +450,11 @@
   "blotHearts": "Corazones",
   "blotDiamonds": "Diamantes",
   "blotClubs": "Tréboles",
-  "blotSettings": "Ajustes del juego"
+  "blotSettings": "Ajustes del juego",
+  "blotRecontra": "Recontra",
+  "blotCapotShort": "CP",
+  "blotCards": "Cartas",
+  "blotDeckEnglish": "Inglesas",
+  "blotDeckFrench": "Francesas",
+  "blotDeckSimple": "Sencillas"
 }

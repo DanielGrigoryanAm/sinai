@@ -34,6 +34,7 @@ import 'package:sinai/theme/chat_wallpaper.dart';
 import 'package:sinai/theme/reaction_style_store.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+import 'package:sinai/features/blot/blot_palette.dart';
 
 late final AppRouter appRouter;
 
@@ -115,6 +116,7 @@ void main() async {
     appRouter.push(ChatRoute(chatCode: chatCode, chatName: chatName));
   };
 
+  registerBlotLicenses();
   runApp(const MyApp());
 }
 

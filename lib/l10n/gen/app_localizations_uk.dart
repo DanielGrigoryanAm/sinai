@@ -1450,12 +1450,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get blotPaletteNight => 'Ніч';
 
   @override
-  String get blotFourColor => 'Чотири кольори мастей';
-
-  @override
-  String get blotFourColorHint => 'Бубни сині, трефи зелені: легше розрізняти';
-
-  @override
   String get blotNewDeal => 'Нова роздача';
 
   @override
@@ -1501,4 +1495,22 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get blotSettings => 'Налаштування гри';
+
+  @override
+  String get blotRecontra => 'Реконтра';
+
+  @override
+  String get blotCapotShort => 'КП';
+
+  @override
+  String get blotCards => 'Карти';
+
+  @override
+  String get blotDeckEnglish => 'Англійські';
+
+  @override
+  String get blotDeckFrench => 'Французькі';
+
+  @override
+  String get blotDeckSimple => 'Прості';
 }

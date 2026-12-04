@@ -436,8 +436,6 @@
   "blotPaletteTiffany": "Тиффани",
   "blotPaletteFelt": "Сукно",
   "blotPaletteNight": "Ночь",
-  "blotFourColor": "Четыре цвета мастей",
-  "blotFourColorHint": "Бубны синие, трефы зелёные: проще различать",
   "blotNewDeal": "Новая раздача",
   "blotBidding": "Базар · раздача {n}",
   "blotYourCall": "Ваше слово",
@@ -452,5 +450,11 @@
   "blotHearts": "Червы",
   "blotDiamonds": "Бубны",
   "blotClubs": "Трефы",
-  "blotSettings": "Настройки игры"
+  "blotSettings": "Настройки игры",
+  "blotRecontra": "Реконтра",
+  "blotCapotShort": "КП",
+  "blotCards": "Карты",
+  "blotDeckEnglish": "Английские",
+  "blotDeckFrench": "Французские",
+  "blotDeckSimple": "Простые"
 }

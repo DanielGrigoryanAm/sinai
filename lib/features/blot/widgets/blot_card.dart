@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sinai/features/blot/blot_models.dart';
+import 'package:sinai/features/blot/blot_palette.dart';
 
 /// A suit drawn as a shape, the same on every phone.
 class SuitIcon extends StatelessWidget {
@@ -90,22 +91,22 @@ class _SuitPainter extends CustomPainter {
       old.suit != suit || old.color != color;
 }
 
-/// The face of a card: rank and small suit in the corner, a big suit
-/// below. [width] sets the whole size (the height is 1.4 of it).
+/// The face of a card in the [deck] (the player's choice when null): a
+/// picture, or for the simple deck rank and small suit in the corner and a
+/// big suit below. [width] sets the whole size (the height is 1.4 of it).
 class BlotCardView extends StatelessWidget {
   const BlotCardView({
     super.key,
     required this.card,
     this.width = 64,
-    this.fourColor = true,
     this.trump = false,
     this.ring,
     this.dimmed = false,
+    this.deck,
   });
 
   final BlotCard card;
   final double width;
-  final bool fourColor;
 
   /// Marks a trump with a bar along the top edge.
   final bool trump;
@@ -116,11 +117,14 @@ class BlotCardView extends StatelessWidget {
   /// Darkened: a card that can't be played now.
   final bool dimmed;
 
+  final BlotDeck? deck;
+
   @override
   Widget build(BuildContext context) {
     final w = width;
-    final ink = card.suit.color(fourColor: fourColor);
-    final radius = BorderRadius.circular(w * 0.13);
+    final asset = (deck ?? BlotSettings.instance.deck).asset(card);
+    final ink = card.suit.color();
+    final radius = BorderRadius.circular(w * (asset == null ? 0.13 : 0.08));
     return Container(
       width: w,
       height: w * 1.4,
@@ -146,6 +150,15 @@ class BlotCardView extends StatelessWidget {
         borderRadius: radius,
         child: Stack(
           children: [
+            if (asset != null)
+              Positioned.fill(
+                child: Image.asset(
+                  asset,
+                  fit: BoxFit.fill,
+                  filterQuality: FilterQuality.medium,
+                  gaplessPlayback: true,
+                ),
+              ),
             if (trump)
               Positioned(
                 left: 0,
@@ -154,32 +167,34 @@ class BlotCardView extends StatelessWidget {
                 height: w * 0.07,
                 child: ColoredBox(color: ink),
               ),
-            Positioned(
-              left: w * 0.1,
-              top: w * 0.11,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(
-                    card.rank.label,
-                    style: TextStyle(
-                      color: ink,
-                      fontSize: w * 0.29,
-                      fontWeight: FontWeight.w800,
-                      height: 1,
-                      letterSpacing: card.rank == Rank.ten ? -1 : 0,
+            if (asset == null) ...[
+              Positioned(
+                left: w * 0.1,
+                top: w * 0.11,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      card.rank.label,
+                      style: TextStyle(
+                        color: ink,
+                        fontSize: w * 0.29,
+                        fontWeight: FontWeight.w800,
+                        height: 1,
+                        letterSpacing: card.rank == Rank.ten ? -1 : 0,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: w * 0.04),
-                  SuitIcon(card.suit, size: w * 0.2, color: ink),
-                ],
+                    SizedBox(height: w * 0.04),
+                    SuitIcon(card.suit, size: w * 0.2, color: ink),
+                  ],
+                ),
               ),
-            ),
-            Positioned(
-              right: w * 0.09,
-              bottom: w * 0.1,
-              child: SuitIcon(card.suit, size: w * 0.44, color: ink),
-            ),
+              Positioned(
+                right: w * 0.09,
+                bottom: w * 0.1,
+                child: SuitIcon(card.suit, size: w * 0.44, color: ink),
+              ),
+            ],
           ],
         ),
       ),
@@ -256,4 +271,15 @@ class _DashedPainter extends CustomPainter {
   @override
   bool shouldRepaint(_DashedPainter old) =>
       old.color != color || old.radius != radius;
+}
+
+/// Loads the pictures of the chosen deck ahead, so cards don't blink in.
+void precacheBlotDeck(BuildContext context) {
+  final deck = BlotSettings.instance.deck;
+  for (final suit in Suit.values) {
+    for (final rank in Rank.values) {
+      final asset = deck.asset(BlotCard(rank, suit));
+      if (asset != null) precacheImage(AssetImage(asset), context);
+    }
+  }
 }

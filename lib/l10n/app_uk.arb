@@ -436,8 +436,6 @@
   "blotPaletteTiffany": "Тіффані",
   "blotPaletteFelt": "Сукно",
   "blotPaletteNight": "Ніч",
-  "blotFourColor": "Чотири кольори мастей",
-  "blotFourColorHint": "Бубни сині, трефи зелені: легше розрізняти",
   "blotNewDeal": "Нова роздача",
   "blotBidding": "Базар · роздача {n}",
   "blotYourCall": "Ваше слово",
@@ -452,5 +450,11 @@
   "blotHearts": "Чирви",
   "blotDiamonds": "Бубни",
   "blotClubs": "Трефи",
-  "blotSettings": "Налаштування гри"
+  "blotSettings": "Налаштування гри",
+  "blotRecontra": "Реконтра",
+  "blotCapotShort": "КП",
+  "blotCards": "Карти",
+  "blotDeckEnglish": "Англійські",
+  "blotDeckFrench": "Французькі",
+  "blotDeckSimple": "Прості"
 }

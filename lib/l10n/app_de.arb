@@ -436,8 +436,6 @@
   "blotPaletteTiffany": "Tiffany",
   "blotPaletteFelt": "Filz",
   "blotPaletteNight": "Nacht",
-  "blotFourColor": "Vierfarbiges Blatt",
-  "blotFourColorHint": "Karo blau, Kreuz grün: leichter zu unterscheiden",
   "blotNewDeal": "Neues Spiel",
   "blotBidding": "Reizen · Spiel {n}",
   "blotYourCall": "Du bist dran",
@@ -452,5 +450,11 @@
   "blotHearts": "Herz",
   "blotDiamonds": "Karo",
   "blotClubs": "Kreuz",
-  "blotSettings": "Spieleinstellungen"
+  "blotSettings": "Spieleinstellungen",
+  "blotRecontra": "Rekontra",
+  "blotCapotShort": "KP",
+  "blotCards": "Karten",
+  "blotDeckEnglish": "Englisch",
+  "blotDeckFrench": "Französisch",
+  "blotDeckSimple": "Schlicht"
 }

@@ -9,7 +9,10 @@ import 'package:sinai/l10n/l10n.dart';
 ///   flutter build web -t lib/blot_preview.dart --no-web-resources-cdn
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await LocaleStore.instance.set('ru');
+  // The language: ?lang=hy / ru / en … in the page's address, else Armenian.
+  final lang = Uri.base.queryParameters['lang'];
+  await LocaleStore.instance
+      .set(appLanguages.any((l) => l.code == lang) ? lang : 'hy');
   await BlotSettings.instance.load();
   runApp(const _Preview());
 }
@@ -24,7 +27,12 @@ class _Preview extends StatelessWidget {
         locale: LocaleStore.instance.locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        theme: ThemeData(fontFamily: 'Inter'),
+        // Inter has no Armenian letters: they come from Noto Sans Armenian,
+        // bundled with the web build.
+        theme: ThemeData(
+          fontFamily: 'Inter',
+          fontFamilyFallback: const ['NotoSansArmenian'],
+        ),
         // A phone-wide column on a wide screen.
         builder: (context, child) => ColoredBox(
           color: const Color(0xFF0A0F14),

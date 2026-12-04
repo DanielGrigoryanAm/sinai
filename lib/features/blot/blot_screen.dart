@@ -33,6 +33,7 @@ class _BlotScreenState extends State<BlotScreen>
   );
   Object? _clockFor;
   bool _dialogOpen = false;
+  BlotDeck? _cachedDeck;
 
   @override
   void initState() {
@@ -60,26 +61,25 @@ class _BlotScreenState extends State<BlotScreen>
         ..duration = Duration(seconds: t.turn == Seat.me ? 20 : 4)
         ..reverse(from: t.turn == Seat.me ? 0.9 : 1);
     }
-    if (t.phase == BlotPhase.bidding &&
-        t.turn == Seat.me &&
-        !t.words.containsKey(Seat.me)) {
+    if (t.phase == BlotPhase.bidding && t.myWordDue) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _askBid());
     }
   }
 
   Future<void> _askBid() async {
     if (_dialogOpen || !mounted) return;
-    _dialogOpen = true;
+    setState(() => _dialogOpen = true);
     final t = _table;
     final answer = await showBidDialog(
       context,
       current: t.topBid,
-      currentBy: t.topBidBy == null
-          ? null
-          : BlotMockTable.players[t.topBidBy]!.name,
+      currentBy:
+          t.topBidBy == null ? null : BlotMockTable.players[t.topBidBy]!.name,
       canContra: t.topBidBy != null && !t.topBidBy!.isUs,
+      contraBy:
+          t.contraBy == null ? null : BlotMockTable.players[t.contraBy]!.name,
     );
-    _dialogOpen = false;
+    if (mounted) setState(() => _dialogOpen = false);
     if (answer != null && mounted) t.answer(answer);
   }
 
@@ -89,6 +89,11 @@ class _BlotScreenState extends State<BlotScreen>
       listenable: Listenable.merge([_table, BlotSettings.instance]),
       builder: (context, _) {
         final settings = BlotSettings.instance;
+        // The pictures of a newly chosen deck load ahead of the deal.
+        if (_cachedDeck != settings.deck) {
+          _cachedDeck = settings.deck;
+          precacheBlotDeck(context);
+        }
         final p = settings.palette;
         return Scaffold(
           backgroundColor: p.felt,
@@ -96,29 +101,39 @@ class _BlotScreenState extends State<BlotScreen>
             bottom: false,
             child: DefaultTextStyle.merge(
               style: const TextStyle(color: Colors.white),
+              // With the bid dialog open everything is dimmed but the
+              // hand, which stays clear to decide by.
               child: Column(
                 children: [
-                  _TopBar(table: _table, palette: p, four: settings.fourColor),
-                  _Score(table: _table, palette: p),
                   Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 12, 10, 0),
-                      child: _Table(
-                        table: _table,
-                        palette: p,
-                        four: settings.fourColor,
-                        clock: _clock,
+                    child: _Dim(
+                      on: _dialogOpen,
+                      child: Column(
+                        children: [
+                          _TopBar(table: _table, palette: p),
+                          _Score(table: _table, palette: p),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(10, 12, 10, 0),
+                              child: _Table(
+                                table: _table,
+                                palette: p,
+                                clock: _clock,
+                              ),
+                            ),
+                          ),
+                          _Hint(
+                            table: _table,
+                            palette: p,
+                            clock: _clock,
+                            onBid: _askBid,
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  _Hint(
-                    table: _table,
-                    palette: p,
-                    clock: _clock,
-                    onBid: _askBid,
-                  ),
-                  _Hand(table: _table, palette: p, four: settings.fourColor),
-                  _Phrases(table: _table),
+                  _Hand(table: _table, palette: p),
+                  _Dim(on: _dialogOpen, child: _Phrases(table: _table)),
                 ],
               ),
             ),
@@ -127,6 +142,30 @@ class _BlotScreenState extends State<BlotScreen>
       },
     );
   }
+}
+
+/// Darkens [child] while [on], as a dialog's backdrop would.
+class _Dim extends StatelessWidget {
+  const _Dim({required this.on, required this.child});
+
+  final bool on;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        children: [
+          child,
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: on ? 1 : 0,
+                duration: const Duration(milliseconds: 200),
+                child: const ColoredBox(color: Color(0x73000000)),
+              ),
+            ),
+          ),
+        ],
+      );
 }
 
 class _SquareButton extends StatelessWidget {
@@ -160,12 +199,10 @@ class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.table,
     required this.palette,
-    required this.four,
   });
 
   final BlotMockTable table;
   final BlotPalette palette;
-  final bool four;
 
   @override
   Widget build(BuildContext context) {
@@ -199,12 +236,13 @@ class _TopBar extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                     ),
                   )
-                : SuitIcon(trump, size: 19, color: trump.color(fourColor: four)),
+                : SuitIcon(trump, size: 19, color: trump.color()),
           ),
           Text(
             contract.bid.valueLabel,
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
           ),
+          if (contract.bid.capot) const CapotMark(size: 15),
           Text(
             contract.by.isUs ? l10n.blotUs : l10n.blotThem,
             style: TextStyle(
@@ -221,7 +259,7 @@ class _TopBar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
-                '${l10n.blotContra.toUpperCase()} ×${contract.multiplier}',
+                '${(contract.multiplier > 2 ? l10n.blotRecontra : l10n.blotContra).toUpperCase()} ×${contract.multiplier}',
                 style: TextStyle(
                   color: palette.onAccent,
                   fontSize: 11,
@@ -247,12 +285,13 @@ class _TopBar extends StatelessWidget {
             child: Center(
               child: Container(
                 height: 44,
+                margin: const EdgeInsets.symmetric(horizontal: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.22),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Center(widthFactor: 1, child: middle),
+                child: FittedBox(fit: BoxFit.scaleDown, child: middle),
               ),
             ),
           ),
@@ -347,25 +386,31 @@ class _Table extends StatelessWidget {
   const _Table({
     required this.table,
     required this.palette,
-    required this.four,
     required this.clock,
   });
 
   final BlotMockTable table;
   final BlotPalette palette;
-  final bool four;
   final Animation<double> clock;
 
   Widget? _bubble(Seat seat) {
     final phrase = table.phrases[seat];
     if (phrase != null) {
-      return SeatBubble(child: Text(phrase, style: const TextStyle(fontSize: 12)));
+      return SeatBubble(
+          child: Text(phrase, style: const TextStyle(fontSize: 12)));
     }
     final word = table.words[seat];
     if (word == null) return null;
-    if (word.isPass) return SeatBubble(muted: true, child: Text(l10n.blotPass));
-    if (word.contra) return SeatBubble(child: Text(l10n.blotContra));
-    return SeatBubble(child: BidLabel(word.bid!, fourColor: four));
+    switch (word.kind) {
+      case WordKind.pass:
+        return SeatBubble(muted: true, child: Text(l10n.blotPass));
+      case WordKind.contra:
+        return SeatBubble(child: Text(l10n.blotContra));
+      case WordKind.recontra:
+        return SeatBubble(child: Text(l10n.blotRecontra));
+      case WordKind.bid:
+    }
+    return SeatBubble(child: BidLabel(word.bid!));
   }
 
   Widget _seat(Seat seat) => BlotSeat(
@@ -394,7 +439,18 @@ class _Table extends StatelessWidget {
           final ch = cw * 1.4;
           final trickW = cw * 3 + 8;
           final trickH = ch * 2.6;
+          final trickLeft = (w - trickW) / 2;
+          final trickTop = math.max(h * 0.52 - trickH / 2, 84.0);
+          // Where each player sits, in the trick's own coordinates: the
+          // taken cards go there. Mine are below the table, by the hand.
+          final seats = {
+            Seat.partner: Offset(w / 2, 39),
+            Seat.left: Offset(41, h * 0.36 + 29),
+            Seat.right: Offset(w - 41, h * 0.36 + 29),
+            Seat.me: Offset(w / 2, h + 90),
+          }.map((s, o) => MapEntry(s, o - Offset(trickLeft, trickTop)));
           return Stack(
+            clipBehavior: Clip.none,
             children: [
               Positioned(
                 top: 10,
@@ -415,17 +471,17 @@ class _Table extends StatelessWidget {
                 child: _seat(Seat.right),
               ),
               Positioned(
-                left: (w - trickW) / 2,
-                top: math.max(h * 0.52 - trickH / 2, 84),
+                left: trickLeft,
+                top: trickTop,
                 width: trickW,
                 height: trickH,
                 child: table.phase == BlotPhase.bidding
-                    ? _BidCenter(table: table, four: four)
+                    ? _BidCenter(table: table)
                     : _Trick(
                         table: table,
                         palette: palette,
-                        four: four,
                         cardWidth: cw,
+                        seats: seats,
                       ),
               ),
               if (table.phase != BlotPhase.bidding) ...[
@@ -498,7 +554,6 @@ class _Table extends StatelessWidget {
                         BlotCardView(
                           card: e.value,
                           width: 52,
-                          fourColor: four,
                           ring: e.key == winner ? palette.accent : null,
                         ),
                         Text(
@@ -551,10 +606,9 @@ class _Pill extends StatelessWidget {
 
 /// The middle of the table in the bazar: the bid to beat.
 class _BidCenter extends StatelessWidget {
-  const _BidCenter({required this.table, required this.four});
+  const _BidCenter({required this.table});
 
   final BlotMockTable table;
-  final bool four;
 
   @override
   Widget build(BuildContext context) {
@@ -566,7 +620,8 @@ class _BidCenter extends StatelessWidget {
       children: [
         Text(
           l10n.blotCurrentBid.toUpperCase(),
-          style: TextStyle(color: dim, fontSize: 11, fontWeight: FontWeight.w700),
+          style:
+              TextStyle(color: dim, fontSize: 11, fontWeight: FontWeight.w700),
         ),
         if (bid == null)
           Text(l10n.blotNoBidYet, style: TextStyle(color: dim))
@@ -577,7 +632,7 @@ class _BidCenter extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: BidLabel(bid, fourColor: four, size: 28),
+            child: BidLabel(bid, size: 28),
           ),
           Text(
             BlotMockTable.players[table.topBidBy]!.name,
@@ -595,14 +650,16 @@ class _Trick extends StatelessWidget {
   const _Trick({
     required this.table,
     required this.palette,
-    required this.four,
     required this.cardWidth,
+    required this.seats,
   });
 
   final BlotMockTable table;
   final BlotPalette palette;
-  final bool four;
   final double cardWidth;
+
+  /// The middle of each player's seat, in this widget's coordinates.
+  final Map<Seat, Offset> seats;
 
   @override
   Widget build(BuildContext context) {
@@ -614,47 +671,66 @@ class _Trick extends StatelessWidget {
       Seat.me: (Offset(cw + 4, ch * 1.6), 0.0),
     };
     final mine = table.trick[Seat.me];
+    // Taken: every card slides to the winner's seat, shrinking and fading.
+    final to = table.sweeping ? seats[table.taking] : null;
+    final sweep = to == null
+        ? Duration.zero
+        : const Duration(milliseconds: BlotMockTable.sweepMs);
     return Stack(
       clipBehavior: Clip.none,
       children: [
         for (final e in spots.entries)
-          Positioned(
-            left: e.value.$1.dx,
-            top: e.value.$1.dy,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 220),
-              transitionBuilder: (child, a) => FadeTransition(
-                opacity: a,
-                child: ScaleTransition(
-                  scale: Tween(begin: 0.8, end: 1.0).animate(a),
-                  child: child,
-                ),
-              ),
-              child: switch (table.trick[e.key]) {
-                final card? => Transform.rotate(
-                    key: ValueKey(card),
-                    angle: e.value.$2,
-                    child: BlotCardView(
-                      card: card,
-                      width: cw,
-                      fourColor: four,
-                      trump: card.suit == table.trump,
-                      ring: table.taking == e.key ? palette.accent : null,
+          AnimatedPositioned(
+            duration: sweep,
+            curve: Curves.easeInOutCubic,
+            left: to == null ? e.value.$1.dx : to.dx - cw / 2,
+            top: to == null ? e.value.$1.dy : to.dy - ch / 2,
+            child: AnimatedScale(
+              duration: sweep,
+              curve: const Interval(0.35, 1, curve: Curves.easeIn),
+              scale: to == null ? 1 : 0.5,
+              child: AnimatedOpacity(
+                duration: sweep,
+                curve: const Interval(0.8, 1, curve: Curves.easeIn),
+                opacity: to == null ? 1 : 0,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  // A taken card is gone at once: it has already flown away.
+                  reverseDuration: Duration.zero,
+                  transitionBuilder: (child, a) => FadeTransition(
+                    opacity: a,
+                    child: ScaleTransition(
+                      scale: Tween(begin: 0.8, end: 1.0).animate(a),
+                      child: child,
                     ),
                   ),
-                null when e.key == Seat.me &&
-                        mine == null &&
-                        table.turn == Seat.me &&
-                        table.phase == BlotPhase.playing =>
-                  BlotCardSlot(
-                    key: const ValueKey('slot'),
-                    width: cw,
-                    color: palette.accent,
-                    label: l10n.blotYourTurn,
-                  ),
-                null => SizedBox(
-                    key: const ValueKey('empty'), width: cw, height: ch),
-              },
+                  child: switch (table.trick[e.key]) {
+                    final card? => Transform.rotate(
+                        key: ValueKey(card),
+                        angle: e.value.$2,
+                        child: BlotCardView(
+                          card: card,
+                          width: cw,
+                          trump: card.suit == table.trump,
+                          ring: table.taking == e.key ? palette.accent : null,
+                        ),
+                      ),
+                    null
+                        when e.key == Seat.me &&
+                            mine == null &&
+                            table.turn == Seat.me &&
+                            table.phase == BlotPhase.playing =>
+                      BlotCardSlot(
+                        key: const ValueKey('slot'),
+                        width: cw,
+                        color: palette.accent,
+                        label: l10n.blotYourTurn,
+                      ),
+                    null => SizedBox(
+                        key: const ValueKey('empty'), width: cw, height: ch),
+                  },
+                ),
+              ),
             ),
           ),
       ],
@@ -695,11 +771,10 @@ class _Hint extends StatelessWidget {
       showClock = false;
     } else if (t.phase == BlotPhase.bidding) {
       text = (s) => Text(mine ? l10n.blotYourCall : '…', style: s);
-      if (mine && !t.words.containsKey(Seat.me)) onTap = onBid;
+      if (t.myWordDue) onTap = onBid;
     } else if (mine) {
       final led = t.ledSuit;
-      final follow =
-          led != null && t.hands[Seat.me]!.any((c) => c.suit == led);
+      final follow = led != null && t.hands[Seat.me]!.any((c) => c.suit == led);
       if (follow) {
         // "follow {suit}" with the suit drawn where the placeholder is.
         final parts = l10n.blotFollowSuit('\u0000').split('\u0000');
@@ -713,7 +788,7 @@ class _Hint extends StatelessWidget {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: SuitIcon(led, size: 14),
+                  child: SuitIcon(led, size: 14, color: led.color()),
                 ),
                 if (parts.length > 1) Text(parts.last, style: s),
               ],
@@ -773,12 +848,10 @@ class _Hand extends StatelessWidget {
   const _Hand({
     required this.table,
     required this.palette,
-    required this.four,
   });
 
   final BlotMockTable table;
   final BlotPalette palette;
-  final bool four;
 
   @override
   Widget build(BuildContext context) {
@@ -813,8 +886,8 @@ class _Hand extends StatelessWidget {
                   right: 0,
                   child: Center(
                     child: SeatBubble(
-                      child: Text(myPhrase,
-                          style: const TextStyle(fontSize: 13)),
+                      child:
+                          Text(myPhrase, style: const TextStyle(fontSize: 13)),
                     ),
                   ),
                 ),
@@ -840,7 +913,6 @@ class _Hand extends StatelessWidget {
     final view = BlotCardView(
       card: card,
       width: cw,
-      fourColor: four,
       trump: card.suit == table.trump,
       ring: ok ? palette.accent : null,
       dimmed: dim,

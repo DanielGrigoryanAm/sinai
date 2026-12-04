@@ -1397,13 +1397,13 @@ class AppLocalizationsHy extends AppLocalizations {
   }
 
   @override
-  String get blotContra => 'Կոնտրա';
+  String get blotContra => 'Քուանշ';
 
   @override
   String get blotPass => 'Պաս';
 
   @override
-  String get blotBid => 'Պատվիրել';
+  String get blotBid => 'Խոսալ';
 
   @override
   String get blotYourBid => 'Ձեր պատվերը';
@@ -1418,7 +1418,7 @@ class AppLocalizationsHy extends AppLocalizations {
   String get blotCapot => 'Կապուտ';
 
   @override
-  String get blotNoTrump => 'ԱԿ';
+  String get blotNoTrump => 'A';
 
   @override
   String get blotYourTurn => 'Ձեր քայլն է';
@@ -1430,14 +1430,14 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String blotTrickTo(String name) {
-    return 'Կաշառքը վերցնում է $name';
+    return 'Ձեռքը վերցնում է $name';
   }
 
   @override
-  String get blotLastTrick => 'Նախորդ կաշառքը';
+  String get blotLastTrick => 'Նախորդ ձեռքը';
 
   @override
-  String get blotTricks => 'Կաշառքներ';
+  String get blotTricks => 'Ձեռքեր';
 
   @override
   String get blotTableColors => 'Սեղանի գույնը';
@@ -1450,13 +1450,6 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get blotPaletteNight => 'Գիշեր';
-
-  @override
-  String get blotFourColor => 'Չորս գույնի դրոշմ';
-
-  @override
-  String get blotFourColorHint =>
-      'Ղառոն կապույտ, խաչը կանաչ՝ ավելի հեշտ է տարբերել';
 
   @override
   String get blotNewDeal => 'Նոր բաժանում';
@@ -1476,7 +1469,7 @@ class AppLocalizationsHy extends AppLocalizations {
   String get blotPhraseNice => 'Լավ է!';
 
   @override
-  String get blotPhraseGo => 'Դե՜!';
+  String get blotPhraseGo => 'Դե արի՛';
 
   @override
   String get blotPhraseOops => 'Էհ…';
@@ -1497,11 +1490,29 @@ class AppLocalizationsHy extends AppLocalizations {
   String get blotHearts => 'Սիրտ';
 
   @override
-  String get blotDiamonds => 'Ղառո';
+  String get blotDiamonds => 'Ղառ';
 
   @override
   String get blotClubs => 'Խաչ';
 
   @override
   String get blotSettings => 'Խաղի կարգավորումներ';
+
+  @override
+  String get blotRecontra => 'Սուր';
+
+  @override
+  String get blotCapotShort => 'ԿՊ';
+
+  @override
+  String get blotCards => 'Խաղաթղթեր';
+
+  @override
+  String get blotDeckEnglish => 'Անգլիական';
+
+  @override
+  String get blotDeckFrench => 'Ֆրանսիական';
+
+  @override
+  String get blotDeckSimple => 'Պարզ';
 }

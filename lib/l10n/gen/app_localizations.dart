@@ -2724,18 +2724,6 @@ abstract class AppLocalizations {
   /// **'Night'**
   String get blotPaletteNight;
 
-  /// No description provided for @blotFourColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Four-colour deck'**
-  String get blotFourColor;
-
-  /// No description provided for @blotFourColorHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Diamonds blue, clubs green: easier to tell apart'**
-  String get blotFourColorHint;
-
   /// No description provided for @blotNewDeal.
   ///
   /// In en, this message translates to:
@@ -2825,6 +2813,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Game settings'**
   String get blotSettings;
+
+  /// No description provided for @blotRecontra.
+  ///
+  /// In en, this message translates to:
+  /// **'Recontra'**
+  String get blotRecontra;
+
+  /// No description provided for @blotCapotShort.
+  ///
+  /// In en, this message translates to:
+  /// **'CP'**
+  String get blotCapotShort;
+
+  /// No description provided for @blotCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get blotCards;
+
+  /// No description provided for @blotDeckEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get blotDeckEnglish;
+
+  /// No description provided for @blotDeckFrench.
+  ///
+  /// In en, this message translates to:
+  /// **'French'**
+  String get blotDeckFrench;
+
+  /// No description provided for @blotDeckSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple'**
+  String get blotDeckSimple;
 }
 
 class _AppLocalizationsDelegate

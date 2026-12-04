@@ -38,9 +38,8 @@ class BlotSeat extends StatelessWidget {
       decoration: BoxDecoration(
         color: player.background,
         shape: BoxShape.circle,
-        border: partner && !active
-            ? Border.all(color: accent, width: 2.5)
-            : null,
+        border:
+            partner && !active ? Border.all(color: accent, width: 2.5) : null,
       ),
       child: Text(
         player.initial,

@@ -1441,13 +1441,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get blotPaletteNight => 'Noche';
 
   @override
-  String get blotFourColor => 'Baraja de cuatro colores';
-
-  @override
-  String get blotFourColorHint =>
-      'Diamantes azules, tréboles verdes: más fáciles de distinguir';
-
-  @override
   String get blotNewDeal => 'Nueva mano';
 
   @override
@@ -1493,4 +1486,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get blotSettings => 'Ajustes del juego';
+
+  @override
+  String get blotRecontra => 'Recontra';
+
+  @override
+  String get blotCapotShort => 'CP';
+
+  @override
+  String get blotCards => 'Cartas';
+
+  @override
+  String get blotDeckEnglish => 'Inglesas';
+
+  @override
+  String get blotDeckFrench => 'Francesas';
+
+  @override
+  String get blotDeckSimple => 'Sencillas';
 }

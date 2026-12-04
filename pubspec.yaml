@@ -85,6 +85,9 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/blot/
+    - assets/blot/english/
+    - assets/blot/french/
 
   fonts:
     - family: UiconsThin

@@ -9,15 +9,10 @@ enum Suit {
   diamonds,
   clubs;
 
-  /// The suit's ink. With [fourColor] diamonds are blue and clubs green,
-  /// so the four suits differ at a glance (and in lightness, not hue
-  /// alone).
-  Color color({bool fourColor = true}) => switch (this) {
-        spades => const Color(0xFF1A1A1A),
-        hearts => const Color(0xFFC62828),
-        diamonds =>
-          fourColor ? const Color(0xFF1565C0) : const Color(0xFFC62828),
-        clubs => fourColor ? const Color(0xFF2E7D32) : const Color(0xFF1A1A1A),
+  /// The suit's ink: hearts and diamonds red, spades and clubs black.
+  Color color() => switch (this) {
+        hearts || diamonds => const Color(0xFFC62828),
+        spades || clubs => const Color(0xFF1A1A1A),
       };
 
   String get title => switch (this) {
@@ -99,21 +94,23 @@ enum Seat {
   bool get isUs => this == me || this == partner;
 }
 
-/// A bid in the bazar: [value] 8–16, or [capot] for all the tricks;
-/// [trump] null is no trumps.
+/// A bid in the bazar: [value] from [min] to [max] and a [trump] (null is
+/// no trumps). With [capot] the bidders also promise every trick: capot
+/// alone is worth [capotMin], combinations held on top let it go higher
+/// (♦ 30 capot).
 @immutable
 class Bid {
-  const Bid(this.value, this.trump);
+  const Bid(this.value, this.trump, {this.capot = false});
 
-  static const capot = 25;
-
-  /// The values a bid can take, in order.
-  static const values = [8, 9, 10, 11, 12, 13, 14, 15, 16, capot];
+  static const min = 8;
+  static const max = 56;
+  static const capotMin = 25;
 
   final int value;
   final Suit? trump;
+  final bool capot;
 
-  String get valueLabel => value == capot ? l10n.blotCapot : '$value';
+  String get valueLabel => '$value';
 }
 
 /// The contract the deal is played in.
