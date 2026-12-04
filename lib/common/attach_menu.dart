@@ -35,6 +35,9 @@ Future<T?> showAttachMenu<T>({
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: true,
+    // Keeps the focus, and so the keyboard, on the message field: the
+    // bubbles are placed over the paperclip where it is now.
+    requestFocus: false,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.black.withAlpha(40),
     transitionDuration: const Duration(milliseconds: 260),
