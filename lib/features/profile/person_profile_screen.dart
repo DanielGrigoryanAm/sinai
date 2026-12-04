@@ -1,7 +1,13 @@
 import 'dart:async';
 
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/chat_watch.dart';
+import 'package:sinai/api/chats_api.dart';
+import 'package:sinai/common/custom_button.dart';
+import 'package:sinai/common/toast.dart';
+import 'package:sinai/router/app_router.dart';
 import 'package:sinai/api/safety_api.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/common/settings_section.dart';
@@ -57,7 +63,6 @@ class PersonProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
     final barBottom = CustomAppBar.extentOf(context);
-    final text = context.textTheme;
 
     return Scaffold(
       backgroundColor: colors.backgroundPrimary,
@@ -84,47 +89,181 @@ class PersonProfileScreen extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(24, barBottom + 16, 24,
                 32 + MediaQuery.paddingOf(context).bottom),
             children: [
-              Center(
-                child: GestureDetector(
-                  // The photo opens full screen, like in a chat.
-                  onTap: photo == null
-                      ? null
-                      : () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  ImageViewerScreen(imageUrl: photo),
-                            ),
-                          ),
-                  child: ChatAvatar(
-                    title: shownName,
-                    photoUrl: photo,
-                    size: 128,
-                  ),
-                ),
+              _ProfileHead(
+                name: shownName,
+                photoUrl: photo,
+                status: status,
+                online: online,
               ),
-              const SizedBox(height: 16),
-              Text(
-                shownName,
-                textAlign: TextAlign.center,
-                style: text.titleLarge.copyWith(fontSize: 24),
-              ),
-              if (status != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  status,
-                  textAlign: TextAlign.center,
-                  style: text.bodyLarge.copyWith(
-                    fontSize: 15,
-                    color: online ? colors.secondary : colors.textSecondary,
-                  ),
-                ),
-              ],
               const SizedBox(height: 32),
               _SafetyRows(chatCode: chatCode, userId: userId, name: shownName),
             ],
           );
         },
       ),
+    );
+  }
+}
+
+/// Someone opened by their personal code (a scanned QR code or their
+/// link): photo, name, a button to write to them (opens or makes the
+/// one-to-one chat) and Block. No chat yet, so no Report here.
+class CodeProfileScreen extends StatefulWidget {
+  const CodeProfileScreen({super.key, required this.person});
+
+  final Person person;
+
+  static Future<void> open(NavigatorState navigator, Person person) {
+    unawaited(SafetyApi.instance.load().then((_) {}, onError: (_) {}));
+    return navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => CodeProfileScreen(person: person),
+      ),
+    );
+  }
+
+  @override
+  State<CodeProfileScreen> createState() => _CodeProfileScreenState();
+}
+
+class _CodeProfileScreenState extends State<CodeProfileScreen> {
+  bool _opening = false;
+
+  Future<void> _message() async {
+    final person = widget.person;
+    setState(() => _opening = true);
+    try {
+      final chatCode = await ChatsApi.instance.openDirect(person.code);
+      if (!mounted) return;
+      final router = context.router;
+      // Back from the chat leads where the profile was opened from.
+      Navigator.of(context).pop();
+      await router.push(ChatRoute(chatCode: chatCode, chatName: person.name));
+    } catch (e) {
+      debugPrint('Opening the chat with ${person.code} failed: $e');
+      if (!mounted) return;
+      setState(() => _opening = false);
+      showToast(
+        e is ApiException ? e.message : l10n.couldNotOpenChat,
+        kind: ToastKind.error,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    final barBottom = CustomAppBar.extentOf(context);
+    final person = widget.person;
+    final name = person.name.isEmpty ? l10n.noName : person.name;
+
+    return Scaffold(
+      backgroundColor: colors.backgroundPrimary,
+      appBar: const CustomAppBar(showBackButton: true),
+      extendBodyBehindAppBar: true,
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(
+            24, barBottom + 16, 24, 32 + MediaQuery.paddingOf(context).bottom),
+        children: [
+          _ProfileHead(name: name, photoUrl: person.photoUrl),
+          const SizedBox(height: 32),
+          CustomButton.primary(
+            text: l10n.message,
+            isLoading: _opening,
+            onTap: _opening ? null : _message,
+          ),
+          const SizedBox(height: 24),
+          _BlockRow(userId: person.id, name: name),
+        ],
+      ),
+    );
+  }
+}
+
+/// Photo (full screen on a tap), name and, when known, online status.
+class _ProfileHead extends StatelessWidget {
+  const _ProfileHead({
+    required this.name,
+    this.photoUrl,
+    this.status,
+    this.online = false,
+  });
+
+  final String name;
+  final String? photoUrl;
+  final String? status;
+  final bool online;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    final text = context.textTheme;
+    final photo = photoUrl;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: GestureDetector(
+            // The photo opens full screen, like in a chat.
+            onTap: photo == null
+                ? null
+                : () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ImageViewerScreen(imageUrl: photo),
+                      ),
+                    ),
+            child: ChatAvatar(title: name, photoUrl: photo, size: 128),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          name,
+          textAlign: TextAlign.center,
+          style: text.titleLarge.copyWith(fontSize: 24),
+        ),
+        if (status != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            status!,
+            textAlign: TextAlign.center,
+            style: text.bodyLarge.copyWith(
+              fontSize: 15,
+              color: online ? colors.secondary : colors.textSecondary,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Block (or Unblock) on its own, for a profile opened without a chat.
+class _BlockRow extends StatelessWidget {
+  const _BlockRow({required this.userId, required this.name});
+
+  final String userId;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<Set<String>>(
+      valueListenable: SafetyApi.instance.blockedIds,
+      builder: (context, blocked, _) {
+        final isBlocked = blocked.contains(userId);
+        return SettingsSection(
+          rows: [
+            SettingsRow(
+              leading: const Icon(AppIcons.block),
+              color: isBlocked ? null : _SafetyRows._red,
+              onTap: isBlocked
+                  ? () => unblockFlow(userId: userId, name: name)
+                  : () => blockFlow(context, userId: userId, name: name),
+              child: Text(isBlocked ? l10n.unblock : l10n.block),
+            ),
+          ],
+        );
+      },
     );
   }
 }

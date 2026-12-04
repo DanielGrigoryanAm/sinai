@@ -7,6 +7,7 @@ Update it when a feature lands or a plan changes.
 
 Newest first, one line per task (see the rule in `CLAUDE.md`).
 
+- 2026-12-04: A person's link or QR code (`/u/<code>`) opens their profile instead of the chat: `CodeProfileScreen` (photo, name, Message button that opens or makes the one-to-one chat, Block; no Report — it needs a chat) loaded by `GET /v1/users/{code}` (`person_profile_screen.dart`, `invite_links.dart`, `qr_scanner_screen.dart`). Not verified: on a phone (scan, link from outside, back from the chat).
 - 2026-12-04: Profile → your code (QR in the notch): a Share icon next to Copy, back from the old field; shares "Message me in SinaiSar: link" (`profile_screen.dart`). Not verified: on a phone.
 - 2026-12-04: The folded call bar: no more yellow underlined text (no Material above the navigator), and it pushes the app down by its full height with the status bar, so the chat's buttons and notch sit under it, not behind it; white status bar icons on the green (`call_screen.dart`). Not verified: on a phone during a call.
 - 2026-12-04: The paperclip's bubbles no longer close the keyboard (they stayed mid-screen while the field dropped): the menu's dialog doesn't take the focus (`requestFocus: false`, `attach_menu.dart`). Not verified: on a phone (iOS and Android).

@@ -9,7 +9,7 @@ import 'package:sinai/features/invite/invite_links.dart';
 import 'package:sinai/l10n/l10n.dart';
 
 /// The camera on the whole screen, looking for a SinaiSar QR code (a
-/// profile's invite link). A person's code opens the chat with them, a
+/// profile's invite link). A person's code opens their profile, a
 /// chat's code joins it; anything else says it isn't one of ours and
 /// keeps looking.
 class QrScannerScreen extends StatefulWidget {

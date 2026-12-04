@@ -8,11 +8,12 @@ import 'package:sinai/api/auth_api.dart';
 import 'package:sinai/api/chats_api.dart';
 import 'package:sinai/common/onboarding_prefs.dart';
 import 'package:sinai/common/toast.dart';
+import 'package:sinai/features/profile/person_profile_screen.dart';
 import 'package:sinai/l10n/l10n.dart';
 import 'package:sinai/router/app_router.dart';
 
-/// Invite links on sinaisar.app: `/u/<person code>` opens the one-to-one
-/// chat with that person (making it the first time), `/c/<chat code>`
+/// Invite links on sinaisar.app: `/u/<person code>` opens that person's
+/// profile (its Message button opens or makes the chat), `/c/<chat code>`
 /// joins that chat. Android opens them in the app (App Links,
 /// `assetlinks.json` on the site); without the app the site's page sends
 /// to Google Play.
@@ -74,20 +75,17 @@ class InviteLinks {
     _pending = null;
     _running = true;
     try {
-      final String chatCode;
       if (invite.isPerson) {
         // Their own link: nothing to open.
         if (invite.code == me.code.toUpperCase()) return;
-        chatCode = await ChatsApi.instance.openDirect(invite.code);
-      } else {
-        await ChatsApi.instance.join(invite.code);
-        chatCode = invite.code;
+        // Their profile first; its Message button makes the chat.
+        final person = await ChatsApi.instance.person(invite.code);
+        await CodeProfileScreen.open(await _navigator(), person);
+        return;
       }
-      // At start the router may not be on screen yet.
-      while (_router.navigatorKey.currentState == null) {
-        await WidgetsBinding.instance.endOfFrame;
-      }
-      await _router.push(ChatRoute(chatCode: chatCode));
+      await ChatsApi.instance.join(invite.code);
+      await _navigator();
+      await _router.push(ChatRoute(chatCode: invite.code));
     } on ApiException catch (e) {
       showToast(
         e.isNotFound
@@ -101,6 +99,16 @@ class InviteLinks {
     } finally {
       _running = false;
     }
+  }
+}
+
+extension on InviteLinks {
+  /// The root navigator; at start the router may not be on screen yet.
+  Future<NavigatorState> _navigator() async {
+    while (_router.navigatorKey.currentState == null) {
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    return _router.navigatorKey.currentState!;
   }
 }
 
