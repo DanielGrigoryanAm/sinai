@@ -28,11 +28,15 @@ class CallLayer extends StatelessWidget {
         builder: (context, minimized, child) {
           final folded =
               call != null && minimized && call.phase != CallPhase.incoming;
+          final statusBar = MediaQuery.paddingOf(context).top;
           return Stack(
             children: [
               Padding(
-                // The bar pushes the app down rather than cover its top.
-                padding: EdgeInsets.only(top: folded ? _CallBar.height : 0),
+                // The bar (status bar included) pushes the app down rather
+                // than cover its top.
+                padding: EdgeInsets.only(
+                  top: folded ? statusBar + _CallBar.height : 0,
+                ),
                 child: MediaQuery.removePadding(
                   context: context,
                   removeTop: folded,
@@ -47,7 +51,15 @@ class CallLayer extends StatelessWidget {
               ),
               if (folded)
                 Positioned(
-                    top: 0, left: 0, right: 0, child: _CallBar(call: call))
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  // White status bar icons on the green.
+                  child: AnnotatedRegion<SystemUiOverlayStyle>(
+                    value: SystemUiOverlayStyle.light,
+                    child: _CallBar(call: call),
+                  ),
+                )
               else if (call != null)
                 // Takes the focus while shown, so no field behind it keeps
                 // it (and its keyboard).
@@ -347,23 +359,28 @@ class _CallBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
+    // Above the navigator there is no Material: without one the text
+    // gets the yellow underlined debug style.
     return GestureDetector(
       onTap: () => CallService.instance.minimized.value = false,
-      child: Container(
-        height: top + height,
-        padding: EdgeInsets.only(top: top, left: 16, right: 16),
-        color: call.phase == CallPhase.ended ? _red : _green,
-        alignment: Alignment.center,
-        child: _Ticker(
-          builder: (context, now) => Text(
-            '${call.peerName.isEmpty ? l10n.call : call.peerName} · ${_statusText(call, now)}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              fontFeatures: [FontFeature.tabularFigures()],
+      child: Material(
+        type: MaterialType.transparency,
+        child: Container(
+          height: top + height,
+          padding: EdgeInsets.only(top: top, left: 16, right: 16),
+          color: call.phase == CallPhase.ended ? _red : _green,
+          alignment: Alignment.center,
+          child: _Ticker(
+            builder: (context, now) => Text(
+              '${call.peerName.isEmpty ? l10n.call : call.peerName} · ${_statusText(call, now)}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ),
