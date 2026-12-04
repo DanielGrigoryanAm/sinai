@@ -1381,4 +1381,127 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get seaTheirField => 'Մրցակից';
+
+  @override
+  String get blotTitle => 'Բազար Բլոտ';
+
+  @override
+  String get blotUs => 'Մենք';
+
+  @override
+  String get blotThem => 'Նրանք';
+
+  @override
+  String blotGoal(int points) {
+    return 'մինչև $points';
+  }
+
+  @override
+  String get blotContra => 'Կոնտրա';
+
+  @override
+  String get blotPass => 'Պաս';
+
+  @override
+  String get blotBid => 'Պատվիրել';
+
+  @override
+  String get blotYourBid => 'Ձեր պատվերը';
+
+  @override
+  String get blotCurrentBid => 'Խաղադրույք';
+
+  @override
+  String get blotNoBidYet => 'Դեռ խաղադրույք չկա';
+
+  @override
+  String get blotCapot => 'Կապուտ';
+
+  @override
+  String get blotNoTrump => 'ԱԿ';
+
+  @override
+  String get blotYourTurn => 'Ձեր քայլն է';
+
+  @override
+  String blotFollowSuit(String suit) {
+    return '$suit գույնով';
+  }
+
+  @override
+  String blotTrickTo(String name) {
+    return 'Կաշառքը վերցնում է $name';
+  }
+
+  @override
+  String get blotLastTrick => 'Նախորդ կաշառքը';
+
+  @override
+  String get blotTricks => 'Կաշառքներ';
+
+  @override
+  String get blotTableColors => 'Սեղանի գույնը';
+
+  @override
+  String get blotPaletteTiffany => 'Տիֆանի';
+
+  @override
+  String get blotPaletteFelt => 'Մահուդ';
+
+  @override
+  String get blotPaletteNight => 'Գիշեր';
+
+  @override
+  String get blotFourColor => 'Չորս գույնի դրոշմ';
+
+  @override
+  String get blotFourColorHint =>
+      'Ղառոն կապույտ, խաչը կանաչ՝ ավելի հեշտ է տարբերել';
+
+  @override
+  String get blotNewDeal => 'Նոր բաժանում';
+
+  @override
+  String blotBidding(int n) {
+    return 'Բազար · բաժանում $n';
+  }
+
+  @override
+  String get blotYourCall => 'Ձեր խոսքն է';
+
+  @override
+  String get blotPartner => 'գործընկեր';
+
+  @override
+  String get blotPhraseNice => 'Լավ է!';
+
+  @override
+  String get blotPhraseGo => 'Դե՜!';
+
+  @override
+  String get blotPhraseOops => 'Էհ…';
+
+  @override
+  String get blotPhraseThink => 'Մտածի՛ր';
+
+  @override
+  String get blotBidLess => 'Պակաս';
+
+  @override
+  String get blotBidMore => 'Ավել';
+
+  @override
+  String get blotSpades => 'Պիկ';
+
+  @override
+  String get blotHearts => 'Սիրտ';
+
+  @override
+  String get blotDiamonds => 'Ղառո';
+
+  @override
+  String get blotClubs => 'Խաչ';
+
+  @override
+  String get blotSettings => 'Խաղի կարգավորումներ';
 }

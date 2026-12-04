@@ -2597,6 +2597,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opponent'**
   String get seaTheirField;
+
+  /// No description provided for @blotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bazar Blot'**
+  String get blotTitle;
+
+  /// No description provided for @blotUs.
+  ///
+  /// In en, this message translates to:
+  /// **'We'**
+  String get blotUs;
+
+  /// No description provided for @blotThem.
+  ///
+  /// In en, this message translates to:
+  /// **'They'**
+  String get blotThem;
+
+  /// No description provided for @blotGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'to {points}'**
+  String blotGoal(int points);
+
+  /// No description provided for @blotContra.
+  ///
+  /// In en, this message translates to:
+  /// **'Contra'**
+  String get blotContra;
+
+  /// No description provided for @blotPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass'**
+  String get blotPass;
+
+  /// No description provided for @blotBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid'**
+  String get blotBid;
+
+  /// No description provided for @blotYourBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bid'**
+  String get blotYourBid;
+
+  /// No description provided for @blotCurrentBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Current bid'**
+  String get blotCurrentBid;
+
+  /// No description provided for @blotNoBidYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No bids yet'**
+  String get blotNoBidYet;
+
+  /// No description provided for @blotCapot.
+  ///
+  /// In en, this message translates to:
+  /// **'Capot'**
+  String get blotCapot;
+
+  /// No description provided for @blotNoTrump.
+  ///
+  /// In en, this message translates to:
+  /// **'NT'**
+  String get blotNoTrump;
+
+  /// No description provided for @blotYourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn'**
+  String get blotYourTurn;
+
+  /// No description provided for @blotFollowSuit.
+  ///
+  /// In en, this message translates to:
+  /// **'follow {suit}'**
+  String blotFollowSuit(String suit);
+
+  /// No description provided for @blotTrickTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} takes the trick'**
+  String blotTrickTo(String name);
+
+  /// No description provided for @blotLastTrick.
+  ///
+  /// In en, this message translates to:
+  /// **'Last trick'**
+  String get blotLastTrick;
+
+  /// No description provided for @blotTricks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tricks'**
+  String get blotTricks;
+
+  /// No description provided for @blotTableColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Table colours'**
+  String get blotTableColors;
+
+  /// No description provided for @blotPaletteTiffany.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiffany'**
+  String get blotPaletteTiffany;
+
+  /// No description provided for @blotPaletteFelt.
+  ///
+  /// In en, this message translates to:
+  /// **'Felt'**
+  String get blotPaletteFelt;
+
+  /// No description provided for @blotPaletteNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get blotPaletteNight;
+
+  /// No description provided for @blotFourColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Four-colour deck'**
+  String get blotFourColor;
+
+  /// No description provided for @blotFourColorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Diamonds blue, clubs green: easier to tell apart'**
+  String get blotFourColorHint;
+
+  /// No description provided for @blotNewDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'New deal'**
+  String get blotNewDeal;
+
+  /// No description provided for @blotBidding.
+  ///
+  /// In en, this message translates to:
+  /// **'Bidding · deal {n}'**
+  String blotBidding(int n);
+
+  /// No description provided for @blotYourCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Your call'**
+  String get blotYourCall;
+
+  /// No description provided for @blotPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'partner'**
+  String get blotPartner;
+
+  /// No description provided for @blotPhraseNice.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice!'**
+  String get blotPhraseNice;
+
+  /// No description provided for @blotPhraseGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Come on!'**
+  String get blotPhraseGo;
+
+  /// No description provided for @blotPhraseOops.
+  ///
+  /// In en, this message translates to:
+  /// **'Oh no…'**
+  String get blotPhraseOops;
+
+  /// No description provided for @blotPhraseThink.
+  ///
+  /// In en, this message translates to:
+  /// **'Think!'**
+  String get blotPhraseThink;
+
+  /// No description provided for @blotBidLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower'**
+  String get blotBidLess;
+
+  /// No description provided for @blotBidMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher'**
+  String get blotBidMore;
+
+  /// No description provided for @blotSpades.
+  ///
+  /// In en, this message translates to:
+  /// **'Spades'**
+  String get blotSpades;
+
+  /// No description provided for @blotHearts.
+  ///
+  /// In en, this message translates to:
+  /// **'Hearts'**
+  String get blotHearts;
+
+  /// No description provided for @blotDiamonds.
+  ///
+  /// In en, this message translates to:
+  /// **'Diamonds'**
+  String get blotDiamonds;
+
+  /// No description provided for @blotClubs.
+  ///
+  /// In en, this message translates to:
+  /// **'Clubs'**
+  String get blotClubs;
+
+  /// No description provided for @blotSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Game settings'**
+  String get blotSettings;
 }
 
 class _AppLocalizationsDelegate

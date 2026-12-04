@@ -1379,4 +1379,126 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get seaTheirField => 'Суперник';
+
+  @override
+  String get blotTitle => 'Базар Блот';
+
+  @override
+  String get blotUs => 'Ми';
+
+  @override
+  String get blotThem => 'Вони';
+
+  @override
+  String blotGoal(int points) {
+    return 'до $points';
+  }
+
+  @override
+  String get blotContra => 'Контра';
+
+  @override
+  String get blotPass => 'Пас';
+
+  @override
+  String get blotBid => 'Замовити';
+
+  @override
+  String get blotYourBid => 'Ваше замовлення';
+
+  @override
+  String get blotCurrentBid => 'Ставка';
+
+  @override
+  String get blotNoBidYet => 'Ставок поки немає';
+
+  @override
+  String get blotCapot => 'Капут';
+
+  @override
+  String get blotNoTrump => 'БК';
+
+  @override
+  String get blotYourTurn => 'Ваш хід';
+
+  @override
+  String blotFollowSuit(String suit) {
+    return 'у масть $suit';
+  }
+
+  @override
+  String blotTrickTo(String name) {
+    return 'Взяток бере $name';
+  }
+
+  @override
+  String get blotLastTrick => 'Минулий взяток';
+
+  @override
+  String get blotTricks => 'Взятки';
+
+  @override
+  String get blotTableColors => 'Колір столу';
+
+  @override
+  String get blotPaletteTiffany => 'Тіффані';
+
+  @override
+  String get blotPaletteFelt => 'Сукно';
+
+  @override
+  String get blotPaletteNight => 'Ніч';
+
+  @override
+  String get blotFourColor => 'Чотири кольори мастей';
+
+  @override
+  String get blotFourColorHint => 'Бубни сині, трефи зелені: легше розрізняти';
+
+  @override
+  String get blotNewDeal => 'Нова роздача';
+
+  @override
+  String blotBidding(int n) {
+    return 'Базар · роздача $n';
+  }
+
+  @override
+  String get blotYourCall => 'Ваше слово';
+
+  @override
+  String get blotPartner => 'партнер';
+
+  @override
+  String get blotPhraseNice => 'Гарно!';
+
+  @override
+  String get blotPhraseGo => 'Давай!';
+
+  @override
+  String get blotPhraseOops => 'Ех…';
+
+  @override
+  String get blotPhraseThink => 'Думай';
+
+  @override
+  String get blotBidLess => 'Менше';
+
+  @override
+  String get blotBidMore => 'Більше';
+
+  @override
+  String get blotSpades => 'Піки';
+
+  @override
+  String get blotHearts => 'Чирви';
+
+  @override
+  String get blotDiamonds => 'Бубни';
+
+  @override
+  String get blotClubs => 'Трефи';
+
+  @override
+  String get blotSettings => 'Налаштування гри';
 }

@@ -1370,4 +1370,127 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get seaTheirField => 'Rival';
+
+  @override
+  String get blotTitle => 'Bazar Blot';
+
+  @override
+  String get blotUs => 'Nosotros';
+
+  @override
+  String get blotThem => 'Ellos';
+
+  @override
+  String blotGoal(int points) {
+    return 'a $points';
+  }
+
+  @override
+  String get blotContra => 'Contra';
+
+  @override
+  String get blotPass => 'Paso';
+
+  @override
+  String get blotBid => 'Cantar';
+
+  @override
+  String get blotYourBid => 'Tu apuesta';
+
+  @override
+  String get blotCurrentBid => 'Apuesta actual';
+
+  @override
+  String get blotNoBidYet => 'Aún no hay apuestas';
+
+  @override
+  String get blotCapot => 'Capote';
+
+  @override
+  String get blotNoTrump => 'ST';
+
+  @override
+  String get blotYourTurn => 'Tu turno';
+
+  @override
+  String blotFollowSuit(String suit) {
+    return 'sigue $suit';
+  }
+
+  @override
+  String blotTrickTo(String name) {
+    return '$name se lleva la baza';
+  }
+
+  @override
+  String get blotLastTrick => 'Última baza';
+
+  @override
+  String get blotTricks => 'Bazas';
+
+  @override
+  String get blotTableColors => 'Color de la mesa';
+
+  @override
+  String get blotPaletteTiffany => 'Tiffany';
+
+  @override
+  String get blotPaletteFelt => 'Tapete';
+
+  @override
+  String get blotPaletteNight => 'Noche';
+
+  @override
+  String get blotFourColor => 'Baraja de cuatro colores';
+
+  @override
+  String get blotFourColorHint =>
+      'Diamantes azules, tréboles verdes: más fáciles de distinguir';
+
+  @override
+  String get blotNewDeal => 'Nueva mano';
+
+  @override
+  String blotBidding(int n) {
+    return 'Subasta · mano $n';
+  }
+
+  @override
+  String get blotYourCall => 'Te toca';
+
+  @override
+  String get blotPartner => 'compañero';
+
+  @override
+  String get blotPhraseNice => '¡Bien!';
+
+  @override
+  String get blotPhraseGo => '¡Vamos!';
+
+  @override
+  String get blotPhraseOops => 'Ay…';
+
+  @override
+  String get blotPhraseThink => '¡Piensa!';
+
+  @override
+  String get blotBidLess => 'Menos';
+
+  @override
+  String get blotBidMore => 'Más';
+
+  @override
+  String get blotSpades => 'Picas';
+
+  @override
+  String get blotHearts => 'Corazones';
+
+  @override
+  String get blotDiamonds => 'Diamantes';
+
+  @override
+  String get blotClubs => 'Tréboles';
+
+  @override
+  String get blotSettings => 'Ajustes del juego';
 }

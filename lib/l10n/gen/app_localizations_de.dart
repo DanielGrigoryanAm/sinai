@@ -1384,4 +1384,127 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get seaTheirField => 'Gegner';
+
+  @override
+  String get blotTitle => 'Bazar Blot';
+
+  @override
+  String get blotUs => 'Wir';
+
+  @override
+  String get blotThem => 'Sie';
+
+  @override
+  String blotGoal(int points) {
+    return 'bis $points';
+  }
+
+  @override
+  String get blotContra => 'Kontra';
+
+  @override
+  String get blotPass => 'Passe';
+
+  @override
+  String get blotBid => 'Ansagen';
+
+  @override
+  String get blotYourBid => 'Ihr Gebot';
+
+  @override
+  String get blotCurrentBid => 'Aktuelles Gebot';
+
+  @override
+  String get blotNoBidYet => 'Noch keine Gebote';
+
+  @override
+  String get blotCapot => 'Kapot';
+
+  @override
+  String get blotNoTrump => 'OT';
+
+  @override
+  String get blotYourTurn => 'Du bist dran';
+
+  @override
+  String blotFollowSuit(String suit) {
+    return '$suit bedienen';
+  }
+
+  @override
+  String blotTrickTo(String name) {
+    return '$name nimmt den Stich';
+  }
+
+  @override
+  String get blotLastTrick => 'Letzter Stich';
+
+  @override
+  String get blotTricks => 'Stiche';
+
+  @override
+  String get blotTableColors => 'Tischfarbe';
+
+  @override
+  String get blotPaletteTiffany => 'Tiffany';
+
+  @override
+  String get blotPaletteFelt => 'Filz';
+
+  @override
+  String get blotPaletteNight => 'Nacht';
+
+  @override
+  String get blotFourColor => 'Vierfarbiges Blatt';
+
+  @override
+  String get blotFourColorHint =>
+      'Karo blau, Kreuz grün: leichter zu unterscheiden';
+
+  @override
+  String get blotNewDeal => 'Neues Spiel';
+
+  @override
+  String blotBidding(int n) {
+    return 'Reizen · Spiel $n';
+  }
+
+  @override
+  String get blotYourCall => 'Du bist dran';
+
+  @override
+  String get blotPartner => 'Partner';
+
+  @override
+  String get blotPhraseNice => 'Stark!';
+
+  @override
+  String get blotPhraseGo => 'Los!';
+
+  @override
+  String get blotPhraseOops => 'Oh nein…';
+
+  @override
+  String get blotPhraseThink => 'Denk nach!';
+
+  @override
+  String get blotBidLess => 'Weniger';
+
+  @override
+  String get blotBidMore => 'Mehr';
+
+  @override
+  String get blotSpades => 'Pik';
+
+  @override
+  String get blotHearts => 'Herz';
+
+  @override
+  String get blotDiamonds => 'Karo';
+
+  @override
+  String get blotClubs => 'Kreuz';
+
+  @override
+  String get blotSettings => 'Spieleinstellungen';
 }

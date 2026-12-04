@@ -1366,4 +1366,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seaTheirField => 'Opponent';
+
+  @override
+  String get blotTitle => 'Bazar Blot';
+
+  @override
+  String get blotUs => 'We';
+
+  @override
+  String get blotThem => 'They';
+
+  @override
+  String blotGoal(int points) {
+    return 'to $points';
+  }
+
+  @override
+  String get blotContra => 'Contra';
+
+  @override
+  String get blotPass => 'Pass';
+
+  @override
+  String get blotBid => 'Bid';
+
+  @override
+  String get blotYourBid => 'Your bid';
+
+  @override
+  String get blotCurrentBid => 'Current bid';
+
+  @override
+  String get blotNoBidYet => 'No bids yet';
+
+  @override
+  String get blotCapot => 'Capot';
+
+  @override
+  String get blotNoTrump => 'NT';
+
+  @override
+  String get blotYourTurn => 'Your turn';
+
+  @override
+  String blotFollowSuit(String suit) {
+    return 'follow $suit';
+  }
+
+  @override
+  String blotTrickTo(String name) {
+    return '$name takes the trick';
+  }
+
+  @override
+  String get blotLastTrick => 'Last trick';
+
+  @override
+  String get blotTricks => 'Tricks';
+
+  @override
+  String get blotTableColors => 'Table colours';
+
+  @override
+  String get blotPaletteTiffany => 'Tiffany';
+
+  @override
+  String get blotPaletteFelt => 'Felt';
+
+  @override
+  String get blotPaletteNight => 'Night';
+
+  @override
+  String get blotFourColor => 'Four-colour deck';
+
+  @override
+  String get blotFourColorHint =>
+      'Diamonds blue, clubs green: easier to tell apart';
+
+  @override
+  String get blotNewDeal => 'New deal';
+
+  @override
+  String blotBidding(int n) {
+    return 'Bidding · deal $n';
+  }
+
+  @override
+  String get blotYourCall => 'Your call';
+
+  @override
+  String get blotPartner => 'partner';
+
+  @override
+  String get blotPhraseNice => 'Nice!';
+
+  @override
+  String get blotPhraseGo => 'Come on!';
+
+  @override
+  String get blotPhraseOops => 'Oh no…';
+
+  @override
+  String get blotPhraseThink => 'Think!';
+
+  @override
+  String get blotBidLess => 'Lower';
+
+  @override
+  String get blotBidMore => 'Higher';
+
+  @override
+  String get blotSpades => 'Spades';
+
+  @override
+  String get blotHearts => 'Hearts';
+
+  @override
+  String get blotDiamonds => 'Diamonds';
+
+  @override
+  String get blotClubs => 'Clubs';
+
+  @override
+  String get blotSettings => 'Game settings';
 }
