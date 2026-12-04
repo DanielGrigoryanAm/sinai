@@ -7,6 +7,7 @@ Update it when a feature lands or a plan changes.
 
 Newest first, one line per task (see the rule in `CLAUDE.md`).
 
+- 2026-12-04: Profile → your code (QR in the notch): a Share icon next to Copy, back from the old field; shares "Message me in SinaiSar: link" (`profile_screen.dart`). Not verified: on a phone.
 - 2026-12-04: The folded call bar: no more yellow underlined text (no Material above the navigator), and it pushes the app down by its full height with the status bar, so the chat's buttons and notch sit under it, not behind it; white status bar icons on the green (`call_screen.dart`). Not verified: on a phone during a call.
 - 2026-12-04: The paperclip's bubbles no longer close the keyboard (they stayed mid-screen while the field dropped): the menu's dialog doesn't take the focus (`requestFocus: false`, `attach_menu.dart`). Not verified: on a phone (iOS and Android).
 - 2026-12-04: Battleship shots play out for 1 s: a miss splashes (ring + dot), a hit bursts red and the cross draws itself, a sunk ship turns red and the cells around it fade in; the field that was shot at stays up 1 s before the board turns to the next one; light/medium haptic on miss/hit (`sea_battle.dart`). Not verified: on a phone, against a real opponent.

@@ -521,7 +521,7 @@ class _ProfileViewState extends State<_ProfileView> {
 
 /// The user's code in the notch: a big QR code of the invite link (a phone
 /// camera opens it, the app or the store), and under it the code itself
-/// in a small box with a copy icon; a tap on the code copies too.
+/// in a small box with copy and share icons; a tap on the code copies.
 class _CodeMenu extends StatefulWidget {
   const _CodeMenu({required this.code});
 
@@ -604,6 +604,19 @@ class _CodeMenuState extends State<_CodeMenu> {
               color: colors.secondary,
               selected: _copied,
               onTap: code == null ? () {} : () => _copy(code),
+            ),
+            Builder(
+              builder: (anchor) => NotchMenuIcon(
+                icon: AppIcons.share,
+                label: l10n.share,
+                color: colors.secondary,
+                onTap: code == null
+                    ? () {}
+                    : () => shareText(
+                          anchor,
+                          l10n.sharePersonText(InviteLinks.personUrl(code)),
+                        ),
+              ),
             ),
           ],
         ),
