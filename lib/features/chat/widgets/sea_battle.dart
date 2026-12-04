@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -237,6 +238,21 @@ class _SeaBoardViewState extends State<SeaBoardView> {
   String? _picked;
   bool _busy = false;
 
+  /// How long a shot plays out; the field it hit stays up this long
+  /// before the board turns to the next one.
+  static const _shotTime = Duration(seconds: 1);
+
+  /// The field kept up while the shot that passed the turn plays out.
+  String? _held;
+  Timer? _holdTimer;
+
+  /// The latest shot to animate: counted up per shot, on [_shotSide]'s
+  /// field, with the cells it newly marked and the ship it sank, if any.
+  int _shotSeq = 0;
+  String? _shotSide;
+  Set<int> _fresh = const {};
+  List<int>? _freshSunk;
+
   SeaGame get _game => widget.game;
 
   double get _fieldSize => widget.size;
@@ -249,6 +265,12 @@ class _SeaBoardViewState extends State<SeaBoardView> {
   }
 
   @override
+  void dispose() {
+    _holdTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
   void didUpdateWidget(SeaBoardView old) {
     super.didUpdateWidget(old);
     if (old.game.id != _game.id) {
@@ -256,11 +278,45 @@ class _SeaBoardViewState extends State<SeaBoardView> {
       _fleet = null;
       _fleetOf = null;
       _picked = null;
+      _held = null;
+      _shotSide = null;
     }
     if (old.game.turn != _game.turn || old.game.started != _game.started) {
       _picked = null;
     }
+    if (old.game.id == _game.id) _noticeShot(old.game);
     _loadFleet();
+  }
+
+  /// Starts the animation of a new shot and, when it passed the turn or
+  /// ended the game, keeps its field up until the animation is over.
+  void _noticeShot(SeaGame old) {
+    final g = _game;
+    final last = g.last;
+    if (last == null) return;
+    for (final side in const ['a', 'b']) {
+      final before = old.shots[side]!;
+      final after = g.shots[side]!;
+      if (after.length <= before.length || !after.contains(last)) continue;
+      _shotSeq++;
+      _shotSide = SeaGame.other(side);
+      _fresh = after.difference(before);
+      _freshSunk = g.sunk[side]!.length > old.sunk[side]!.length
+          ? g.sunk[side]!.last
+          : null;
+      if (g.sideOf(_uid) != null) {
+        g.hits[side]!.contains(last)
+            ? HapticFeedback.mediumImpact()
+            : HapticFeedback.lightImpact();
+      }
+      if (old.turn != g.turn || (!old.isOver && g.isOver)) {
+        _held = _shotSide;
+        _holdTimer?.cancel();
+        _holdTimer = Timer(_shotTime, () {
+          if (mounted) setState(() => _held = null);
+        });
+      }
+    }
   }
 
   /// Fetches the user's own ships once they are placed.
@@ -318,6 +374,8 @@ class _SeaBoardViewState extends State<SeaBoardView> {
       hits: _game.hits[shooter]!,
       sunk: _game.sunk[shooter]!,
       last: lastSide == shooter ? _game.last : null,
+      fresh: side == _shotSide ? _fresh : const {},
+      freshSunk: side == _shotSide ? _freshSunk : null,
     );
   }
 
@@ -383,7 +441,7 @@ class _SeaBoardViewState extends State<SeaBoardView> {
     final auto = game.isOver
         ? SeaGame.other(mySide ?? game.winner!)
         : SeaGame.other(game.turn);
-    final shown = _picked ?? auto;
+    final shown = _picked ?? _held ?? auto;
     final field = _field(shown);
     final canShoot = !game.isOver &&
         mySide != null &&
@@ -417,6 +475,8 @@ class _SeaBoardViewState extends State<SeaBoardView> {
       _SeaField(
         size: _fieldSize,
         field: field,
+        shot: shown == _shotSide ? _shotSeq : 0,
+        duration: _shotTime,
         onTap: canShoot
             ? (cell) {
                 if (!field.shots.contains(cell)) _shoot(cell);
@@ -452,6 +512,8 @@ class _Field {
     this.hits = const {},
     this.sunk = const [],
     this.last,
+    this.fresh = const {},
+    this.freshSunk,
   });
 
   final List<List<int>> ships;
@@ -459,17 +521,66 @@ class _Field {
   final Set<int> hits;
   final List<List<int>> sunk;
   final int? last;
+
+  /// Cells the latest shot marked (with those around a ship it sank),
+  /// and that ship: they appear with the animation.
+  final Set<int> fresh;
+  final List<int>? freshSunk;
 }
 
-class _SeaField extends StatelessWidget {
-  const _SeaField({required this.size, required this.field, this.onTap});
+/// One field; plays the latest shot out over [duration] when [shot]
+/// changes.
+class _SeaField extends StatefulWidget {
+  const _SeaField({
+    required this.size,
+    required this.field,
+    this.onTap,
+    this.shot = 0,
+    this.duration = const Duration(seconds: 1),
+  });
 
   final double size;
   final _Field field;
   final ValueChanged<int>? onTap;
 
+  /// Counts the shots to animate on this field; 0 for none.
+  final int shot;
+  final Duration duration;
+
+  @override
+  State<_SeaField> createState() => _SeaFieldState();
+}
+
+class _SeaFieldState extends State<_SeaField>
+    with SingleTickerProviderStateMixin {
+  late final _anim = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+    value: 1,
+  );
+
+  /// The latest shot played; switching fields doesn't play it again.
+  late int _played = widget.shot;
+
+  @override
+  void didUpdateWidget(_SeaField old) {
+    super.didUpdateWidget(old);
+    if (widget.shot > _played) {
+      _played = widget.shot;
+      _anim.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final size = widget.size;
+    final onTap = widget.onTap;
     final cell = size / SeaGame.size;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -480,14 +591,15 @@ class _SeaField extends StatelessWidget {
               final row = (d.localPosition.dy / cell).floor();
               if (col < 0 || row < 0) return;
               if (col >= SeaGame.size || row >= SeaGame.size) return;
-              onTap!(row * SeaGame.size + col);
+              onTap(row * SeaGame.size + col);
             },
       child: CustomPaint(
         size: Size.square(size),
         painter: _SeaPainter(
-          field: field,
+          field: widget.field,
           colors: context.colorTheme,
           active: onTap != null,
+          progress: _anim,
         ),
       ),
     );
@@ -495,10 +607,17 @@ class _SeaField extends StatelessWidget {
 }
 
 class _SeaPainter extends CustomPainter {
-  _SeaPainter(
-      {required this.field, required this.colors, required this.active});
+  _SeaPainter({
+    required this.field,
+    required this.colors,
+    required this.active,
+    required this.progress,
+  }) : super(repaint: progress);
 
   final _Field field;
+
+  /// How far the latest shot has played out, 0 to 1.
+  final Animation<double> progress;
   final ColorTheme colors;
 
   /// The user may shoot here; the water is a little deeper.
@@ -509,6 +628,14 @@ class _SeaPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final t = progress.value;
+    // 0 → 1 while t goes from a to b.
+    double phase(double a, double b) => ((t - a) / (b - a)).clamp(0.0, 1.0);
+    bool isFreshSunk(List<int> s) {
+      final f = field.freshSunk;
+      return f != null && s.isNotEmpty && f.contains(s.first);
+    }
+
     final cell = size.width / SeaGame.size;
     final board = Offset.zero & size;
     canvas.drawRRect(
@@ -540,12 +667,22 @@ class _SeaPainter extends CustomPainter {
           Paint()..color = color,
         );
 
-    final sunk = {for (final s in field.sunk) ...s};
+    // A ship just sunk turns red in the second half of the shot.
+    final sinking = phase(0.45, 1);
+    final sunk = {
+      for (final s in field.sunk)
+        if (!isFreshSunk(s) || sinking >= 1) ...s,
+    };
     for (final s in field.ships) {
-      if (!s.any(sunk.contains)) ship(s, colors.textSecondary.withAlpha(150));
+      if (!s.any(sunk.contains)) {
+        final fade = s.any((c) => field.freshSunk?.contains(c) ?? false)
+            ? 1 - sinking
+            : 1.0;
+        ship(s, colors.textSecondary.withAlpha((150 * fade).round()));
+      }
     }
     for (final s in field.sunk) {
-      ship(s, _red.withAlpha(70));
+      ship(s, _red.withAlpha((70 * (isFreshSunk(s) ? sinking : 1)).round()));
     }
 
     Offset centre(int c) => Offset(
@@ -557,19 +694,70 @@ class _SeaPainter extends CustomPainter {
       ..color = _red
       ..strokeWidth = 2.2
       ..strokeCap = StrokeCap.round;
+    final last = field.last;
+    final playing = last != null && field.fresh.contains(last);
     for (final c in field.shots) {
       final o = centre(c);
+      final d = cell * 0.24;
+      if (playing && c == last) {
+        if (field.hits.contains(c)) {
+          // A red burst, then the cross drawn stroke by stroke.
+          final burst = phase(0, 0.6);
+          if (burst < 1) {
+            canvas.drawCircle(
+              o,
+              cell * (0.2 + 0.55 * Curves.easeOut.transform(burst)),
+              Paint()..color = _red.withAlpha((130 * (1 - burst)).round()),
+            );
+          }
+          final a = Curves.easeOut.transform(phase(0.05, 0.35));
+          final b = Curves.easeOut.transform(phase(0.25, 0.55));
+          final p1 = o - Offset(d, d);
+          final p2 = o - Offset(d, -d);
+          if (a > 0) canvas.drawLine(p1, p1 + Offset(d, d) * 2 * a, hit);
+          if (b > 0) canvas.drawLine(p2, p2 + Offset(d, -d) * 2 * b, hit);
+        } else {
+          // A splash ring spreading out, and the dot popping in.
+          final ring = phase(0, 0.8);
+          if (ring < 1) {
+            canvas.drawCircle(
+              o,
+              cell * (0.12 + 0.5 * Curves.easeOut.transform(ring)),
+              Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 2
+                ..color = _water.withAlpha((220 * (1 - ring)).round()),
+            );
+          }
+          final dot = Curves.easeOutBack.transform(phase(0.1, 0.45));
+          canvas.drawCircle(o, cell * 0.09 * dot, miss);
+        }
+        continue;
+      }
+      // Cells marked around a ship just sunk fade in after it.
+      final fade = playing && field.fresh.contains(c) ? phase(0.5, 1) : 1.0;
+      if (fade <= 0) continue;
       if (field.hits.contains(c)) {
-        final d = cell * 0.24;
+        final p = fade < 1
+            ? (Paint()
+              ..color = _red.withAlpha((255 * fade).round())
+              ..strokeWidth = hit.strokeWidth
+              ..strokeCap = StrokeCap.round)
+            : hit;
         canvas
-          ..drawLine(o - Offset(d, d), o + Offset(d, d), hit)
-          ..drawLine(o - Offset(d, -d), o + Offset(d, -d), hit);
+          ..drawLine(o - Offset(d, d), o + Offset(d, d), p)
+          ..drawLine(o - Offset(d, -d), o + Offset(d, -d), p);
       } else {
-        canvas.drawCircle(o, cell * 0.09, miss);
+        canvas.drawCircle(
+          o,
+          cell * 0.09,
+          fade < 1
+              ? (Paint()..color = miss.color.withAlpha((160 * fade).round()))
+              : miss,
+        );
       }
     }
 
-    final last = field.last;
     if (last != null) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
@@ -580,14 +768,18 @@ class _SeaPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.6
-          ..color = colors.secondary,
+          ..color = colors.secondary
+              .withAlpha((255 * (playing ? phase(0.3, 0.7) : 1)).round()),
       );
     }
   }
 
   @override
   bool shouldRepaint(_SeaPainter old) =>
-      old.field != field || old.colors != colors || old.active != active;
+      old.field != field ||
+      old.colors != colors ||
+      old.active != active ||
+      old.progress != progress;
 }
 
 /// One choice of the field switch above the board.
