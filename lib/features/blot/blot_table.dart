@@ -8,9 +8,29 @@ import 'package:sinai/features/blot/engine/blot_combos.dart';
 import 'package:sinai/features/blot/engine/blot_deal.dart';
 import 'package:sinai/features/blot/engine/blot_rules.dart';
 import 'package:sinai/features/blot/widgets/blot_bid_dialog.dart';
+import 'package:sinai/features/blot/blot_l10n.dart';
 import 'package:sinai/l10n/l10n.dart';
 
 enum BlotPhase { bidding, playing, dealOver }
+
+/// A combination's name at the table.
+String comboName(Combo c) => switch (c.kind) {
+      ComboKind.terz => blotL10n.blotTerz,
+      ComboKind.fifty => '50',
+      ComboKind.hundred => '100',
+      ComboKind.four => blotL10n.blotFour,
+    };
+
+/// Cards shown for a moment by a seat ([BlotTable.reveal]).
+@immutable
+class BlotReveal {
+  const BlotReveal(this.id, this.label, this.groups);
+
+  /// New for every reveal, so the same cards shown again animate again.
+  final int id;
+  final String label;
+  final List<List<BlotCard>> groups;
+}
 
 /// What a player said in the bazar.
 enum WordKind { bid, pass, contra, recontra }
@@ -152,10 +172,10 @@ class BlotTable extends ChangeNotifier {
   static const phraseKeys = ['nice', 'go', 'oops', 'think'];
 
   static String phraseText(String key) => switch (key) {
-        'nice' => l10n.blotPhraseNice,
-        'go' => l10n.blotPhraseGo,
-        'oops' => l10n.blotPhraseOops,
-        _ => l10n.blotPhraseThink,
+        'nice' => blotL10n.blotPhraseNice,
+        'go' => blotL10n.blotPhraseGo,
+        'oops' => blotL10n.blotPhraseOops,
+        _ => blotL10n.blotPhraseThink,
       };
 
   /// When the turn's time runs out on this phone's clock; null: no shared
@@ -164,6 +184,10 @@ class BlotTable extends ChangeNotifier {
 
   /// The time for one turn when [turnEndsAt] is set.
   static const turnMs = 15000;
+
+  /// This turn's own time (ms): [turnMs], or 5 s for a player who let
+  /// their time run out before (the server's `turnMs`).
+  int turnLengthMs = turnMs;
 
   /// After a won game, how many of the four said Ready for the next;
   /// null: the new game starts at once (the bots' table).
@@ -180,6 +204,36 @@ class BlotTable extends ChangeNotifier {
 
   /// Those of [myCombos] the player will announce (all at first).
   final announceChosen = <Combo>{};
+
+  /// The player answered Announce or Don't announce for [myCombos]; no
+  /// card is played before that.
+  bool announceDecided = false;
+
+  /// Cards of the player's combinations, marked in the hand from the deal
+  /// until the first card, so they aren't missed. Empty after.
+  Set<BlotCard> get heldComboCards {
+    final hand = hands[Seat.me] ?? const <BlotCard>[];
+    if (hand.length != 8 || phase == BlotPhase.dealOver) return const {};
+    return {
+      for (final c in findCombos(hand)) ...c.cards,
+    };
+  }
+
+  /// The player's combinations before the first card, named for the hint.
+  List<Combo> get heldCombos {
+    final hand = hands[Seat.me] ?? const <BlotCard>[];
+    if (hand.length != 8 || phase == BlotPhase.dealOver) return const [];
+    return findCombos(hand);
+  }
+
+  /// Announce: all of [myCombos], or none.
+  void decideAnnounce(bool announce) {
+    announceChosen
+      ..clear()
+      ..addAll(announce ? myCombos : const <Combo>[]);
+    announceDecided = true;
+    _notify();
+  }
 
   /// The score of the deal just played.
   DealScore? lastScore;
@@ -392,6 +446,7 @@ class BlotTable extends ChangeNotifier {
       announceChosen
         ..clear()
         ..addAll(myCombos);
+      announceDecided = false;
     } else {
       myCombos = const [];
     }
@@ -407,6 +462,7 @@ class BlotTable extends ChangeNotifier {
   bool canPlay(BlotCard card) =>
       phase == BlotPhase.playing &&
       turn == Seat.me &&
+      (myCombos.isEmpty || announceDecided) &&
       taking == null &&
       !_busy &&
       (_deal?.legal(Seat.me).contains(card) ?? false);
@@ -435,8 +491,20 @@ class BlotTable extends ChangeNotifier {
     if (!deal.play(seat, card, announce: announce)) return false;
     if (wasEmpty) leader = seat;
     myCombos = const [];
-    if (announce.isNotEmpty) announced[seat] = announce;
-    if (deal.blotBy != blotBefore) say(seat, l10n.blotBlot);
+    // Only the team with the strongest combination shows (and scores)
+    // what it announced; a weaker one is not shown (Daniel, 2026-12-04).
+    if (announce.isNotEmpty) {
+      final best = deal.comboTeam;
+      announced
+        ..clear()
+        ..addAll({
+          for (final e in deal.declared.entries)
+            if (e.value.isNotEmpty && e.key.team == best) e.key: e.value,
+        });
+    }
+    if (deal.blotBy != blotBefore) {
+      reveal(seat, blotL10n.blotBlot, [blotCards()]);
+    }
     trick[seat] = card;
     if (trick.length == 4) {
       taking = deal.tricks.last.winner;
@@ -479,7 +547,14 @@ class BlotTable extends ChangeNotifier {
     taking = null;
     sweeping = false;
     leader = winner;
-    // Shown through the second trick, then put away.
+    // Shown through the second trick, then put away; on its start the
+    // cards themselves come up for a moment.
+    if (deal.tricks.length == 1) {
+      for (final e in announced.entries) {
+        reveal(e.key, e.value.map(comboName).join(' · '),
+            [for (final c in e.value) c.cards]);
+      }
+    }
     if (deal.tricks.length >= 2) announced.clear();
     if (deal.over) return _finishDeal();
     _nextTurn();
@@ -540,6 +615,34 @@ class BlotTable extends ChangeNotifier {
         .firstOrNull;
     final suit = decodeSuit(s[s.length - 1]);
     return rank == null || suit == null ? null : BlotCard(rank, suit);
+  }
+
+  /// How long [reveal] shows its cards, coming and going included.
+  static const revealMs = 2000;
+
+  /// Cards shown for a moment by a seat, small, with a name: the
+  /// announced combinations on the second trick, the king and queen of
+  /// trumps on the blot (Daniel, 2026-12-05).
+  final reveals = <Seat, BlotReveal>{};
+  int _revealCount = 0;
+
+  void reveal(Seat seat, String label, List<List<BlotCard>> groups) {
+    if (groups.every((g) => g.isEmpty)) return;
+    final shown = BlotReveal(++_revealCount, label, groups);
+    reveals[seat] = shown;
+    _notify();
+    _later(revealMs, () {
+      if (reveals[seat] == shown) reveals.remove(seat);
+      _notify();
+    });
+  }
+
+  /// The king and queen of trumps, shown when the blot is said.
+  List<BlotCard> blotCards() {
+    final t = trump;
+    return t == null
+        ? const []
+        : [BlotCard(Rank.king, t), BlotCard(Rank.queen, t)];
   }
 
   void say(Seat seat, String text) {

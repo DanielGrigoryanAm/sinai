@@ -477,5 +477,9 @@
   "blotRandomHint": "Los asientos se sortearán",
   "blotReadyCount": "Listos: {n} de 4",
   "blotSeatsPick": "Elegir asientos",
-  "blotSeatsRandom": "Asientos al azar"
+  "blotSeatsRandom": "Asientos al azar",
+  "blotDeclare": "Declarar",
+  "blotNoDeclare": "No declarar",
+  "blotEnded": "Partida terminada",
+  "blotYouHave": "Tienes: {combos}"
 }

@@ -570,55 +570,68 @@ class _CodeMenuState extends State<_CodeMenu> {
                 ),
         ),
         const SizedBox(height: 12),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 6,
-          children: [
-            // In its own small box, like inline code in a message, so it
-            // reads as a value to copy.
-            GestureDetector(
-              onTap: code == null ? null : () => _copy(code),
-              child: Container(
-                height: 34,
-                padding: const EdgeInsets.fromLTRB(12, 0, 10, 0),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: colors.backgroundPrimary,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: colors.border),
-                ),
-                child: Text(
-                  code ?? '······',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 2.5,
-                    color: code == null ? colors.textSecondary : null,
-                  ),
-                ),
+        // The notch is as wide as the QR code: a long code with both icons
+        // is a little wider, so the row shrinks to fit rather than being
+        // cut off at the edge.
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _CodeMenu._qrSize),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: _codeRow(colors, code),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _codeRow(ColorTheme colors, String? code) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        // In its own small box, like inline code in a message, so it
+        // reads as a value to copy.
+        GestureDetector(
+          onTap: code == null ? null : () => _copy(code),
+          child: Container(
+            height: 34,
+            padding: const EdgeInsets.fromLTRB(12, 0, 10, 0),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: colors.backgroundPrimary,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: colors.border),
+            ),
+            child: Text(
+              code ?? '······',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 2.5,
+                color: code == null ? colors.textSecondary : null,
               ),
             ),
-            NotchMenuIcon(
-              icon: _copied ? AppIcons.check : AppIcons.copy,
-              label: l10n.copy,
-              color: colors.secondary,
-              selected: _copied,
-              onTap: code == null ? () {} : () => _copy(code),
-            ),
-            Builder(
-              builder: (anchor) => NotchMenuIcon(
-                icon: AppIcons.share,
-                label: l10n.share,
-                color: colors.secondary,
-                onTap: code == null
-                    ? () {}
-                    : () => shareText(
-                          anchor,
-                          l10n.sharePersonText(InviteLinks.personUrl(code)),
-                        ),
-              ),
-            ),
-          ],
+          ),
+        ),
+        NotchMenuIcon(
+          icon: _copied ? AppIcons.check : AppIcons.copy,
+          label: l10n.copy,
+          color: colors.secondary,
+          selected: _copied,
+          onTap: code == null ? () {} : () => _copy(code),
+        ),
+        Builder(
+          builder: (anchor) => NotchMenuIcon(
+            icon: AppIcons.share,
+            label: l10n.share,
+            color: colors.secondary,
+            onTap: code == null
+                ? () {}
+                : () => shareText(
+                      anchor,
+                      l10n.sharePersonText(InviteLinks.personUrl(code)),
+                    ),
+          ),
         ),
       ],
     );

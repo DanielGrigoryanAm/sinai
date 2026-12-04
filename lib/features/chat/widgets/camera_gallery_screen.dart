@@ -91,6 +91,14 @@ class _CameraGalleryScreenState extends State<CameraGalleryScreen>
 
   Future<void> _openCamera() async {
     if (_cameras.isEmpty) return;
+    // The old camera is let go first: on Android closing it releases every
+    // camera of the app, so closed after the new one it left the front
+    // camera black.
+    final old = _camera;
+    if (old != null) {
+      setState(() => _camera = null);
+      await old.dispose();
+    }
     final controller = CameraController(
       _cameras[_cameraIndex],
       ResolutionPreset.high,
@@ -98,30 +106,36 @@ class _CameraGalleryScreenState extends State<CameraGalleryScreen>
     );
     try {
       await controller.initialize();
-      await controller.setFlashMode(_flash);
     } catch (e) {
       debugPrint('Camera failed: $e');
       await controller.dispose();
       if (mounted) setState(() => _noCamera = true);
       return;
     }
+    // A front camera often has no flash: that is no reason to drop it.
+    await controller.setFlashMode(_flash).catchError((Object _) {});
     if (!mounted) {
       await controller.dispose();
       return;
     }
-    final old = _camera;
     setState(() {
       _camera = controller;
       _noCamera = false;
     });
-    await old?.dispose();
   }
 
+  bool _flipping = false;
+
   Future<void> _flip() async {
-    if (_cameras.length < 2) return;
+    if (_cameras.length < 2 || _flipping) return;
     HapticFeedback.selectionClick();
+    _flipping = true;
     _cameraIndex = (_cameraIndex + 1) % _cameras.length;
-    await _openCamera();
+    try {
+      await _openCamera();
+    } finally {
+      _flipping = false;
+    }
   }
 
   Future<void> _toggleFlash() async {

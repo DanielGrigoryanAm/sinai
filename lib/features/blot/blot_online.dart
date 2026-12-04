@@ -11,7 +11,7 @@ import 'package:sinai/features/blot/blot_palette.dart';
 import 'package:sinai/features/blot/blot_screen.dart';
 import 'package:sinai/features/blot/blot_server_table.dart';
 import 'package:sinai/features/blot/blot_table.dart';
-import 'package:sinai/l10n/l10n.dart';
+import 'package:sinai/features/blot/blot_l10n.dart';
 
 /// A blot room as the chat shows it: the room's view from the server
 /// (sinai-go `blot.View`), which never holds anyone's cards.
@@ -38,8 +38,13 @@ class BlotRoom {
           if (u is String) u,
       };
 
-  /// Gathering: the seats and Ready. After that the game is on (or won).
-  bool get lobby => raw['status'] != 'playing';
+  /// Gathering: the seats and Ready. After that the game is on (or won,
+  /// or [ended]).
+  bool get lobby => raw['status'] != 'playing' && !ended;
+
+  /// Nobody moved for three rounds: the game is over for good; the room
+  /// only shows its score.
+  bool get ended => raw['status'] == 'ended';
 
   bool get full => seats.every((s) => s != null);
 
@@ -170,7 +175,7 @@ class _BlotRoomBubbleState extends State<BlotRoomBubble> {
                 Icon(AppIcons.blot, color: p.accent, size: 18),
                 Expanded(
                   child: Text(
-                    l10n.blotTitle,
+                    blotName,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 14,
@@ -195,7 +200,7 @@ class _BlotRoomBubbleState extends State<BlotRoomBubble> {
                 room: room,
                 members: members,
                 palette: p,
-                onOpen: room.myPlace == null ? null : _open,
+                onOpen: room.myPlace == null || room.ended ? null : _open,
               ),
           ],
         ),
@@ -374,8 +379,8 @@ class _Lobby extends StatelessWidget {
 
     final hint = Text(
       !room.full
-          ? (room.random ? l10n.blotRandomHint : l10n.blotPickSeat)
-          : l10n.blotReadyCount(room.ready.length),
+          ? (room.random ? blotL10n.blotRandomHint : blotL10n.blotPickSeat)
+          : blotL10n.blotReadyCount(room.ready.length),
       textAlign: TextAlign.center,
       style: TextStyle(
         color: Colors.white.withValues(alpha: 0.85),
@@ -446,14 +451,14 @@ class _Lobby extends StatelessWidget {
     Widget? button;
     if (seated) {
       button = _LobbyButton(
-        label: l10n.blotReady,
+        label: blotL10n.blotReady,
         color: _readyGreen,
         pressed: room.ready.contains(me),
         onTap: busy ? null : () => onMove({'action': 'ready'}),
       );
     } else if (room.random && count < 4) {
       button = _LobbyButton(
-        label: l10n.blotJoin,
+        label: blotL10n.blotJoin,
         color: palette.accent,
         ink: palette.onAccent,
         onTap: busy ? null : () => onMove({'action': 'join'}),
@@ -529,7 +534,11 @@ class _Playing extends StatelessWidget {
           ],
         ),
         Text(
-          room.winner != null ? l10n.blotGameOver : l10n.blotInProgress,
+          room.ended
+              ? blotL10n.blotEnded
+              : room.winner != null
+                  ? blotL10n.blotGameOver
+                  : blotL10n.blotInProgress,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: Colors.white.withValues(alpha: 0.85),
@@ -539,7 +548,7 @@ class _Playing extends StatelessWidget {
         ),
         if (onOpen != null)
           _LobbyButton(
-            label: l10n.blotOpenTable,
+            label: blotL10n.blotOpenTable,
             color: palette.accent,
             ink: palette.onAccent,
             onTap: onOpen,
@@ -661,7 +670,7 @@ class _BlotSheetState extends State<_BlotSheet> {
       final room = BlotRoom(r.view);
       final place = room.myPlace;
       if (!mounted) return;
-      if (place == null) {
+      if (place == null || room.ended) {
         Navigator.of(context).maybePop();
         return;
       }
@@ -698,10 +707,22 @@ class _BlotSheetState extends State<_BlotSheet> {
       return;
     }
     final data = e.data;
+    // Its opener deleted the room: the table goes with it.
+    if (e.type == 'message.deleted' &&
+        data is Map &&
+        data['id'] == widget.messageId) {
+      Navigator.of(context).maybePop();
+      return;
+    }
     if (e.type == 'message.updated' &&
         data is Map &&
         data['id'] == widget.messageId &&
         data['blot'] is Map) {
+      // Nobody moved for three rounds: the game is over, the table goes.
+      if (BlotRoom(Map<String, dynamic>.from(data['blot'] as Map)).ended) {
+        Navigator.of(context).maybePop();
+        return;
+      }
       table.update(Map<String, dynamic>.from(data['blot'] as Map));
     }
   }

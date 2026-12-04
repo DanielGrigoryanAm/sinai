@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:sinai/features/blot/blot_models.dart';
 import 'package:sinai/features/blot/blot_palette.dart';
 import 'package:sinai/features/blot/widgets/blot_card.dart';
-import 'package:sinai/l10n/l10n.dart';
+import 'package:sinai/features/blot/blot_l10n.dart';
 
 /// A bid as the table shows it: the trump's shape (or "NT"), the value,
 /// and a blue capot mark.
@@ -37,7 +37,7 @@ class BidLabel extends StatelessWidget {
       spacing: size * 0.3,
       children: [
         if (trump == null)
-          Text(l10n.blotNoTrump, style: style)
+          Text(blotL10n.blotNoTrump, style: style)
         else
           SuitIcon(trump, size: size * 1.05, color: trump.color()),
         Text(bid.valueLabel, style: style),
@@ -64,7 +64,7 @@ class CapotMark extends StatelessWidget {
           borderRadius: BorderRadius.circular(size * 0.35),
         ),
         child: Text(
-          l10n.blotCapotShort,
+          blotL10n.blotCapotShort,
           style: TextStyle(
             color: Colors.white,
             fontSize: size * 0.8,
@@ -99,6 +99,10 @@ class BidRecontra extends BidAnswer {
   const BidRecontra();
 }
 
+/// What another player said last in the bazar, shown atop the dialog:
+/// a [bid], or a word (pass, contra, recontra) in [text].
+typedef BazarSaid = ({String name, Bid? bid, String? text, bool muted});
+
 /// Asks for the player's word in the bazar: a value picked with − and +
 /// (capot on top of it, from 25), a trump, then Pass, Contra or Bid. With [contraBy] the
 /// player's own bid was doubled, and the only words are Pass and Recontra.
@@ -109,6 +113,7 @@ Future<BidAnswer?> showBidDialog(
   required String? currentBy,
   required bool canContra,
   String? contraBy,
+  List<BazarSaid> lastRound = const [],
 }) =>
     showDialog<BidAnswer>(
       context: context,
@@ -119,6 +124,7 @@ Future<BidAnswer?> showBidDialog(
         currentBy: currentBy,
         canContra: canContra,
         contraBy: contraBy,
+        lastRound: lastRound,
       ),
     );
 
@@ -129,6 +135,7 @@ class BlotBidDialog extends StatefulWidget {
     required this.currentBy,
     required this.canContra,
     this.contraBy,
+    this.lastRound = const [],
   });
 
   /// The highest bid so far and who made it.
@@ -140,6 +147,9 @@ class BlotBidDialog extends StatefulWidget {
 
   /// Who doubled our bid: the player may double it again.
   final String? contraBy;
+
+  /// What the others said in the last round, in the order they spoke.
+  final List<BazarSaid> lastRound;
 
   @override
   State<BlotBidDialog> createState() => _BlotBidDialogState();
@@ -170,7 +180,7 @@ class _BlotBidDialogState extends State<BlotBidDialog> {
 
     final header = [
       Text(
-        contraBy == null ? l10n.blotYourBid : l10n.blotContra,
+        contraBy == null ? blotL10n.blotYourBid : blotL10n.blotContra,
         textAlign: TextAlign.center,
         style: const TextStyle(
           fontSize: 20,
@@ -188,7 +198,9 @@ class _BlotBidDialogState extends State<BlotBidDialog> {
             if (current != null) BidLabel(current, size: 14),
           ] else ...[
             Text(
-              current == null ? l10n.blotNoBidYet : '${l10n.blotCurrentBid}:',
+              current == null
+                  ? blotL10n.blotNoBidYet
+                  : '${blotL10n.blotCurrentBid}:',
               style: const TextStyle(fontSize: 14, color: _grey),
             ),
             if (current != null) ...[
@@ -201,6 +213,15 @@ class _BlotBidDialogState extends State<BlotBidDialog> {
           ],
         ],
       ),
+      if (widget.lastRound.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 6,
+          runSpacing: 6,
+          children: [for (final s in widget.lastRound) _SaidChip(s)],
+        ),
+      ],
     ];
 
     if (contraBy != null) {
@@ -216,7 +237,7 @@ class _BlotBidDialogState extends State<BlotBidDialog> {
                 background: const Color(0xFFEEF3F3),
                 foreground: const Color(0xFF26403F),
                 onTap: () => Navigator.pop(context, const BidPass()),
-                child: Text(l10n.blotPass),
+                child: Text(blotL10n.blotPass),
               ),
             ),
             Expanded(
@@ -224,7 +245,7 @@ class _BlotBidDialogState extends State<BlotBidDialog> {
                 background: const Color(0xFFA4470F),
                 foreground: Colors.white,
                 onTap: () => Navigator.pop(context, const BidRecontra()),
-                child: Text(l10n.blotRecontra),
+                child: Text(blotL10n.blotRecontra),
               ),
             ),
           ],
@@ -242,7 +263,7 @@ class _BlotBidDialogState extends State<BlotBidDialog> {
         children: [
           _StepButton(
             icon: Icons.remove_rounded,
-            label: l10n.blotBidLess,
+            label: blotL10n.blotBidLess,
             onStep: canBid && _value > _floor
                 ? () => setState(() => _value--)
                 : null,
@@ -271,7 +292,7 @@ class _BlotBidDialogState extends State<BlotBidDialog> {
           ),
           _StepButton(
             icon: Icons.add_rounded,
-            label: l10n.blotBidMore,
+            label: blotL10n.blotBidMore,
             onStep: canBid && _value < Bid.max
                 ? () => setState(() => _value++)
                 : null,
@@ -315,7 +336,7 @@ class _BlotBidDialogState extends State<BlotBidDialog> {
               background: const Color(0xFFEEF3F3),
               foreground: const Color(0xFF26403F),
               onTap: () => Navigator.pop(context, const BidPass()),
-              child: Text(l10n.blotPass),
+              child: Text(blotL10n.blotPass),
             ),
           ),
           if (widget.canContra)
@@ -324,7 +345,7 @@ class _BlotBidDialogState extends State<BlotBidDialog> {
                 background: const Color(0xFFFFF1E6),
                 foreground: const Color(0xFFA4470F),
                 onTap: () => Navigator.pop(context, const BidContra()),
-                child: Text(l10n.blotContra),
+                child: Text(blotL10n.blotContra),
               ),
             ),
         ],
@@ -338,7 +359,7 @@ class _BlotBidDialogState extends State<BlotBidDialog> {
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: 8,
           children: [
-            Text(l10n.blotBid),
+            Text(blotL10n.blotBid),
             if (bid != null)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
@@ -458,7 +479,7 @@ class _CapotButton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         selected: selected,
-        label: l10n.blotCapot,
+        label: blotL10n.blotCapot,
         child: Material(
           color: onTap == null
               ? const Color(0xFFD9E3E2)
@@ -474,7 +495,7 @@ class _CapotButton extends StatelessWidget {
               height: 52,
               child: Center(
                 child: Text(
-                  l10n.blotCapotShort,
+                  blotL10n.blotCapotShort,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -505,7 +526,7 @@ class _TrumpButton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         selected: selected,
-        label: suit?.title ?? l10n.blotNoTrump,
+        label: suit?.title ?? blotL10n.blotNoTrump,
         child: GestureDetector(
           onTap: onTap,
           child: AnimatedContainer(
@@ -522,7 +543,7 @@ class _TrumpButton extends StatelessWidget {
             ),
             child: suit == null
                 ? Text(
-                    l10n.blotNoTrump,
+                    blotL10n.blotNoTrump,
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
@@ -571,4 +592,45 @@ class _ActionButton extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// One player's last word in the bazar: the name, then the bid or word.
+class _SaidChip extends StatelessWidget {
+  const _SaidChip(this.said);
+
+  final BazarSaid said;
+
+  @override
+  Widget build(BuildContext context) {
+    const grey = Color(0xFF4F6463);
+    final bid = said.bid;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEEF3F3),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 5,
+        children: [
+          Text(
+            said.name,
+            style: const TextStyle(fontSize: 13, color: grey),
+          ),
+          if (bid != null)
+            BidLabel(bid, size: 13)
+          else
+            Text(
+              said.text ?? '',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: said.muted ? grey : const Color(0xFF111111),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

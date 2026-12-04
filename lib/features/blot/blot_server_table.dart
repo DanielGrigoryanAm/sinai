@@ -8,7 +8,7 @@ import 'package:sinai/features/blot/engine/blot_combos.dart';
 import 'package:sinai/features/blot/engine/blot_deal.dart';
 import 'package:sinai/features/blot/engine/blot_rules.dart';
 import 'package:sinai/features/blot/widgets/blot_bid_dialog.dart';
-import 'package:sinai/l10n/l10n.dart';
+import 'package:sinai/features/blot/blot_l10n.dart';
 
 /// A blot room's moves and the user's own cards, on the server
 /// (sinai-go `internal/blot`): the server deals, keeps every hand and
@@ -20,7 +20,7 @@ abstract final class BlotApi {
   /// Opens a room in the chat, as a message; everyone is told by push.
   static Future<void> create(String chat, {bool random = false}) =>
       ApiClient.instance.post('/v1/chats/${chat.toUpperCase()}/messages', {
-        'text': l10n.blotTitle,
+        'text': blotName,
         'blot': {'mode': random ? 'random' : 'pick'},
       });
 
@@ -121,6 +121,11 @@ class BlotServerTable extends BlotTable {
   Bazar? _bazar;
   List<Played> _trickList = const [];
   int _tricksNow = 0;
+
+  /// What [reveal] has shown this deal ([_revealDeal]).
+  int _revealDeal = -1;
+  final _comboShown = <Seat>{};
+  bool _blotShown = false;
   String _phase = '';
 
   final _timers = <Timer>[];
@@ -421,7 +426,32 @@ class BlotServerTable extends BlotTable {
             ];
     }
 
+    // The cards themselves come up for a moment, once a deal: the
+    // announced ones on the second trick, the king and queen of trumps
+    // when the blot is said.
+    if (deal != _revealDeal) {
+      _revealDeal = deal;
+      _comboShown.clear();
+      _blotShown = false;
+    }
+    if (showingCombos) {
+      for (final e in announced.entries) {
+        if (e.value.every((c) => c.cards.isNotEmpty) &&
+            _comboShown.add(e.key)) {
+          reveal(e.key, e.value.map(comboName).join(' · '),
+              [for (final c in e.value) c.cards]);
+        }
+      }
+    }
+    final blotBy = _int(v['blotBy']);
+    if (blotBy >= 0 && !_blotShown && _phase == 'playing') {
+      _blotShown = true;
+      reveal(_rel(blotBy), blotL10n.blotBlot, [blotCards()]);
+    }
+
     final deadline = _int(v['deadline'], 0);
+    final length = _int(v['turnMs'], 0);
+    turnLengthMs = length > 0 ? length : BlotTable.turnMs;
     turnEndsAt = deadline <= 0
         ? null
         : DateTime.fromMillisecondsSinceEpoch(deadline - _offset);
@@ -477,6 +507,7 @@ class BlotServerTable extends BlotTable {
       announceChosen
         ..clear()
         ..addAll(offered);
+      announceDecided = false;
     }
     _notify();
   }
@@ -507,6 +538,7 @@ class BlotServerTable extends BlotTable {
   bool canPlay(BlotCard card) =>
       phase == BlotPhase.playing &&
       turn == Seat.me &&
+      (myCombos.isEmpty || announceDecided) &&
       taking == null &&
       !_holding &&
       !_sending &&

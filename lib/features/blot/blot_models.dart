@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sinai/l10n/l10n.dart';
+import 'package:sinai/features/blot/blot_l10n.dart';
 
 /// A card suit. Drawn with [SuitIcon], never as a text glyph: fonts draw
 /// ♥ and ♦ as emoji on some phones.
@@ -16,10 +16,10 @@ enum Suit {
       };
 
   String get title => switch (this) {
-        spades => l10n.blotSpades,
-        hearts => l10n.blotHearts,
-        diamonds => l10n.blotDiamonds,
-        clubs => l10n.blotClubs,
+        spades => blotL10n.blotSpades,
+        hearts => blotL10n.blotHearts,
+        diamonds => blotL10n.blotDiamonds,
+        clubs => blotL10n.blotClubs,
       };
 }
 

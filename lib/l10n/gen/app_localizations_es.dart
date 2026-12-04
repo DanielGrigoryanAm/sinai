@@ -1569,4 +1569,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get blotSeatsRandom => 'Asientos al azar';
+
+  @override
+  String get blotDeclare => 'Declarar';
+
+  @override
+  String get blotNoDeclare => 'No declarar';
+
+  @override
+  String get blotEnded => 'Partida terminada';
+
+  @override
+  String blotYouHave(String combos) {
+    return 'Tienes: $combos';
+  }
 }

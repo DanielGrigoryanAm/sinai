@@ -477,5 +477,9 @@
   "blotRandomHint": "Die Plätze werden ausgelost",
   "blotReadyCount": "Bereit: {n} von 4",
   "blotSeatsPick": "Plätze wählen",
-  "blotSeatsRandom": "Zufällige Plätze"
+  "blotSeatsRandom": "Zufällige Plätze",
+  "blotDeclare": "Ansagen",
+  "blotNoDeclare": "Nicht ansagen",
+  "blotEnded": "Spiel beendet",
+  "blotYouHave": "Sie haben: {combos}"
 }

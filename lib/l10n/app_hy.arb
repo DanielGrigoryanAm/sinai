@@ -477,5 +477,9 @@
   "blotRandomHint": "Տեղերը կբաշխվեն պատահականորեն",
   "blotReadyCount": "Պատրաստ են՝ {n}/4",
   "blotSeatsPick": "Ընտրել տեղերը",
-  "blotSeatsRandom": "Պատահական տեղեր"
+  "blotSeatsRandom": "Պատահական տեղեր",
+  "blotDeclare": "Հայտարարել",
+  "blotNoDeclare": "Չհայտարարել",
+  "blotEnded": "Խաղն ավարտված է",
+  "blotYouHave": "Ունեք՝ {combos}"
 }

@@ -700,5 +700,10 @@
   "blotReadyCount": "Ready: {n} of 4",
   "@blotReadyCount": {"placeholders": {"n": {"type": "int"}}},
   "blotSeatsPick": "Pick places",
-  "blotSeatsRandom": "Random places"
+  "blotSeatsRandom": "Random places",
+  "blotDeclare": "Announce",
+  "blotNoDeclare": "Don't announce",
+  "blotEnded": "Game ended",
+  "blotYouHave": "You have: {combos}",
+  "@blotYouHave": {"placeholders": {"combos": {"type": "String"}}}
 }

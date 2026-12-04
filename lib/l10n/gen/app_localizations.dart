@@ -2975,6 +2975,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Random places'**
   String get blotSeatsRandom;
+
+  /// No description provided for @blotDeclare.
+  ///
+  /// In en, this message translates to:
+  /// **'Announce'**
+  String get blotDeclare;
+
+  /// No description provided for @blotNoDeclare.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t announce'**
+  String get blotNoDeclare;
+
+  /// No description provided for @blotEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Game ended'**
+  String get blotEnded;
+
+  /// No description provided for @blotYouHave.
+  ///
+  /// In en, this message translates to:
+  /// **'You have: {combos}'**
+  String blotYouHave(String combos);
 }
 
 class _AppLocalizationsDelegate

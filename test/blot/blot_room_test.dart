@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sinai/features/blot/blot_l10n.dart';
 import 'package:sinai/features/blot/blot_online.dart';
 import 'package:sinai/l10n/gen/app_localizations.dart';
 import 'package:sinai/theme/text_theme.dart';
@@ -63,5 +64,23 @@ void main() {
     )));
     await t.pump(const Duration(milliseconds: 300));
     expect(find.text('120 : 80'), findsOneWidget);
+  });
+
+  testWidgets('an ended room shows the score and nothing to press', (t) async {
+    final room = BlotRoom(_view(
+      seats: const ['a', 'b', 'c', 'd'],
+      status: 'ended',
+    ));
+    expect(room.ended, isTrue);
+    expect(room.lobby, isFalse);
+    await t.pumpWidget(_app(BlotRoomBubble(
+      chatCode: 'TEST01',
+      messageId: 'm1',
+      view: _view(seats: const ['a', 'b', 'c', 'd'], status: 'ended'),
+    )));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('120 : 80'), findsOneWidget);
+    expect(find.text(blotL10n.blotEnded), findsOneWidget);
+    expect(find.text(blotL10n.blotOpenTable), findsNothing);
   });
 }

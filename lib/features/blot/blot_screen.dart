@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:sinai/features/blot/blot_table.dart';
 import 'package:sinai/features/blot/blot_models.dart';
 import 'package:sinai/features/blot/blot_palette.dart';
@@ -11,7 +13,7 @@ import 'package:sinai/features/blot/widgets/blot_bid_dialog.dart';
 import 'package:sinai/features/blot/widgets/blot_card.dart';
 import 'package:sinai/features/blot/widgets/blot_seat.dart';
 import 'package:sinai/features/blot/widgets/blot_settings_sheet.dart';
-import 'package:sinai/l10n/l10n.dart';
+import 'package:sinai/features/blot/blot_l10n.dart';
 
 /// Bazar Blot on a screen of its own: the table with the other three
 /// players, the player's hand below it, quick phrases at the bottom.
@@ -50,6 +52,7 @@ class _BlotScreenState extends State<BlotScreen>
 
   @override
   void dispose() {
+    _bidAsk?.cancel();
     _table.removeListener(_onTable);
     if (widget.table == null) _table.dispose();
     _clock.dispose();
@@ -65,10 +68,13 @@ class _BlotScreenState extends State<BlotScreen>
       final ends = t.turnEndsAt;
       if (ends != null) {
         // The room's clock: the same seconds left on every phone.
+        // A pause before the turn (the last word in the bazar, a trick
+        // flying) makes it longer than a turn: the bar runs out with it.
         final left = ends.difference(DateTime.now()).inMilliseconds;
+        final span = math.max(left, t.turnLengthMs);
         _clock
-          ..duration = const Duration(milliseconds: BlotTable.turnMs)
-          ..reverse(from: (left / BlotTable.turnMs).clamp(0.0, 1.0));
+          ..duration = Duration(milliseconds: span)
+          ..reverse(from: (left / span).clamp(0.0, 1.0));
       } else {
         _clock
           ..duration = Duration(seconds: t.turn == Seat.me ? 20 : 4)
@@ -76,20 +82,59 @@ class _BlotScreenState extends State<BlotScreen>
       }
     }
     if (t.phase == BlotPhase.bidding && t.myWordDue) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _askBid());
+      // The word just said by the one before stays in sight a moment
+      // before the dialog covers the table (Daniel, 2026-12-04); the
+      // first word of a deal is asked at once.
+      if (!_dialogOpen && _bidAsk == null) {
+        _bidAsk = Timer(
+          Duration(milliseconds: t.words.isEmpty ? 0 : _bidPauseMs),
+          () {
+            _bidAsk = null;
+            _askBid();
+          },
+        );
+      }
+    } else {
+      _bidAsk?.cancel();
+      _bidAsk = null;
     }
   }
 
+  /// How long the last word before ours is shown before the bid dialog.
+  static const _bidPauseMs = 1500;
+  Timer? _bidAsk;
+
+  /// What the other three said last, in the order they spoke.
+  List<BazarSaid> _lastRound(BlotTable t) {
+    final order = [Seat.me.next, Seat.me.next.next, Seat.me.next.next.next];
+    return [
+      for (final seat in order)
+        if (t.words[seat] case final word?)
+          (
+            name: t.players[seat]!.name,
+            bid: word.bid,
+            text: switch (word.kind) {
+              WordKind.pass => blotL10n.blotPass,
+              WordKind.contra => blotL10n.blotContra,
+              WordKind.recontra => blotL10n.blotRecontra,
+              WordKind.bid => null,
+            },
+            muted: word.kind == WordKind.pass,
+          ),
+    ];
+  }
+
   Future<void> _askBid() async {
-    if (_dialogOpen || !mounted) return;
-    setState(() => _dialogOpen = true);
     final t = _table;
+    if (_dialogOpen || !mounted || !t.myWordDue) return;
+    setState(() => _dialogOpen = true);
     final answer = await showBidDialog(
       context,
       current: t.topBid,
       currentBy: t.topBidBy == null ? null : t.players[t.topBidBy]!.name,
       canContra: t.canContra,
       contraBy: t.contraBy == null ? null : t.players[t.contraBy]!.name,
+      lastRound: _lastRound(t),
     );
     if (mounted) setState(() => _dialogOpen = false);
     if (answer != null && mounted) t.answer(answer);
@@ -145,7 +190,12 @@ class _BlotScreenState extends State<BlotScreen>
                     ),
                   ),
                   if (_table.myCombos.isNotEmpty)
-                    _Announce(table: _table, palette: p),
+                    _Announce(table: _table, palette: p)
+                  else if (_table.heldCombos.isNotEmpty)
+                    _Dim(
+                      on: _dialogOpen,
+                      child: _ComboHint(combos: _table.heldCombos),
+                    ),
                   _Hand(table: _table, palette: p),
                   _Dim(on: _dialogOpen, child: _Phrases(table: _table)),
                 ],
@@ -224,7 +274,7 @@ class _TopBar extends StatelessWidget {
     final Widget middle;
     if (contract == null || table.phase == BlotPhase.bidding) {
       middle = Text(
-        l10n.blotBidding(table.dealNumber),
+        blotL10n.blotBidding(table.dealNumber),
         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
       );
     } else {
@@ -243,7 +293,7 @@ class _TopBar extends StatelessWidget {
             ),
             child: trump == null
                 ? Text(
-                    l10n.blotNoTrump,
+                    blotL10n.blotNoTrump,
                     style: const TextStyle(
                       color: Color(0xFF26403F),
                       fontSize: 12,
@@ -258,7 +308,7 @@ class _TopBar extends StatelessWidget {
           ),
           if (contract.bid.capot) const CapotMark(size: 15),
           Text(
-            contract.by.isUs ? l10n.blotUs : l10n.blotThem,
+            contract.by.isUs ? blotL10n.blotUs : blotL10n.blotThem,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -273,7 +323,7 @@ class _TopBar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
-                '${(contract.multiplier > 2 ? l10n.blotRecontra : l10n.blotContra).toUpperCase()} ×${contract.multiplier}',
+                '${(contract.multiplier > 2 ? blotL10n.blotRecontra : blotL10n.blotContra).toUpperCase()} ×${contract.multiplier}',
                 style: TextStyle(
                   color: palette.onAccent,
                   fontSize: 11,
@@ -290,7 +340,7 @@ class _TopBar extends StatelessWidget {
       child: Row(
         children: [
           _SquareButton(
-            label: l10n.back,
+            label: blotL10n.back,
             onTap: () => Navigator.maybePop(context),
             child: const Icon(Icons.arrow_back_ios_new_rounded,
                 color: Colors.white, size: 20),
@@ -310,14 +360,14 @@ class _TopBar extends StatelessWidget {
             ),
           ),
           _SquareButton(
-            label: l10n.blotSettings,
+            label: blotL10n.blotSettings,
             onTap: () => showBlotSettings(context),
             child: const Icon(Icons.palette_outlined,
                 color: Colors.white, size: 22),
           ),
           const SizedBox(width: 8),
           _SquareButton(
-            label: l10n.chat,
+            label: blotL10n.chat,
             onTap: () => Navigator.maybePop(context),
             child: const Icon(Icons.chat_bubble_outline_rounded,
                 color: Colors.white, size: 21),
@@ -382,13 +432,13 @@ class _Score extends StatelessWidget {
         spacing: 12,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          side(l10n.blotUs, table.scoreUs, palette.accent, palette.accent),
+          side(blotL10n.blotUs, table.scoreUs, palette.accent, palette.accent),
           Text(
-            l10n.blotGoal(BlotTable.goal),
+            blotL10n.blotGoal(BlotTable.goal),
             style: TextStyle(
                 color: dim, fontSize: 11, fontWeight: FontWeight.w600),
           ),
-          side(l10n.blotThem, table.scoreThem,
+          side(blotL10n.blotThem, table.scoreThem,
               Colors.white.withValues(alpha: 0.7), dim),
         ],
       ),
@@ -408,22 +458,27 @@ class _Table extends StatelessWidget {
   final Animation<double> clock;
 
   Widget? _bubble(Seat seat) {
+    final shown = table.reveals[seat];
+    if (shown != null) return _RevealBubble(shown, key: ValueKey(shown.id));
     final phrase = table.phrases[seat];
     if (phrase != null) {
       return SeatBubble(
           child: Text(phrase, style: const TextStyle(fontSize: 12)));
     }
     final combos = table.announced[seat];
-    if (combos != null) return _comboBubble(combos, show: table.showingCombos);
+    // On the second trick the cards came up for a moment (reveals).
+    if (combos != null) {
+      return table.showingCombos ? null : _comboBubble(combos);
+    }
     final word = table.words[seat];
     if (word == null) return null;
     switch (word.kind) {
       case WordKind.pass:
-        return SeatBubble(muted: true, child: Text(l10n.blotPass));
+        return SeatBubble(muted: true, child: Text(blotL10n.blotPass));
       case WordKind.contra:
-        return SeatBubble(child: Text(l10n.blotContra));
+        return SeatBubble(child: Text(blotL10n.blotContra));
       case WordKind.recontra:
-        return SeatBubble(child: Text(l10n.blotRecontra));
+        return SeatBubble(child: Text(blotL10n.blotRecontra));
       case WordKind.bid:
     }
     return SeatBubble(child: BidLabel(word.bid!));
@@ -522,7 +577,7 @@ class _Table extends StatelessWidget {
                     onTap: table.lastTrick.isEmpty
                         ? null
                         : () => _showLastTrick(context),
-                    child: Text(l10n.blotLastTrick),
+                    child: Text(blotL10n.blotLastTrick),
                   ),
                 ),
                 Positioned(
@@ -532,7 +587,7 @@ class _Table extends StatelessWidget {
                     // Card points taken so far, to see how far the bid is.
                     child: Text.rich(
                       TextSpan(
-                        text: '${l10n.blotScorePoints} ',
+                        text: '${blotL10n.blotScorePoints} ',
                         children: [
                           TextSpan(
                             text: '${table.pointsUs}',
@@ -567,7 +622,7 @@ class _Table extends StatelessWidget {
             spacing: 14,
             children: [
               Text(
-                l10n.blotLastTrick,
+                blotL10n.blotLastTrick,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
@@ -650,12 +705,12 @@ class _BidCenter extends StatelessWidget {
       spacing: 8,
       children: [
         Text(
-          l10n.blotCurrentBid.toUpperCase(),
+          blotL10n.blotCurrentBid.toUpperCase(),
           style:
               TextStyle(color: dim, fontSize: 11, fontWeight: FontWeight.w700),
         ),
         if (bid == null)
-          Text(l10n.blotNoBidYet, style: TextStyle(color: dim))
+          Text(blotL10n.blotNoBidYet, style: TextStyle(color: dim))
         else ...[
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -755,7 +810,7 @@ class _Trick extends StatelessWidget {
                         key: const ValueKey('slot'),
                         width: cw,
                         color: palette.accent,
-                        label: l10n.blotYourTurn,
+                        label: blotL10n.blotYourTurn,
                       ),
                     null => SizedBox(
                         key: const ValueKey('empty'), width: cw, height: ch),
@@ -797,7 +852,7 @@ class _Hint extends StatelessWidget {
       if (t.gameWinner != null) {
         final ready = t.readyCount;
         if (ready == null) {
-          text = (s) => Text(l10n.blotNewGame, style: s);
+          text = (s) => Text(blotL10n.blotNewGame, style: s);
         } else {
           // A new game when all four say Ready; a tap takes it back.
           text = (s) => Row(
@@ -806,7 +861,7 @@ class _Hint extends StatelessWidget {
                 children: [
                   if (t.meReady)
                     Icon(Icons.check_rounded, color: s.color, size: 18),
-                  Text('${l10n.blotReady} · $ready/4', style: s),
+                  Text('${blotL10n.blotReady} · $ready/4', style: s),
                 ],
               );
         }
@@ -829,7 +884,7 @@ class _Hint extends StatelessWidget {
                   ),
                   Text(
                     t.allPassed
-                        ? '${l10n.blotAllPassed} · ${v.ceil()}'
+                        ? '${blotL10n.blotAllPassed} · ${v.ceil()}'
                         : '${v.ceil()}',
                     style: s,
                   ),
@@ -839,21 +894,21 @@ class _Hint extends StatelessWidget {
       }
     } else if (t.taking != null) {
       final name = table.players[t.taking]!.name;
-      text = (s) => Text(l10n.blotTrickTo(name), style: s);
+      text = (s) => Text(blotL10n.blotTrickTo(name), style: s);
       showClock = false;
     } else if (t.phase == BlotPhase.bidding) {
-      text = (s) => Text(mine ? l10n.blotYourCall : '…', style: s);
+      text = (s) => Text(mine ? blotL10n.blotYourCall : '…', style: s);
       if (t.myWordDue) onTap = onBid;
     } else if (mine) {
       final led = t.ledSuit;
       final follow = led != null && t.hands[Seat.me]!.any((c) => c.suit == led);
       if (follow) {
         // "follow {suit}" with the suit drawn where the placeholder is.
-        final parts = l10n.blotFollowSuit('\u0000').split('\u0000');
+        final parts = blotL10n.blotFollowSuit('\u0000').split('\u0000');
         text = (s) => Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('${l10n.blotYourTurn} · ${parts.first}', style: s),
+                Text('${blotL10n.blotYourTurn} · ${parts.first}', style: s),
                 Container(
                   padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
@@ -866,7 +921,7 @@ class _Hint extends StatelessWidget {
               ],
             );
       } else {
-        text = (s) => Text(l10n.blotYourTurn, style: s);
+        text = (s) => Text(blotL10n.blotYourTurn, style: s);
       }
     } else {
       final name = table.players[t.turn]!.name;
@@ -931,16 +986,19 @@ class _Hand extends StatelessWidget {
     final bidding = table.phase == BlotPhase.bidding;
     final myPhrase = table.phrases[Seat.me];
     final myCombos = table.announced[Seat.me];
+    final myReveal = table.reveals[Seat.me];
     return SizedBox(
-      height: bidding ? 104 : 156,
+      height: bidding ? 106 : 156,
       child: LayoutBuilder(
         builder: (context, box) {
           final n = cards.length;
           final w = box.maxWidth;
+          // In the bazar the cards overlap a little, so they can be bigger
+          // and still fit (Daniel, 2026-12-04).
           final cw = bidding
-              ? math.min(46.0, (w - 24 - (n - 1) * 5) / math.max(n, 1))
+              ? math.min(54.0, (w - 24) / (1 + (n - 1) * 0.8))
               : math.min(72.0, (w - 24) / (1 + (n - 1) * 0.62));
-          final step = bidding ? cw + 5 : cw * 0.62;
+          final step = bidding ? cw * 0.8 : cw * 0.62;
           final total = cw + step * (n - 1);
           final left0 = (w - total) / 2;
           final yourTurn = table.turn == Seat.me &&
@@ -952,16 +1010,25 @@ class _Hand extends StatelessWidget {
               for (var i = 0; i < n; i++)
                 _handCard(cards[i], i, n, cw, left0 + step * i,
                     bidding: bidding, yourTurn: yourTurn),
-              if (myPhrase == null && myCombos != null)
+              if (myReveal != null)
+                Positioned(
+                  top: -30,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: _RevealBubble(myReveal, key: ValueKey(myReveal.id)),
+                  ),
+                )
+              else if (myPhrase == null &&
+                  myCombos != null &&
+                  !table.showingCombos)
                 Positioned(
                   top: 0,
                   left: 0,
                   right: 0,
-                  child: Center(
-                    child: _comboBubble(myCombos, show: table.showingCombos),
-                  ),
+                  child: Center(child: _comboBubble(myCombos)),
                 ),
-              if (myPhrase != null)
+              if (myReveal == null && myPhrase != null)
                 Positioned(
                   top: 0,
                   left: 0,
@@ -992,11 +1059,14 @@ class _Hand extends StatelessWidget {
     final ok = table.canPlay(card);
     final k = i - (n - 1) / 2;
     final dim = yourTurn && !ok;
+    // A card of a combination is ringed in gold until the first card, so
+    // the player notices it.
+    final combo = table.heldComboCards.contains(card);
     final view = BlotCardView(
       card: card,
       width: cw,
       trump: card.suit == table.trump,
-      ring: ok ? palette.accent : null,
+      ring: combo ? comboGold : (ok ? palette.accent : null),
       dimmed: dim,
     );
     if (bidding) {
@@ -1070,25 +1140,100 @@ class _Phrases extends StatelessWidget {
   }
 }
 
-/// The name of a combination as said at the table.
-String comboName(Combo c) => switch (c.kind) {
-      ComboKind.terz => l10n.blotTerz,
-      ComboKind.fifty => '50',
-      ComboKind.hundred => '100',
-      ComboKind.four => l10n.blotFour,
-    };
+/// What a player announced, named, on the first trick.
+Widget _comboBubble(List<Combo> combos) =>
+    SeatBubble(child: Text(combos.map(comboName).join(' · ')));
 
-/// What a player announced: the names on the first trick, the cards
-/// themselves on the second ([show]).
-Widget _comboBubble(List<Combo> combos, {required bool show}) => SeatBubble(
-      child: show
-          ? Column(
+/// Cards shown for a moment ([BlotTable.reveal]): small cards under
+/// their name, growing in, held, then fading away, in
+/// [BlotTable.revealMs].
+class _RevealBubble extends StatefulWidget {
+  const _RevealBubble(this.reveal, {super.key});
+
+  final BlotReveal reveal;
+
+  @override
+  State<_RevealBubble> createState() => _RevealBubbleState();
+}
+
+class _RevealBubbleState extends State<_RevealBubble>
+    with SingleTickerProviderStateMixin {
+  late final _anim = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: BlotTable.revealMs),
+  )..forward();
+
+  static final _show = TweenSequence<double>([
+    TweenSequenceItem(
+      tween: Tween(begin: 0.0, end: 1.0)
+          .chain(CurveTween(curve: Curves.easeOutBack)),
+      weight: 15,
+    ),
+    TweenSequenceItem(tween: ConstantTween(1.0), weight: 70),
+    TweenSequenceItem(
+      tween:
+          Tween(begin: 1.0, end: 0.0).chain(CurveTween(curve: Curves.easeIn)),
+      weight: 15,
+    ),
+  ]);
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = widget.reveal;
+    return AnimatedBuilder(
+      animation: _anim,
+      builder: (context, child) {
+        final t = _show.evaluate(_anim);
+        return Opacity(
+          opacity: t.clamp(0.0, 1.0),
+          child: Transform.scale(scale: 0.6 + 0.4 * t, child: child),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(8, 5, 8, 7),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.55),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: comboGold, width: 1.5),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            Text(
+              r.label,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: comboGold,
+              ),
+            ),
+            Row(
               mainAxisSize: MainAxisSize.min,
-              spacing: 2,
-              children: [for (final c in combos) _ComboCards(c)],
-            )
-          : Text(combos.map(comboName).join(' · ')),
+              spacing: 8,
+              children: [
+                for (final group in r.groups)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 2,
+                    children: [
+                      for (final c in group) BlotCardView(card: c, width: 24),
+                    ],
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
+  }
+}
 
 /// A combination's cards in short: "9 10 J ♥", "J ♠♥♣♦".
 class _ComboCards extends StatelessWidget {
@@ -1125,35 +1270,170 @@ class _ComboCards extends StatelessWidget {
   }
 }
 
-/// Above the hand on the first card: the player's combinations to
-/// announce, all chosen at first; a tap leaves one out.
+/// The ring and hint colour of the player's combinations.
+const comboGold = Color(0xFFFFC83D);
+
+/// Above the hand from the deal until the player's turn: the combinations
+/// they hold, so they don't miss them.
+class _ComboHint extends StatelessWidget {
+  const _ComboHint({required this.combos});
+
+  final List<Combo> combos;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.25),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: comboGold, width: 1.5),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              const Icon(Icons.star_rounded, size: 16, color: comboGold),
+              Flexible(
+                child: Text(
+                  blotL10n.blotYouHave(combos.map(comboName).join(' · ')),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: comboGold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+/// Above the hand on the first card: the player's combinations, then
+/// Announce (big, green) or Don't announce (small, red); no card is played
+/// before. Once answered, a tap on a combination still leaves it out.
 class _Announce extends StatelessWidget {
   const _Announce({required this.table, required this.palette});
 
   final BlotTable table;
   final BlotPalette palette;
 
+  static const _green = Color(0xFF2E9D4F);
+  static const _red = Color(0xFFC6392F);
+
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) {
+    final chips = Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        if (table.announceDecided)
+          Text(
+            blotL10n.blotAnnounce,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+        for (final c in table.myCombos)
+          _AnnounceChip(
+            combo: c,
+            chosen: table.announceChosen.contains(c),
+            palette: palette,
+            onTap: table.announceDecided ? () => table.toggleAnnounce(c) : null,
+          ),
+      ],
+    );
+    if (table.announceDecided) {
+      return Padding(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-        child: Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            Text(
-              l10n.blotAnnounce,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-            ),
-            for (final c in table.myCombos)
-              _AnnounceChip(
-                combo: c,
-                chosen: table.announceChosen.contains(c),
-                palette: palette,
-                onTap: () => table.toggleAnnounce(c),
+        child: chips,
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 10,
+        children: [
+          chips,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            spacing: 10,
+            children: [
+              Expanded(
+                flex: 3,
+                child: _AnnounceButton(
+                  label: blotL10n.blotDeclare,
+                  color: _green,
+                  height: 50,
+                  fontSize: 17,
+                  onTap: () => table.decideAnnounce(true),
+                ),
               ),
-          ],
+              Expanded(
+                flex: 2,
+                child: _AnnounceButton(
+                  label: blotL10n.blotNoDeclare,
+                  color: _red,
+                  height: 38,
+                  fontSize: 13,
+                  onTap: () => table.decideAnnounce(false),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AnnounceButton extends StatelessWidget {
+  const _AnnounceButton({
+    required this.label,
+    required this.color,
+    required this.height,
+    required this.fontSize,
+    required this.onTap,
+  });
+
+  final String label;
+  final Color color;
+  final double height;
+  final double fontSize;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: color,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: SizedBox(
+            height: height,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: fontSize,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       );
 }
@@ -1169,7 +1449,7 @@ class _AnnounceChip extends StatelessWidget {
   final Combo combo;
   final bool chosen;
   final BlotPalette palette;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -1264,8 +1544,8 @@ class _DealResult extends StatelessWidget {
           children: [
             if (table.gameWinner case final winner?)
               Text(
-                '${l10n.blotGameOver} · '
-                '${winner == Team.us ? l10n.blotUs : l10n.blotThem}',
+                '${blotL10n.blotGameOver} · '
+                '${winner == Team.us ? blotL10n.blotUs : blotL10n.blotThem}',
                 textAlign: TextAlign.center,
                 style:
                     const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
@@ -1277,7 +1557,7 @@ class _DealResult extends StatelessWidget {
                 if (table.contract case final c?) ...[
                   BidLabel(c.bid, size: 15),
                   Text(
-                    bidUs ? l10n.blotUs : l10n.blotThem,
+                    bidUs ? blotL10n.blotUs : blotL10n.blotThem,
                     style: const TextStyle(color: dim, fontSize: 13),
                   ),
                 ],
@@ -1291,7 +1571,9 @@ class _DealResult extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    score.made ? l10n.blotDealMade : l10n.blotDealFailed,
+                    score.made
+                        ? blotL10n.blotDealMade
+                        : blotL10n.blotDealFailed,
                     style: TextStyle(
                       color: score.made
                           ? const Color(0xFF1E6B3A)
@@ -1312,20 +1594,20 @@ class _DealResult extends StatelessWidget {
               children: [
                 TableRow(children: [
                   const SizedBox(),
-                  Text(l10n.blotUs,
+                  Text(blotL10n.blotUs,
                       textAlign: TextAlign.end,
                       style: const TextStyle(
                           fontSize: 13, fontWeight: FontWeight.w800)),
-                  Text(l10n.blotThem,
+                  Text(blotL10n.blotThem,
                       textAlign: TextAlign.end,
                       style: const TextStyle(
                           fontSize: 13, fontWeight: FontWeight.w800)),
                 ]),
-                row(l10n.blotScoreBid, score.forBid[Team.us]!,
+                row(blotL10n.blotScoreBid, score.forBid[Team.us]!,
                     score.forBid[Team.them]!),
-                row(l10n.blotScorePoints, score.forPlay[Team.us]!,
+                row(blotL10n.blotScorePoints, score.forPlay[Team.us]!,
                     score.forPlay[Team.them]!),
-                row(l10n.blotScoreTotal, score.points[Team.us]!,
+                row(blotL10n.blotScoreTotal, score.points[Team.us]!,
                     score.points[Team.them]!,
                     bold: true),
               ],

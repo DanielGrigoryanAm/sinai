@@ -1578,4 +1578,18 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get blotSeatsRandom => 'Випадкові місця';
+
+  @override
+  String get blotDeclare => 'Оголосити';
+
+  @override
+  String get blotNoDeclare => 'Не оголошувати';
+
+  @override
+  String get blotEnded => 'Гру завершено';
+
+  @override
+  String blotYouHave(String combos) {
+    return 'У вас: $combos';
+  }
 }

@@ -1580,4 +1580,18 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get blotSeatsRandom => 'Պատահական տեղեր';
+
+  @override
+  String get blotDeclare => 'Հայտարարել';
+
+  @override
+  String get blotNoDeclare => 'Չհայտարարել';
+
+  @override
+  String get blotEnded => 'Խաղն ավարտված է';
+
+  @override
+  String blotYouHave(String combos) {
+    return 'Ունեք՝ $combos';
+  }
 }

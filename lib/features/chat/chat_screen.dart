@@ -589,10 +589,8 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                             !message.isBlot
                                         ? () => _edit(message)
                                         : null,
-                                    // A blot room stays.
-                                    onDelete: isMe &&
-                                            message.createdAt != null &&
-                                            !message.isBlot
+                                    // A blot room too: its opener deletes it.
+                                    onDelete: isMe && message.createdAt != null
                                         ? () => _delete(message)
                                         : null,
                                     onReport: _canReport(message, isMe)

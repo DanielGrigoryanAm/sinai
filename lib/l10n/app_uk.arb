@@ -477,5 +477,9 @@
   "blotRandomHint": "Місця розподіляться випадково",
   "blotReadyCount": "Готові: {n} з 4",
   "blotSeatsPick": "Вибір місць",
-  "blotSeatsRandom": "Випадкові місця"
+  "blotSeatsRandom": "Випадкові місця",
+  "blotDeclare": "Оголосити",
+  "blotNoDeclare": "Не оголошувати",
+  "blotEnded": "Гру завершено",
+  "blotYouHave": "У вас: {combos}"
 }

@@ -8,6 +8,7 @@ Map<String, dynamic> _view({
   int version = 1,
   Map<String, dynamic>? phrase,
   int deadline = 0,
+  int turnMs = 0,
   int winner = -1,
   List<String> ready = const [],
 }) =>
@@ -33,6 +34,7 @@ Map<String, dynamic> _view({
       'lastWinner': -1,
       'winner': winner,
       'deadline': deadline,
+      'turnMs': turnMs,
       'phrase': phrase,
     };
 
@@ -69,6 +71,16 @@ void main() {
     expect(t.turnEndsAt?.millisecondsSinceEpoch, at);
     t.update(_view(version: 2));
     expect(t.turnEndsAt, isNull);
+    t.dispose();
+  });
+
+  test('a player who ran out of time gets a short turn', () {
+    final t = _table();
+    final at = DateTime.now().millisecondsSinceEpoch + 5000;
+    t.update(_view(deadline: at, turnMs: 5000));
+    expect(t.turnLengthMs, 5000);
+    t.update(_view(version: 2, deadline: at, turnMs: 15000));
+    expect(t.turnLengthMs, 15000);
     t.dispose();
   });
 

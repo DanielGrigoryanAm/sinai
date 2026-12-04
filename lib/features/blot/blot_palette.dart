@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sinai/features/blot/blot_models.dart';
-import 'package:sinai/l10n/l10n.dart';
+import 'package:sinai/features/blot/blot_l10n.dart';
 
 /// The colours of the blot table. Cards stay white in every palette.
 @immutable
@@ -31,9 +31,9 @@ class BlotPalette {
   final Color onAccent;
 
   String get name => switch (id) {
-        'felt' => l10n.blotPaletteFelt,
-        'night' => l10n.blotPaletteNight,
-        _ => l10n.blotPaletteTiffany,
+        'felt' => blotL10n.blotPaletteFelt,
+        'night' => blotL10n.blotPaletteNight,
+        _ => blotL10n.blotPaletteTiffany,
       };
 
   /// Continues the app icon's Tiffany blue.
@@ -74,9 +74,9 @@ enum BlotDeck {
   simple;
 
   String get title => switch (this) {
-        english => l10n.blotDeckEnglish,
-        french => l10n.blotDeckFrench,
-        simple => l10n.blotDeckSimple,
+        english => blotL10n.blotDeckEnglish,
+        french => blotL10n.blotDeckFrench,
+        simple => blotL10n.blotDeckSimple,
       };
 
   /// The picture of [card], null for the drawn deck.

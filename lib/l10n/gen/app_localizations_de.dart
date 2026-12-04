@@ -1583,4 +1583,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get blotSeatsRandom => 'Zufällige Plätze';
+
+  @override
+  String get blotDeclare => 'Ansagen';
+
+  @override
+  String get blotNoDeclare => 'Nicht ansagen';
+
+  @override
+  String get blotEnded => 'Spiel beendet';
+
+  @override
+  String blotYouHave(String combos) {
+    return 'Sie haben: $combos';
+  }
 }

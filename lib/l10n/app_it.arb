@@ -477,5 +477,9 @@
   "blotRandomHint": "I posti saranno sorteggiati",
   "blotReadyCount": "Pronti: {n} su 4",
   "blotSeatsPick": "Scegli i posti",
-  "blotSeatsRandom": "Posti a caso"
+  "blotSeatsRandom": "Posti a caso",
+  "blotDeclare": "Dichiara",
+  "blotNoDeclare": "Non dichiarare",
+  "blotEnded": "Partita terminata",
+  "blotYouHave": "Hai: {combos}"
 }

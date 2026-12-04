@@ -3,7 +3,7 @@ import 'package:sinai/features/blot/blot_models.dart';
 import 'package:sinai/features/blot/blot_palette.dart';
 import 'package:sinai/features/blot/widgets/blot_card.dart';
 import 'package:sinai/features/chat/widgets/edge_tab.dart';
-import 'package:sinai/l10n/l10n.dart';
+import 'package:sinai/features/blot/blot_l10n.dart';
 
 /// The player's own look of the table: one of the palettes and the deck
 /// of cards. Changes show right away and stay on the device.
@@ -80,7 +80,7 @@ class _BlotSettingsSheet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.blotTableColors,
+                  blotL10n.blotTableColors,
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -103,7 +103,7 @@ class _BlotSettingsSheet extends StatelessWidget {
                 ),
                 const SizedBox(height: 22),
                 Text(
-                  l10n.blotCards,
+                  blotL10n.blotCards,
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,

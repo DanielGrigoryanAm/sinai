@@ -161,6 +161,12 @@ class CallService {
   /// The offer that came before this phone was ready for it.
   RTCSessionDescription? _pendingOffer;
 
+  /// Their video as it came (onTrack), to attach the renderer to again
+  /// if no picture shows; and the check that looks for that.
+  MediaStream? _remoteStream;
+  MediaStreamTrack? _remoteTrack;
+  Timer? _frameCheck;
+
   /// Candidates from the other side that came before its description.
   final _pendingRemote = <RTCIceCandidate>[];
   bool _remoteSet = false;
@@ -746,13 +752,40 @@ class CallService {
     await _signal('offer', offer.toMap());
   }
 
-  Future<void> _createConnection() async {
-    if (_pc != null) return;
+  /// The connection being made, so a second ask waits for it rather than
+  /// making another (_pc is set only at the end).
+  Future<void>? _creating;
+
+  Future<void> _createConnection() {
+    if (_pc != null) return Future.value();
+    return _creating ??= _makeConnection().whenComplete(() => _creating = null);
+  }
+
+  Future<void> _makeConnection() async {
     final pc = await createPeerConnection({
       'iceServers': _iceServers,
       'sdpSemantics': 'unified-plan',
     });
-    _pc = pc;
+    // Listened to before anything else, and the connection is ours (_pc)
+    // only once it is whole: an offer that comes meanwhile waits in
+    // _pendingOffer. Answered on a half-made connection, its video track
+    // came before onTrack was set and the callee saw black.
+    pc.onIceConnectionState = (s) => _log('ice: ${s.name}');
+    pc.onSignalingState = (s) => _log('signaling: ${s.name}');
+    pc.onTrack = (event) {
+      _log('track: ${event.track.kind}, ${event.streams.length} streams');
+      if (event.track.kind != 'video' || event.streams.isEmpty) return;
+      _remoteStream = event.streams.first;
+      _remoteTrack = event.track;
+      unawaited(_showRemote());
+      state.value = state.value?.copyWith(remoteVideo: true);
+    };
+    pc.onIceCandidate = (c) {
+      if (c.candidate == null) return;
+      _outgoingIce.add(Map<String, dynamic>.from(c.toMap() as Map));
+      _iceFlush ??= Timer(const Duration(milliseconds: 150), _flushIce);
+    };
+    pc.onConnectionState = _onConnectionState;
     for (final track in _local?.getTracks() ?? <MediaStreamTrack>[]) {
       await pc.addTrack(track, _local!);
     }
@@ -775,20 +808,7 @@ class CallService {
       }
       _end(l10n.callEnded);
     };
-    pc.onIceConnectionState = (s) => _log('ice: ${s.name}');
-    pc.onSignalingState = (s) => _log('signaling: ${s.name}');
-    pc.onTrack = (event) {
-      _log('track: ${event.track.kind}, ${event.streams.length} streams');
-      if (event.track.kind != 'video' || event.streams.isEmpty) return;
-      remoteVideo.srcObject = event.streams.first;
-      state.value = state.value?.copyWith(remoteVideo: true);
-    };
-    pc.onIceCandidate = (c) {
-      if (c.candidate == null) return;
-      _outgoingIce.add(Map<String, dynamic>.from(c.toMap() as Map));
-      _iceFlush ??= Timer(const Duration(milliseconds: 150), _flushIce);
-    };
-    pc.onConnectionState = _onConnectionState;
+    _pc = pc;
     // The other side's voice plays by itself on phones; only video needs a
     // renderer (onTrack above).
     // Nobody heard in 30 s after answering: give up.
@@ -802,12 +822,63 @@ class CallService {
     });
   }
 
+  /// Points the renderer at their video track itself, not only the
+  /// stream: Android then takes the track registered when it came, which
+  /// stays valid, rather than looking the stream up.
+  Future<void> _showRemote() async {
+    final stream = _remoteStream;
+    final track = _remoteTrack;
+    if (stream == null || track == null) return;
+    try {
+      await remoteVideo.setSrcObject(stream: stream, trackId: track.id);
+    } catch (e) {
+      _log('remote video attach failed: $e');
+      remoteVideo.srcObject = stream;
+    }
+  }
+
+  /// A few seconds after connecting: what video goes each way, for the
+  /// call log; and if theirs comes but no picture has shown, the renderer
+  /// is attached again.
+  Future<void> _checkFrames() async {
+    final pc = _pc;
+    final call = state.value;
+    if (pc == null || call == null || call.phase == CallPhase.ended) return;
+    num? decoded, received, sent;
+    try {
+      for (final r in await pc.getStats()) {
+        if (r.values['kind'] != 'video' && r.values['mediaType'] != 'video') {
+          continue;
+        }
+        if (r.type == 'inbound-rtp') {
+          decoded = r.values['framesDecoded'] as num?;
+          received = r.values['framesReceived'] as num?;
+        } else if (r.type == 'outbound-rtp') {
+          sent = r.values['framesSent'] as num?;
+        }
+      }
+    } catch (e) {
+      _log('stats failed: $e');
+    }
+    final shown = remoteVideo.value.width > 0;
+    _log('video: sent $sent, received $received, decoded $decoded, '
+        '${call.remoteVideo ? (shown ? 'shown' : 'NOT shown') : 'none'}');
+    if (call.remoteVideo && !shown && (decoded ?? 0) > 0) {
+      _log('reattaching remote video');
+      await _showRemote();
+    }
+  }
+
   void _onConnectionState(RTCPeerConnectionState s) {
     _log('connection: ${s.name}');
     final call = state.value;
     if (call == null || call.phase == CallPhase.ended) return;
     switch (s) {
       case RTCPeerConnectionState.RTCPeerConnectionStateConnected:
+        _frameCheck?.cancel();
+        if (call.video || call.camera || call.remoteVideo) {
+          _frameCheck = Timer(const Duration(seconds: 4), _checkFrames);
+        }
         _connectTimeout?.cancel();
         _reconnect?.cancel();
         _giveUp?.cancel();
@@ -1119,6 +1190,10 @@ class CallService {
     _outgoingIce.clear();
     _pendingRemote.clear();
     _pendingOffer = null;
+    _frameCheck?.cancel();
+    _frameCheck = null;
+    _remoteStream = null;
+    _remoteTrack = null;
     _remoteSet = false;
     videoHold.value = false;
     LiveSocket.instance.keepOpen = false;
