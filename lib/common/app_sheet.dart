@@ -83,18 +83,15 @@ class AppSheet extends StatelessWidget {
       // this to tell how far a swipe down went, and lets it close only
       // past half of it.
       heightFactor: 1,
-      child: CustomPaint(
-        painter: const ClipShadowPainter(shape),
-        child: ClipPath(
-          clipper: shape,
-          child: ColoredBox(
-            color: colors.backgroundSecondary,
-            child: Padding(
-              // The curves take the outer [f]; the content keeps clear of the
-              // round edge.
-              padding: EdgeInsets.fromLTRB(f + 8, 0, f + 8, bottom),
-              child: body,
-            ),
+      child: GlassShape(
+        shape: shape,
+        child: ColoredBox(
+          color: Glass.tint(colors.backgroundSecondary),
+          child: Padding(
+            // The curves take the outer [f]; the content keeps clear of the
+            // round edge.
+            padding: EdgeInsets.fromLTRB(f + 8, 0, f + 8, bottom),
+            child: body,
           ),
         ),
       ),
@@ -104,8 +101,11 @@ class AppSheet extends StatelessWidget {
 
 /// The notch turned over: rises from the bottom edge and flows into it
 /// with concave curves on both sides, round at the top.
-class BottomNotchShape extends CustomClipper<Path> {
+class BottomNotchShape extends CustomClipper<Path> with GlassEdge {
   const BottomNotchShape();
+
+  @override
+  AxisDirection get attachedTo => AxisDirection.down;
 
   static const _radius = 24.0;
 

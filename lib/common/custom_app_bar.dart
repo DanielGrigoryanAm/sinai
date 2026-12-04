@@ -75,39 +75,36 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
         minWidth: _dropWidth + 2 * NotchShape.fillet,
       ),
-      child: CustomPaint(
-        painter: ClipShadowPainter(shape),
-        child: ClipPath(
-          clipper: shape,
-          child: ColoredBox(
-            color: Colors.white,
-            child: title == null
-                ? SizedBox(height: top + _dropHeight)
-                : Padding(
-                    // The title lines up with the tabs' bodies.
-                    padding: EdgeInsets.fromLTRB(
-                      NotchShape.fillet + 14,
-                      barHeight - EdgeTab.tabHeight,
-                      NotchShape.fillet + 14,
-                      0,
-                    ),
-                    child: SizedBox(
-                      height: EdgeTab.tabHeight,
-                      child: Center(
-                        widthFactor: 1,
-                        child: Text(
-                          title!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.textTheme.titleLarge.copyWith(
-                            fontSize: 16,
-                            height: 1.2,
-                          ),
+      child: GlassShape(
+        shape: shape,
+        child: ColoredBox(
+          color: Glass.tint(Colors.white),
+          child: title == null
+              ? SizedBox(height: top + _dropHeight)
+              : Padding(
+                  // The title lines up with the tabs' bodies.
+                  padding: EdgeInsets.fromLTRB(
+                    NotchShape.fillet + 14,
+                    barHeight - EdgeTab.tabHeight,
+                    NotchShape.fillet + 14,
+                    0,
+                  ),
+                  child: SizedBox(
+                    height: EdgeTab.tabHeight,
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text(
+                        title!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textTheme.titleLarge.copyWith(
+                          fontSize: 16,
+                          height: 1.2,
                         ),
                       ),
                     ),
                   ),
-          ),
+                ),
         ),
       ),
     );

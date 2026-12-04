@@ -182,74 +182,71 @@ class ChatsNotchState extends State<ChatsNotch>
                   ? narrow
                   : minWidth,
         ),
-        child: CustomPaint(
-          painter: ClipShadowPainter(shape),
-          child: ClipPath(
-            clipper: shape,
-            child: ColoredBox(
-              color: Colors.white,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  NotchShape.fillet + 14,
-                  barHeight - EdgeTab.tabHeight,
-                  NotchShape.fillet + 14,
-                  0,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AnimatedSize(
-                      duration: const Duration(milliseconds: 260),
-                      curve: Curves.easeOutCubic,
-                      alignment: Alignment.topCenter,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SizedBox(
-                            height: EdgeTab.tabHeight,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                Center(
-                                  widthFactor: search == null ? 1 : null,
-                                  child: search ?? _title(context),
-                                ),
-                                // Which list of how many, over the title.
-                                if (search == null && widget.pages > 1)
-                                  Positioned(
-                                    top: 3,
-                                    child: _PageDots(
-                                      count: widget.pages,
-                                      index: widget.page,
-                                    ),
+        child: GlassShape(
+          shape: shape,
+          child: ColoredBox(
+            color: Glass.tint(Colors.white),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                NotchShape.fillet + 14,
+                barHeight - EdgeTab.tabHeight,
+                NotchShape.fillet + 14,
+                0,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          height: EdgeTab.tabHeight,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Center(
+                                widthFactor: search == null ? 1 : null,
+                                child: search ?? _title(context),
+                              ),
+                              // Which list of how many, over the title.
+                              if (search == null && widget.pages > 1)
+                                Positioned(
+                                  top: 3,
+                                  child: _PageDots(
+                                    count: widget.pages,
+                                    index: widget.page,
                                   ),
-                              ],
-                            ),
+                                ),
+                            ],
                           ),
-                          if (_open && widget.menu != null)
-                            widget.menu!(_setWide),
-                        ],
-                      ),
-                    ),
-                    // The stretch while pulled further than it opens.
-                    SizedBox(height: pull),
-                    // A home-indicator bar hinting that it can be pulled;
-                    // with nothing to pull down it isn't drawn (its room
-                    // stays, so the notch keeps level with the tabs).
-                    Opacity(
-                      opacity: search == null && widget.menu != null ? 1 : 0,
-                      child: Container(
-                        width: 36,
-                        height: ChatsNotch._grabber,
-                        decoration: BoxDecoration(
-                          color: Colors.black.withAlpha(45),
-                          borderRadius: BorderRadius.circular(2),
                         ),
+                        if (_open && widget.menu != null)
+                          widget.menu!(_setWide),
+                      ],
+                    ),
+                  ),
+                  // The stretch while pulled further than it opens.
+                  SizedBox(height: pull),
+                  // A home-indicator bar hinting that it can be pulled;
+                  // with nothing to pull down it isn't drawn (its room
+                  // stays, so the notch keeps level with the tabs).
+                  Opacity(
+                    opacity: search == null && widget.menu != null ? 1 : 0,
+                    child: Container(
+                      width: 36,
+                      height: ChatsNotch._grabber,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withAlpha(45),
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
-                    const SizedBox(height: ChatsNotch._grabberGap),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: ChatsNotch._grabberGap),
+                ],
               ),
             ),
           ),

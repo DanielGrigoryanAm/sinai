@@ -97,68 +97,64 @@ class PullNotchBarState extends State<PullNotchBar>
           maxWidth: math.max(minWidth, width - 2 * (EdgeTab.width + 6)),
           minWidth: minWidth,
         ),
-        child: CustomPaint(
-          painter: ClipShadowPainter(shape),
-          child: ClipPath(
-            clipper: shape,
-            child: ColoredBox(
-              color: Colors.white,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  NotchShape.fillet + 14,
-                  barHeight - EdgeTab.tabHeight,
-                  NotchShape.fillet + 14,
-                  0,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      height: EdgeTab.tabHeight,
-                      child: Center(
-                        widthFactor: 1,
-                        child: Text(
-                          widget.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.textTheme.titleLarge.copyWith(
-                            fontSize: 16,
-                            height: 1.2,
-                          ),
+        child: GlassShape(
+          shape: shape,
+          child: ColoredBox(
+            color: Glass.tint(Colors.white),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                NotchShape.fillet + 14,
+                barHeight - EdgeTab.tabHeight,
+                NotchShape.fillet + 14,
+                0,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    height: EdgeTab.tabHeight,
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text(
+                        widget.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textTheme.titleLarge.copyWith(
+                          fontSize: 16,
+                          height: 1.2,
                         ),
                       ),
                     ),
-                    AnimatedSize(
-                      duration: const Duration(milliseconds: 260),
-                      curve: Curves.easeOutCubic,
-                      alignment: Alignment.topCenter,
-                      child: _open
-                          ? Padding(
-                              padding:
-                                  const EdgeInsets.only(top: 6, bottom: 10),
-                              // Taps on the icons stay in the menu.
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () {},
-                                child: widget.menu,
-                              ),
-                            )
-                          : const SizedBox(width: 0),
+                  ),
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: _open
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 6, bottom: 10),
+                            // Taps on the icons stay in the menu.
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {},
+                              child: widget.menu,
+                            ),
+                          )
+                        : const SizedBox(width: 0),
+                  ),
+                  // The stretch while pulled further than it opens.
+                  SizedBox(height: pull),
+                  // A home-indicator bar hinting that it can be pulled.
+                  Container(
+                    width: 36,
+                    height: PullNotchBar._grabber,
+                    decoration: BoxDecoration(
+                      color: Colors.black.withAlpha(45),
+                      borderRadius: BorderRadius.circular(2),
                     ),
-                    // The stretch while pulled further than it opens.
-                    SizedBox(height: pull),
-                    // A home-indicator bar hinting that it can be pulled.
-                    Container(
-                      width: 36,
-                      height: PullNotchBar._grabber,
-                      decoration: BoxDecoration(
-                        color: Colors.black.withAlpha(45),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                    const SizedBox(height: PullNotchBar._grabberGap),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: PullNotchBar._grabberGap),
+                ],
               ),
             ),
           ),

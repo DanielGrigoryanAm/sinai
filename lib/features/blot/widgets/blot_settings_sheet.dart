@@ -2,20 +2,65 @@ import 'package:flutter/material.dart';
 import 'package:sinai/features/blot/blot_models.dart';
 import 'package:sinai/features/blot/blot_palette.dart';
 import 'package:sinai/features/blot/widgets/blot_card.dart';
+import 'package:sinai/features/chat/widgets/edge_tab.dart';
 import 'package:sinai/l10n/l10n.dart';
 
 /// The player's own look of the table: one of the palettes and the deck
 /// of cards. Changes show right away and stay on the device.
 Future<void> showBlotSettings(BuildContext context) => showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
-      showDragHandle: true,
+      // The glass is the sheet's own, cut to its round top.
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      builder: (_) => GlassShape(
+        shape: const _SheetShape(),
+        child: Material(
+          color: Glass.tint(Colors.white),
+          child: const Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // The bar saying it can be pulled down, as on every sheet.
+              _Grabber(),
+              Flexible(child: _BlotSettingsSheet()),
+            ],
+          ),
+        ),
       ),
-      builder: (_) => const _BlotSettingsSheet(),
     );
+
+/// The sheet's outline: round at the top, square at the bottom edge.
+class _SheetShape extends CustomClipper<Path> with GlassEdge {
+  const _SheetShape();
+
+  @override
+  AxisDirection get attachedTo => AxisDirection.down;
+
+  @override
+  Path getClip(Size size) => Path()
+    ..addRRect(
+      const BorderRadius.vertical(top: Radius.circular(28))
+          .toRRect(Offset.zero & size),
+    );
+
+  @override
+  bool shouldReclip(_SheetShape oldClipper) => false;
+}
+
+class _Grabber extends StatelessWidget {
+  const _Grabber();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(top: 10, bottom: 14),
+        width: 36,
+        height: 4,
+        decoration: BoxDecoration(
+          color: Colors.black.withAlpha(45),
+          borderRadius: BorderRadius.circular(2),
+        ),
+      );
+}
 
 class _BlotSettingsSheet extends StatelessWidget {
   const _BlotSettingsSheet();
