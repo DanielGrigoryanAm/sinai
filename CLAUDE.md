@@ -18,7 +18,8 @@ next" or before a bigger feature). Backend: `../sinai-go` (its own
   defaults to `https://api.sinaisar.app`; the old `https://5-222-26-206.sslip.io` still served for earlier builds, override with
   `--dart-define=API_BASE_URL=...`).
 - Firebase only for: Auth (Google only; phone is built but off; no anonymous accounts),
-  Messaging (push), Remote Config (update banner). Firestore, Realtime Database, Storage
+  Messaging (push), Remote Config (update banner), Crashlytics (crash
+  reports from release builds; no Analytics). Firestore, Realtime Database, Storage
   and Cloud Functions are emptied and locked (deny-all rules).
 - Media in Cloudflare R2 via signed URLs from the backend.
 
