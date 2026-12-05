@@ -7,6 +7,7 @@ Update it when a feature lands or a plan changes.
 
 Newest first, one line per task (see the rule in `CLAUDE.md`).
 
+- 2026-12-05: Security fixes from the pre-release audit (app + backend: not deployed). Files: a message or chat picture may carry only the sender's own upload (or a file their own message already has, for outbox retries) — before, any member could send someone else's photo key and delete their message to wipe the original from R2; a deleted message, replaced photo or deleted account deletes a file only when nothing else uses it; account deletion now takes the person's PDFs too, and the upload sweep counts PDFs as used (`storage.Mine`/`DeleteUnused`, `messages`, `chats`, `users`, `account`). Sessions: the access token carries a session id (`sid`, kept through refreshes; migration `0021_sessions_file_refs.sql` also indexes the file keys); sign-out ends that session only, a spent refresh token or a deleted account all of the user's: the ended ones are kept in Redis for the token's life, so access tokens are refused at once, and their sockets close with 4003 on every server (`auth/tokens.go`, `realtime/bus.go` `session.end`). A socket lives until its token runs out + 2 min; the app sends each fresh token over it (`{type:"auth"}`, `LiveSocket._sendFreshToken`, checked every minute) and reconnects at once on 4001. A slow phone's socket is closed in the background (it held up every event). Smoke test extended (someone else's photo, sign-out of one phone, account deletion, refresh reuse) and its stale "blot room can't be deleted" check fixed; `hub_test.go`. Checked: `go test`, smoke test, `flutter analyze`. Not verified: on a phone (socket staying open past 15 min, reconnect after 4001), the deploy; app builds before this one get their socket closed every ~17 min and reconnect (presence blinks).
 - 2026-12-05: Blot ends by itself when nobody plays: 12 turns in a row (three rounds) played by the clock set the room's status to "ended" — no clock, no words, cards, phrases or Ready, no hands; the view keeps the score. In the chat the room shows the score and "Խաղն ավարտված է" without Open the table; an open table closes (`BlotRoom.ended`, `blotEnded` in 7 arb, `blot_online.dart`, new widget test). backend: `Room.Idle`, `IdleLimit`, `end()`; a move in time resets the count (`room.go`, `TestIdleGameEnds`, README); deployed. Not verified: on phones.
 - 2026-12-05: Blot: announced combinations (on the second trick) and the blot (king and queen of trumps) come up by the seat as small cards under their name for 2 s, growing in and fading out (`BlotTable.reveal`, `BlotReveal`, `_RevealBubble`; the cards-as-text bubble is gone; chat games now show the blot at all, from the view's `blotBy`) (`blot_table.dart`, `blot_server_table.dart`, `blot_screen.dart`). backend: a player whose time ran out gets 5 s turns (`SlowTurnTime`, `Room.Slow`) until they move in time themselves, then 15 s again; the view sends `turnMs` and the app's turn bar uses it (`turnLengthMs`) (`room.go`, `view.go`, tests updated; app test added); deployed. Not verified: on phones.
 - 2026-12-05: Blot combinations: from the deal until the first card the cards of one's Թերզ / 50 / 100 / 4 թուղթ get a gold ring and a gold hint "Ունեք՝ Թերզ" sits above the hand (`heldComboCards`, `heldCombos`, `_ComboHint`); on one's first card two buttons, Announce (big, green) and Don't announce (small, red), and no card is played before answering (`announceDecided`, `decideAnnounce`; a tap on a combination still leaves it out after) (`blot_table.dart`, `blot_server_table.dart`, `blot_screen.dart`); texts `blotDeclare`, `blotNoDeclare`, `blotYouHave` in 7 arb. Out of time the server still plays the cheapest card announcing nothing. Not verified: on phones.
@@ -227,8 +228,19 @@ Newest first, one line per task (see the rule in `CLAUDE.md`).
   then sends VoIP pushes straight to APNs. Also left: TURN over TLS on
   443 (shared with Caddy), camera glare, asking for Android 14's
   full-screen permission.
-- Security, left from the 2026-11-28 review: database backups copied off
-  the server (Daniel: not now); maybe the owner approving new members.
+- Security, left from the 2026-12-05 audit (the files and sessions fixes
+  are done): database backups copied off the server; iOS push
+  entitlements (`aps-environment`, Associated Domains); a removed member
+  can rejoin by the code (no ban list, no way to change a group's code;
+  maybe the owner approving new members); `/c/` links join without asking;
+  sign-out offline leaves the push token (logout should drop devices,
+  the app `deleteToken()`); alarms ring everyone with no limit and
+  ignore blocks; reports lose the photo when the message is deleted, no
+  bans, report pushes not limited; rate limits open when Redis is down;
+  smaller ones: client-written game state, 500 on a non-UUID message id,
+  names with control/RTL characters, blocked person re-opening a direct
+  chat, permanent personal code, `DeclineKey` = `JWT_SECRET`,
+  `allowBackup`, release falling back to the debug key.
 - Firebase App Check, at the release (needs Google Play and the own
   signing key; App Attest on iPhone). Plan agreed 2026-11-28: the app turns
   it on only with `--dart-define=APP_CHECK=true` (plain builds don't), the

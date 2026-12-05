@@ -24,6 +24,12 @@ class LiveEvent {
 /// The one live connection to the backend. It connects with the current
 /// access token, reconnects by itself with growing pauses when the network
 /// drops, and hands every event to [events].
+///
+/// The backend keeps a socket only as long as the access token it was
+/// opened with (plus two minutes), so a fresh token is sent over it as
+/// soon as the app has one; otherwise it is closed with
+/// [_tokenExpired] and opened again. [_signedOut]: the session was ended
+/// (signed out or the account deleted on another phone).
 class LiveSocket {
   LiveSocket([ApiClient? api]) : _api = api ?? ApiClient.instance;
 
@@ -35,6 +41,15 @@ class LiveSocket {
   WebSocketChannel? _channel;
   StreamSubscription<dynamic>? _subscription;
   Timer? _retry;
+  Timer? _renew;
+  String? _sentToken;
+
+  static const _tokenExpired = 4001;
+  static const _signedOut = 4003;
+
+  /// How often a newer access token is looked for, to send it over the
+  /// socket; the backend gives a token two minutes after it runs out.
+  static const _renewEvery = Duration(minutes: 1);
   int _failures = 0;
   bool _wanted = false;
   bool _everConnected = false;
@@ -70,6 +85,7 @@ class LiveSocket {
   Future<void> stop() async {
     _wanted = false;
     _retry?.cancel();
+    _renew?.cancel();
     await _subscription?.cancel();
     await _channel?.sink.close();
     _channel = null;
@@ -102,6 +118,9 @@ class LiveSocket {
         return;
       }
       _channel = channel;
+      _sentToken = token;
+      _renew?.cancel();
+      _renew = Timer.periodic(_renewEvery, (_) => _sendFreshToken());
       _failures = 0;
       connected.value = true;
       if (_everConnected) {
@@ -110,8 +129,8 @@ class LiveSocket {
       _everConnected = true;
       _subscription = channel.stream.listen(
         _onMessage,
-        onDone: _onClosed,
-        onError: (_) => _onClosed(),
+        onDone: () => _onClosed(channel.closeCode),
+        onError: (_) => _onClosed(channel.closeCode),
         cancelOnError: true,
       );
     } catch (e) {
@@ -133,9 +152,25 @@ class LiveSocket {
     }
   }
 
-  void _onClosed() {
+  /// Sends the current access token when it is newer than the one the
+  /// socket has, so the backend keeps the socket open.
+  Future<void> _sendFreshToken() async {
+    final token = await _api.accessToken();
+    if (token == null || token == _sentToken || !connected.value) return;
+    _channel?.sink.add(jsonEncode({'type': 'auth', 'token': token}));
+    _sentToken = token;
+  }
+
+  void _onClosed(int? code) {
+    _renew?.cancel();
     connected.value = false;
     _channel = null;
+    if (code == _tokenExpired) {
+      // Not a network problem: come back at once with a fresh token.
+      _failures = 0;
+    } else if (code == _signedOut) {
+      debugPrint('Live socket: the session was ended');
+    }
     _scheduleRetry();
   }
 
