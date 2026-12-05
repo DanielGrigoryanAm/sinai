@@ -127,7 +127,7 @@ class EdgeTabShape extends CustomClipper<Path> with GlassEdge {
 /// shows through a little, blurred, under a nearly solid fill.
 abstract final class Glass {
   /// How much of the fill is kept; the rest lets the blur through.
-  static const opacity = 0.55;
+  static const opacity = 0.4;
   static const blur = 14.0;
 
   /// Colours behind come through a bit livelier, as on iOS.
