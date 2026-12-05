@@ -122,6 +122,23 @@ class ChatsApi {
 
   Future<void> join(String code) => _api.post('${_chat(code)}/join');
 
+  /// What the group with this code is, before joining: `{code, name,
+  /// members, member, removed}`; throws [ApiException] 404 for a wrong
+  /// code.
+  Future<Map<String, dynamic>> groupPreview(String code) async =>
+      await _api.get('${_chat(code)}/preview') as Map<String, dynamic>;
+
+  /// Owner only: who was removed from the chat (`[{userId, name,
+  /// photoUrl, removedAt}]`); they can't join again by the code.
+  Future<List<Map<String, dynamic>>> removedMembers(String code) async => [
+        for (final r in await _api.get('${_chat(code)}/bans') as List)
+          Map<String, dynamic>.from(r as Map),
+      ];
+
+  /// Owner only: lets someone removed join again by the code.
+  Future<void> letBack(String code, String userId) =>
+      _api.delete('${_chat(code)}/bans/$userId');
+
   /// The person with this personal code; throws [ApiException] 404 when
   /// there is no one.
   Future<Person> person(String code) async => Person.fromJson(await _api

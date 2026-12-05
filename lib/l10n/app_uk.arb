@@ -159,7 +159,7 @@
   "notEnoughSpace": "Недостатньо місця",
   "saveToGallery": "Зберегти в галерею",
   "removeMemberTitle": "Видалити {name}?",
-  "removeMemberBody": "Учасник втратить доступ до чату. Він зможе знову приєднатися за кодом.",
+  "removeMemberBody": "Учасник втратить доступ до чату й не зможе знову приєднатися за кодом, доки ви його не повернете.",
   "couldNotRemoveMember": "Не вдалося видалити учасника",
   "couldNotRenameChat": "Не вдалося перейменувати чат",
   "changeChatPhoto": "Змінити фото чату",
@@ -481,5 +481,12 @@
   "blotDeclare": "Оголосити",
   "blotNoDeclare": "Не оголошувати",
   "blotEnded": "Гру завершено",
-  "blotYouHave": "У вас: {combos}"
+  "blotYouHave": "У вас: {combos}",
+  "joinGroupTitle": "Приєднатися до «{name}»?",
+  "joinGroupBody": "Учасників: {count}. Усі в групі побачать ваше ім'я та фото.",
+  "removedFromChat": "Власник видалив вас із цього чату",
+  "removedCaps": "ВИДАЛЕНІ · {count}",
+  "letBack": "Повернути",
+  "letBackDone": "{name} знову може приєднатися за кодом",
+  "couldNotLetBack": "Не вдалося повернути учасника"
 }

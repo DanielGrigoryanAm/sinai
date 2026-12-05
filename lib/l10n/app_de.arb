@@ -159,7 +159,7 @@
   "notEnoughSpace": "Nicht genug Speicherplatz",
   "saveToGallery": "In Galerie speichern",
   "removeMemberTitle": "{name} entfernen?",
-  "removeMemberBody": "Die Person verliert den Zugriff auf diesen Chat. Mit dem Code kann sie wieder beitreten.",
+  "removeMemberBody": "Die Person verliert den Zugriff auf diesen Chat und kann mit dem Code erst wieder beitreten, wenn du sie zurücklässt.",
   "couldNotRemoveMember": "Mitglied konnte nicht entfernt werden",
   "couldNotRenameChat": "Chat konnte nicht umbenannt werden",
   "changeChatPhoto": "Chatfoto ändern",
@@ -481,5 +481,12 @@
   "blotDeclare": "Ansagen",
   "blotNoDeclare": "Nicht ansagen",
   "blotEnded": "Spiel beendet",
-  "blotYouHave": "Sie haben: {combos}"
+  "blotYouHave": "Sie haben: {combos}",
+  "joinGroupTitle": "„{name}“ beitreten?",
+  "joinGroupBody": "Mitglieder: {count}. Alle in der Gruppe sehen deinen Namen und dein Foto.",
+  "removedFromChat": "Der Besitzer hat dich aus diesem Chat entfernt",
+  "removedCaps": "ENTFERNT · {count}",
+  "letBack": "Zurücklassen",
+  "letBackDone": "{name} kann mit dem Code wieder beitreten",
+  "couldNotLetBack": "Konnte die Person nicht zurücklassen"
 }

@@ -531,7 +531,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeMemberBody =>
-      'They will lose access to this chat. They can join again with its code.';
+      'They will lose access to this chat and can\'t join again with its code until you let them back in.';
 
   @override
   String get couldNotRemoveMember => 'Could not remove the member';
@@ -1579,4 +1579,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String blotYouHave(String combos) {
     return 'You have: $combos';
   }
+
+  @override
+  String joinGroupTitle(String name) {
+    return 'Join “$name”?';
+  }
+
+  @override
+  String joinGroupBody(int count) {
+    return 'Members: $count. Everyone in the group will see your name and photo.';
+  }
+
+  @override
+  String get removedFromChat => 'The owner removed you from this chat';
+
+  @override
+  String removedCaps(int count) {
+    return 'REMOVED · $count';
+  }
+
+  @override
+  String get letBack => 'Let back in';
+
+  @override
+  String letBackDone(String name) {
+    return '$name can join again with the code';
+  }
+
+  @override
+  String get couldNotLetBack => 'Could not let them back in';
 }

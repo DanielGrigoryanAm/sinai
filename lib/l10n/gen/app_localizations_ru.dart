@@ -536,7 +536,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get removeMemberBody =>
-      'Участник потеряет доступ к чату. Он сможет снова войти по коду.';
+      'Участник потеряет доступ к чату и не сможет снова войти по коду, пока вы его не вернёте.';
 
   @override
   String get couldNotRemoveMember => 'Не удалось удалить участника';
@@ -1591,4 +1591,33 @@ class AppLocalizationsRu extends AppLocalizations {
   String blotYouHave(String combos) {
     return 'У вас: $combos';
   }
+
+  @override
+  String joinGroupTitle(String name) {
+    return 'Вступить в «$name»?';
+  }
+
+  @override
+  String joinGroupBody(int count) {
+    return 'Участников: $count. Все в группе увидят ваше имя и фото.';
+  }
+
+  @override
+  String get removedFromChat => 'Владелец удалил вас из этого чата';
+
+  @override
+  String removedCaps(int count) {
+    return 'УДАЛЁННЫЕ · $count';
+  }
+
+  @override
+  String get letBack => 'Вернуть';
+
+  @override
+  String letBackDone(String name) {
+    return '$name снова может войти по коду';
+  }
+
+  @override
+  String get couldNotLetBack => 'Не удалось вернуть участника';
 }

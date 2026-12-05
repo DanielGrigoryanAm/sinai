@@ -109,6 +109,7 @@ Future<void> signOut(BuildContext context) async {
     await NotificationService.instance.removeTokenFromCurrentUser();
     await LiveSocket.instance.stop();
     await AuthApi.instance.signOut();
+    await NotificationService.instance.discardToken();
     await FirebaseAuth.instance.signOut();
   } catch (e) {
     // Signed out here either way; the next sign-in replaces the rest.

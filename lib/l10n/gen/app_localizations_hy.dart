@@ -536,7 +536,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get removeMemberBody =>
-      'Նա կկորցնի այս զրույցի հասանելիությունը։ Կոդով կարող է նորից միանալ։';
+      'Նա կկորցնի այս զրույցի հասանելիությունը և չի կարողանա կոդով նորից միանալ, քանի դեռ դուք նրան չեք վերադարձրել։';
 
   @override
   String get couldNotRemoveMember => 'Չհաջողվեց հեռացնել մասնակցին';
@@ -1594,4 +1594,33 @@ class AppLocalizationsHy extends AppLocalizations {
   String blotYouHave(String combos) {
     return 'Ունեք՝ $combos';
   }
+
+  @override
+  String joinGroupTitle(String name) {
+    return 'Միանա՞լ «$name»-ին';
+  }
+
+  @override
+  String joinGroupBody(int count) {
+    return 'Մասնակիցներ՝ $count։ Խմբում բոլորը կտեսնեն ձեր անունն ու լուսանկարը։';
+  }
+
+  @override
+  String get removedFromChat => 'Սեփականատերը ձեզ հեռացրել է այս զրույցից';
+
+  @override
+  String removedCaps(int count) {
+    return 'ՀԵՌԱՑՎԱԾՆԵՐ · $count';
+  }
+
+  @override
+  String get letBack => 'Վերադարձնել';
+
+  @override
+  String letBackDone(String name) {
+    return '$name-ը կրկին կարող է միանալ կոդով';
+  }
+
+  @override
+  String get couldNotLetBack => 'Չհաջողվեց վերադարձնել';
 }

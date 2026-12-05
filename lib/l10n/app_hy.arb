@@ -159,7 +159,7 @@
   "notEnoughSpace": "Բավարար տեղ չկա",
   "saveToGallery": "Պահել պատկերասրահում",
   "removeMemberTitle": "Հեռացնե՞լ {name}-ին",
-  "removeMemberBody": "Նա կկորցնի այս զրույցի հասանելիությունը։ Կոդով կարող է նորից միանալ։",
+  "removeMemberBody": "Նա կկորցնի այս զրույցի հասանելիությունը և չի կարողանա կոդով նորից միանալ, քանի դեռ դուք նրան չեք վերադարձրել։",
   "couldNotRemoveMember": "Չհաջողվեց հեռացնել մասնակցին",
   "couldNotRenameChat": "Չհաջողվեց վերանվանել զրույցը",
   "changeChatPhoto": "Փոխել զրույցի լուսանկարը",
@@ -481,5 +481,12 @@
   "blotDeclare": "Հայտարարել",
   "blotNoDeclare": "Չհայտարարել",
   "blotEnded": "Խաղն ավարտված է",
-  "blotYouHave": "Ունեք՝ {combos}"
+  "blotYouHave": "Ունեք՝ {combos}",
+  "joinGroupTitle": "Միանա՞լ «{name}»-ին",
+  "joinGroupBody": "Մասնակիցներ՝ {count}։ Խմբում բոլորը կտեսնեն ձեր անունն ու լուսանկարը։",
+  "removedFromChat": "Սեփականատերը ձեզ հեռացրել է այս զրույցից",
+  "removedCaps": "ՀԵՌԱՑՎԱԾՆԵՐ · {count}",
+  "letBack": "Վերադարձնել",
+  "letBackDone": "{name}-ը կրկին կարող է միանալ կոդով",
+  "couldNotLetBack": "Չհաջողվեց վերադարձնել"
 }

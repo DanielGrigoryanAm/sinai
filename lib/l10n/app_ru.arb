@@ -159,7 +159,7 @@
   "notEnoughSpace": "Недостаточно места",
   "saveToGallery": "Сохранить в галерею",
   "removeMemberTitle": "Удалить {name}?",
-  "removeMemberBody": "Участник потеряет доступ к чату. Он сможет снова войти по коду.",
+  "removeMemberBody": "Участник потеряет доступ к чату и не сможет снова войти по коду, пока вы его не вернёте.",
   "couldNotRemoveMember": "Не удалось удалить участника",
   "couldNotRenameChat": "Не удалось переименовать чат",
   "changeChatPhoto": "Сменить фото чата",
@@ -481,5 +481,12 @@
   "blotDeclare": "Объявить",
   "blotNoDeclare": "Не объявлять",
   "blotEnded": "Игра завершена",
-  "blotYouHave": "У вас: {combos}"
+  "blotYouHave": "У вас: {combos}",
+  "joinGroupTitle": "Вступить в «{name}»?",
+  "joinGroupBody": "Участников: {count}. Все в группе увидят ваше имя и фото.",
+  "removedFromChat": "Владелец удалил вас из этого чата",
+  "removedCaps": "УДАЛЁННЫЕ · {count}",
+  "letBack": "Вернуть",
+  "letBackDone": "{name} снова может войти по коду",
+  "couldNotLetBack": "Не удалось вернуть участника"
 }

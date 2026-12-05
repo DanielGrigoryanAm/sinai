@@ -21,10 +21,12 @@ class NotificationService {
 
   bool _initialized = false;
 
-  /// Safe to call repeatedly; only the first call does the work. Never
-  /// throws: the app must keep working without notifications.
+  /// Safe to call repeatedly; only the first call sets up, later ones
+  /// point the token at the account signed in now (after signing out and
+  /// in again, it was taken off the old one). Never throws: the app must
+  /// keep working without notifications.
   Future<void> init() async {
-    if (_initialized) return;
+    if (_initialized) return addTokenToCurrentUser();
     _initialized = true;
 
     try {
@@ -57,6 +59,17 @@ class NotificationService {
       if (token != null) await _saveToken(token);
     } catch (e) {
       debugPrint('Could not attach the push token: $e');
+    }
+  }
+
+  /// Throws this phone's push token away at Firebase, on sign-out: if
+  /// the backend still has it (signed out offline), its pushes go
+  /// nowhere and it forgets it. A new token comes with the next sign-in.
+  Future<void> discardToken() async {
+    try {
+      await FirebaseMessaging.instance.deleteToken();
+    } catch (e) {
+      debugPrint('Could not discard the push token: $e');
     }
   }
 

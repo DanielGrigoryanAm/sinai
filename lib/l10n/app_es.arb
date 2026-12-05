@@ -159,7 +159,7 @@
   "notEnoughSpace": "No hay suficiente espacio",
   "saveToGallery": "Guardar en la galería",
   "removeMemberTitle": "¿Quitar a {name}?",
-  "removeMemberBody": "Perderá el acceso a este chat. Podrá volver a unirse con su código.",
+  "removeMemberBody": "Perderá el acceso a este chat y no podrá volver a unirse con su código hasta que lo readmitas.",
   "couldNotRemoveMember": "No se pudo quitar al miembro",
   "couldNotRenameChat": "No se pudo renombrar el chat",
   "changeChatPhoto": "Cambiar foto del chat",
@@ -481,5 +481,12 @@
   "blotDeclare": "Declarar",
   "blotNoDeclare": "No declarar",
   "blotEnded": "Partida terminada",
-  "blotYouHave": "Tienes: {combos}"
+  "blotYouHave": "Tienes: {combos}",
+  "joinGroupTitle": "¿Unirte a «{name}»?",
+  "joinGroupBody": "Miembros: {count}. Todos en el grupo verán tu nombre y tu foto.",
+  "removedFromChat": "El propietario te eliminó de este chat",
+  "removedCaps": "ELIMINADOS · {count}",
+  "letBack": "Readmitir",
+  "letBackDone": "{name} puede volver a unirse con el código",
+  "couldNotLetBack": "No se pudo readmitir"
 }

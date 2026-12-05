@@ -55,6 +55,9 @@ void main() async {
   // Doesn't hold up the start; the banner or block appears when it knows.
   unawaited(AppUpdate.instance.start());
 
+  // Sessions signed out here while offline are ended on the backend now.
+  unawaited(ApiClient.instance.sendPendingLogouts());
+
   // There are no anonymous accounts: everyone signs in with Google on
   // onboarding. One left from older versions is signed out here.
   if (FirebaseAuth.instance.currentUser?.isAnonymous ?? false) {

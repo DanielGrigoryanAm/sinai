@@ -253,7 +253,7 @@
       }
     }
   },
-  "removeMemberBody": "They will lose access to this chat. They can join again with its code.",
+  "removeMemberBody": "They will lose access to this chat and can't join again with its code until you let them back in.",
   "couldNotRemoveMember": "Could not remove the member",
   "couldNotRenameChat": "Could not rename the chat",
   "changeChatPhoto": "Change chat photo",
@@ -705,5 +705,16 @@
   "blotNoDeclare": "Don't announce",
   "blotEnded": "Game ended",
   "blotYouHave": "You have: {combos}",
-  "@blotYouHave": {"placeholders": {"combos": {"type": "String"}}}
+  "@blotYouHave": {"placeholders": {"combos": {"type": "String"}}},
+  "joinGroupTitle": "Join “{name}”?",
+  "@joinGroupTitle": {"placeholders": {"name": {"type": "String"}}},
+  "joinGroupBody": "Members: {count}. Everyone in the group will see your name and photo.",
+  "@joinGroupBody": {"placeholders": {"count": {"type": "int"}}},
+  "removedFromChat": "The owner removed you from this chat",
+  "removedCaps": "REMOVED · {count}",
+  "@removedCaps": {"placeholders": {"count": {"type": "int"}}},
+  "letBack": "Let back in",
+  "letBackDone": "{name} can join again with the code",
+  "@letBackDone": {"placeholders": {"name": {"type": "String"}}},
+  "couldNotLetBack": "Could not let them back in"
 }

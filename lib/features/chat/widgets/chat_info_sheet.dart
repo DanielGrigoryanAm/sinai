@@ -111,6 +111,37 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
 
   String? get _me => currentUserId();
 
+  /// Owner only: people removed from the chat, who can't join again by
+  /// the code until let back in; loaded once the sheet knows the user
+  /// owns the chat.
+  List<Map<String, dynamic>>? _removed;
+  bool _loadingRemoved = false;
+
+  Future<void> _loadRemoved() async {
+    if (_loadingRemoved) return;
+    _loadingRemoved = true;
+    try {
+      final list = await ChatsApi.instance.removedMembers(widget.chatCode);
+      if (mounted) setState(() => _removed = list);
+    } catch (e) {
+      debugPrint('Loading removed members failed: $e');
+    } finally {
+      _loadingRemoved = false;
+    }
+  }
+
+  /// Owner only: lets a removed person join again by the code.
+  Future<void> _letBack(String uid, String name) async {
+    try {
+      await ChatsApi.instance.letBack(widget.chatCode, uid);
+      showToast(l10n.letBackDone(name));
+      await _loadRemoved();
+    } catch (e) {
+      debugPrint('Letting a member back failed: $e');
+      showToast(l10n.couldNotLetBack, kind: ToastKind.error);
+    }
+  }
+
   /// Owner only: picks a photo and makes it the chat's picture.
   Future<void> _changePhoto(String? oldPhotoUrl) async {
     try {
@@ -142,6 +173,7 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
     if (!confirmed) return;
     try {
       await ChatsApi.instance.removeMember(widget.chatCode, uid);
+      await _loadRemoved();
     } catch (e) {
       debugPrint('Removing a member failed: $e');
       showToast(l10n.couldNotRemoveMember, kind: ToastKind.error);
@@ -212,6 +244,10 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
             final chatName = (data?['name'] as String?)?.trim() ?? '';
             final ownerId = data?['ownerId'] as String?;
             final isOwner = data != null && ownerId == _me;
+            if (isOwner && _removed == null && !_loadingRemoved) {
+              WidgetsBinding.instance
+                  .addPostFrameCallback((_) => _loadRemoved());
+            }
             // A direct chat is named after the other person and has no
             // code to share: nothing to rename, nothing to copy.
             final direct = data?['direct'] == true;
@@ -499,6 +535,29 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
                                 ),
                       ),
                   ],
+                  if (isOwner &&
+                      !direct &&
+                      (_removed?.isNotEmpty ?? false)) ...[
+                    const SizedBox(height: 24),
+                    Text(
+                      l10n.removedCaps(_removed!.length),
+                      style: text.bodySmall.copyWith(
+                        fontSize: 12,
+                        letterSpacing: 0.6,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    for (final r in _removed!)
+                      _RemovedRow(
+                        name: (r['name'] as String?)?.trim().isNotEmpty == true
+                            ? r['name'] as String
+                            : l10n.member,
+                        photoUrl: ChatsApi.fileUrl(r['photoUrl']),
+                        onLetBack: (name) =>
+                            _letBack(r['userId'] as String, name),
+                      ),
+                  ],
                   const SizedBox(height: 16),
                   Material(
                     color: _dangerColor.withAlpha(18),
@@ -700,6 +759,55 @@ class _MemberRow extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Someone the owner removed, with a button to let them back in.
+class _RemovedRow extends StatelessWidget {
+  const _RemovedRow({
+    required this.name,
+    required this.photoUrl,
+    required this.onLetBack,
+  });
+
+  final String name;
+  final String? photoUrl;
+  final ValueChanged<String> onLetBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    final text = context.textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Opacity(
+            opacity: 0.6,
+            child: ChatAvatar(title: name, photoUrl: photoUrl, size: 40),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.bodyLarge.copyWith(color: colors.textSecondary),
+            ),
+          ),
+          TextButton(
+            onPressed: () => onLetBack(name),
+            child: Text(
+              l10n.letBack,
+              style: text.bodyLarge.copyWith(
+                fontWeight: FontWeight.w600,
+                color: colors.secondary,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

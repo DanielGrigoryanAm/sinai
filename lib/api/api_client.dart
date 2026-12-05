@@ -70,21 +70,47 @@ class ApiClient {
     );
     _session = session;
     await _store.write(session);
+    unawaited(sendPendingLogouts());
     return user;
   }
 
-  /// Ends the session here and on the backend.
+  /// Ends the session here and on the backend. When the backend can't be
+  /// reached, it is told later ([sendPendingLogouts]): until then the
+  /// session would live on there, and its pushes keep coming to this
+  /// phone.
   Future<void> signOut() async {
     final session = _session;
     _session = null;
     await _store.clear();
-    if (session != null) {
-      try {
-        await _send('POST', '/v1/auth/logout',
-            body: {'refreshToken': session.refreshToken}, auth: false);
-      } catch (_) {
-        // Signed out here either way.
-      }
+    if (session != null && !await _logout(session.refreshToken)) {
+      final pending = await _store.pendingLogouts();
+      await _store.setPendingLogouts([...pending, session.refreshToken]);
+    }
+  }
+
+  /// Tells the backend about sessions signed out here while it couldn't
+  /// be reached. Called at start and after signing in.
+  Future<void> sendPendingLogouts() async {
+    final pending = await _store.pendingLogouts();
+    if (pending.isEmpty) return;
+    final left = [
+      for (final token in pending)
+        if (!await _logout(token)) token,
+    ];
+    await _store.setPendingLogouts(left);
+  }
+
+  /// Ends a session on the backend; false when it couldn't be reached
+  /// (worth trying again). A refused token is as good as ended.
+  Future<bool> _logout(String refreshToken) async {
+    try {
+      await _send('POST', '/v1/auth/logout',
+          body: {'refreshToken': refreshToken}, auth: false);
+      return true;
+    } on ApiException catch (e) {
+      return e.status < 500;
+    } catch (_) {
+      return false;
     }
   }
 

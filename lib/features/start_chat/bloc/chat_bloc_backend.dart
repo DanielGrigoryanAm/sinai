@@ -168,7 +168,11 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
       await _chatsApi.join(code);
       emit(ChatJoined(code));
     } on ApiException catch (e) {
-      emit(ChatError(e.isNotFound ? l10n.chatNotFoundGeneric : e.message));
+      emit(ChatError(e.isNotFound
+          ? l10n.chatNotFoundGeneric
+          : e.code == 'removed'
+              ? l10n.removedFromChat
+              : e.message));
     } catch (e) {
       emit(ChatError(e.toString()));
     }

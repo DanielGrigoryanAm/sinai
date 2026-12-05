@@ -1065,7 +1065,7 @@ abstract class AppLocalizations {
   /// No description provided for @removeMemberBody.
   ///
   /// In en, this message translates to:
-  /// **'They will lose access to this chat. They can join again with its code.'**
+  /// **'They will lose access to this chat and can\'t join again with its code until you let them back in.'**
   String get removeMemberBody;
 
   /// No description provided for @couldNotRemoveMember.
@@ -2999,6 +2999,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have: {combos}'**
   String blotYouHave(String combos);
+
+  /// No description provided for @joinGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join “{name}”?'**
+  String joinGroupTitle(String name);
+
+  /// No description provided for @joinGroupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Members: {count}. Everyone in the group will see your name and photo.'**
+  String joinGroupBody(int count);
+
+  /// No description provided for @removedFromChat.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner removed you from this chat'**
+  String get removedFromChat;
+
+  /// No description provided for @removedCaps.
+  ///
+  /// In en, this message translates to:
+  /// **'REMOVED · {count}'**
+  String removedCaps(int count);
+
+  /// No description provided for @letBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Let back in'**
+  String get letBack;
+
+  /// No description provided for @letBackDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can join again with the code'**
+  String letBackDone(String name);
+
+  /// No description provided for @couldNotLetBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not let them back in'**
+  String get couldNotLetBack;
 }
 
 class _AppLocalizationsDelegate

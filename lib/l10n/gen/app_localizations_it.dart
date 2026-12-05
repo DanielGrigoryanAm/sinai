@@ -534,7 +534,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get removeMemberBody =>
-      'Perderà l\'accesso a questa chat. Potrà rientrare con il codice.';
+      'Perderà l\'accesso a questa chat e non potrà rientrare con il codice finché non lo riammetti.';
 
   @override
   String get couldNotRemoveMember => 'Impossibile rimuovere il membro';
@@ -1587,4 +1587,33 @@ class AppLocalizationsIt extends AppLocalizations {
   String blotYouHave(String combos) {
     return 'Hai: $combos';
   }
+
+  @override
+  String joinGroupTitle(String name) {
+    return 'Entrare in «$name»?';
+  }
+
+  @override
+  String joinGroupBody(int count) {
+    return 'Membri: $count. Tutti nel gruppo vedranno il tuo nome e la tua foto.';
+  }
+
+  @override
+  String get removedFromChat => 'Il proprietario ti ha rimosso da questa chat';
+
+  @override
+  String removedCaps(int count) {
+    return 'RIMOSSI · $count';
+  }
+
+  @override
+  String get letBack => 'Riammetti';
+
+  @override
+  String letBackDone(String name) {
+    return '$name può rientrare con il codice';
+  }
+
+  @override
+  String get couldNotLetBack => 'Impossibile riammettere';
 }
