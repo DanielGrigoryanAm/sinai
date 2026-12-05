@@ -110,9 +110,7 @@ class InviteLinks {
       showToast(
         e.isNotFound
             ? (invite.isPerson ? l10n.noOneHasCode : l10n.chatNotFoundGeneric)
-            : e.code == 'removed'
-                ? l10n.removedFromChat
-                : e.message,
+            : e.readable,
         kind: ToastKind.error,
       );
     } catch (e) {

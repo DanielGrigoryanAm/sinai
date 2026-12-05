@@ -1608,4 +1608,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get couldNotLetBack => 'Could not let them back in';
+
+  @override
+  String get accountBanned => 'This account was blocked for breaking the rules';
+
+  @override
+  String get tryAgainInMinute => 'Try again in a minute';
 }

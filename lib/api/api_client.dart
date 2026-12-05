@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:sinai/api/api_config.dart';
 import 'package:sinai/api/session_store.dart';
+import 'package:sinai/l10n/l10n.dart';
 
 /// A failed request, with the backend's error code and message.
 class ApiException implements Exception {
@@ -17,6 +18,20 @@ class ApiException implements Exception {
 
   bool get isUnauthorized => status == 401;
   bool get isNotFound => status == 404;
+  bool get isRateLimited => status == 429;
+
+  /// A moderator banned the account: no sign-in, no refresh.
+  bool get isBanned => code == 'banned';
+
+  /// What to tell the user, in their language when the code is known;
+  /// otherwise the backend's (English) message.
+  String get readable => switch (code) {
+        'rate_limited' => l10n.errTooManyAttempts,
+        'unavailable' => l10n.tryAgainInMinute,
+        'removed' => l10n.removedFromChat,
+        'banned' => l10n.accountBanned,
+        _ => message,
+      };
 
   @override
   String toString() => 'ApiException($status $code: $message)';
@@ -238,7 +253,8 @@ class ApiClient {
       await _store.write(renewed);
       return renewed;
     } on ApiException catch (e) {
-      if (!e.isUnauthorized) return null;
+      // Banned: the session is over as if it had been refused.
+      if (!e.isUnauthorized && !e.isBanned) return null;
       // Renewed elsewhere while this request was on its way.
       final raced = await _stored(sent);
       if (raced != null) {

@@ -33,6 +33,7 @@ import 'package:sinai/theme/chat_colors_store.dart';
 import 'package:sinai/theme/chat_wallpaper.dart';
 import 'package:sinai/theme/reaction_style_store.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'firebase_options.dart';
 import 'package:sinai/features/blot/blot_palette.dart';
 
@@ -45,6 +46,16 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  // Crash reports go to Crashlytics from release builds only: errors in
+  // Flutter's build/layout/paint and uncaught ones from async code.
+  await FirebaseCrashlytics.instance
+      .setCrashlyticsCollectionEnabled(!kDebugMode);
+  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+  PlatformDispatcher.instance.onError = (error, stack) {
+    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    return true;
+  };
 
   // Calls ring by silent pushes while the app is closed or in the
   // background (`system_call.dart`).

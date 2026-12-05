@@ -488,5 +488,7 @@
   "removedCaps": "ELIMINADOS · {count}",
   "letBack": "Readmitir",
   "letBackDone": "{name} puede volver a unirse con el código",
-  "couldNotLetBack": "No se pudo readmitir"
+  "couldNotLetBack": "No se pudo readmitir",
+  "accountBanned": "Esta cuenta fue bloqueada por incumplir las normas",
+  "tryAgainInMinute": "Inténtalo de nuevo en un minuto"
 }

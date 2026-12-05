@@ -488,5 +488,7 @@
   "removedCaps": "ВИДАЛЕНІ · {count}",
   "letBack": "Повернути",
   "letBackDone": "{name} знову може приєднатися за кодом",
-  "couldNotLetBack": "Не вдалося повернути учасника"
+  "couldNotLetBack": "Не вдалося повернути учасника",
+  "accountBanned": "Цей акаунт заблоковано за порушення правил",
+  "tryAgainInMinute": "Спробуйте за хвилину"
 }

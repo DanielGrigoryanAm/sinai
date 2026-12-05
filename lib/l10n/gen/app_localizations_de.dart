@@ -1627,4 +1627,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get couldNotLetBack => 'Konnte die Person nicht zurücklassen';
+
+  @override
+  String get accountBanned =>
+      'Dieses Konto wurde wegen Regelverstößen gesperrt';
+
+  @override
+  String get tryAgainInMinute => 'Versuch es in einer Minute noch einmal';
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sinai/common/app_sheet.dart';
+import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/safety_api.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/common/confirm_dialog.dart';
@@ -39,7 +40,12 @@ Future<void> reportFlow(
     );
   } catch (e) {
     debugPrint('Report failed: $e');
-    showToast(l10n.couldNotReport, kind: ToastKind.error);
+    showToast(
+      e is ApiException && e.isRateLimited
+          ? l10n.errTooManyAttempts
+          : l10n.couldNotReport,
+      kind: ToastKind.error,
+    );
     return;
   }
   if (alsoBlock && !SafetyApi.instance.blockedIds.value.contains(userId)) {

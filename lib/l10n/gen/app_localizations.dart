@@ -3041,6 +3041,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not let them back in'**
   String get couldNotLetBack;
+
+  /// No description provided for @accountBanned.
+  ///
+  /// In en, this message translates to:
+  /// **'This account was blocked for breaking the rules'**
+  String get accountBanned;
+
+  /// No description provided for @tryAgainInMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again in a minute'**
+  String get tryAgainInMinute;
 }
 
 class _AppLocalizationsDelegate

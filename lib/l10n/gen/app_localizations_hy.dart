@@ -1623,4 +1623,11 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get couldNotLetBack => 'Չհաջողվեց վերադարձնել';
+
+  @override
+  String get accountBanned =>
+      'Այս հաշիվն արգելափակվել է կանոնները խախտելու համար';
+
+  @override
+  String get tryAgainInMinute => 'Փորձեք մեկ րոպեից';
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/auth_api.dart';
 import 'package:sinai/api/live_socket.dart';
 import 'package:sinai/api/local_cache.dart';
@@ -88,6 +89,12 @@ Future<void> signInWith(
     rethrow;
   } catch (e) {
     debugPrint('Sign-in failed: $e');
+    if (e is ApiException && e.isBanned) {
+      // Not let in: leave nothing signed in that the next start would
+      // try again with.
+      await FirebaseAuth.instance.signOut();
+      throw PhoneAuthFailure(l10n.accountBanned);
+    }
     if (hadAccount) await NotificationService.instance.addTokenToCurrentUser();
     throw PhoneAuthFailure(l10n.couldNotSignIn);
   }

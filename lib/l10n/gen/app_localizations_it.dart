@@ -1616,4 +1616,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get couldNotLetBack => 'Impossibile riammettere';
+
+  @override
+  String get accountBanned =>
+      'Questo account è stato bloccato per violazione delle regole';
+
+  @override
+  String get tryAgainInMinute => 'Riprova tra un minuto';
 }

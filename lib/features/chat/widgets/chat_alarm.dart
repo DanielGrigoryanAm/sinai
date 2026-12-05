@@ -161,7 +161,14 @@ class _AlarmPanelState extends State<AlarmPanel> {
       await call();
     } catch (e) {
       debugPrint('Alarm failed: $e');
-      if (mounted) showToast(l10n.alarmFailed, kind: ToastKind.error);
+      if (mounted) {
+        showToast(
+          e is ApiException && e.isRateLimited
+              ? l10n.errTooManyAttempts
+              : l10n.alarmFailed,
+          kind: ToastKind.error,
+        );
+      }
     }
     if (mounted) setState(() => _busy = false);
   }

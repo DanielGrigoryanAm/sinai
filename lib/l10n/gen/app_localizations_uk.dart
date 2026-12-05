@@ -1621,4 +1621,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get couldNotLetBack => 'Не вдалося повернути учасника';
+
+  @override
+  String get accountBanned => 'Цей акаунт заблоковано за порушення правил';
+
+  @override
+  String get tryAgainInMinute => 'Спробуйте за хвилину';
 }

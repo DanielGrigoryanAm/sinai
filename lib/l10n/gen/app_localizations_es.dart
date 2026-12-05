@@ -1612,4 +1612,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get couldNotLetBack => 'No se pudo readmitir';
+
+  @override
+  String get accountBanned =>
+      'Esta cuenta fue bloqueada por incumplir las normas';
+
+  @override
+  String get tryAgainInMinute => 'Inténtalo de nuevo en un minuto';
 }

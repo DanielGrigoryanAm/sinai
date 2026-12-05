@@ -716,5 +716,7 @@
   "letBack": "Let back in",
   "letBackDone": "{name} can join again with the code",
   "@letBackDone": {"placeholders": {"name": {"type": "String"}}},
-  "couldNotLetBack": "Could not let them back in"
+  "couldNotLetBack": "Could not let them back in",
+  "accountBanned": "This account was blocked for breaking the rules",
+  "tryAgainInMinute": "Try again in a minute"
 }

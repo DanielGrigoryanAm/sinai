@@ -488,5 +488,7 @@
   "removedCaps": "ENTFERNT · {count}",
   "letBack": "Zurücklassen",
   "letBackDone": "{name} kann mit dem Code wieder beitreten",
-  "couldNotLetBack": "Konnte die Person nicht zurücklassen"
+  "couldNotLetBack": "Konnte die Person nicht zurücklassen",
+  "accountBanned": "Dieses Konto wurde wegen Regelverstößen gesperrt",
+  "tryAgainInMinute": "Versuch es in einer Minute noch einmal"
 }

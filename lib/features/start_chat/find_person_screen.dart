@@ -73,7 +73,7 @@ class _FindPersonScreenState extends State<FindPersonScreen> {
         setState(() => _notFound = true);
       } else {
         _looked = '';
-        showToast(e.message, kind: ToastKind.error);
+        showToast(e.readable, kind: ToastKind.error);
       }
     } catch (e) {
       debugPrint('Looking up $code failed: $e');
@@ -106,7 +106,7 @@ class _FindPersonScreenState extends State<FindPersonScreen> {
       if (!mounted) return;
       setState(() => _opening = false);
       showToast(
-        e is ApiException ? e.message : l10n.couldNotOpenChat,
+        e is ApiException ? e.readable : l10n.couldNotOpenChat,
         kind: ToastKind.error,
       );
     }

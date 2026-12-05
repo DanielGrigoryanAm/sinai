@@ -144,7 +144,7 @@ class _CodeProfileScreenState extends State<CodeProfileScreen> {
       if (!mounted) return;
       setState(() => _opening = false);
       showToast(
-        e is ApiException ? e.message : l10n.couldNotOpenChat,
+        e is ApiException ? e.readable : l10n.couldNotOpenChat,
         kind: ToastKind.error,
       );
     }

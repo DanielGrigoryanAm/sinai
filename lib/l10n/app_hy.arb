@@ -488,5 +488,7 @@
   "removedCaps": "ՀԵՌԱՑՎԱԾՆԵՐ · {count}",
   "letBack": "Վերադարձնել",
   "letBackDone": "{name}-ը կրկին կարող է միանալ կոդով",
-  "couldNotLetBack": "Չհաջողվեց վերադարձնել"
+  "couldNotLetBack": "Չհաջողվեց վերադարձնել",
+  "accountBanned": "Այս հաշիվն արգելափակվել է կանոնները խախտելու համար",
+  "tryAgainInMinute": "Փորձեք մեկ րոպեից"
 }

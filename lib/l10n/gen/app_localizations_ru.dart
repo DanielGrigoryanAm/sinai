@@ -1620,4 +1620,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get couldNotLetBack => 'Не удалось вернуть участника';
+
+  @override
+  String get accountBanned => 'Этот аккаунт заблокирован за нарушение правил';
+
+  @override
+  String get tryAgainInMinute => 'Попробуйте через минуту';
 }
