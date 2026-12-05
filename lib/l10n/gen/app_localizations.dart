@@ -2481,7 +2481,7 @@ abstract class AppLocalizations {
   /// No description provided for @fileTooBig.
   ///
   /// In en, this message translates to:
-  /// **'The file is over 20 MB'**
+  /// **'The file is over 5 MB'**
   String get fileTooBig;
 
   /// No description provided for @sendingFile.
@@ -3053,6 +3053,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again in a minute'**
   String get tryAgainInMinute;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @unmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get unmute;
+
+  /// No description provided for @muteFor1Hour.
+  ///
+  /// In en, this message translates to:
+  /// **'For 1 hour'**
+  String get muteFor1Hour;
+
+  /// No description provided for @muteFor8Hours.
+  ///
+  /// In en, this message translates to:
+  /// **'For 8 hours'**
+  String get muteFor8Hours;
+
+  /// No description provided for @muteFor1Week.
+  ///
+  /// In en, this message translates to:
+  /// **'For 1 week'**
+  String get muteFor1Week;
+
+  /// No description provided for @muteForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get muteForever;
+
+  /// No description provided for @notificationsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get notificationsOn;
+
+  /// No description provided for @mutedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Off until {time}'**
+  String mutedUntil(String time);
+
+  /// No description provided for @mutedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get mutedForever;
+
+  /// No description provided for @mutedChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted'**
+  String get mutedChat;
+
+  /// No description provided for @couldNotMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change notifications'**
+  String get couldNotMute;
+
+  /// No description provided for @pinnedChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get pinnedChat;
+
+  /// No description provided for @tooManyPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'You can pin up to 5 chats'**
+  String get tooManyPinned;
+
+  /// No description provided for @couldNotPinChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t pin the chat'**
+  String get couldNotPinChat;
+
+  /// No description provided for @attachFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get attachFile;
+
+  /// No description provided for @shareTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to…'**
+  String get shareTo;
+
+  /// No description provided for @sentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {title}'**
+  String sentTo(String title);
+
+  /// No description provided for @couldNotShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send it'**
+  String get couldNotShare;
+
+  /// No description provided for @playbackSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed'**
+  String get playbackSpeed;
+
+  /// No description provided for @select.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get select;
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected: {count}'**
+  String selectedCount(int count);
+
+  /// No description provided for @deleteForMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for me'**
+  String get deleteForMe;
+
+  /// No description provided for @deleteForEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for everyone'**
+  String get deleteForEveryone;
+
+  /// No description provided for @deleteMessagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete messages: {count}?'**
+  String deleteMessagesTitle(int count);
+
+  /// No description provided for @deleteForMeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will disappear only for you.'**
+  String get deleteForMeBody;
+
+  /// No description provided for @markAsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get markAsRead;
+
+  /// No description provided for @admin.
+  ///
+  /// In en, this message translates to:
+  /// **'admin'**
+  String get admin;
+
+  /// No description provided for @makeAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Make admin'**
+  String get makeAdmin;
+
+  /// No description provided for @removeAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove admin rights'**
+  String get removeAdmin;
+
+  /// No description provided for @removeFromChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from chat'**
+  String get removeFromChat;
+
+  /// No description provided for @couldNotChangeAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change admins'**
+  String get couldNotChangeAdmin;
+
+  /// No description provided for @groupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get groupDescription;
+
+  /// No description provided for @addDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a description'**
+  String get addDescription;
+
+  /// No description provided for @couldNotSaveDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the description'**
+  String get couldNotSaveDescription;
+
+  /// No description provided for @muteChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get muteChat;
 }
 
 class _AppLocalizationsDelegate

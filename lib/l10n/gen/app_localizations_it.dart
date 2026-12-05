@@ -1311,7 +1311,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get attachPdf => 'File PDF';
 
   @override
-  String get fileTooBig => 'Il file supera i 20 MB';
+  String get fileTooBig => 'Il file supera i 5 MB';
 
   @override
   String get sendingFile => 'Invio del file…';
@@ -1623,4 +1623,117 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tryAgainInMinute => 'Riprova tra un minuto';
+
+  @override
+  String get notifications => 'Notifiche';
+
+  @override
+  String get unmute => 'Riattiva';
+
+  @override
+  String get muteFor1Hour => 'Per 1 ora';
+
+  @override
+  String get muteFor8Hours => 'Per 8 ore';
+
+  @override
+  String get muteFor1Week => 'Per 1 settimana';
+
+  @override
+  String get muteForever => 'Sempre';
+
+  @override
+  String get notificationsOn => 'Attive';
+
+  @override
+  String mutedUntil(String time) {
+    return 'Disattivate fino a $time';
+  }
+
+  @override
+  String get mutedForever => 'Disattivate';
+
+  @override
+  String get mutedChat => 'Silenziata';
+
+  @override
+  String get couldNotMute => 'Impossibile modificare le notifiche';
+
+  @override
+  String get pinnedChat => 'Fissata';
+
+  @override
+  String get tooManyPinned => 'Puoi fissare fino a 5 chat';
+
+  @override
+  String get couldNotPinChat => 'Impossibile fissare la chat';
+
+  @override
+  String get attachFile => 'File';
+
+  @override
+  String get shareTo => 'Invia a…';
+
+  @override
+  String sentTo(String title) {
+    return 'Inviato a $title';
+  }
+
+  @override
+  String get couldNotShare => 'Invio non riuscito';
+
+  @override
+  String get playbackSpeed => 'Velocità di riproduzione';
+
+  @override
+  String get select => 'Seleziona';
+
+  @override
+  String selectedCount(int count) {
+    return 'Selezionati: $count';
+  }
+
+  @override
+  String get deleteForMe => 'Elimina per me';
+
+  @override
+  String get deleteForEveryone => 'Elimina per tutti';
+
+  @override
+  String deleteMessagesTitle(int count) {
+    return 'Eliminare i messaggi: $count?';
+  }
+
+  @override
+  String get deleteForMeBody => 'Sparirà solo per te.';
+
+  @override
+  String get markAsRead => 'Segna come letto';
+
+  @override
+  String get admin => 'admin';
+
+  @override
+  String get makeAdmin => 'Rendi admin';
+
+  @override
+  String get removeAdmin => 'Togli i diritti di admin';
+
+  @override
+  String get removeFromChat => 'Rimuovi dalla chat';
+
+  @override
+  String get couldNotChangeAdmin => 'Impossibile modificare gli admin';
+
+  @override
+  String get groupDescription => 'Descrizione';
+
+  @override
+  String get addDescription => 'Aggiungi una descrizione';
+
+  @override
+  String get couldNotSaveDescription => 'Impossibile salvare la descrizione';
+
+  @override
+  String get muteChat => 'Silenzia';
 }

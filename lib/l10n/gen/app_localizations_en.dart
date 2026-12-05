@@ -1303,7 +1303,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attachPdf => 'PDF file';
 
   @override
-  String get fileTooBig => 'The file is over 20 MB';
+  String get fileTooBig => 'The file is over 5 MB';
 
   @override
   String get sendingFile => 'Sending the file…';
@@ -1614,4 +1614,117 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tryAgainInMinute => 'Try again in a minute';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get unmute => 'Unmute';
+
+  @override
+  String get muteFor1Hour => 'For 1 hour';
+
+  @override
+  String get muteFor8Hours => 'For 8 hours';
+
+  @override
+  String get muteFor1Week => 'For 1 week';
+
+  @override
+  String get muteForever => 'Always';
+
+  @override
+  String get notificationsOn => 'On';
+
+  @override
+  String mutedUntil(String time) {
+    return 'Off until $time';
+  }
+
+  @override
+  String get mutedForever => 'Off';
+
+  @override
+  String get mutedChat => 'Muted';
+
+  @override
+  String get couldNotMute => 'Couldn\'t change notifications';
+
+  @override
+  String get pinnedChat => 'Pinned';
+
+  @override
+  String get tooManyPinned => 'You can pin up to 5 chats';
+
+  @override
+  String get couldNotPinChat => 'Couldn\'t pin the chat';
+
+  @override
+  String get attachFile => 'File';
+
+  @override
+  String get shareTo => 'Send to…';
+
+  @override
+  String sentTo(String title) {
+    return 'Sent to $title';
+  }
+
+  @override
+  String get couldNotShare => 'Couldn\'t send it';
+
+  @override
+  String get playbackSpeed => 'Playback speed';
+
+  @override
+  String get select => 'Select';
+
+  @override
+  String selectedCount(int count) {
+    return 'Selected: $count';
+  }
+
+  @override
+  String get deleteForMe => 'Delete for me';
+
+  @override
+  String get deleteForEveryone => 'Delete for everyone';
+
+  @override
+  String deleteMessagesTitle(int count) {
+    return 'Delete messages: $count?';
+  }
+
+  @override
+  String get deleteForMeBody => 'It will disappear only for you.';
+
+  @override
+  String get markAsRead => 'Mark as read';
+
+  @override
+  String get admin => 'admin';
+
+  @override
+  String get makeAdmin => 'Make admin';
+
+  @override
+  String get removeAdmin => 'Remove admin rights';
+
+  @override
+  String get removeFromChat => 'Remove from chat';
+
+  @override
+  String get couldNotChangeAdmin => 'Couldn\'t change admins';
+
+  @override
+  String get groupDescription => 'Description';
+
+  @override
+  String get addDescription => 'Add a description';
+
+  @override
+  String get couldNotSaveDescription => 'Couldn\'t save the description';
+
+  @override
+  String get muteChat => 'Mute';
 }

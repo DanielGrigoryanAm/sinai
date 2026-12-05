@@ -19,6 +19,7 @@ import 'package:sinai/common/confirm_dialog.dart';
 import 'package:sinai/features/chats/models/chat_summary.dart';
 import 'package:sinai/features/chat/widgets/chat_header.dart';
 import 'package:sinai/features/chat/widgets/edge_tab.dart';
+import 'package:sinai/features/chats/chat_prefs.dart';
 import 'package:sinai/features/chats/folders.dart';
 import 'package:sinai/features/chats/widgets/chats_notch.dart';
 import 'package:sinai/features/chats/widgets/folder_menu.dart';
@@ -512,6 +513,32 @@ class _ChatsScreenState extends State<ChatsScreen>
           final chat = chats[index];
           return Slidable(
             key: ValueKey(chat.code),
+            startActionPane: ActionPane(
+              motion: const ScrollMotion(),
+              extentRatio: 0.4,
+              children: [
+                SlidableAction(
+                  onPressed: (_) async {
+                    if (await setChatPinned(chat.code, !chat.pinned)) {
+                      _bloc.add(const GetChatsEvent());
+                    }
+                  },
+                  backgroundColor: context.colorTheme.secondary,
+                  foregroundColor: Colors.white,
+                  icon: chat.pinned ? AppIcons.unpin : AppIcons.pin,
+                ),
+                SlidableAction(
+                  onPressed: (_) async {
+                    if (await toggleChatMute(chat.code, muted: chat.muted)) {
+                      _bloc.add(const GetChatsEvent());
+                    }
+                  },
+                  backgroundColor: const Color(0xFF64748B),
+                  foregroundColor: Colors.white,
+                  icon: chat.muted ? AppIcons.bell : AppIcons.bellOff,
+                ),
+              ],
+            ),
             endActionPane: ActionPane(
               motion: const ScrollMotion(),
               extentRatio: 0.4,
@@ -631,6 +658,15 @@ class _ChatRow extends StatelessWidget {
                             ),
                           ),
                         ),
+                        if (chat.muted) ...[
+                          const SizedBox(width: 4),
+                          Icon(
+                            AppIcons.bellOff,
+                            size: 15,
+                            color: colors.textSecondary,
+                            semanticLabel: l10n.mutedChat,
+                          ),
+                        ],
                         const SizedBox(width: 12),
                         Text(
                           _time(context),
@@ -701,7 +737,21 @@ class _ChatRow extends StatelessWidget {
                         ),
                         if (chat.hasUnread) ...[
                           const SizedBox(width: 12),
-                          _UnreadBadge(count: chat.unreadCount),
+                          _UnreadBadge(
+                            count: chat.unreadCount,
+                            muted: chat.muted,
+                          ),
+                        ] else if (chat.pinned) ...[
+                          const SizedBox(width: 12),
+                          Transform.rotate(
+                            angle: 0.6,
+                            child: Icon(
+                              AppIcons.pin,
+                              size: 17,
+                              color: colors.textSecondary,
+                              semanticLabel: l10n.pinnedChat,
+                            ),
+                          ),
                         ],
                       ],
                     ),
@@ -718,14 +768,18 @@ class _ChatRow extends StatelessWidget {
 
 /// Number of unread messages in a gold pill; a dot while still counting.
 class _UnreadBadge extends StatelessWidget {
-  const _UnreadBadge({required this.count});
+  const _UnreadBadge({required this.count, this.muted = false});
 
   final int? count;
+
+  /// Grey for a muted chat, as it doesn't call for attention.
+  final bool muted;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
     final count = this.count;
+    final fill = muted ? const Color(0xFF94A3B8) : colors.secondary;
 
     if (count == null || count == 0) {
       return Semantics(
@@ -734,7 +788,7 @@ class _UnreadBadge extends StatelessWidget {
           width: 10,
           height: 10,
           decoration: BoxDecoration(
-            color: colors.secondary,
+            color: fill,
             shape: BoxShape.circle,
           ),
         ),
@@ -749,7 +803,7 @@ class _UnreadBadge extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 7),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: colors.secondary,
+          color: fill,
           borderRadius: BorderRadius.circular(11),
         ),
         child: Text(

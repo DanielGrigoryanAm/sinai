@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
@@ -137,8 +138,8 @@ class SettingsRow extends StatelessWidget {
   }
 }
 
-/// A word on the right of a [SettingsRow] that does the row's thing
-/// ("Save", "Join"), or a small spinner while it is busy.
+/// A small button on the right of a [SettingsRow] that does the row's
+/// thing ("Save", "Join"), with a spinner while it is busy.
 class SettingsRowAction extends StatelessWidget {
   const SettingsRowAction({
     super.key,
@@ -154,34 +155,13 @@ class SettingsRowAction extends StatelessWidget {
   final bool busy;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = context.colorTheme;
-    if (busy) {
-      return SizedBox.square(
-        dimension: 18,
-        child: CircularProgressIndicator(
-          strokeWidth: 2,
-          color: colors.secondary,
-        ),
+  Widget build(BuildContext context) => DialogButton(
+        label: label,
+        kind: DialogButtonKind.primary,
+        compact: true,
+        loading: busy,
+        onPressed: busy ? null : onTap,
       );
-    }
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(
-          label,
-          style: context.textTheme.bodyLarge.copyWith(
-            fontWeight: FontWeight.w700,
-            color: onTap == null
-                ? colors.textSecondary.withAlpha(120)
-                : colors.secondary,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// A text field filling a [SettingsRow], without a frame of its own.

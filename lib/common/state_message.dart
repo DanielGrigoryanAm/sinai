@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_dialog.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 
@@ -67,12 +68,11 @@ class StateMessage extends StatelessWidget {
             ],
             if (actionLabel != null) ...[
               const SizedBox(height: 12),
-              TextButton(
+              DialogButton(
+                label: actionLabel!,
+                kind: DialogButtonKind.soft,
+                compact: true,
                 onPressed: onAction,
-                child: Text(
-                  actionLabel!,
-                  style: text.titleSmall.copyWith(color: colors.secondary),
-                ),
               ),
             ],
           ],

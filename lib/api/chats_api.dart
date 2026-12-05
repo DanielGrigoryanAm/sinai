@@ -176,9 +176,34 @@ class ChatsApi {
     await _api.patch(_chat(code), {'photoUrl': key});
   }
 
-  /// Owner only: takes a member out of the chat.
+  /// Owner and admins: takes a member out of the chat.
   Future<void> removeMember(String code, String userId) =>
       _api.delete('${_chat(code)}/members/$userId');
+
+  /// Owner only: makes a member an admin of the group, or no longer one.
+  Future<void> setAdmin(String code, String userId, bool admin) => admin
+      ? _api.put('${_chat(code)}/admins/$userId', const {})
+      : _api.delete('${_chat(code)}/admins/$userId');
+
+  /// Owner and admins: the group's description.
+  Future<void> setDescription(String code, String description) =>
+      _api.patch(_chat(code), {'description': description});
+
+  /// Turns the chat's notifications off for the user until [until], or
+  /// for good when it is null.
+  Future<void> mute(String code, {DateTime? until}) =>
+      _api.put('${_chat(code)}/mute', {
+        if (until == null) 'forever': true,
+        if (until != null) 'until': until.millisecondsSinceEpoch,
+      });
+
+  /// Turns the chat's notifications back on.
+  Future<void> unmute(String code) => _api.delete('${_chat(code)}/mute');
+
+  /// Pins the chat to the top of the user's list (up to 5), or unpins it.
+  Future<void> setPinned(String code, bool pinned) => pinned
+      ? _api.put('${_chat(code)}/pinned', const {})
+      : _api.delete('${_chat(code)}/pinned');
 
   // Messages
 
@@ -209,6 +234,8 @@ class ChatsApi {
     int? audioMs,
     String? forwardedFrom,
     String? clientId,
+    List<int>? audioWave,
+    List<String>? mentions,
   }) async =>
       message(await _api.post('${_chat(code)}/messages', {
         'text': text,
@@ -221,6 +248,10 @@ class ChatsApi {
         if (audioKey != null) 'audioUrl': audioKey,
         if (audioMs != null) 'audioMs': audioMs,
         if (forwardedFrom != null) 'forwardedFrom': forwardedFrom,
+        if (audioWave != null && audioWave.isNotEmpty)
+          'audioWave': encodeWave(audioWave),
+        // Notified even with the chat muted.
+        if (mentions != null && mentions.isNotEmpty) 'mentions': mentions,
       }) as Map<String, dynamic>);
 
   /// The chat's photos (`image`) or voice messages (`voice`), newest
@@ -260,8 +291,10 @@ class ChatsApi {
   Future<void> unpin(String code, String id) =>
       _api.delete('${_chat(code)}/pins/$id');
 
-  Future<void> deleteMessage(String code, String id) =>
-      _api.delete('${_chat(code)}/messages/$id');
+  /// Deletes message [id] for everyone, or with [forMe] only for the
+  /// user.
+  Future<void> deleteMessage(String code, String id, {bool forMe = false}) =>
+      _api.delete('${_chat(code)}/messages/$id', forMe ? {'for': 'me'} : null);
 
   /// Sets the user's reaction, or clears it when [emoji] is null.
   Future<void> react(String code, String id, String? emoji) => emoji == null
@@ -341,6 +374,8 @@ class ChatsApi {
           ),
         null => null,
       },
+      linkPreview: LinkCard.fromJson(m['linkPreview']),
+      audioWave: decodeWave(m['audioWave']),
     );
   }
 
@@ -387,6 +422,8 @@ class ChatsApi {
       // The list sends `watch` from backend builds of 2026-11-30 on.
       watching: WatchState.fromChat(c) != null,
       folder: c['folder'] as String?,
+      pinned: c['pinnedAt'] != null,
+      mutedUntil: DateTime.tryParse('${c['mutedUntil']}')?.toLocal(),
     );
   }
 }

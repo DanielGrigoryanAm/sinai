@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/common/toast.dart';
@@ -400,24 +401,12 @@ class _AlarmPanelState extends State<AlarmPanel> {
       );
 
   Widget _button(String label, Color color, VoidCallback? onTap) =>
-      GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 9),
-          decoration: BoxDecoration(
-            color: color.withAlpha(onTap == null ? 20 : 35),
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: onTap == null ? color.withAlpha(120) : color,
-            ),
-          ),
-        ),
+      DialogButton(
+        label: label,
+        kind: DialogButtonKind.primary,
+        compact: true,
+        color: color,
+        onPressed: onTap,
       );
 }
 

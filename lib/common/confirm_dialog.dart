@@ -1,56 +1,40 @@
 import 'package:flutter/material.dart';
-import 'package:sinai/theme/app_typography_extension.dart';
-import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/common/app_dialog.dart';
+import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/l10n/l10n.dart';
 
 /// Asks the user to confirm an action. Resolves to `true` only when they
-/// tapped the confirm button.
+/// tapped the confirm button. A destructive one shows a red bin (or
+/// [icon]) over the title and a red button.
 Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,
   required String message,
   required String confirmLabel,
   bool destructive = false,
+  IconData? icon,
 }) async {
-  final result = await showDialog<bool>(
+  final result = await showAppDialog<bool>(
     context: context,
-    builder: (context) {
-      final colors = context.colorTheme;
-      final text = context.textTheme;
-
-      return AlertDialog(
-        backgroundColor: colors.backgroundSecondary,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Text(title, style: text.titleLarge),
-        content: Text(
-          message,
-          style: text.bodyLarge.copyWith(color: colors.textSecondary),
+    builder: (context) => AppDialog(
+      icon: icon ?? (destructive ? AppIcons.trash : null),
+      iconColor: destructive ? const Color(0xFFDC2626) : null,
+      title: title,
+      message: message,
+      actions: [
+        DialogButton(
+          label: l10n.cancel,
+          onPressed: () => Navigator.of(context).pop(false),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(
-              l10n.cancel,
-              style: text.bodyLarge.copyWith(
-                color: colors.textSecondary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(
-              confirmLabel,
-              style: text.bodyLarge.copyWith(
-                color: destructive ? const Color(0xFFDC2626) : colors.secondary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      );
-    },
+        DialogButton(
+          label: confirmLabel,
+          kind: destructive
+              ? DialogButtonKind.destructive
+              : DialogButtonKind.primary,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
+      ],
+    ),
   );
   return result ?? false;
 }
@@ -70,5 +54,6 @@ Future<bool> confirmRemoveChat(
         : l10n.leaveChatBody(chatTitle),
     confirmLabel: isOwner ? l10n.delete : l10n.leave,
     destructive: true,
+    icon: isOwner ? AppIcons.trash : AppIcons.logout,
   );
 }

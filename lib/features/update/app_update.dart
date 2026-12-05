@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_dialog.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/features/chat/widgets/link_text.dart';
@@ -174,11 +175,12 @@ class _UpdateBanner extends StatelessWidget {
               ),
             ),
             if (state.url != null)
-              TextButton(
-                style: TextButton.styleFrom(foregroundColor: _accent),
+              DialogButton(
+                label: l10n.update,
+                kind: DialogButtonKind.primary,
+                compact: true,
+                color: _accent,
                 onPressed: () => openLink(state.url!),
-                child: Text(l10n.update,
-                    style: TextStyle(fontWeight: FontWeight.w700)),
               ),
             // No tooltip: this sits above the navigator, with no overlay.
             IconButton(
@@ -236,20 +238,12 @@ class _UpdateRequired extends StatelessWidget {
               ),
               const SizedBox(height: 32),
               if (state.url != null)
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: _accent,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16)),
-                    ),
-                    onPressed: () => openLink(state.url!),
-                    child: Text(l10n.update,
-                        style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w600)),
-                  ),
+                DialogButton(
+                  label: l10n.update,
+                  kind: DialogButtonKind.primary,
+                  large: true,
+                  color: _accent,
+                  onPressed: () => openLink(state.url!),
                 ),
             ],
           ),

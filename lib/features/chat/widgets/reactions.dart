@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_dialog.dart';
 import 'package:sinai/common/app_sheet.dart';
 import 'package:sinai/common/emoji_text.dart';
 import 'package:flutter/services.dart';
@@ -128,26 +129,23 @@ class _EmojiPickerSheetState extends State<_EmojiPickerSheet> {
                     ),
                   ),
                 ),
-                if (_editing)
-                  TextButton(
+                if (_editing) ...[
+                  DialogButton(
+                    label: l10n.reset,
+                    compact: true,
                     onPressed: _store.reset,
-                    child: Text(
-                      l10n.reset,
-                      style: text.bodySmall.copyWith(
-                        color: colors.textSecondary,
-                      ),
-                    ),
                   ),
-                TextButton(
+                  const SizedBox(width: 8),
+                ],
+                DialogButton(
+                  label: _editing ? l10n.done : l10n.edit,
+                  kind: _editing
+                      ? DialogButtonKind.primary
+                      : DialogButtonKind.soft,
+                  compact: true,
                   onPressed: () => setState(() => _editing = !_editing),
-                  child: Text(
-                    _editing ? l10n.done : l10n.edit,
-                    style: text.bodyLarge.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colors.secondary,
-                    ),
-                  ),
                 ),
+                const SizedBox(width: 12),
               ],
             ),
           ),

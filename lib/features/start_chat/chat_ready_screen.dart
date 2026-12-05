@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:sinai/common/custom_button.dart';
 import 'package:sinai/features/invite/invite_links.dart';
@@ -185,41 +186,11 @@ class _OutlineAction extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final color = context.colorTheme.secondary;
-
-    return Material(
-      color: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: color, width: 2),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          height: 52,
-          // A long label ("Պատճենված է") shrinks to the button's width.
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 8,
-                children: [
-                  Icon(icon, color: color, size: 20),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    style: context.textTheme.titleSmall.copyWith(color: color),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => DialogButton(
+        icon: icon,
+        label: label,
+        kind: DialogButtonKind.soft,
+        large: true,
+        onPressed: onTap,
+      );
 }

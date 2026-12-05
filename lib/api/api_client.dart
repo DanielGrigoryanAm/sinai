@@ -154,7 +154,8 @@ class ApiClient {
       _call('PATCH', path, body: body);
   Future<dynamic> put(String path, Object body) =>
       _call('PUT', path, body: body);
-  Future<dynamic> delete(String path) => _call('DELETE', path);
+  Future<dynamic> delete(String path, [Map<String, String>? query]) =>
+      _call('DELETE', path, query: query);
 
   /// A call made without a session, e.g. to sign in.
   Future<dynamic> postPublic(String path, Object body) =>

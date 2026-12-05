@@ -20,6 +20,8 @@ class ChatSummary extends Equatable {
     this.turnGame,
     this.watching = false,
     this.folder,
+    this.pinned = false,
+    this.mutedUntil,
   });
 
   final String code;
@@ -69,6 +71,49 @@ class ChatSummary extends Equatable {
   /// The user's folder the chat is in; null in the main list.
   final String? folder;
 
+  /// The user pinned the chat to the top of their list.
+  final bool pinned;
+
+  /// The user turned the chat's notifications off until then (far in the
+  /// future: for good); null when they are on.
+  final DateTime? mutedUntil;
+
+  /// Notifications are off right now.
+  bool get muted => mutedUntil?.isAfter(DateTime.now()) ?? false;
+
+  /// The same chat with what the list lays over the backend's row.
+  ChatSummary copyWith({
+    String? lastMessage,
+    String? lastKind,
+    bool clearLastKind = false,
+    String? lastSenderId,
+    DateTime? lastActivityAt,
+    String? typingName,
+    bool? pinned,
+    DateTime? mutedUntil,
+    bool clearMuted = false,
+  }) =>
+      ChatSummary(
+        code: code,
+        name: name,
+        lastMessage: lastMessage ?? this.lastMessage,
+        lastKind: clearLastKind ? null : lastKind ?? this.lastKind,
+        lastSenderId: lastSenderId ?? this.lastSenderId,
+        lastSenderName: lastSenderName,
+        lastActivityAt: lastActivityAt ?? this.lastActivityAt,
+        hasUnread: hasUnread,
+        isOwner: isOwner,
+        typingName: typingName ?? this.typingName,
+        unreadCount: unreadCount,
+        photoUrl: photoUrl,
+        direct: direct,
+        turnGame: turnGame,
+        watching: watching,
+        folder: folder,
+        pinned: pinned ?? this.pinned,
+        mutedUntil: clearMuted ? null : mutedUntil ?? this.mutedUntil,
+      );
+
   /// Something in the chat is going on now: a move to make or a video.
   bool get isLive => turnGame != null || watching;
 
@@ -92,5 +137,7 @@ class ChatSummary extends Equatable {
         turnGame,
         watching,
         folder,
+        pinned,
+        mutedUntil,
       ];
 }

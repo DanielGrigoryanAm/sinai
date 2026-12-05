@@ -19,8 +19,15 @@ Stream<Map<String, dynamic>?> watchChat(String code) {
   StreamSubscription<LiveEvent>? live;
   Map<String, dynamic>? current;
 
-  void show(Map<String, dynamic> raw) {
+  /// [mine]: the reader's own settings (mute, pin) come with it; the
+  /// chat's updates for everyone leave them out, so the last ones stay.
+  void show(Map<String, dynamic> raw, {bool mine = true}) {
+    final before = current;
     current = _shape(raw);
+    if (!mine && before != null) {
+      current!['mutedUntil'] = before['mutedUntil'];
+      current!['pinnedAt'] = before['pinnedAt'];
+    }
     if (!out.isClosed) out.add(current);
   }
 
@@ -42,7 +49,12 @@ Stream<Map<String, dynamic>?> watchChat(String code) {
         if (e.type == LiveEvent.reconnected) {
           load();
         } else if (e.type == 'chat.updated' && e.chat == chat) {
-          show(e.data as Map<String, dynamic>);
+          show(e.data as Map<String, dynamic>, mine: false);
+        } else if (e.type == 'chat.mine' && e.chat == chat && current != null) {
+          final data = e.data as Map<String, dynamic>;
+          current!['mutedUntil'] = _time(data['mutedUntil']);
+          current!['pinnedAt'] = _time(data['pinnedAt']);
+          out.add(current);
         } else if ((e.type == 'chat.removed' || e.type == 'chat.deleted') &&
             e.chat == chat) {
           out.add(null);
@@ -65,6 +77,7 @@ Map<String, dynamic> _shape(Map<String, dynamic> raw) {
       'photoUrl': ChatsApi.fileUrl(m['photoUrl']),
       'online': m['online'] == true,
       'lastSeen': DateTime.tryParse('${m['lastSeen']}')?.toLocal(),
+      'admin': m['admin'] == true,
     };
   }
   final direct = raw['direct'] == true;
@@ -91,7 +104,24 @@ Map<String, dynamic> _shape(Map<String, dynamic> raw) {
     'receivedAt': DateTime.now().millisecondsSinceEpoch,
     'participantIds': members.keys.toList(),
     'members': members,
+    'description': ((raw['description'] as String?) ?? '').trim(),
+    // The reader's own: notifications off until (null: on), pinned when.
+    'mutedUntil': _time(raw['mutedUntil']),
+    'pinnedAt': _time(raw['pinnedAt']),
   };
+}
+
+DateTime? _time(Object? value) =>
+    value == null ? null : DateTime.tryParse('$value')?.toLocal();
+
+/// Whether [userId] may manage the chat as [chat] (from [watchChat])
+/// says: its owner, or an admin of a group.
+bool managesChat(Map<String, dynamic>? chat, String? userId) {
+  if (chat == null || userId == null) return false;
+  if (chat['ownerId'] == userId) return true;
+  if (chat['direct'] == true) return false;
+  final members = chat['members'] as Map<String, Map<String, dynamic>>?;
+  return members?[userId]?['admin'] == true;
 }
 
 /// The other person in a direct chat; null when they left.

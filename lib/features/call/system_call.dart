@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:sinai/notifications/message_notifications.dart';
 import 'dart:convert';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -144,6 +145,10 @@ Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
     case 'call.answered' || 'call.ended':
       final id = data['callId'];
       if (id is String) await SystemCall.stopRinging(id);
+    // A new message, sent to Android as data only: the app shows it with
+    // Reply and Mark as read.
+    case null when data['messageId'] != null && data['title'] != null:
+      await MessageNotifications.show(data);
   }
 }
 

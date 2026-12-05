@@ -2,18 +2,19 @@ import 'dart:async';
 import 'package:sinai/theme/reaction_style_store.dart';
 import 'package:sinai/common/state_message.dart';
 import 'package:sinai/features/call/call_service.dart';
+import 'package:sinai/common/app_dialog.dart';
 import 'package:sinai/common/app_icons.dart';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:sinai/api/chat_watch.dart';
 import 'package:sinai/api/chats_api.dart';
 import 'package:sinai/api/current_user.dart';
-import 'package:flutter/foundation.dart' show setEquals;
+import 'package:flutter/foundation.dart' show mapEquals, setEquals;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:sinai/theme/chat_colors_store.dart';
 import 'package:sinai/common/toast.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:sinai/common/confirm_dialog.dart';
 import 'package:sinai/common/progressive_blur.dart';
 import 'package:sinai/features/chat/chat_status.dart';
 import 'package:sinai/features/chat/draft_store.dart';
@@ -32,6 +33,7 @@ import 'package:sinai/features/chat/widgets/message_menu.dart';
 import 'package:sinai/features/chat/widgets/message_search_screen.dart';
 import 'package:sinai/features/chat/widgets/voice_player.dart';
 import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
+import 'package:sinai/notifications/message_notifications.dart';
 import 'package:sinai/router/app_router.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/theme/chat_wallpaper.dart';
@@ -252,27 +254,103 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     _blocked = now;
   }
 
-  Future<void> _delete(ChatMessage message) async {
+  /// Can delete [messages] for everyone: the user's own, or any when they
+  /// run the chat (owner, or an admin of a group).
+  bool _canDeleteForAll(Iterable<ChatMessage> messages) {
+    final me = currentUserId();
+    return managesChat(_chat, me) || messages.every((m) => m.senderId == me);
+  }
+
+  /// Asks whether to delete [messages] for the user or for everyone, then
+  /// does.
+  Future<void> _delete(List<ChatMessage> messages) async {
+    if (messages.isEmpty) return;
     final bloc = context.read<ChatBloc>();
-    final confirmed = await showConfirmDialog(
-      context,
-      title: l10n.deleteMessageTitle,
-      message: l10n.deleteMessageBody,
-      confirmLabel: l10n.delete,
-      destructive: true,
+    final forAll = _canDeleteForAll(messages);
+    final choice = await showAppDialog<_DeleteChoice>(
+      context: context,
+      builder: (context) => _DeleteDialog(
+        count: messages.length,
+        canDeleteForAll: forAll,
+      ),
     );
-    if (!confirmed) return;
+    if (choice == null || !mounted) return;
 
-    // Don't leave a reply or edit pointing at a message that is gone.
-    if (_composer.replyTo?.id == message.id) _composer.clear();
-    if (_composer.editing?.id == message.id) {
-      _composer.clear();
-      chatController.clear();
+    for (final message in messages) {
+      // Don't leave a reply or edit pointing at a message that is gone.
+      if (_composer.replyTo?.id == message.id) _composer.clear();
+      if (_composer.editing?.id == message.id) {
+        _composer.clear();
+        chatController.clear();
+      }
+      bloc.add(DeleteMessageEvent(
+        chatCode: widget.chatCode,
+        messageId: message.id,
+        forMe: choice == _DeleteChoice.me,
+      ));
     }
+    _clearSelection();
+  }
 
-    bloc.add(
-      DeleteMessageEvent(chatCode: widget.chatCode, messageId: message.id),
-    );
+  /// Messages picked to copy, forward or delete together; picking mode
+  /// while not empty.
+  Set<String> _selected = const {};
+  bool get _selecting => _selected.isNotEmpty;
+
+  void _toggleSelected(ChatMessage message) {
+    HapticFeedback.selectionClick();
+    final next = {..._selected};
+    if (!next.remove(message.id)) next.add(message.id);
+    setState(() => _selected = next);
+  }
+
+  void _clearSelection() {
+    if (_selected.isEmpty || !mounted) return;
+    setState(() => _selected = const {});
+  }
+
+  /// The picked messages, oldest first.
+  List<ChatMessage> _selectedMessages() {
+    final state = context.read<ChatBloc>().state;
+    if (state is! MessagesLoaded) return const [];
+    return [
+      for (final m in state.messages)
+        if (_selected.contains(m.id)) m,
+    ];
+  }
+
+  Future<void> _copySelected() async {
+    final text = [
+      for (final m in _selectedMessages())
+        if (m.text.trim().isNotEmpty) m.text.trim(),
+    ].join('\n\n');
+    if (text.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: text));
+    showToast(l10n.copied, kind: ToastKind.success);
+    _clearSelection();
+  }
+
+  Future<void> _forwardSelected() async {
+    final messages = [
+      for (final m in _selectedMessages())
+        if (!m.isCall && !m.isBlot) m,
+    ];
+    if (messages.isEmpty) return;
+    _clearSelection();
+    await forwardMessages(context, messages, fromChat: widget.chatCode);
+  }
+
+  /// The voice message after [url] in this chat, to play next.
+  String? _nextVoice(String url) {
+    final state = context.read<ChatBloc>().state;
+    if (state is! MessagesLoaded) return null;
+    final messages = state.messages;
+    final i = messages.indexWhere((m) => m.audioUrl == url);
+    if (i < 0) return null;
+    for (final m in messages.skip(i + 1)) {
+      if (m.isVoice && m.audioUrl != null) return m.audioUrl;
+    }
+    return null;
   }
 
   void _handleExitToChats() {
@@ -295,6 +373,13 @@ class _ChatScreenViewState extends State<ChatScreenView> {
 
   /// The chat's pinned messages, so their menu offers to unpin them.
   Set<String> _pinnedIds = const {};
+
+  /// The chat as [watchChat] last showed it: who runs it, its members.
+  Map<String, dynamic>? _chat;
+
+  /// A group's members, id → name, for "@" mentions; empty in a direct
+  /// chat.
+  Map<String, String> _memberNames = const {};
   StreamSubscription<Map<String, dynamic>?>? _nameSub;
 
   @override
@@ -305,6 +390,18 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     ReactionStyleStore.instance.addListener(_onReactionStyle);
     final chat = watchChat(widget.chatCode);
     _nameSub = chat.listen((data) {
+      _chat = data;
+      final members = data?['members'] as Map<String, Map<String, dynamic>>?;
+      final memberNames = data?['direct'] == true || members == null
+          ? const <String, String>{}
+          : {
+              for (final e in members.entries)
+                if (((e.value['name'] as String?) ?? '').trim().isNotEmpty)
+                  e.key: (e.value['name'] as String).trim(),
+            };
+      if (mounted && !mapEquals(memberNames, _memberNames)) {
+        setState(() => _memberNames = memberNames);
+      }
       final name = (data?['name'] as String?)?.trim();
       final photoUrl = data?['photoUrl'] as String?;
       final pinnedIds = {
@@ -330,6 +427,9 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     QuickReactionsStore.instance.start();
     // Created now so typing is reported from the first keystroke.
     _typing;
+    VoicePlayer.instance.nextAfter = _nextVoice;
+    // What the notification showed is being read now.
+    MessageNotifications.clearChat(widget.chatCode);
   }
 
   /// The list is reversed, so the end of the scroll extent is the oldest
@@ -392,6 +492,9 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     SafetyApi.instance.blockedIds.removeListener(_onBlockedChanged);
     ReactionStyleStore.instance.removeListener(_onReactionStyle);
     _nameSub?.cancel();
+    if (VoicePlayer.instance.nextAfter == _nextVoice) {
+      VoicePlayer.instance.nextAfter = null;
+    }
     VoicePlayer.instance.stop();
     // The menu lives in the app-wide overlay; don't leave it behind.
     closeMessageMenu();
@@ -410,7 +513,11 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) {
+        if (didPop) return;
+        // Back first leaves picking messages.
+        if (_selecting) {
+          _clearSelection();
+        } else {
           _handleExitToChats();
         }
       },
@@ -519,107 +626,121 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   if (isNewDay) MessageDatePill(date: date),
-                                  MessageBubble(
-                                    message: message,
-                                    chatCode: widget.chatCode,
-                                    isMe: isMe,
-                                    reactionChips: ReactionStyleStore.instance
-                                        .chips(widget.chatCode),
-                                    isSeen: isMe &&
-                                        message.createdAt != null &&
-                                        state.seenAt != null &&
-                                        !state.seenAt!
-                                            .isBefore(message.createdAt!),
-                                    startsGroup: isNewDay ||
-                                        previous?.senderId != message.senderId,
-                                    myId: myId,
-                                    // A message still being sent has no
-                                    // server copy to react to yet.
-                                    onReact: message.createdAt == null
-                                        ? null
-                                        : (reaction) =>
-                                            context.read<ChatBloc>().add(
-                                                  ToggleReactionEvent(
-                                                    chatCode: widget.chatCode,
-                                                    messageId: message.id,
-                                                    reaction: reaction,
+                                  _Selectable(
+                                    selecting:
+                                        _selecting && message.createdAt != null,
+                                    selected: _selected.contains(message.id),
+                                    onTap: () => _toggleSelected(message),
+                                    child: MessageBubble(
+                                      message: message,
+                                      chatCode: widget.chatCode,
+                                      isMe: isMe,
+                                      reactionChips: ReactionStyleStore.instance
+                                          .chips(widget.chatCode),
+                                      isSeen: isMe &&
+                                          message.createdAt != null &&
+                                          state.seenAt != null &&
+                                          !state.seenAt!
+                                              .isBefore(message.createdAt!),
+                                      startsGroup: isNewDay ||
+                                          previous?.senderId !=
+                                              message.senderId,
+                                      myId: myId,
+                                      mentionNames:
+                                          _memberNames.values.toList(),
+                                      // A message still being sent has no
+                                      // server copy to react to yet.
+                                      onReact: message.createdAt == null
+                                          ? null
+                                          : (reaction) =>
+                                              context.read<ChatBloc>().add(
+                                                    ToggleReactionEvent(
+                                                      chatCode: widget.chatCode,
+                                                      messageId: message.id,
+                                                      reaction: reaction,
+                                                    ),
                                                   ),
-                                                ),
-                                    onReply: message.createdAt == null
-                                        ? null
-                                        : () => _reply(message),
-                                    // Only text can be edited; photos and voice
-                                    // messages are deleted and sent again.
-                                    onWatchTogether: (videoId) =>
-                                        watchTogether(widget.chatCode, videoId)
-                                            .catchError((Object _) {}),
-                                    onForward: message.createdAt == null ||
-                                            message.isCall ||
-                                            message.isBlot
-                                        ? null
-                                        : () => forwardMessage(
-                                              context,
-                                              message,
-                                              fromChat: widget.chatCode,
-                                            ),
-                                    // Any member pins a message for all.
-                                    pinned: _pinnedIds.contains(message.id),
-                                    onVote: (option) => PollStore.vote(
-                                      widget.chatCode,
-                                      message.id,
-                                      option,
+                                      onReply: message.createdAt == null
+                                          ? null
+                                          : () => _reply(message),
+                                      // Only text can be edited; photos and voice
+                                      // messages are deleted and sent again.
+                                      onWatchTogether: (videoId) =>
+                                          watchTogether(
+                                                  widget.chatCode, videoId)
+                                              .catchError((Object _) {}),
+                                      onForward: message.createdAt == null ||
+                                              message.isCall ||
+                                              message.isBlot
+                                          ? null
+                                          : () => forwardMessage(
+                                                context,
+                                                message,
+                                                fromChat: widget.chatCode,
+                                              ),
+                                      // Any member pins a message for all.
+                                      pinned: _pinnedIds.contains(message.id),
+                                      onVote: (option) => PollStore.vote(
+                                        widget.chatCode,
+                                        message.id,
+                                        option,
+                                      ),
+                                      onTick: (index, done) => TodoStore.tick(
+                                        widget.chatCode,
+                                        message.id,
+                                        index,
+                                        done,
+                                      ),
+                                      onPin: message.createdAt == null
+                                          ? null
+                                          : () => _togglePin(message),
+                                      onEdit: isMe &&
+                                              message.createdAt != null &&
+                                              !message.isImage &&
+                                              !message.isVoice &&
+                                              !message.isCall &&
+                                              !message.isPoll &&
+                                              !message.isTodo &&
+                                              !message.isFile &&
+                                              !message.isBlot
+                                          ? () => _edit(message)
+                                          : null,
+                                      // For the user anything; for everyone
+                                      // their own, or any for who runs the chat.
+                                      onDelete: message.createdAt != null
+                                          ? () => _delete([message])
+                                          : null,
+                                      onSelect: message.createdAt != null
+                                          ? () => _toggleSelected(message)
+                                          : null,
+                                      onReport: _canReport(message, isMe)
+                                          ? () => reportFlow(
+                                                context,
+                                                chatCode: widget.chatCode,
+                                                messageId: message.id,
+                                                userId: message.senderId,
+                                                name: message.senderName,
+                                              )
+                                          : null,
+                                      onBlock: _canReport(message, isMe)
+                                          ? () => blockFlow(
+                                                context,
+                                                userId: message.senderId,
+                                                name: message.senderName,
+                                              )
+                                          : null,
+                                      onCall: message.call == null
+                                          ? null
+                                          : () => CallService.instance.call(
+                                                widget.chatCode,
+                                                video: message.call!.video,
+                                              ),
+                                      onReplyTap: message.replyTo == null
+                                          ? null
+                                          : () => _scrollToMessage(
+                                                message.replyTo!.messageId,
+                                              ),
                                     ),
-                                    onTick: (index, done) => TodoStore.tick(
-                                      widget.chatCode,
-                                      message.id,
-                                      index,
-                                      done,
-                                    ),
-                                    onPin: message.createdAt == null
-                                        ? null
-                                        : () => _togglePin(message),
-                                    onEdit: isMe &&
-                                            message.createdAt != null &&
-                                            !message.isImage &&
-                                            !message.isVoice &&
-                                            !message.isCall &&
-                                            !message.isPoll &&
-                                            !message.isTodo &&
-                                            !message.isFile &&
-                                            !message.isBlot
-                                        ? () => _edit(message)
-                                        : null,
-                                    // A blot room too: its opener deletes it.
-                                    onDelete: isMe && message.createdAt != null
-                                        ? () => _delete(message)
-                                        : null,
-                                    onReport: _canReport(message, isMe)
-                                        ? () => reportFlow(
-                                              context,
-                                              chatCode: widget.chatCode,
-                                              messageId: message.id,
-                                              userId: message.senderId,
-                                              name: message.senderName,
-                                            )
-                                        : null,
-                                    onBlock: _canReport(message, isMe)
-                                        ? () => blockFlow(
-                                              context,
-                                              userId: message.senderId,
-                                              name: message.senderName,
-                                            )
-                                        : null,
-                                    onCall: message.call == null
-                                        ? null
-                                        : () => CallService.instance.call(
-                                              widget.chatCode,
-                                              video: message.call!.video,
-                                            ),
-                                    onReplyTap: message.replyTo == null
-                                        ? null
-                                        : () => _scrollToMessage(
-                                              message.replyTo!.messageId,
-                                            ),
                                   ),
                                 ],
                               ),
@@ -714,6 +835,11 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                 chatCode: widget.chatCode,
                                 composer: _composer,
                                 focusNode: _fieldFocus,
+                                members: {
+                                  for (final e in _memberNames.entries)
+                                    if (e.key != currentUserId())
+                                      e.key: e.value,
+                                },
                                 onMessageSent: () {
                                   WidgetsBinding.instance
                                       .addPostFrameCallback((_) {
@@ -732,16 +858,32 @@ class _ChatScreenViewState extends State<ChatScreenView> {
               // Covers the whole screen so the notch can be touched even
               // when pulled far down; empty parts let touches through.
               Positioned.fill(
-                child: ChatHeader(
-                  chatCode: widget.chatCode,
-                  title: _liveName ?? widget.chatName ?? l10n.chat,
-                  status: _status.status,
-                  onBack: _handleExitToChats,
-                  onInfo: _openChatInfo,
-                  onSearch: _openSearch,
-                  onOpenMessage: _scrollToMessage,
+                child: Offstage(
+                  offstage: _selecting,
+                  child: ChatHeader(
+                    chatCode: widget.chatCode,
+                    title: _liveName ?? widget.chatName ?? l10n.chat,
+                    status: _status.status,
+                    onBack: _handleExitToChats,
+                    onInfo: _openChatInfo,
+                    onSearch: _openSearch,
+                    onOpenMessage: _scrollToMessage,
+                  ),
                 ),
               ),
+              if (_selecting)
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  top: MediaQuery.paddingOf(context).top + 8,
+                  child: _SelectionBar(
+                    count: _selected.length,
+                    onClose: _clearSelection,
+                    onCopy: _copySelected,
+                    onForward: _forwardSelected,
+                    onDelete: () => _delete(_selectedMessages()),
+                  ),
+                ),
             ],
           ),
         ),
@@ -810,6 +952,159 @@ class _ToLatestButton extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+enum _DeleteChoice { me, everyone }
+
+/// "Delete for me" or, when allowed, "Delete for everyone".
+class _DeleteDialog extends StatelessWidget {
+  const _DeleteDialog({required this.count, required this.canDeleteForAll});
+
+  final int count;
+  final bool canDeleteForAll;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppDialog(
+      icon: AppIcons.trash,
+      iconColor: const Color(0xFFDC2626),
+      title: count == 1
+          ? l10n.deleteMessageTitle
+          : l10n.deleteMessagesTitle(count),
+      message: canDeleteForAll ? l10n.deleteMessageBody : l10n.deleteForMeBody,
+      stackActions: true,
+      actions: [
+        if (canDeleteForAll)
+          DialogButton(
+            label: l10n.deleteForEveryone,
+            kind: DialogButtonKind.destructive,
+            onPressed: () => Navigator.of(context).pop(_DeleteChoice.everyone),
+          ),
+        DialogButton(
+          label: l10n.deleteForMe,
+          kind: canDeleteForAll
+              ? DialogButtonKind.destructiveSoft
+              : DialogButtonKind.destructive,
+          onPressed: () => Navigator.of(context).pop(_DeleteChoice.me),
+        ),
+        DialogButton(
+          label: l10n.cancel,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
+    );
+  }
+}
+
+/// A message while picking several: a tap picks it or not, and a circle
+/// beside it shows which.
+class _Selectable extends StatelessWidget {
+  const _Selectable({
+    required this.selecting,
+    required this.selected,
+    required this.onTap,
+    required this.child,
+  });
+
+  final bool selecting;
+  final bool selected;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!selecting) return child;
+    final colors = context.colorTheme;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: selected ? colors.secondary.withAlpha(30) : null,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 2, right: 6),
+              child: Icon(
+                selected ? AppIcons.selected : AppIcons.select,
+                size: 22,
+                color: selected ? colors.secondary : colors.textSecondary,
+              ),
+            ),
+            Expanded(child: AbsorbPointer(child: child)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// In place of the notch while picking messages: how many, and what to do
+/// with them.
+class _SelectionBar extends StatelessWidget {
+  const _SelectionBar({
+    required this.count,
+    required this.onClose,
+    required this.onCopy,
+    required this.onForward,
+    required this.onDelete,
+  });
+
+  final int count;
+  final VoidCallback onClose;
+  final VoidCallback onCopy;
+  final VoidCallback onForward;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    return Material(
+      color: colors.backgroundSecondary,
+      elevation: 4,
+      shadowColor: Colors.black26,
+      borderRadius: BorderRadius.circular(22),
+      child: SizedBox(
+        height: 56,
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: l10n.cancel,
+              onPressed: onClose,
+              icon: Icon(AppIcons.close, color: colors.textPrimary),
+            ),
+            Expanded(
+              child: Text(
+                l10n.selectedCount(count),
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: colors.textPrimary,
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: l10n.copy,
+              onPressed: onCopy,
+              icon: Icon(AppIcons.copy, color: colors.secondary),
+            ),
+            IconButton(
+              tooltip: l10n.forward,
+              onPressed: onForward,
+              icon: Icon(AppIcons.forward, color: colors.secondary),
+            ),
+            IconButton(
+              tooltip: l10n.delete,
+              onPressed: onDelete,
+              icon: const Icon(AppIcons.trash, color: Color(0xFFDC2626)),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

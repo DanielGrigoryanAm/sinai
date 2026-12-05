@@ -120,8 +120,10 @@ class Outbox {
   }
 
   /// Ops waiting for [chat], oldest first.
-  List<OutboxOp> forChat(String chat) =>
-      [for (final op in ops.value) if (op.chat == chat) op];
+  List<OutboxOp> forChat(String chat) => [
+        for (final op in ops.value)
+          if (op.chat == chat) op
+      ];
 
   /// Messages of [chat] waiting to be sent, as the chat shows them.
   List<ChatMessage> pendingMessages(String chat, String me) => [
@@ -143,8 +145,10 @@ class Outbox {
       .length;
 
   /// Chats deleted or left here that the backend hasn't heard of yet.
-  Set<String> get deletedChats =>
-      {for (final op in ops.value) if (op.type == deleteChat) op.chat};
+  Set<String> get deletedChats => {
+        for (final op in ops.value)
+          if (op.type == deleteChat) op.chat
+      };
 
   /// Takes back a message that hasn't gone yet. False when it is being
   /// sent right now (then it is deleted once it arrives).
@@ -237,7 +241,10 @@ class Outbox {
       e.status != 429;
 
   void _done(OutboxOp op) {
-    ops.value = [for (final o in ops.value) if (o != op) o];
+    ops.value = [
+      for (final o in ops.value)
+        if (o != op) o
+    ];
     unawaited(_save());
     unawaited(_deleteFile(op));
   }
@@ -259,6 +266,7 @@ class Outbox {
         return _chats.send(op.chat,
             text: (d['text'] as String?) ?? '',
             replyTo: replyTo,
+            mentions: (d['mentions'] as List?)?.whereType<String>().toList(),
             clientId: d['localId'] as String?);
       case sendImage:
         final bytes = await File(d['path'] as String).readAsBytes();
@@ -280,13 +288,15 @@ class Outbox {
         return _chats.send(op.chat,
             audioKey: key,
             audioMs: d['ms'] as int?,
+            audioWave: (d['wave'] as List?)?.whereType<int>().toList(),
             replyTo: replyTo,
             clientId: d['localId'] as String?);
       case edit:
         await _chats.edit(op.chat, d['id'] as String, d['text'] as String);
       case deleteMessage:
         try {
-          await _chats.deleteMessage(op.chat, d['id'] as String);
+          await _chats.deleteMessage(op.chat, d['id'] as String,
+              forMe: d['forMe'] == true);
         } on ApiException catch (e) {
           if (!e.isNotFound) rethrow; // already gone
         }

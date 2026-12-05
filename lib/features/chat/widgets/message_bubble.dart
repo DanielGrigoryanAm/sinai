@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_dialog.dart';
 import 'package:sinai/common/toast.dart';
 import 'package:flutter/services.dart';
 import 'package:sinai/features/chat/models/chat_message_model.dart';
@@ -41,6 +42,7 @@ class MessageBubble extends StatelessWidget {
     this.onWatchTogether,
     this.onEdit,
     this.onDelete,
+    this.onSelect,
     this.onReport,
     this.onBlock,
     this.onReplyTap,
@@ -48,7 +50,11 @@ class MessageBubble extends StatelessWidget {
     this.onVote,
     this.onTick,
     this.reactionChips = false,
+    this.mentionNames = const [],
   });
+
+  /// The chat's members' names, highlighted where "@Name" mentions them.
+  final List<String> mentionNames;
 
   /// Reactions as chips under the bubble, as this user chose for the
   /// chat, instead of emoji filling it.
@@ -111,6 +117,9 @@ class MessageBubble extends StatelessWidget {
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
+  /// Starts picking several messages, this one first.
+  final VoidCallback? onSelect;
+
   /// Someone else's message: report it, or block its sender.
   final VoidCallback? onReport;
   final VoidCallback? onBlock;
@@ -148,6 +157,7 @@ class MessageBubble extends StatelessWidget {
       canCopy: canCopy,
       canEdit: onEdit != null,
       canDelete: onDelete != null,
+      canSelect: onSelect != null,
       canReport: onReport != null,
       canBlock: onBlock != null,
     );
@@ -177,6 +187,8 @@ class MessageBubble extends StatelessWidget {
         onPin?.call();
       case MessageMenuActionResult(action: MessageMenuAction.edit):
         onEdit?.call();
+      case MessageMenuActionResult(action: MessageMenuAction.select):
+        onSelect?.call();
       case MessageMenuActionResult(action: MessageMenuAction.delete):
         onDelete?.call();
       case MessageMenuActionResult(action: MessageMenuAction.report):
@@ -265,18 +277,19 @@ class MessageBubble extends StatelessWidget {
   /// Adds a preview card of the first link in the text under [content].
   Widget _withLinkPreview(BuildContext context, Widget content) {
     final uri = firstLink(message.text);
-    if (uri == null) return content;
+    final card = message.linkPreview;
+    if (uri == null && card == null) return content;
     // A video link gets its player above the text instead of a card.
-    final video = LinkVideo.of(uri);
+    final video = uri == null ? null : LinkVideo.of(uri);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         if (video != null) LinkPlayer(video: video),
         content,
-        if (video == null)
+        if (video == null && card != null)
           LinkPreview(
-            uri: uri,
+            card: card,
             accent: isMe ? myAccent(context) : const Color(0xFFB8860B),
           ),
         if (youtubeId(uri.toString()) case final id?
@@ -392,6 +405,7 @@ class MessageBubble extends StatelessWidget {
                     children: [
                       LinkText(
                         caption,
+                        mentions: mentionNames,
                         style: context.textTheme.bodyLarge.copyWith(
                           height: 1.4,
                           color: context.colorTheme.textPrimary,
@@ -525,159 +539,168 @@ class MessageBubble extends StatelessWidget {
                             view: message.blot!,
                           )
                         : message.isImage
-                        ? _buildImage(
-                            context,
-                            bubbleRadius,
-                            isMe ? colors.myBubble : colors.backgroundSecondary,
-                            metaColor,
-                          )
-                        : message.file != null
-                            ? FileBubble(
-                                file: message.file!,
-                                color: isMe
+                            ? _buildImage(
+                                context,
+                                bubbleRadius,
+                                isMe
                                     ? colors.myBubble
                                     : colors.backgroundSecondary,
-                                radius: bubbleRadius,
-                                meta: _buildMeta(
-                                  context,
-                                  color: metaColor,
-                                  seenColor: myAccent(context),
-                                ),
+                                metaColor,
                               )
-                            : message.todo != null
-                                ? TodoBubble(
-                                    todo: message.todo!,
+                            : message.file != null
+                                ? FileBubble(
+                                    file: message.file!,
                                     color: isMe
                                         ? colors.myBubble
                                         : colors.backgroundSecondary,
                                     radius: bubbleRadius,
-                                    onTick: message.createdAt == null
-                                        ? null
-                                        : onTick,
                                     meta: _buildMeta(
                                       context,
                                       color: metaColor,
                                       seenColor: myAccent(context),
                                     ),
                                   )
-                                : message.poll != null
-                                    ? PollBubble(
-                                        poll: message.poll!,
+                                : message.todo != null
+                                    ? TodoBubble(
+                                        todo: message.todo!,
                                         color: isMe
                                             ? colors.myBubble
                                             : colors.backgroundSecondary,
                                         radius: bubbleRadius,
-                                        onVote: message.createdAt == null
+                                        onTick: message.createdAt == null
                                             ? null
-                                            : onVote,
+                                            : onTick,
                                         meta: _buildMeta(
                                           context,
                                           color: metaColor,
                                           seenColor: myAccent(context),
                                         ),
                                       )
-                                    : message.call != null
-                                        ? _CallBubble(
-                                            call: message.call!,
-                                            isMe: isMe,
+                                    : message.poll != null
+                                        ? PollBubble(
+                                            poll: message.poll!,
                                             color: isMe
                                                 ? colors.myBubble
                                                 : colors.backgroundSecondary,
                                             radius: bubbleRadius,
-                                            onTap: onCall,
+                                            onVote: message.createdAt == null
+                                                ? null
+                                                : onVote,
                                             meta: _buildMeta(
                                               context,
                                               color: metaColor,
                                               seenColor: myAccent(context),
                                             ),
                                           )
-                                        : message.isVoice
-                                            ? _VoiceBubble(
-                                                message: message,
-                                                backdrop: !reactionChips,
+                                        : message.call != null
+                                            ? _CallBubble(
+                                                call: message.call!,
+                                                isMe: isMe,
                                                 color: isMe
                                                     ? colors.myBubble
                                                     : colors
                                                         .backgroundSecondary,
                                                 radius: bubbleRadius,
-                                                accentColor: isMe
-                                                    ? myAccent(context)
-                                                    : colors.secondary,
+                                                onTap: onCall,
                                                 meta: _buildMeta(
                                                   context,
                                                   color: metaColor,
                                                   seenColor: myAccent(context),
                                                 ),
                                               )
-                                            : Container(
-                                                decoration: BoxDecoration(
-                                                  color: isMe
-                                                      ? colors.myBubble
-                                                      : colors
-                                                          .backgroundSecondary,
-                                                  borderRadius: bubbleRadius,
-                                                  boxShadow: _shadow,
-                                                ),
-                                                // The reactions' emoji fill the bubble
-                                                // behind the text.
-                                                child: ReactionBackdrop(
-                                                  seed: message.id,
-                                                  reactions: reactionChips
-                                                      ? const {}
-                                                      : message.reactions,
-                                                  radius: bubbleRadius,
-                                                  child: Padding(
-                                                    padding: const EdgeInsets
-                                                        .fromLTRB(
-                                                        16, 10, 12, 8),
-                                                    // The time sits on the last line when it fits next to the
-                                                    // text and drops to its own line otherwise.
-                                                    child: _withQuote(
-                                                      _withLinkPreview(
-                                                          context,
-                                                          Wrap(
-                                                            alignment:
-                                                                WrapAlignment
-                                                                    .end,
-                                                            crossAxisAlignment:
-                                                                WrapCrossAlignment
-                                                                    .end,
-                                                            spacing: 10,
-                                                            runSpacing: 2,
-                                                            children: [
-                                                              LinkText(
-                                                                message.text,
-                                                                style: text
-                                                                    .bodyLarge
-                                                                    .copyWith(
-                                                                  height: 1.4,
-                                                                  color: context
-                                                                      .colorTheme
-                                                                      .textPrimary,
-                                                                ),
-                                                              ),
-                                                              Padding(
-                                                                padding:
-                                                                    const EdgeInsets
+                                            : message.isVoice
+                                                ? _VoiceBubble(
+                                                    message: message,
+                                                    backdrop: !reactionChips,
+                                                    color: isMe
+                                                        ? colors.myBubble
+                                                        : colors
+                                                            .backgroundSecondary,
+                                                    radius: bubbleRadius,
+                                                    accentColor: isMe
+                                                        ? myAccent(context)
+                                                        : colors.secondary,
+                                                    meta: _buildMeta(
+                                                      context,
+                                                      color: metaColor,
+                                                      seenColor:
+                                                          myAccent(context),
+                                                    ),
+                                                  )
+                                                : Container(
+                                                    decoration: BoxDecoration(
+                                                      color: isMe
+                                                          ? colors.myBubble
+                                                          : colors
+                                                              .backgroundSecondary,
+                                                      borderRadius:
+                                                          bubbleRadius,
+                                                      boxShadow: _shadow,
+                                                    ),
+                                                    // The reactions' emoji fill the bubble
+                                                    // behind the text.
+                                                    child: ReactionBackdrop(
+                                                      seed: message.id,
+                                                      reactions: reactionChips
+                                                          ? const {}
+                                                          : message.reactions,
+                                                      radius: bubbleRadius,
+                                                      child: Padding(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .fromLTRB(
+                                                                16, 10, 12, 8),
+                                                        // The time sits on the last line when it fits next to the
+                                                        // text and drops to its own line otherwise.
+                                                        child: _withQuote(
+                                                          _withLinkPreview(
+                                                              context,
+                                                              Wrap(
+                                                                alignment:
+                                                                    WrapAlignment
+                                                                        .end,
+                                                                crossAxisAlignment:
+                                                                    WrapCrossAlignment
+                                                                        .end,
+                                                                spacing: 10,
+                                                                runSpacing: 2,
+                                                                children: [
+                                                                  LinkText(
+                                                                    message
+                                                                        .text,
+                                                                    mentions:
+                                                                        mentionNames,
+                                                                    style: text
+                                                                        .bodyLarge
+                                                                        .copyWith(
+                                                                      height:
+                                                                          1.4,
+                                                                      color: context
+                                                                          .colorTheme
+                                                                          .textPrimary,
+                                                                    ),
+                                                                  ),
+                                                                  Padding(
+                                                                    padding: const EdgeInsets
                                                                         .only(
                                                                         bottom:
                                                                             2),
-                                                                child:
-                                                                    _buildMeta(
-                                                                  context,
-                                                                  color:
-                                                                      metaColor,
-                                                                  seenColor:
-                                                                      myAccent(
-                                                                          context),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          )),
+                                                                    child:
+                                                                        _buildMeta(
+                                                                      context,
+                                                                      color:
+                                                                          metaColor,
+                                                                      seenColor:
+                                                                          myAccent(
+                                                                              context),
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              )),
+                                                        ),
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                              ),
                   ),
                 ),
                 // Text and voice show their reactions as the bubble's
@@ -1225,7 +1248,7 @@ class _CallBubble extends StatelessWidget {
   }
 }
 
-class _VoiceBubble extends StatelessWidget {
+class _VoiceBubble extends StatefulWidget {
   const _VoiceBubble({
     required this.message,
     this.backdrop = true,
@@ -1246,39 +1269,84 @@ class _VoiceBubble extends StatelessWidget {
   /// Time and sent/seen checks, built by the parent bubble.
   final Widget meta;
 
+  @override
+  State<_VoiceBubble> createState() => _VoiceBubbleState();
+}
+
+class _VoiceBubbleState extends State<_VoiceBubble> {
+  /// Where the finger is while dragging along the waveform, 0–1.
+  double? _drag;
+
   static String _format(Duration duration) {
     final minutes = duration.inMinutes;
     final seconds = (duration.inSeconds % 60).toString().padLeft(2, '0');
     return '$minutes:$seconds';
   }
 
-  Future<void> _toggle(BuildContext context) async {
+  /// The recorded waveform; for older messages, a made-up one that stays
+  /// the same for the message.
+  late final List<int> _wave = widget.message.audioWave ?? _madeUpWave();
+
+  List<int> _madeUpWave() {
+    var seed = widget.message.id.hashCode & 0x7fffffff;
+    int next() {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return seed >> 16;
+    }
+
+    var level = 14;
+    return [
+      for (var i = 0; i < 48; i++)
+        level = (level + next() % 13 - 6).clamp(5, 26),
+    ];
+  }
+
+  Future<void> _toggle() async {
     try {
-      await VoicePlayer.instance.toggle(message.audioUrl!);
+      await VoicePlayer.instance.toggle(widget.message.audioUrl!);
     } catch (_) {
       showToast(l10n.couldNotPlayVoice, kind: ToastKind.error);
     }
   }
 
+  Future<void> _seek(double fraction) async {
+    HapticFeedback.selectionClick();
+    try {
+      await VoicePlayer.instance.seek(
+        widget.message.audioUrl!,
+        fraction,
+        length: Duration(milliseconds: widget.message.audioDurationMs ?? 0),
+      );
+    } catch (_) {
+      showToast(l10n.couldNotPlayVoice, kind: ToastKind.error);
+    }
+  }
+
+  double _fractionAt(Offset local, double width) =>
+      width <= 0 ? 0 : (local.dx / width).clamp(0.0, 1.0);
+
   @override
   Widget build(BuildContext context) {
     final text = context.textTheme;
+    final message = widget.message;
+    final accentColor = widget.accentColor;
     final recorded = Duration(milliseconds: message.audioDurationMs ?? 0);
+    final ink = const Color(0xFF1B2030).withAlpha(170);
 
     return Container(
-      width: 240,
+      width: 250,
       decoration: BoxDecoration(
-        color: color,
-        borderRadius: radius,
+        color: widget.color,
+        borderRadius: widget.radius,
         boxShadow: MessageBubble._shadow,
       ),
       // The reactions' emoji fill the bubble behind the player.
       child: ReactionBackdrop(
         seed: message.id,
-        reactions: backdrop ? message.reactions : const {},
-        radius: radius,
+        reactions: widget.backdrop ? message.reactions : const {},
+        radius: widget.radius,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 10, 12, 8),
+          padding: const EdgeInsets.fromLTRB(8, 8, 12, 7),
           child: ValueListenableBuilder<VoicePlayback>(
             valueListenable: VoicePlayer.instance.playback,
             builder: (context, playback, _) {
@@ -1291,10 +1359,16 @@ class _VoiceBubble extends StatelessWidget {
                   ? playback.duration
                   : recorded;
               final position = isCurrent ? playback.position : Duration.zero;
-              final progress = total.inMilliseconds == 0
-                  ? 0.0
-                  : (position.inMilliseconds / total.inMilliseconds)
-                      .clamp(0.0, 1.0);
+              final played = _drag ??
+                  (total.inMilliseconds == 0
+                      ? 0.0
+                      : (position.inMilliseconds / total.inMilliseconds)
+                          .clamp(0.0, 1.0));
+              final shown = _drag != null
+                  ? total * _drag!
+                  : isCurrent
+                      ? position
+                      : total;
 
               return Row(
                 children: [
@@ -1303,10 +1377,10 @@ class _VoiceBubble extends StatelessWidget {
                     shape: const CircleBorder(),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
-                      onTap: () => _toggle(context),
+                      onTap: _toggle,
                       child: SizedBox(
-                        width: 42,
-                        height: 42,
+                        width: 44,
+                        height: 44,
                         child: Center(
                           child: isCurrent && playback.isLoading
                               ? const SizedBox(
@@ -1333,29 +1407,57 @@ class _VoiceBubble extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const SizedBox(height: 8),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(2),
-                          child: LinearProgressIndicator(
-                            value: progress,
-                            minHeight: 4,
-                            color: accentColor,
-                            backgroundColor: accentColor.withAlpha(50),
+                        // Tap or drag along the waveform to jump there.
+                        LayoutBuilder(
+                          builder: (context, box) => GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTapUp: (d) => _seek(
+                                _fractionAt(d.localPosition, box.maxWidth)),
+                            onHorizontalDragStart: (d) => setState(() => _drag =
+                                _fractionAt(d.localPosition, box.maxWidth)),
+                            onHorizontalDragUpdate: (d) => setState(() =>
+                                _drag =
+                                    _fractionAt(d.localPosition, box.maxWidth)),
+                            onHorizontalDragEnd: (_) {
+                              final to = _drag;
+                              setState(() => _drag = null);
+                              if (to != null) _seek(to);
+                            },
+                            onHorizontalDragCancel: () =>
+                                setState(() => _drag = null),
+                            child: SizedBox(
+                              height: 30,
+                              child: CustomPaint(
+                                painter: _WavePainter(
+                                  wave: _wave,
+                                  played: played,
+                                  color: accentColor,
+                                  rest: accentColor.withAlpha(70),
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 4),
                         Row(
                           children: [
                             Text(
-                              _format(isCurrent ? position : total),
+                              _format(shown),
                               style: text.bodySmall.copyWith(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
-                                color: const Color(0xFF1B2030).withAlpha(170),
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                                color: ink,
                               ),
                             ),
+                            if (isCurrent) ...[
+                              const SizedBox(width: 6),
+                              _SpeedPill(color: accentColor),
+                            ],
                             const Spacer(),
-                            meta,
+                            widget.meta,
                           ],
                         ),
                       ],
@@ -1369,6 +1471,100 @@ class _VoiceBubble extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "1×", "1.5×", "2×": a tap plays voice messages faster.
+class _SpeedPill extends StatelessWidget {
+  const _SpeedPill({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<double>(
+      valueListenable: VoicePlayer.instance.speed,
+      builder: (context, speed, _) => Semantics(
+        button: true,
+        label: l10n.playbackSpeed,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            VoicePlayer.instance.cycleSpeed();
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(
+              color: color.withAlpha(40),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              '${speed == speed.roundToDouble() ? speed.toInt() : speed}×',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A voice message's waveform: rounded bars, the played part in full
+/// color.
+class _WavePainter extends CustomPainter {
+  _WavePainter({
+    required this.wave,
+    required this.played,
+    required this.color,
+    required this.rest,
+  });
+
+  final List<int> wave;
+
+  /// 0–1.
+  final double played;
+  final Color color;
+  final Color rest;
+
+  static const _bar = 3.0, _gap = 2.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (wave.isEmpty || size.width <= 0) return;
+    final count = ((size.width + _gap) / (_bar + _gap)).floor().clamp(1, 200);
+    final step = size.width / count;
+    final paint = Paint()..strokeCap = StrokeCap.round;
+    for (var i = 0; i < count; i++) {
+      // The wave stretched (or squeezed) to the bars there is room for.
+      final from = i * wave.length / count;
+      final to = ((i + 1) * wave.length / count).ceil().clamp(1, wave.length);
+      var v = 0;
+      for (var j = from.floor(); j < to; j++) {
+        if (wave[j] > v) v = wave[j];
+      }
+      final h = (3 + (size.height - 3) * v / 31).clamp(3.0, size.height);
+      final x = i * step + step / 2;
+      paint
+        ..color = (i + 0.5) / count <= played ? color : rest
+        ..strokeWidth = _bar;
+      canvas.drawLine(
+        Offset(x, (size.height - h) / 2 + _bar / 2),
+        Offset(x, (size.height + h) / 2 - _bar / 2),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WavePainter old) =>
+      old.played != played ||
+      old.color != color ||
+      old.rest != rest ||
+      !identical(old.wave, wave);
 }
 
 /// Centered pill separating messages of different days.
@@ -1492,31 +1688,12 @@ class _WatchTogetherButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFF0000),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 6,
-          children: [
-            Icon(AppIcons.youtube, size: 14, color: Colors.white),
-            Text(
-              l10n.watchTogether,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => DialogButton(
+        icon: AppIcons.youtube,
+        label: l10n.watchTogether,
+        kind: DialogButtonKind.primary,
+        compact: true,
+        color: const Color(0xFFFF0000),
+        onPressed: onTap,
+      );
 }

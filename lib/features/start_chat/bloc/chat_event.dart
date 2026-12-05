@@ -32,10 +32,15 @@ class SendMessageEvent extends ChatEvent {
   /// Message being replied to, if any.
   final ReplyPreview? replyTo;
 
+  /// Members mentioned as "@Name": they hear of it even with the chat
+  /// muted.
+  final List<String> mentions;
+
   const SendMessageEvent({
     required this.chatCode,
     required this.text,
     this.replyTo,
+    this.mentions = const [],
   });
 
   @override
@@ -73,11 +78,15 @@ class SendVoiceEvent extends ChatEvent {
   final Duration duration;
   final ReplyPreview? replyTo;
 
+  /// Loudness measured while recording, 0–31 a bar (see [encodeWave]).
+  final List<int>? wave;
+
   const SendVoiceEvent({
     required this.chatCode,
     required this.filePath,
     required this.duration,
     this.replyTo,
+    this.wave,
   });
 
   @override
@@ -105,10 +114,17 @@ class DeleteMessageEvent extends ChatEvent {
   final String chatCode;
   final String messageId;
 
-  const DeleteMessageEvent({required this.chatCode, required this.messageId});
+  /// Only for the user; otherwise for everyone in the chat.
+  final bool forMe;
+
+  const DeleteMessageEvent({
+    required this.chatCode,
+    required this.messageId,
+    this.forMe = false,
+  });
 
   @override
-  List<Object> get props => [chatCode, messageId];
+  List<Object> get props => [chatCode, messageId, forMe];
 }
 
 /// Someone was blocked: their messages leave the open chat at once (the

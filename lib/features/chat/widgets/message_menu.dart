@@ -3,7 +3,9 @@ import 'package:sinai/common/app_icons.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:sinai/common/app_dialog.dart';
 import 'package:sinai/features/chat/quick_reactions_store.dart';
+import 'package:sinai/features/chat/widgets/edge_tab.dart';
 import 'package:sinai/features/chat/widgets/reactions.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
@@ -39,6 +41,7 @@ enum MessageMenuAction {
   pin,
   unpin,
   edit,
+  select,
   delete,
   report,
   block,
@@ -83,6 +86,7 @@ Future<MessageMenuResult?> showMessageMenu(
   bool isPinned = false,
   required bool canEdit,
   required bool canDelete,
+  bool canSelect = false,
   bool canReport = false,
   bool canBlock = false,
 }) {
@@ -106,6 +110,8 @@ Future<MessageMenuResult?> showMessageMenu(
           ? (MessageMenuAction.unpin, l10n.unpin, AppIcons.pin, null)
           : (MessageMenuAction.pin, l10n.pin, AppIcons.pin, null),
     if (canEdit) (MessageMenuAction.edit, l10n.edit, AppIcons.edit, null),
+    if (canSelect)
+      (MessageMenuAction.select, l10n.select, AppIcons.select, null),
     if (canDelete)
       (MessageMenuAction.delete, l10n.delete, AppIcons.trash, _deleteColor),
     if (canReport)
@@ -189,87 +195,93 @@ class _MenuCard extends StatelessWidget {
     final current =
         currentReaction == null ? null : Reactions.emojiOf(currentReaction!);
 
-    return Material(
-      color: colors.backgroundSecondary,
-      elevation: 8,
-      shadowColor: const Color(0x55000000),
-      borderRadius: BorderRadius.circular(18),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: _reactionsRowHeight,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    for (final (slot, emoji)
-                        in QuickReactionsStore.instance.reactions.value.indexed)
-                      QuickReactionButton(
-                        emoji: emoji,
-                        selected: emoji == current,
-                        onTap: () => closeMessageMenu(MessageMenuReact(emoji)),
-                        // Long press replaces this emoji in the user's set.
-                        onLongPress: () =>
-                            closeMessageMenu(MessageMenuEditQuick(slot)),
-                      ),
-                    Material(
-                      color: colors.backgroundPrimary,
-                      shape: const CircleBorder(),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: () => closeMessageMenu(
-                          const MessageMenuMoreReactions(),
+    // The same glass as the sheets and dialogs.
+    final muted = colors.textPrimary.withAlpha(165);
+    return GlassShape(
+      shape: const RoundedGlassShape(20),
+      child: Material(
+        color: Glass.tint(colors.backgroundSecondary),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: _reactionsRowHeight,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      for (final (slot, emoji) in QuickReactionsStore
+                          .instance.reactions.value.indexed)
+                        QuickReactionButton(
+                          emoji: emoji,
+                          selected: emoji == current,
+                          onTap: () =>
+                              closeMessageMenu(MessageMenuReact(emoji)),
+                          // Long press replaces this emoji in the user's set.
+                          onLongPress: () =>
+                              closeMessageMenu(MessageMenuEditQuick(slot)),
                         ),
-                        child: SizedBox.square(
-                          dimension: 32,
-                          child: Icon(
-                            AppIcons.add,
-                            size: 20,
-                            color: colors.textSecondary,
-                            semanticLabel: l10n.moreReactions,
+                      Material(
+                        color: Colors.white.withAlpha(150),
+                        shape: CircleBorder(
+                          side: BorderSide(color: Colors.white.withAlpha(200)),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () => closeMessageMenu(
+                            const MessageMenuMoreReactions(),
                           ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (actions.isNotEmpty) Divider(height: 1, color: colors.border),
-            for (final (action, label, icon, color) in actions)
-              InkWell(
-                onTap: () => closeMessageMenu(MessageMenuActionResult(action)),
-                child: SizedBox(
-                  height: _actionHeight,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            label,
-                            style: context.textTheme.bodyLarge.copyWith(
-                              color: color ?? colors.textPrimary,
+                          child: SizedBox.square(
+                            dimension: 32,
+                            child: Icon(
+                              AppIcons.add,
+                              size: 20,
+                              color: muted,
+                              semanticLabel: l10n.moreReactions,
                             ),
                           ),
                         ),
-                        Icon(
-                          icon,
-                          size: 20,
-                          color: color ?? colors.textSecondary,
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-          ],
+              if (actions.isNotEmpty)
+                Divider(height: 1, color: Colors.black.withAlpha(18)),
+              for (final (action, label, icon, color) in actions)
+                InkWell(
+                  onTap: () =>
+                      closeMessageMenu(MessageMenuActionResult(action)),
+                  child: SizedBox(
+                    height: _actionHeight,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              label,
+                              style: context.textTheme.bodyLarge.copyWith(
+                                color: color ?? colors.textPrimary,
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            icon,
+                            size: 20,
+                            color: color ?? muted,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

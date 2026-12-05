@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_dialog.dart';
+import 'package:sinai/common/app_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:sinai/common/app_sheet.dart';
 import 'package:sinai/common/chat_avatar.dart';
@@ -447,6 +449,14 @@ class _FolderEditorState extends State<_FolderEditor> {
   /// Chats shown at once; more scroll.
   static const _rowsShown = 4;
   final _chatsScroll = ScrollController();
+
+  /// The icons' line, opened at the folder's own icon.
+  late final _iconsScroll = ScrollController(
+    initialScrollOffset: math.max(
+      0,
+      (folderIcons.keys.toList().indexOf(_icon) - 2) * (_iconSize + 8),
+    ),
+  );
   bool get _scrolls => widget.chats.length > _rowsShown;
 
   /// Room around a list for what draws past its items (shadows, rings),
@@ -466,6 +476,7 @@ class _FolderEditorState extends State<_FolderEditor> {
   @override
   void dispose() {
     _chatsScroll.dispose();
+    _iconsScroll.dispose();
     _name.dispose();
     super.dispose();
   }
@@ -574,50 +585,45 @@ class _FolderEditorState extends State<_FolderEditor> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          // The icons, three lines at a time; the rest scroll.
+          const SizedBox(height: 12 - _bleed),
+          // The icons in one line that scrolls sideways, like the colours:
+          // the editor stays short when the keyboard is up.
           SizedBox(
-            height: 3 * (_iconSize + 8),
-            child: LayoutBuilder(builder: (context, box) {
-              final perLine =
-                  math.max(1, (box.maxWidth + 8) ~/ (_iconSize + 8));
-              return GridView.builder(
-                padding: EdgeInsets.zero,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: perLine,
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
-                  mainAxisExtent: _iconSize,
-                ),
-                itemCount: icons.length,
-                itemBuilder: (context, i) {
-                  final picked = icons[i].key == _icon;
-                  return GestureDetector(
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      setState(() => _icon = icons[i].key);
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: picked
-                            ? _color.withAlpha(50)
-                            : colors.backgroundPrimary,
-                        border: picked
-                            ? Border.all(color: _color, width: 1.5)
-                            : null,
-                      ),
-                      child: Icon(
-                        icons[i].value,
-                        size: 19,
-                        color: picked ? _color : colors.textSecondary,
-                      ),
+            height: _iconSize + 2 * _bleed,
+            child: _bleeding(ListView.separated(
+              controller: _iconsScroll,
+              padding: const EdgeInsets.all(_bleed),
+              scrollDirection: Axis.horizontal,
+              itemCount: icons.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (context, i) {
+                final picked = icons[i].key == _icon;
+                return GestureDetector(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _icon = icons[i].key);
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    width: _iconSize,
+                    height: _iconSize,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: picked
+                          ? _color.withAlpha(50)
+                          : colors.backgroundPrimary,
+                      border:
+                          picked ? Border.all(color: _color, width: 1.5) : null,
                     ),
-                  );
-                },
-              );
-            }),
+                    child: Icon(
+                      icons[i].value,
+                      size: 19,
+                      color: picked ? _color : colors.textSecondary,
+                    ),
+                  ),
+                );
+              },
+            )),
           ),
           const SizedBox(height: 12 - _bleed),
           // The colours; the picked one's ring and glow have room.
@@ -694,38 +700,31 @@ class _FolderEditorState extends State<_FolderEditor> {
           ],
           const SizedBox(height: 10 - _bleed),
           Row(
+            spacing: 8,
             children: [
               if (!widget.isNew)
-                TextButton(
+                DialogButton(
+                  icon: AppIcons.trash,
+                  label: l10n.delete,
+                  iconOnly: true,
+                  kind: DialogButtonKind.destructiveSoft,
+                  compact: true,
                   onPressed: _busy ? null : _delete,
-                  child: Text(
-                    l10n.delete,
-                    style: text.bodyLarge.copyWith(
-                      color: const Color(0xFFDC2626),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
                 ),
-              const Spacer(),
-              TextButton(
-                onPressed: _busy ? null : widget.onClose,
-                child: Text(
-                  l10n.cancel,
-                  style: text.bodyLarge.copyWith(
-                    color: colors.textSecondary,
-                    fontWeight: FontWeight.w600,
-                  ),
+              Expanded(
+                child: DialogButton(
+                  label: l10n.cancel,
+                  compact: true,
+                  onPressed: _busy ? null : widget.onClose,
                 ),
               ),
-              const SizedBox(width: 4),
-              FilledButton(
-                onPressed: canSave ? _save : null,
-                style: FilledButton.styleFrom(
-                  backgroundColor: colors.secondary,
-                  foregroundColor: Colors.white,
-                  shape: const StadiumBorder(),
+              Expanded(
+                child: DialogButton(
+                  label: widget.isNew ? l10n.create : l10n.save,
+                  kind: DialogButtonKind.primary,
+                  compact: true,
+                  onPressed: canSave ? _save : null,
                 ),
-                child: Text(widget.isNew ? l10n.create : l10n.save),
               ),
             ],
           ),

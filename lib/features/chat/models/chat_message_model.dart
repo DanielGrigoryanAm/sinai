@@ -51,6 +51,14 @@ class ChatMessage {
   /// (see `BlotRoom`); [text] names it.
   final Map<String, dynamic>? blot;
 
+  /// The card of the first link in [text], which the server reads from
+  /// the page after the message is sent; null until then, or without one.
+  final LinkCard? linkPreview;
+
+  /// A voice message's loudness over its length, 0–31 each, measured
+  /// while recording; null for older ones.
+  final List<int>? audioWave;
+
   ChatMessage({
     required this.id,
     required this.text,
@@ -72,6 +80,8 @@ class ChatMessage {
     this.todo,
     this.file,
     this.blot,
+    this.linkPreview,
+    this.audioWave,
   });
 
   /// Not on the backend yet: shown while it waits to be sent.
@@ -105,6 +115,8 @@ class ChatMessage {
         if (poll case final poll?) 'poll': poll.toJson(),
         if (todo case final todo?) 'todo': todo.toJson(),
         if (blot case final blot?) 'blot': blot,
+        if (linkPreview case final card?) 'linkPreview': card.toJson(),
+        if (audioWave case final wave?) 'audioWave': encodeWave(wave),
         if (file case final file?) ...{
           'fileUrl': file.url,
           'fileName': file.name,
@@ -139,6 +151,8 @@ class ChatMessage {
         todo: todo,
         file: file,
         blot: blot,
+        linkPreview: linkPreview,
+        audioWave: audioWave,
       );
 
   bool get isVoice => audioUrl != null && audioUrl!.isNotEmpty;
@@ -308,4 +322,69 @@ class ReplyPreview {
       text: (data['text'] as String?) ?? '',
     );
   }
+}
+
+/// A link's card: what the page says about itself (Open Graph).
+class LinkCard {
+  const LinkCard({
+    required this.url,
+    this.title,
+    this.description,
+    this.image,
+    this.site,
+  });
+
+  static LinkCard? fromJson(Object? json) {
+    if (json is! Map) return null;
+    String? read(String key) {
+      final v = json[key];
+      return v is String && v.trim().isNotEmpty ? v.trim() : null;
+    }
+
+    final url = read('url');
+    if (url == null) return null;
+    return LinkCard(
+      url: url,
+      title: read('title'),
+      description: read('description'),
+      image: read('image'),
+      site: read('site'),
+    );
+  }
+
+  final String url;
+  final String? title;
+  final String? description;
+
+  /// The page's picture, loaded from the site itself.
+  final String? image;
+
+  /// The site's name, or its address.
+  final String? site;
+
+  Map<String, dynamic> toJson() => {
+        'url': url,
+        if (title != null) 'title': title,
+        if (description != null) 'description': description,
+        if (image != null) 'image': image,
+        if (site != null) 'site': site,
+      };
+}
+
+const _waveDigits = '0123456789abcdefghijklmnopqrstuv';
+
+/// A waveform as the backend keeps it: one character per value 0–31.
+String encodeWave(List<int> wave) => String.fromCharCodes(
+    [for (final v in wave) _waveDigits.codeUnitAt(v.clamp(0, 31))]);
+
+/// The waveform of [text] (see [encodeWave]); null when it isn't one.
+List<int>? decodeWave(Object? text) {
+  if (text is! String || text.isEmpty) return null;
+  final wave = <int>[];
+  for (final unit in text.codeUnits) {
+    final v = _waveDigits.indexOf(String.fromCharCode(unit));
+    if (v < 0) return null;
+    wave.add(v);
+  }
+  return wave;
 }

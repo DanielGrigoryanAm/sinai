@@ -225,24 +225,12 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
       final typing = _typingInList[chat.code];
       rows.add(waiting == null && typing == null
           ? chat
-          : ChatSummary(
-              code: chat.code,
-              name: chat.name,
-              lastMessage: waiting?.text ?? chat.lastMessage,
-              lastKind: waiting == null ? chat.lastKind : null,
-              lastSenderId: waiting == null ? chat.lastSenderId : me,
-              lastSenderName: chat.lastSenderName,
-              lastActivityAt:
-                  waiting == null ? chat.lastActivityAt : DateTime.now(),
-              hasUnread: chat.hasUnread,
-              isOwner: chat.isOwner,
+          : chat.copyWith(
+              lastMessage: waiting?.text,
+              clearLastKind: waiting != null,
+              lastSenderId: waiting == null ? null : me,
+              lastActivityAt: waiting == null ? null : DateTime.now(),
               typingName: typing,
-              unreadCount: chat.unreadCount,
-              photoUrl: chat.photoUrl,
-              direct: chat.direct,
-              turnGame: chat.turnGame,
-              watching: chat.watching,
-              folder: chat.folder,
             ));
     }
     emit(ChatsLoaded(rows));
@@ -439,6 +427,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
         'localId': localId,
         'text': event.text,
         if (event.replyTo != null) 'replyTo': event.replyTo!.toMap(),
+        if (event.mentions.isNotEmpty) 'mentions': event.mentions,
       },
     ));
     if (_openCode == code) {
@@ -498,6 +487,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
           'localId': localId,
           'path': await _outbox.keepFile(await recording.readAsBytes(), '.m4a'),
           'ms': event.duration.inMilliseconds,
+          if (event.wave != null) 'wave': event.wave,
           if (event.replyTo != null) 'replyTo': event.replyTo!.toMap(),
         },
       ));
@@ -608,7 +598,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
         id: _outbox.newLocalId(),
         type: Outbox.deleteMessage,
         chat: code,
-        data: {'id': id},
+        data: {'id': id, if (event.forMe) 'forMe': true},
       ));
     }
     if (_openCode == code) {

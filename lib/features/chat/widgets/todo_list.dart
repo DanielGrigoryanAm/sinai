@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_dialog.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/common/toast.dart';
@@ -148,21 +149,15 @@ class _TodoPanelState extends State<TodoPanel> {
             ),
             Align(
               alignment: Alignment.centerRight,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: _busy || !canSend ? null : _send,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(
-                    l10n.send,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: _busy || !canSend
-                          ? todoColor.withAlpha(110)
-                          : todoColor,
-                    ),
-                  ),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: DialogButton(
+                  label: l10n.send,
+                  kind: DialogButtonKind.primary,
+                  compact: true,
+                  color: todoColor,
+                  loading: _busy,
+                  onPressed: _busy || !canSend ? null : _send,
                 ),
               ),
             ),

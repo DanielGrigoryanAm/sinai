@@ -21,8 +21,12 @@ Future<T?> showAppSheet<T>({
       isScrollControlled: isScrollControlled,
       backgroundColor: Colors.transparent,
       elevation: 0,
-      // The sheet sizes itself.
-      constraints: const BoxConstraints(),
+      // The sheet sizes itself, but stays under the status bar.
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height -
+            MediaQuery.paddingOf(context).top -
+            12,
+      ),
       builder: (context) => AppSheet(wide: wide, child: builder(context)),
     );
 

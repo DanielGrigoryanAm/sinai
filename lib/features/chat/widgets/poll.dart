@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_dialog.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/current_user.dart';
 import 'package:sinai/common/app_icons.dart';
@@ -93,28 +94,12 @@ class _PollPanelState extends State<PollPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
-    final addOption = GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() => _options.add(TextEditingController())),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(AppIcons.plus, size: 14, color: colors.secondary),
-            const SizedBox(width: 4),
-            Text(
-              l10n.pollAddOption,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: colors.secondary,
-              ),
-            ),
-          ],
-        ),
-      ),
+    final addOption = DialogButton(
+      icon: AppIcons.plus,
+      label: l10n.pollAddOption,
+      kind: DialogButtonKind.soft,
+      compact: true,
+      onPressed: () => setState(() => _options.add(TextEditingController())),
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(6, 4, 6, 0),
@@ -134,20 +119,13 @@ class _PollPanelState extends State<PollPanel> {
               children: [
                 if (_options.length < _maxOptions) addOption,
                 const Spacer(),
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _busy ? null : _start,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Text(
-                      l10n.pollStart,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: _busy ? pollColor.withAlpha(110) : pollColor,
-                      ),
-                    ),
-                  ),
+                DialogButton(
+                  label: l10n.pollStart,
+                  kind: DialogButtonKind.primary,
+                  compact: true,
+                  color: pollColor,
+                  loading: _busy,
+                  onPressed: _busy ? null : _start,
                 ),
               ],
             ),

@@ -4,6 +4,7 @@ import 'package:sinai/common/app_icons.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_dialog.dart';
 import 'package:sinai/common/toast.dart';
 import 'package:flutter/services.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
@@ -291,27 +292,18 @@ class _PhoneScreenState extends State<PhoneScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      TextButton(
+                      DialogButton(
+                        label: l10n.changeNumber,
+                        compact: true,
                         onPressed: _busy ? null : _changeNumber,
-                        child: Text(
-                          l10n.changeNumber,
-                          style: text.bodySmall
-                              .copyWith(color: colors.textSecondary),
-                        ),
                       ),
-                      TextButton(
+                      DialogButton(
+                        label: _resendIn > 0
+                            ? l10n.resendIn(_resendIn)
+                            : l10n.resendCode,
+                        kind: DialogButtonKind.soft,
+                        compact: true,
                         onPressed: _busy || _resendIn > 0 ? null : _sendCode,
-                        child: Text(
-                          _resendIn > 0
-                              ? l10n.resendIn(_resendIn)
-                              : l10n.resendCode,
-                          style: text.bodySmall.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: _resendIn > 0
-                                ? colors.textSecondary
-                                : colors.secondary,
-                          ),
-                        ),
                       ),
                     ],
                   ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sinai/theme/app_typography_extension.dart';
-import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/common/app_dialog.dart';
 
 enum _CustomButtonType { primary, outline }
 
@@ -66,55 +65,27 @@ class CustomButton extends StatelessWidget {
   final Color? color;
   final _CustomButtonType _type;
 
+  static const _red = Color(0xFFDC2626);
+
+  /// The same button as in dialogs and sheets ([DialogButton]), in its
+  /// large size: filled for primary, light accent glass for outline.
   @override
   Widget build(BuildContext context) {
     final isPrimary = _type == _CustomButtonType.primary;
-    final backgroundColor =
-        isPrimary ? context.colorTheme.secondary : Colors.transparent;
-    final accent = color ?? context.colorTheme.secondary;
-    final textColor = isPrimary ? context.colorTheme.backgroundPrimary : accent;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 65,
-        decoration: BoxDecoration(
-          color:
-              onTap != null ? backgroundColor : backgroundColor.withAlpha(120),
-          borderRadius: BorderRadius.circular(16),
-          border: isPrimary
-              ? null
-              : Border.all(
-                  color: accent,
-                  width: 2,
-                ),
-        ),
-        child: Center(
-          child: isLoading
-              ? CircularProgressIndicator(
-                  color: textColor,
-                )
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (leadingIcon != null) ...[
-                      Icon(leadingIcon, color: textColor),
-                      const SizedBox(width: 8),
-                    ],
-                    Text(
-                      text,
-                      style: context.textTheme.titleLarge.copyWith(
-                        color: textColor,
-                      ),
-                    ),
-                    if (trailingIcon != null) ...[
-                      const SizedBox(width: 8),
-                      Icon(trailingIcon, color: textColor),
-                    ],
-                  ],
-                ),
-        ),
-      ),
+    final kind = isPrimary
+        ? DialogButtonKind.primary
+        : color == _red
+            ? DialogButtonKind.destructiveSoft
+            : DialogButtonKind.soft;
+    return DialogButton(
+      label: text,
+      onPressed: onTap,
+      kind: kind,
+      icon: leadingIcon,
+      trailingIcon: trailingIcon,
+      loading: isLoading,
+      color: isPrimary || color == _red ? null : color,
+      large: true,
     );
   }
 }

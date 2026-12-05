@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:sinai/common/attach_menu.dart';
 import 'package:sinai/common/app_icons.dart';
+import 'package:sinai/common/chat_avatar.dart';
 
 import 'package:flutter/material.dart';
 import 'package:sinai/common/toast.dart';
@@ -29,7 +30,12 @@ class MessageField extends StatefulWidget {
     required this.composer,
     this.focusNode,
     this.onMessageSent,
+    this.members = const {},
   });
+
+  /// The group's other members, id → name, offered after "@"; empty in a
+  /// direct chat.
+  final Map<String, String> members;
 
   final TextEditingController chatController;
   final String chatCode;
@@ -53,6 +59,10 @@ class _MessageFieldState extends State<MessageField> {
   Timer? _recordingTicker;
   bool _isRecording = false;
 
+  /// Loudness of the recording so far, a sample every 100 ms, in dBFS.
+  final List<double> _levels = [];
+  StreamSubscription<Amplitude>? _levelSubscription;
+
   @override
   void initState() {
     super.initState();
@@ -66,6 +76,7 @@ class _MessageFieldState extends State<MessageField> {
     widget.chatController.removeListener(_onTextChanged);
     widget.composer.removeListener(_onTextChanged);
     _recordingTicker?.cancel();
+    _levelSubscription?.cancel();
     if (_isRecording) {
       _recorder.cancel();
       // Only its own hold: a call holds videos too.
@@ -106,6 +117,11 @@ class _MessageFieldState extends State<MessageField> {
         path: path,
       );
 
+      _levels.clear();
+      _levelSubscription = _recorder
+          .onAmplitudeChanged(const Duration(milliseconds: 100))
+          .listen((a) => _levels.add(a.current));
+
       if (!mounted) return;
       // The screen stays on while recording, however long it takes.
       WakelockPlus.enable();
@@ -128,7 +144,30 @@ class _MessageFieldState extends State<MessageField> {
     WakelockPlus.disable();
     _recordingTicker?.cancel();
     _recordingTicker = null;
+    _levelSubscription?.cancel();
+    _levelSubscription = null;
     _recordingTime.stop();
+  }
+
+  /// The recording's waveform: up to 64 bars of 0–31, each the loudest
+  /// moment of its stretch, quiet (below -50 dB) as 0.
+  List<int>? _wave() {
+    final levels = List<double>.of(_levels);
+    if (levels.isEmpty) return null;
+    final bars = levels.length < 64 ? levels.length : 64;
+    return [
+      for (var i = 0; i < bars; i++)
+        () {
+          final from = i * levels.length ~/ bars;
+          final to =
+              ((i + 1) * levels.length ~/ bars).clamp(from + 1, levels.length);
+          var loudest = -160.0;
+          for (var j = from; j < to; j++) {
+            if (levels[j] > loudest) loudest = levels[j];
+          }
+          return (((loudest + 50) / 50).clamp(0.0, 1.0) * 31).round();
+        }(),
+    ];
   }
 
   Future<void> _cancelRecording() async {
@@ -142,6 +181,7 @@ class _MessageFieldState extends State<MessageField> {
   Future<void> _sendRecording() async {
     final bloc = context.read<ChatBloc>();
     final duration = _recordingTime.elapsed;
+    final wave = _wave();
     _stopRecordingTimer();
     setState(() => _isRecording = false);
 
@@ -161,6 +201,7 @@ class _MessageFieldState extends State<MessageField> {
           filePath: path,
           duration: duration,
           replyTo: _takeReply(),
+          wave: wave,
         ),
       );
       widget.onMessageSent?.call();
@@ -228,12 +269,68 @@ class _MessageFieldState extends State<MessageField> {
           chatCode: widget.chatCode,
           text: text,
           replyTo: reply,
+          mentions: _mentioned(text),
         ),
       );
       widget.chatController.clear();
     }
 
     widget.onMessageSent?.call();
+  }
+
+  /// The "@nam" being typed at the cursor: where it starts and what
+  /// follows the @.
+  ({int start, String query})? _mentionAtCursor() {
+    if (widget.members.isEmpty) return null;
+    final value = widget.chatController.value;
+    final cursor = value.selection.baseOffset;
+    if (cursor < 0 || cursor > value.text.length) return null;
+    final before = value.text.substring(0, cursor);
+    final match = RegExp(r'(?:^|\s)@([^\s@]{0,30})$').firstMatch(before);
+    if (match == null) return null;
+    return (start: cursor - match.group(1)!.length - 1, query: match.group(1)!);
+  }
+
+  /// Members whose name starts with what follows the @ (any word of it).
+  List<MapEntry<String, String>> _mentionSuggestions() {
+    final at = _mentionAtCursor();
+    if (at == null) return const [];
+    final q = at.query.toLowerCase();
+    return [
+      for (final e in widget.members.entries)
+        if (e.value.trim().isNotEmpty &&
+            (q.isEmpty ||
+                e.value
+                    .toLowerCase()
+                    .split(RegExp(r'\s+'))
+                    .any((word) => word.startsWith(q))))
+          e,
+    ].take(5).toList();
+  }
+
+  /// Puts "@Name " in place of what was typed after the @.
+  void _insertMention(String name) {
+    final at = _mentionAtCursor();
+    if (at == null) return;
+    final value = widget.chatController.value;
+    final cursor = value.selection.baseOffset;
+    final insert = '@${name.trim()} ';
+    final text = value.text.replaceRange(at.start, cursor, insert);
+    widget.chatController.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: at.start + insert.length),
+    );
+  }
+
+  /// Ids of the members [text] mentions as "@Name".
+  List<String> _mentioned(String text) {
+    final lower = text.toLowerCase();
+    return [
+      for (final e in widget.members.entries)
+        if (e.value.trim().isNotEmpty &&
+            lower.contains('@${e.value.trim().toLowerCase()}'))
+          e.key,
+    ];
   }
 
   void _cancelEdit() {
@@ -261,16 +358,16 @@ class _MessageFieldState extends State<MessageField> {
         ),
         AttachOption(
           value: pdf,
-          icon: AppIcons.pdf,
-          color: const Color(0xFFE5484D),
-          label: l10n.attachPdf,
+          icon: AppIcons.file,
+          color: const Color(0xFF64748B),
+          label: l10n.attachFile,
         ),
       ],
     );
     if (choice == pdf) {
       final reply = widget.composer.replyTo;
       if (reply != null) widget.composer.clear();
-      await sendPdf(widget.chatCode, replyTo: reply?.id);
+      await sendFile(widget.chatCode, replyTo: reply?.id);
       return;
     }
     if (choice != photos || !mounted) return;
@@ -308,10 +405,19 @@ class _MessageFieldState extends State<MessageField> {
         _pendingImages.isNotEmpty ||
         widget.chatController.text.trim().isNotEmpty;
 
+    final suggestions = editing == null
+        ? _mentionSuggestions()
+        : const <MapEntry<String, String>>[];
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (suggestions.isNotEmpty)
+          _MentionList(
+            members: suggestions,
+            onPick: _insertMention,
+          ),
         if (replyTo != null)
           _ComposerBar(
             icon: AppIcons.reply,
@@ -640,6 +746,59 @@ class _PendingImagePreview extends StatelessWidget {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Members to mention, over the field while "@" is being typed.
+class _MentionList extends StatelessWidget {
+  const _MentionList({required this.members, required this.onPick});
+
+  final List<MapEntry<String, String>> members;
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      decoration: BoxDecoration(
+        color: colors.backgroundSecondary,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colors.border),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final m in members)
+            InkWell(
+              onTap: () => onPick(m.value),
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                child: Row(
+                  children: [
+                    ChatAvatar(title: m.value, size: 30),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        m.value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textTheme.bodyLarge.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );

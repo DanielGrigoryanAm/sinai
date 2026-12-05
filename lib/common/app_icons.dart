@@ -11,6 +11,15 @@ abstract final class AppIcons {
   static const block = Icons.block;
   static const offline = Icons.wifi_off_rounded;
   static const pin = Icons.push_pin_rounded;
+  static const unpin = Icons.push_pin_outlined;
+  static const bell = Icons.notifications_rounded;
+  static const bellOff = Icons.notifications_off_rounded;
+  static const file = Icons.insert_drive_file_rounded;
+  static const select = Icons.check_circle_outline_rounded;
+  static const selected = Icons.check_circle_rounded;
+  static const admin = Icons.shield_rounded;
+  static const owner = Icons.star_rounded;
+  static const description = Icons.notes_rounded;
   static const trash = IconData(0xf32d, fontFamily: 'UiconsThin');
   static const edit = IconData(0xeda0, fontFamily: 'UiconsThin');
   static const copy = IconData(0xe53d, fontFamily: 'UiconsThin');

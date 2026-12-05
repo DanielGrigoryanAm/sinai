@@ -2,11 +2,11 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:sinai/common/photo_compress.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
-import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/l10n/l10n.dart';
 
 /// Picks a photo from the gallery and lets the user fit it into the
@@ -159,7 +159,6 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
     final text = context.textTheme;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -235,48 +234,23 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                     ),
                     const SizedBox(height: 12),
                     Row(
+                      spacing: 10,
                       children: [
-                        TextButton(
-                          onPressed: _saving
-                              ? null
-                              : () => Navigator.of(context).pop(),
-                          child: Text(
-                            l10n.cancel,
-                            style: text.bodyLarge.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
+                        Expanded(
+                          child: DialogButton(
+                            label: l10n.cancel,
+                            onPressed: _saving
+                                ? null
+                                : () => Navigator.of(context).pop(),
                           ),
                         ),
-                        const Spacer(),
-                        FilledButton(
-                          onPressed: _saving ? null : _save,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: colors.secondary,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 28,
-                              vertical: 12,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
+                        Expanded(
+                          child: DialogButton(
+                            label: l10n.save,
+                            kind: DialogButtonKind.primary,
+                            loading: _saving,
+                            onPressed: _saving ? null : _save,
                           ),
-                          child: _saving
-                              ? const SizedBox.square(
-                                  dimension: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : Text(
-                                  l10n.save,
-                                  style: text.bodyLarge.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                  ),
-                                ),
                         ),
                       ],
                     ),

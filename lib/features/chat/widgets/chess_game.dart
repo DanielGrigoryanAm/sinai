@@ -2,6 +2,7 @@ import 'package:chess/chess.dart' as ch;
 import 'package:sinai/api/current_user.dart';
 import 'package:sinai/features/chat/widgets/game_store.dart';
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_dialog.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/l10n/l10n.dart';
 
@@ -185,7 +186,7 @@ class _ChessBoardViewState extends State<ChessBoardView> {
     final white = piece?.color == ch.Color.WHITE;
     var promotion = 'q';
     if (piece?.type == ch.PieceType.PAWN && to.endsWith(white ? '8' : '1')) {
-      final picked = await showDialog<String>(
+      final picked = await showAppDialog<String>(
         context: context,
         builder: (_) => _PromotionDialog(white: white),
       );
@@ -377,23 +378,12 @@ class _PromotionDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
-    return Dialog(
-      backgroundColor: colors.backgroundSecondary,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+    return AppDialog(
+      title: l10n.promoteTo,
+      content: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              l10n.promoteTo,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: colors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 12),
             Row(
               mainAxisSize: MainAxisSize.min,
               spacing: 8,
@@ -411,7 +401,15 @@ class _PromotionDialog extends StatelessWidget {
                       height: 56,
                       decoration: BoxDecoration(
                         color: const Color(0xFFF0D9B5),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: Colors.white, width: 1.5),
+                        boxShadow: [
+                          BoxShadow(
+                            color: colors.textPrimary.withAlpha(30),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                       ),
                       alignment: Alignment.center,
                       child: _Piece(

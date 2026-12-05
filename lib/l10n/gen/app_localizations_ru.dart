@@ -1315,7 +1315,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get attachPdf => 'Файл PDF';
 
   @override
-  String get fileTooBig => 'Файл больше 20 МБ';
+  String get fileTooBig => 'Файл больше 5 МБ';
 
   @override
   String get sendingFile => 'Отправляю файл…';
@@ -1626,4 +1626,117 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tryAgainInMinute => 'Попробуйте через минуту';
+
+  @override
+  String get notifications => 'Уведомления';
+
+  @override
+  String get unmute => 'Включить звук';
+
+  @override
+  String get muteFor1Hour => 'На 1 час';
+
+  @override
+  String get muteFor8Hours => 'На 8 часов';
+
+  @override
+  String get muteFor1Week => 'На неделю';
+
+  @override
+  String get muteForever => 'Навсегда';
+
+  @override
+  String get notificationsOn => 'Включены';
+
+  @override
+  String mutedUntil(String time) {
+    return 'Выключены до $time';
+  }
+
+  @override
+  String get mutedForever => 'Выключены';
+
+  @override
+  String get mutedChat => 'Без звука';
+
+  @override
+  String get couldNotMute => 'Не удалось изменить уведомления';
+
+  @override
+  String get pinnedChat => 'Закреплён';
+
+  @override
+  String get tooManyPinned => 'Закрепить можно до 5 чатов';
+
+  @override
+  String get couldNotPinChat => 'Не удалось закрепить чат';
+
+  @override
+  String get attachFile => 'Файл';
+
+  @override
+  String get shareTo => 'Отправить в…';
+
+  @override
+  String sentTo(String title) {
+    return 'Отправлено в «$title»';
+  }
+
+  @override
+  String get couldNotShare => 'Не удалось отправить';
+
+  @override
+  String get playbackSpeed => 'Скорость воспроизведения';
+
+  @override
+  String get select => 'Выбрать';
+
+  @override
+  String selectedCount(int count) {
+    return 'Выбрано: $count';
+  }
+
+  @override
+  String get deleteForMe => 'Удалить у меня';
+
+  @override
+  String get deleteForEveryone => 'Удалить у всех';
+
+  @override
+  String deleteMessagesTitle(int count) {
+    return 'Удалить сообщения: $count?';
+  }
+
+  @override
+  String get deleteForMeBody => 'Оно исчезнет только у вас.';
+
+  @override
+  String get markAsRead => 'Прочитано';
+
+  @override
+  String get admin => 'админ';
+
+  @override
+  String get makeAdmin => 'Сделать админом';
+
+  @override
+  String get removeAdmin => 'Снять права админа';
+
+  @override
+  String get removeFromChat => 'Удалить из чата';
+
+  @override
+  String get couldNotChangeAdmin => 'Не удалось изменить админов';
+
+  @override
+  String get groupDescription => 'Описание';
+
+  @override
+  String get addDescription => 'Добавить описание';
+
+  @override
+  String get couldNotSaveDescription => 'Не удалось сохранить описание';
+
+  @override
+  String get muteChat => 'Без звука';
 }

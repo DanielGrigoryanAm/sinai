@@ -1307,7 +1307,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get attachPdf => 'Archivo PDF';
 
   @override
-  String get fileTooBig => 'El archivo supera los 20 MB';
+  String get fileTooBig => 'El archivo supera los 5 MB';
 
   @override
   String get sendingFile => 'Enviando el archivo…';
@@ -1619,4 +1619,117 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tryAgainInMinute => 'Inténtalo de nuevo en un minuto';
+
+  @override
+  String get notifications => 'Notificaciones';
+
+  @override
+  String get unmute => 'Activar sonido';
+
+  @override
+  String get muteFor1Hour => 'Durante 1 hora';
+
+  @override
+  String get muteFor8Hours => 'Durante 8 horas';
+
+  @override
+  String get muteFor1Week => 'Durante 1 semana';
+
+  @override
+  String get muteForever => 'Siempre';
+
+  @override
+  String get notificationsOn => 'Activadas';
+
+  @override
+  String mutedUntil(String time) {
+    return 'Desactivadas hasta $time';
+  }
+
+  @override
+  String get mutedForever => 'Desactivadas';
+
+  @override
+  String get mutedChat => 'Silenciado';
+
+  @override
+  String get couldNotMute => 'No se pudieron cambiar las notificaciones';
+
+  @override
+  String get pinnedChat => 'Fijado';
+
+  @override
+  String get tooManyPinned => 'Puedes fijar hasta 5 chats';
+
+  @override
+  String get couldNotPinChat => 'No se pudo fijar el chat';
+
+  @override
+  String get attachFile => 'Archivo';
+
+  @override
+  String get shareTo => 'Enviar a…';
+
+  @override
+  String sentTo(String title) {
+    return 'Enviado a $title';
+  }
+
+  @override
+  String get couldNotShare => 'No se pudo enviar';
+
+  @override
+  String get playbackSpeed => 'Velocidad de reproducción';
+
+  @override
+  String get select => 'Seleccionar';
+
+  @override
+  String selectedCount(int count) {
+    return 'Seleccionados: $count';
+  }
+
+  @override
+  String get deleteForMe => 'Eliminar para mí';
+
+  @override
+  String get deleteForEveryone => 'Eliminar para todos';
+
+  @override
+  String deleteMessagesTitle(int count) {
+    return '¿Eliminar mensajes: $count?';
+  }
+
+  @override
+  String get deleteForMeBody => 'Desaparecerá solo para ti.';
+
+  @override
+  String get markAsRead => 'Marcar como leído';
+
+  @override
+  String get admin => 'admin';
+
+  @override
+  String get makeAdmin => 'Hacer admin';
+
+  @override
+  String get removeAdmin => 'Quitar derechos de admin';
+
+  @override
+  String get removeFromChat => 'Quitar del chat';
+
+  @override
+  String get couldNotChangeAdmin => 'No se pudieron cambiar los admins';
+
+  @override
+  String get groupDescription => 'Descripción';
+
+  @override
+  String get addDescription => 'Añadir una descripción';
+
+  @override
+  String get couldNotSaveDescription => 'No se pudo guardar la descripción';
+
+  @override
+  String get muteChat => 'Silenciar';
 }

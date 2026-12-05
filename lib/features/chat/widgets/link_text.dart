@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:sinai/common/emoji_text.dart';
+import 'package:sinai/features/chat/models/chat_message_model.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 final _urlPattern = RegExp(
@@ -12,6 +12,26 @@ final _urlPattern = RegExp(
 
 Uri? _toUri(String raw) =>
     Uri.tryParse(raw.toLowerCase().startsWith('www.') ? 'https://$raw' : raw);
+
+/// Links, and "@Name" of the given members (longest names first, so
+/// "@Anna Maria" wins over "@Anna").
+RegExp _patternFor(List<String> names) {
+  final usable = [
+    for (final n in names)
+      if (n.trim().isNotEmpty) n.trim(),
+  ]..sort((a, b) => b.length.compareTo(a.length));
+  if (usable.isEmpty) return _urlPattern;
+  final key = usable.join('\u0000');
+  return _mentionPatterns.putIfAbsent(
+    key,
+    () => RegExp(
+      '${_urlPattern.pattern}|@(?:${usable.map(RegExp.escape).join('|')})',
+      caseSensitive: false,
+    ),
+  );
+}
+
+final _mentionPatterns = <String, RegExp>{};
 
 /// First link in [text], if any.
 Uri? firstLink(String text) {
@@ -24,11 +44,22 @@ Future<void> openLink(Uri uri) =>
 
 /// Message text with tappable links.
 class LinkText extends StatefulWidget {
-  const LinkText(this.text, {super.key, required this.style, this.linkColor});
+  const LinkText(
+    this.text, {
+    super.key,
+    required this.style,
+    this.linkColor,
+    this.mentions = const [],
+    this.mentionColor,
+  });
 
   final String text;
   final TextStyle style;
   final Color? linkColor;
+
+  /// Names of the chat's members: "@Name" in the text shows in bold color.
+  final List<String> mentions;
+  final Color? mentionColor;
 
   @override
   State<LinkText> createState() => _LinkTextState();
@@ -52,7 +83,8 @@ class _LinkTextState extends State<LinkText> {
     }
     _recognizers.clear();
 
-    final matches = _urlPattern.allMatches(widget.text).toList();
+    final pattern = _patternFor(widget.mentions);
+    final matches = pattern.allMatches(widget.text).toList();
     if (matches.isEmpty) {
       return Text.rich(
           TextSpan(style: widget.style, children: emojiSpans(widget.text)));
@@ -65,6 +97,19 @@ class _LinkTextState extends State<LinkText> {
         spans.addAll(emojiSpans(widget.text.substring(last, match.start)));
       }
       final raw = match.group(0)!;
+      if (raw.startsWith('@')) {
+        spans.add(TextSpan(
+          text: raw,
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: widget.mentionColor ??
+                widget.linkColor ??
+                const Color(0xFF1D5FA8),
+          ),
+        ));
+        last = match.end;
+        continue;
+      }
       final uri = _toUri(raw);
       final recognizer = TapGestureRecognizer()
         ..onTap = uri == null ? null : () => openLink(uri);
@@ -87,156 +132,83 @@ class _LinkTextState extends State<LinkText> {
   }
 }
 
-/// Title, description and picture a page shares about itself.
-class LinkMeta {
-  const LinkMeta({this.title, this.description, this.imageUrl});
-
-  final String? title;
-  final String? description;
-  final String? imageUrl;
-
-  bool get isEmpty => title == null && description == null;
-}
-
-final _metaCache = <String, Future<LinkMeta?>>{};
-
-Future<LinkMeta?> _fetchMeta(Uri uri) =>
-    _metaCache.putIfAbsent(uri.toString(), () async {
-      try {
-        final response = await http
-            .get(uri, headers: {'User-Agent': 'Mozilla/5.0 (compatible; Bot)'})
-            .timeout(const Duration(seconds: 6));
-        if (response.statusCode != 200) return null;
-        // Only the head matters, and pages can be huge.
-        final body = response.body;
-        final html = body.length > 200000 ? body.substring(0, 200000) : body;
-
-        String? meta(String key) {
-          for (final pattern in [
-            RegExp(
-              '<meta[^>]+(?:property|name)=["\']$key["\'][^>]*content=["\']([^"\']*)',
-              caseSensitive: false,
-            ),
-            RegExp(
-              '<meta[^>]+content=["\']([^"\']*)["\'][^>]*(?:property|name)=["\']$key["\']',
-              caseSensitive: false,
-            ),
-          ]) {
-            final value = pattern.firstMatch(html)?.group(1)?.trim();
-            if (value != null && value.isNotEmpty) return _unescape(value);
-          }
-          return null;
-        }
-
-        final titleTag = RegExp(r'<title[^>]*>([^<]*)', caseSensitive: false)
-            .firstMatch(html)
-            ?.group(1)
-            ?.trim();
-        var image = meta('og:image') ?? meta('twitter:image');
-        if (image != null) image = uri.resolve(image).toString();
-
-        final result = LinkMeta(
-          title: meta('og:title') ??
-              meta('twitter:title') ??
-              (titleTag == null || titleTag.isEmpty
-                  ? null
-                  : _unescape(titleTag)),
-          description: meta('og:description') ?? meta('description'),
-          imageUrl: image,
-        );
-        return result.isEmpty ? null : result;
-      } catch (_) {
-        return null;
-      }
-    });
-
-String _unescape(String s) => s
-    .replaceAll('&amp;', '&')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&#39;', "'")
-    .replaceAll('&#x27;', "'")
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>');
-
 /// Card under a message with the site, title and picture of its link.
 class LinkPreview extends StatelessWidget {
-  const LinkPreview({super.key, required this.uri, required this.accent});
+  const LinkPreview({super.key, required this.card, required this.accent});
 
-  final Uri uri;
+  /// What the server read from the page when the message was sent.
+  final LinkCard card;
   final Color accent;
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<LinkMeta?>(
-      future: _fetchMeta(uri),
-      builder: (context, snapshot) {
-        final meta = snapshot.data;
-        if (meta == null) return const SizedBox.shrink();
-        return GestureDetector(
-          onTap: () => openLink(uri),
-          child: Container(
-            margin: const EdgeInsets.only(top: 8),
-            padding: const EdgeInsets.fromLTRB(10, 6, 8, 8),
-            decoration: BoxDecoration(
-              color: accent.withAlpha(22),
-              borderRadius: BorderRadius.circular(10),
-              border: Border(left: BorderSide(color: accent, width: 3)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  uri.host.replaceFirst('www.', ''),
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: accent,
+    final uri = Uri.tryParse(card.url);
+    final site = card.site ?? uri?.host.replaceFirst('www.', '') ?? '';
+    return GestureDetector(
+      onTap: uri == null ? null : () => openLink(uri),
+      child: Container(
+        margin: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.fromLTRB(10, 6, 8, 8),
+        decoration: BoxDecoration(
+          color: accent.withAlpha(22),
+          borderRadius: BorderRadius.circular(10),
+          border: Border(left: BorderSide(color: accent, width: 3)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (site.isNotEmpty)
+              Text(
+                site,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: accent,
+                ),
+              ),
+            if (card.title case final title?)
+              Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF1B2030),
+                ),
+              ),
+            if (card.description case final description?)
+              Text(
+                description,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: const Color(0xFF1B2030).withAlpha(170),
+                ),
+              ),
+            if (card.image case final image?)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: CachedNetworkImage(
+                    imageUrl: image,
+                    memCacheWidth:
+                        (300 * MediaQuery.devicePixelRatioOf(context)).round(),
+                    height: 140,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorWidget: (_, __, ___) => const SizedBox.shrink(),
                   ),
                 ),
-                if (meta.title != null)
-                  Text(
-                    meta.title!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF1B2030),
-                    ),
-                  ),
-                if (meta.description != null)
-                  Text(
-                    meta.description!,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: const Color(0xFF1B2030).withAlpha(170),
-                    ),
-                  ),
-                if (meta.imageUrl != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: CachedNetworkImage(
-                        imageUrl: meta.imageUrl!,
-                        memCacheWidth:
-                            (300 * MediaQuery.devicePixelRatioOf(context))
-                                .round(),
-                        height: 140,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorWidget: (_, __, ___) => const SizedBox.shrink(),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

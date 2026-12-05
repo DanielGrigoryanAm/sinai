@@ -1318,7 +1318,7 @@ class AppLocalizationsHy extends AppLocalizations {
   String get attachPdf => 'PDF ֆայլ';
 
   @override
-  String get fileTooBig => 'Ֆայլը 20 ՄԲ-ից մեծ է';
+  String get fileTooBig => 'Ֆայլը 5 ՄԲ-ից մեծ է';
 
   @override
   String get sendingFile => 'Ֆայլն ուղարկվում է…';
@@ -1630,4 +1630,117 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get tryAgainInMinute => 'Փորձեք մեկ րոպեից';
+
+  @override
+  String get notifications => 'Ծանուցումներ';
+
+  @override
+  String get unmute => 'Միացնել ձայնը';
+
+  @override
+  String get muteFor1Hour => '1 ժամով';
+
+  @override
+  String get muteFor8Hours => '8 ժամով';
+
+  @override
+  String get muteFor1Week => '1 շաբաթով';
+
+  @override
+  String get muteForever => 'Ընդմիշտ';
+
+  @override
+  String get notificationsOn => 'Միացված են';
+
+  @override
+  String mutedUntil(String time) {
+    return 'Անջատված են մինչև $time';
+  }
+
+  @override
+  String get mutedForever => 'Անջատված են';
+
+  @override
+  String get mutedChat => 'Անձայն';
+
+  @override
+  String get couldNotMute => 'Չհաջողվեց փոխել ծանուցումները';
+
+  @override
+  String get pinnedChat => 'Ամրացված';
+
+  @override
+  String get tooManyPinned => 'Կարող եք ամրացնել մինչև 5 զրույց';
+
+  @override
+  String get couldNotPinChat => 'Չհաջողվեց ամրացնել զրույցը';
+
+  @override
+  String get attachFile => 'Ֆայլ';
+
+  @override
+  String get shareTo => 'Ուղարկել…';
+
+  @override
+  String sentTo(String title) {
+    return 'Ուղարկվեց «$title»';
+  }
+
+  @override
+  String get couldNotShare => 'Չհաջողվեց ուղարկել';
+
+  @override
+  String get playbackSpeed => 'Նվագարկման արագություն';
+
+  @override
+  String get select => 'Ընտրել';
+
+  @override
+  String selectedCount(int count) {
+    return 'Ընտրված է՝ $count';
+  }
+
+  @override
+  String get deleteForMe => 'Ջնջել ինձ մոտ';
+
+  @override
+  String get deleteForEveryone => 'Ջնջել բոլորի մոտ';
+
+  @override
+  String deleteMessagesTitle(int count) {
+    return 'Ջնջե՞լ հաղորդագրությունները՝ $count';
+  }
+
+  @override
+  String get deleteForMeBody => 'Այն կանհետանա միայն ձեզ մոտ։';
+
+  @override
+  String get markAsRead => 'Նշել կարդացված';
+
+  @override
+  String get admin => 'ադմին';
+
+  @override
+  String get makeAdmin => 'Դարձնել ադմին';
+
+  @override
+  String get removeAdmin => 'Հանել ադմինի իրավունքները';
+
+  @override
+  String get removeFromChat => 'Հեռացնել զրույցից';
+
+  @override
+  String get couldNotChangeAdmin => 'Չհաջողվեց փոխել ադմիններին';
+
+  @override
+  String get groupDescription => 'Նկարագրություն';
+
+  @override
+  String get addDescription => 'Ավելացնել նկարագրություն';
+
+  @override
+  String get couldNotSaveDescription => 'Չհաջողվեց պահպանել նկարագրությունը';
+
+  @override
+  String get muteChat => 'Անձայն';
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:sinai/common/app_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/chats_api.dart';
@@ -244,33 +245,12 @@ class _PersonCard extends StatelessWidget {
           ),
           if (!isMe) ...[
             const SizedBox(width: 12),
-            Material(
-              color: colors.secondary,
-              borderRadius: BorderRadius.circular(12),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: busy ? null : onMessage,
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  child: busy
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(
-                          l10n.message,
-                          style: text.bodyLarge.copyWith(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
-                ),
-              ),
+            DialogButton(
+              label: l10n.message,
+              kind: DialogButtonKind.primary,
+              compact: true,
+              loading: busy,
+              onPressed: busy ? null : onMessage,
             ),
           ],
         ],

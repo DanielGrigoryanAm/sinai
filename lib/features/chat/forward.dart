@@ -8,28 +8,49 @@ import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/api/chats_api.dart';
 import 'package:sinai/l10n/l10n.dart';
 
+/// A chat picked in [pickChat].
+typedef PickedChat = ({String code, String title});
+
+/// Asks which of the user's chats to send something to; null when the
+/// sheet was closed.
+Future<PickedChat?> pickChat(BuildContext context, {String? title}) async {
+  final target = await showAppSheet<_ChatOption>(
+    context: context,
+    wide: true,
+    isScrollControlled: true,
+    builder: (_) => _ForwardSheet(title: title ?? l10n.forwardTo),
+  );
+  return target == null ? null : (code: target.code, title: target.title);
+}
+
 /// Asks which chat to forward [message] to and sends a copy there.
 Future<void> forwardMessage(
   BuildContext context,
   ChatMessage message, {
   required String fromChat,
+}) =>
+    forwardMessages(context, [message], fromChat: fromChat);
+
+/// Asks which chat to forward [messages] to and sends copies there, in
+/// their order.
+Future<void> forwardMessages(
+  BuildContext context,
+  List<ChatMessage> messages, {
+  required String fromChat,
 }) async {
-  final target = await showAppSheet<_ChatOption>(
-    context: context,
-    wide: true,
-    isScrollControlled: true,
-    builder: (_) => const _ForwardSheet(),
-  );
+  final target = await pickChat(context);
   if (target == null) return;
 
   showToast(l10n.forwardingTo(target.title));
   try {
-    // The server copies the message, its photo or voice file included.
-    await ChatsApi.instance.forward(
-      fromChat: fromChat,
-      messageId: message.id,
-      toChat: target.code,
-    );
+    // The server copies each message, its photo or voice file included.
+    for (final message in messages) {
+      await ChatsApi.instance.forward(
+        fromChat: fromChat,
+        messageId: message.id,
+        toChat: target.code,
+      );
+    }
     showToast(l10n.forwardedTo(target.title), kind: ToastKind.success);
   } catch (e) {
     debugPrint('Forwarding failed: $e');
@@ -46,7 +67,9 @@ class _ChatOption {
 }
 
 class _ForwardSheet extends StatelessWidget {
-  const _ForwardSheet();
+  const _ForwardSheet({required this.title});
+
+  final String title;
 
   /// The user's chats to forward to, by name.
   static Future<List<_ChatOption>> _chats() async {
@@ -70,7 +93,7 @@ class _ForwardSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 16),
-            Text(l10n.forwardTo, style: context.textTheme.titleLarge),
+            Text(title, style: context.textTheme.titleLarge),
             const SizedBox(height: 8),
             Flexible(
               child: FutureBuilder<List<_ChatOption>>(

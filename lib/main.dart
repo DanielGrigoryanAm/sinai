@@ -24,6 +24,8 @@ import 'package:sinai/features/chat/draft_store.dart';
 import 'package:sinai/features/update/app_update.dart';
 import 'package:sinai/l10n/l10n.dart';
 import 'package:sinai/notifications/notification_service.dart';
+import 'package:sinai/features/share/share_intake.dart';
+import 'package:sinai/notifications/message_notifications.dart';
 import 'package:sinai/router/app_router.dart';
 import 'package:sinai/features/invite/invite_links.dart';
 import 'package:sinai/theme/color_theme.dart';
@@ -125,7 +127,17 @@ void main() async {
   toastOverlay = () => appRouter.navigatorKey.currentState?.overlay;
   // sinaisar.app/u/… and /c/… links open the chat.
   InviteLinks.instance.start(appRouter);
+  ShareIntake.instance.start(appRouter);
 
+  MessageNotifications.onOpenChat = (chatCode, chatName) async {
+    // A tap may have started the app: wait for the navigator.
+    for (var i = 0; i < 40; i++) {
+      if (appRouter.navigatorKey.currentContext != null) break;
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    appRouter.push(ChatRoute(chatCode: chatCode, chatName: chatName));
+  };
+  unawaited(MessageNotifications.start());
   NotificationService.instance.onOpenChat = (chatCode, chatName) {
     appRouter.push(ChatRoute(chatCode: chatCode, chatName: chatName));
   };

@@ -67,13 +67,38 @@
                 <data android:scheme="https" android:host="sinaisar.app" android:pathPrefix="/u/"/>
                 <data android:scheme="https" android:host="sinaisar.app" android:pathPrefix="/c/"/>
             </intent-filter>
+            <!-- "Share" from other apps: text, photos and files go to a chat
+                 picked in SinaiSar (receive_sharing_intent, ShareIntake). -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="*/*"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="*/*"/>
+            </intent-filter>
             <!-- The links are handled by app_links (InviteLinks), not the router. -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
         </activity>
-        <!-- Channel used for chat message pushes sent by the Cloud Function. -->
+        <!-- Channel used for chat message pushes sent by the backend. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="messages" />
+        <!-- The logo's white outline in the status bar, not a blank circle;
+             tinted with the Tiffany accent. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notification" />
+        <!-- Reply and Mark as read on message notifications
+             (flutter_local_notifications, MessageNotifications). -->
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
