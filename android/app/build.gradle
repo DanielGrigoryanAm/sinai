@@ -20,7 +20,8 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "app.sinaisar.chat"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications and receive_sharing_intent need 37.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
