@@ -1786,4 +1786,15 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get liveTyping => 'Live-Tippen';
+
+  @override
+  String get liveTypingHint =>
+      'In Einzelchats siehst du, was dein Gegenüber tippt, und es sieht deinen Text, wenn es das auch eingeschaltet hat. Aus: Keiner sieht den Text des anderen, nur „schreibt…“.';
+
+  @override
+  String get liveTypingNotice =>
+      'Live-Tippen ist an: In Einzelchats sieht dein Gegenüber deinen Text beim Tippen, wenn es das auch an hat. Ausschalten kannst du es im Profil.';
 }

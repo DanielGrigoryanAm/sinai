@@ -1779,4 +1779,15 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get liveTyping => 'Живой набор';
+
+  @override
+  String get liveTypingHint =>
+      'В личных чатах вы видите, что печатает собеседник, а он видит ваш текст, если он тоже включил это. Выключено: никто не видит чужой текст, только «печатает…».';
+
+  @override
+  String get liveTypingNotice =>
+      'Живой набор включён: в личных чатах собеседник видит ваш текст, пока вы печатаете, если у него он тоже включён. Отключить можно в профиле.';
 }

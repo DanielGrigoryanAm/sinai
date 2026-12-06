@@ -1774,4 +1774,15 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get liveTyping => 'Scrittura dal vivo';
+
+  @override
+  String get liveTypingHint =>
+      'Nelle chat private vedi cosa scrive l\'altra persona e lei vede il tuo testo, se l\'ha attivato anche lei. Disattivato: nessuno vede il testo dell\'altro, solo «sta scrivendo…».';
+
+  @override
+  String get liveTypingNotice =>
+      'La scrittura dal vivo è attiva: nelle chat private l\'altra persona vede il tuo testo mentre scrivi, se l\'ha attiva anche lei. Puoi disattivarla nel profilo.';
 }

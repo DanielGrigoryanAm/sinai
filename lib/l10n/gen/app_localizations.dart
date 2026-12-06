@@ -3323,6 +3323,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{You\'re in 1 group together} other{You\'re in {count} groups together}}'**
   String groupsTogether(int count);
+
+  /// No description provided for @liveTyping.
+  ///
+  /// In en, this message translates to:
+  /// **'Live typing'**
+  String get liveTyping;
+
+  /// No description provided for @liveTypingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In direct chats you see what the other person types, and they see what you type, if they turned this on too. Off: neither of you sees the other\'s text, only “typing…”.'**
+  String get liveTypingHint;
+
+  /// No description provided for @liveTypingNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Live typing is on: in direct chats the other person sees your text as you type, if they have it on too. You can turn it off in Profile.'**
+  String get liveTypingNotice;
 }
 
 class _AppLocalizationsDelegate

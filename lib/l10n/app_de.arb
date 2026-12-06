@@ -535,5 +535,8 @@
   "callAction": "Anrufen",
   "videoAction": "Video",
   "sharedMedia": "Fotos, Sprachnachrichten & Dateien",
-  "groupsTogether": "{count, plural, =1{Ihr seid zusammen in 1 Gruppe} other{Ihr seid zusammen in {count} Gruppen}}"
+  "groupsTogether": "{count, plural, =1{Ihr seid zusammen in 1 Gruppe} other{Ihr seid zusammen in {count} Gruppen}}",
+  "liveTyping": "Live-Tippen",
+  "liveTypingHint": "In Einzelchats siehst du, was dein Gegenüber tippt, und es sieht deinen Text, wenn es das auch eingeschaltet hat. Aus: Keiner sieht den Text des anderen, nur „schreibt…“.",
+  "liveTypingNotice": "Live-Tippen ist an: In Einzelchats sieht dein Gegenüber deinen Text beim Tippen, wenn es das auch an hat. Ausschalten kannst du es im Profil."
 }

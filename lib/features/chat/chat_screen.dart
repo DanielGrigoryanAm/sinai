@@ -14,10 +14,13 @@ import 'package:flutter/foundation.dart' show mapEquals, setEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sinai/theme/chat_colors_store.dart';
+import 'package:sinai/api/auth_api.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sinai/common/toast.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sinai/common/progressive_blur.dart';
 import 'package:sinai/features/chat/chat_status.dart';
+import 'package:sinai/features/chat/widgets/typed_bubble.dart';
 import 'package:sinai/features/chat/draft_store.dart';
 import 'package:sinai/features/chat/forward.dart';
 import 'package:sinai/features/chat/models/chat_message_model.dart';
@@ -94,7 +97,23 @@ class _ChatScreenViewState extends State<ChatScreenView> {
   late final TypingReporter _typing = TypingReporter(
     chatCode: widget.chatCode,
     controller: chatController,
+    // Live typing: the text goes out in a direct chat unless the user
+    // turned it off; the server shows it only if the other has it on too.
+    showsText: () =>
+        _chat?['direct'] == true &&
+        (AuthApi.instance.current.value?.liveTyping ?? true),
+    onTextShown: _hintLiveTyping,
   );
+
+  /// The first time ever the user's text goes out live: a toast that the
+  /// other person may see it, and where to turn it off.
+  static Future<void> _hintLiveTyping() async {
+    const key = 'liveTypingHintShown';
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(key) ?? false) return;
+    await prefs.setBool(key, true);
+    showToast(l10n.liveTypingNotice, duration: const Duration(seconds: 6));
+  }
 
   /// Height of the input overlay at the bottom, measured after layout.
   double _inputHeight = 90;
@@ -606,9 +625,20 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                             16,
                             _inputHeight + 12,
                           ),
-                          itemCount:
-                              messages.length + (state.isLoadingMore ? 1 : 0),
-                          itemBuilder: (context, reversedIndex) {
+                          // The first (lowest) item is what the other
+                          // person of a direct chat is typing, if anything.
+                          itemCount: 1 +
+                              messages.length +
+                              (state.isLoadingMore ? 1 : 0),
+                          itemBuilder: (context, itemIndex) {
+                            if (itemIndex == 0) {
+                              return ValueListenableBuilder<String?>(
+                                valueListenable: _status.typedText,
+                                builder: (context, text, _) =>
+                                    TypedBubble(text: text),
+                              );
+                            }
+                            final reversedIndex = itemIndex - 1;
                             if (reversedIndex == messages.length) {
                               return const Padding(
                                 padding: EdgeInsets.symmetric(vertical: 16),

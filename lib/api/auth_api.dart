@@ -15,6 +15,7 @@ class ApiUser {
     this.photoUrl,
     this.quickReactions,
     this.about = '',
+    this.liveTyping = true,
   });
 
   factory ApiUser.fromJson(Map<String, dynamic> json) => ApiUser(
@@ -25,6 +26,8 @@ class ApiUser {
         quickReactions:
             (json['quickReactions'] as List?)?.whereType<String>().toList(),
         about: ((json['about'] as String?) ?? '').trim(),
+        // On unless turned off.
+        liveTyping: json['liveTyping'] != false,
       );
 
   /// For [LocalCache]; [ApiUser.fromJson] reads it back.
@@ -35,6 +38,7 @@ class ApiUser {
         if (photoUrl != null) 'photoUrl': photoUrl,
         if (quickReactions != null) 'quickReactions': quickReactions,
         'about': about,
+        'liveTyping': liveTyping,
       };
 
   final String id;
@@ -49,6 +53,10 @@ class ApiUser {
 
   /// A few words about themselves; '' when not written.
   final String about;
+
+  /// Live typing: in direct chats they see what the other person types,
+  /// and are seen, where that person has it on too. On by default.
+  final bool liveTyping;
 }
 
 /// Signs the user in to the backend.
@@ -164,6 +172,11 @@ class AuthApi {
         await _api.patch('/v1/me', {'about': about}) as Map<String, dynamic>,
       ));
 
+  /// Turns live typing on or off.
+  Future<ApiUser> setLiveTyping(bool on) async => _remember(ApiUser.fromJson(
+        await _api.patch('/v1/me', {'liveTyping': on}) as Map<String, dynamic>,
+      ));
+
   Future<ApiUser> removePhoto() async => _remember(ApiUser.fromJson(
         await _api.patch('/v1/me', {'photoUrl': ''}) as Map<String, dynamic>,
       ));
@@ -179,6 +192,7 @@ class AuthApi {
         photoUrl: me.photoUrl,
         quickReactions: list,
         about: me.about,
+        liveTyping: me.liveTyping,
       ));
     }
   }

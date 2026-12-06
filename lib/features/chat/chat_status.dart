@@ -60,7 +60,7 @@ class ChatStatusController {
           final name = data['name'] as String?;
           _typing[uid] = (
             name: name == null || name.isEmpty ? l10n.someone : name,
-            stamp: null,
+            text: data['text'] as String?,
             seenAt: DateTime.now(),
           );
         // Stopped typing, or sent what they typed.
@@ -81,6 +81,10 @@ class ChatStatusController {
   final String chatCode;
   final ValueNotifier<ChatStatus?> status = ValueNotifier(null);
 
+  /// What the other person of a direct chat is typing, as they type it;
+  /// null when they aren't (or the server sent no text).
+  final ValueNotifier<String?> typedText = ValueNotifier(null);
+
   StreamSubscription? _chatSubscription;
   StreamSubscription? _typingSubscription;
   Timer? _ticker;
@@ -88,8 +92,9 @@ class ChatStatusController {
   List<String> _others = const [];
   final Map<String, Presence> _presence = {};
 
-  /// Typing user id → (name, when the mark last changed on this phone).
-  final Map<String, ({String name, Object? stamp, DateTime seenAt})> _typing =
+  /// Typing user id → (name, what they typed when the chat shows it,
+  /// when the mark last changed on this phone).
+  final Map<String, ({String name, String? text, DateTime seenAt})> _typing =
       {};
 
   String? get _me => currentUserId();
@@ -99,6 +104,15 @@ class ChatStatusController {
 
   void _update() {
     status.value = _compute();
+    final now = DateTime.now();
+    typedText.value = _others.length == 1
+        ? [
+            for (final mark in _typing.values)
+              if (now.difference(mark.seenAt) < typingWindow &&
+                  (mark.text?.trim().isNotEmpty ?? false))
+                mark.text!,
+          ].firstOrNull
+        : null;
   }
 
   ChatStatus? _compute() {
@@ -166,6 +180,7 @@ class ChatStatusController {
     _typingSubscription?.cancel();
     _ticker?.cancel();
     status.dispose();
+    typedText.dispose();
   }
 }
 

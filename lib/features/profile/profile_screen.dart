@@ -411,6 +411,8 @@ class _ProfileViewState extends State<_ProfileView> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 24),
+                    const _LiveTypingSection(),
                     if (AccountSection.enabled) ...[
                       const SizedBox(height: 24),
                       const AccountSection(),
@@ -718,6 +720,70 @@ class _ProfilePhoto extends StatelessWidget {
 /// "About": a few words the user writes about themselves, shown on their
 /// profile to anyone who opens it. Saved with the Save that appears once
 /// it changes.
+/// The Live typing switch: in direct chats both people see each other's
+/// text as it is typed, when both have it on. On by default.
+class _LiveTypingSection extends StatefulWidget {
+  const _LiveTypingSection();
+
+  @override
+  State<_LiveTypingSection> createState() => _LiveTypingSectionState();
+}
+
+class _LiveTypingSectionState extends State<_LiveTypingSection> {
+  late bool _on = AuthApi.instance.current.value?.liveTyping ?? true;
+  bool _saving = false;
+
+  Future<void> _set(bool on) async {
+    setState(() {
+      _on = on;
+      _saving = true;
+    });
+    try {
+      await AuthApi.instance.setLiveTyping(on);
+    } catch (e) {
+      debugPrint('Saving live typing failed: $e');
+      if (mounted) setState(() => _on = !on);
+      showToast(l10n.couldNotConnect, kind: ToastKind.error);
+    }
+    if (mounted) setState(() => _saving = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SettingsSection(
+          rows: [
+            SettingsRow(
+              leading: const Icon(AppIcons.keyboard),
+              onTap: _saving ? null : () => _set(!_on),
+              trailing: Switch.adaptive(
+                value: _on,
+                activeTrackColor: colors.secondary,
+                onChanged: _saving ? null : _set,
+              ),
+              child: Text(l10n.liveTyping),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Text(
+            l10n.liveTypingHint,
+            style: context.textTheme.bodySmall.copyWith(
+              fontSize: 13,
+              height: 1.35,
+              color: colors.textSecondary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _AboutSection extends StatefulWidget {
   const _AboutSection({required this.initial});
 

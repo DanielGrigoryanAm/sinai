@@ -1780,4 +1780,15 @@ class AppLocalizationsUk extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get liveTyping => 'Живий набір';
+
+  @override
+  String get liveTypingHint =>
+      'В особистих чатах ви бачите, що друкує співрозмовник, а він бачить ваш текст, якщо теж увімкнув це. Вимкнено: ніхто не бачить чужий текст, лише «друкує…».';
+
+  @override
+  String get liveTypingNotice =>
+      'Живий набір увімкнено: в особистих чатах співрозмовник бачить ваш текст, поки ви друкуєте, якщо в нього він теж увімкнений. Вимкнути можна в профілі.';
 }

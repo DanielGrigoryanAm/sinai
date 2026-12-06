@@ -1765,4 +1765,15 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get liveTyping => 'Live typing';
+
+  @override
+  String get liveTypingHint =>
+      'In direct chats you see what the other person types, and they see what you type, if they turned this on too. Off: neither of you sees the other\'s text, only “typing…”.';
+
+  @override
+  String get liveTypingNotice =>
+      'Live typing is on: in direct chats the other person sees your text as you type, if they have it on too. You can turn it off in Profile.';
 }

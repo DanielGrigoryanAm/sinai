@@ -92,8 +92,13 @@ class LiveSocket {
     connected.value = false;
   }
 
-  /// Tells the others in [chat] that the user is typing.
-  void sendTyping(String chat) => _send({'type': 'typing', 'chat': chat});
+  /// Tells the others in [chat] that the user is typing; in a direct chat
+  /// with [text], what is in the field, which the other person sees live.
+  void sendTyping(String chat, {String? text}) => _send({
+        'type': 'typing',
+        'chat': chat,
+        if (text != null) 'text': text,
+      });
 
   /// Tells them the user stopped, so it doesn't linger on their screens.
   void sendTypingStopped(String chat) =>
