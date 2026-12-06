@@ -1792,4 +1792,11 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get liveTypingNotice =>
       'Կենդանի մուտքագրումը միացված է․ անձնական զրույցներում զրուցակիցը տեսնում է ձեր տեքստը, մինչ գրում եք, եթե նրա մոտ էլ է միացված։ Կարող եք անջատել պրոֆիլում։';
+
+  @override
+  String get noChatsHowTo =>
+      'Սեղմեք ներքևի + կոճակը։ Այնտեղ կարող եք ստեղծել նոր զրույց կամ մտնել ընկերոջ զրույցը նրա 6 տառանոց կոդով։';
+
+  @override
+  String get shareMyCode => 'Կիսվել իմ կոդով';
 }

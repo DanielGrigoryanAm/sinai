@@ -23,7 +23,9 @@ import 'package:sinai/features/chats/chat_prefs.dart';
 import 'package:sinai/features/chats/folders.dart';
 import 'package:sinai/features/chats/widgets/chats_notch.dart';
 import 'package:sinai/features/chats/widgets/folder_menu.dart';
+import 'package:sinai/features/invite/invite_links.dart';
 import 'package:sinai/features/invite/qr_scanner_screen.dart';
+import 'package:sinai/features/chats/widgets/empty_chats.dart';
 import 'package:sinai/features/chats/widgets/new_chat_menu.dart';
 import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 import 'package:sinai/notifications/notification_service.dart';
@@ -132,6 +134,18 @@ class _ChatsScreenState extends State<ChatsScreen>
   void _openFromMenu(PageRouteInfo route) {
     _menu.reverse();
     context.router.push(route);
+  }
+
+  /// The share sheet with the user's own invite link, as in Profile.
+  void _shareMyCode() {
+    _menu.reverse();
+    final code = AuthApi.instance.current.value?.code ?? '';
+    if (code.isEmpty) {
+      // Not loaded yet: Profile shows the code once it is there.
+      context.router.push(const ProfileRoute());
+      return;
+    }
+    shareText(context, l10n.sharePersonText(InviteLinks.personUrl(code)));
   }
 
   /// The list's bloc; reloaded whenever this screen is on top again.
@@ -419,7 +433,8 @@ class _ChatsScreenState extends State<ChatsScreen>
                   // The + tab out of the right edge, over the dimming.
                   Positioned(
                     right: 0,
-                    bottom: MediaQuery.paddingOf(context).bottom + 8,
+                    bottom: MediaQuery.paddingOf(context).bottom +
+                        NewChatMenu.bottomGap,
                     child: NewChatMenu(
                       animation: _menu,
                       onToggle: _toggleMenu,
@@ -441,6 +456,11 @@ class _ChatsScreenState extends State<ChatsScreen>
                             _menu.reverse();
                             QrScannerScreen.open(context);
                           },
+                        ),
+                        NewChatAction(
+                          label: l10n.shareMyCode,
+                          icon: AppIcons.share,
+                          onTap: _shareMyCode,
                         ),
                       ],
                     ),
@@ -466,14 +486,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     void refresh() => context.read<ChatBloc>().add(const GetChatsEvent());
 
     if (state.chats.isEmpty) {
-      return StateMessage(
-        icon: AppIcons.chat,
-        padding: const EdgeInsets.fromLTRB(32, 0, 32, 80),
-        title: l10n.noChatsYet,
-        subtitle: l10n.noChatsHint,
-        actionLabel: l10n.refresh,
-        onAction: refresh,
-      );
+      return const EmptyChats();
     }
 
     final chats = _filter(state.chats);

@@ -538,5 +538,7 @@
   "groupsTogether": "{count, plural, =1{Ihr seid zusammen in 1 Gruppe} other{Ihr seid zusammen in {count} Gruppen}}",
   "liveTyping": "Live-Tippen",
   "liveTypingHint": "In Einzelchats siehst du, was dein Gegenüber tippt, und es sieht deinen Text, wenn es das auch eingeschaltet hat. Aus: Keiner sieht den Text des anderen, nur „schreibt…“.",
-  "liveTypingNotice": "Live-Tippen ist an: In Einzelchats sieht dein Gegenüber deinen Text beim Tippen, wenn es das auch an hat. Ausschalten kannst du es im Profil."
+  "liveTypingNotice": "Live-Tippen ist an: In Einzelchats sieht dein Gegenüber deinen Text beim Tippen, wenn es das auch an hat. Ausschalten kannst du es im Profil.",
+  "noChatsHowTo": "Tippe unten auf +. Dort kannst du einen neuen Chat erstellen oder mit dem 6-stelligen Code eines Freundes seinem Chat beitreten.",
+  "shareMyCode": "Meinen Code teilen"
 }

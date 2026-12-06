@@ -1785,4 +1785,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get liveTypingNotice =>
       'La scrittura dal vivo è attiva: nelle chat private l\'altra persona vede il tuo testo mentre scrivi, se l\'ha attiva anche lei. Puoi disattivarla nel profilo.';
+
+  @override
+  String get noChatsHowTo =>
+      'Tocca il pulsante + in basso. Lì puoi creare una nuova chat o entrare nella chat di un amico con il suo codice di 6 lettere.';
+
+  @override
+  String get shareMyCode => 'Condividi il mio codice';
 }

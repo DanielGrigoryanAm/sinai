@@ -775,5 +775,7 @@
   },
   "liveTyping": "Live typing",
   "liveTypingHint": "In direct chats you see what the other person types, and they see what you type, if they turned this on too. Off: neither of you sees the other's text, only “typing…”.",
-  "liveTypingNotice": "Live typing is on: in direct chats the other person sees your text as you type, if they have it on too. You can turn it off in Profile."
+  "liveTypingNotice": "Live typing is on: in direct chats the other person sees your text as you type, if they have it on too. You can turn it off in Profile.",
+  "noChatsHowTo": "Tap the + button below. There you can create a new chat, or join a friend's chat with their 6-letter code.",
+  "shareMyCode": "Share my code"
 }

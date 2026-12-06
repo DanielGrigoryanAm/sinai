@@ -1791,4 +1791,11 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get liveTypingNotice =>
       'Живий набір увімкнено: в особистих чатах співрозмовник бачить ваш текст, поки ви друкуєте, якщо в нього він теж увімкнений. Вимкнути можна в профілі.';
+
+  @override
+  String get noChatsHowTo =>
+      'Натисніть кнопку + внизу. Там можна створити новий чат або увійти в чат друга за його кодом із 6 літер.';
+
+  @override
+  String get shareMyCode => 'Поділитися своїм кодом';
 }

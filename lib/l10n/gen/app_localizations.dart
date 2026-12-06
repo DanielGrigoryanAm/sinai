@@ -3341,6 +3341,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Live typing is on: in direct chats the other person sees your text as you type, if they have it on too. You can turn it off in Profile.'**
   String get liveTypingNotice;
+
+  /// No description provided for @noChatsHowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the + button below. There you can create a new chat, or join a friend\'s chat with their 6-letter code.'**
+  String get noChatsHowTo;
+
+  /// No description provided for @shareMyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my code'**
+  String get shareMyCode;
 }
 
 class _AppLocalizationsDelegate

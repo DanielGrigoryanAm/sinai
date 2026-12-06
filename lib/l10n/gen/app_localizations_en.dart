@@ -1776,4 +1776,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get liveTypingNotice =>
       'Live typing is on: in direct chats the other person sees your text as you type, if they have it on too. You can turn it off in Profile.';
+
+  @override
+  String get noChatsHowTo =>
+      'Tap the + button below. There you can create a new chat, or join a friend\'s chat with their 6-letter code.';
+
+  @override
+  String get shareMyCode => 'Share my code';
 }

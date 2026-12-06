@@ -538,5 +538,7 @@
   "groupsTogether": "{count, plural, =1{Siete insieme in 1 gruppo} other{Siete insieme in {count} gruppi}}",
   "liveTyping": "Scrittura dal vivo",
   "liveTypingHint": "Nelle chat private vedi cosa scrive l'altra persona e lei vede il tuo testo, se l'ha attivato anche lei. Disattivato: nessuno vede il testo dell'altro, solo «sta scrivendo…».",
-  "liveTypingNotice": "La scrittura dal vivo è attiva: nelle chat private l'altra persona vede il tuo testo mentre scrivi, se l'ha attiva anche lei. Puoi disattivarla nel profilo."
+  "liveTypingNotice": "La scrittura dal vivo è attiva: nelle chat private l'altra persona vede il tuo testo mentre scrivi, se l'ha attiva anche lei. Puoi disattivarla nel profilo.",
+  "noChatsHowTo": "Tocca il pulsante + in basso. Lì puoi creare una nuova chat o entrare nella chat di un amico con il suo codice di 6 lettere.",
+  "shareMyCode": "Condividi il mio codice"
 }

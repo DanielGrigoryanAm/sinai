@@ -1797,4 +1797,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get liveTypingNotice =>
       'Live-Tippen ist an: In Einzelchats sieht dein Gegenüber deinen Text beim Tippen, wenn es das auch an hat. Ausschalten kannst du es im Profil.';
+
+  @override
+  String get noChatsHowTo =>
+      'Tippe unten auf +. Dort kannst du einen neuen Chat erstellen oder mit dem 6-stelligen Code eines Freundes seinem Chat beitreten.';
+
+  @override
+  String get shareMyCode => 'Meinen Code teilen';
 }

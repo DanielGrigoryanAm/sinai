@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/features/chat/widgets/edge_tab.dart';
@@ -46,6 +48,20 @@ class NewChatMenu extends StatelessWidget {
   /// 6 at its open side).
   static const _plusFromEdge = (_tabWidth - 6) / 2;
 
+  /// The tab's bottom above the screen's bottom safe area.
+  static const bottomGap = 8.0;
+
+  /// Where the + centre is, measured from the screen's bottom right
+  /// corner, with [bottomInset] the bottom safe area.
+  static Offset plusCentre(double bottomInset) =>
+      Offset(_plusFromEdge, bottomInset + bottomGap + _tabHeight / 2);
+
+  /// The delay between two items: [most], or less when there are many, so
+  /// the last one still ends by 1 ([spread] is what is left after one
+  /// item's own run).
+  double _step(double most, double spread) =>
+      actions.length < 2 ? 0 : math.min(most, spread / (actions.length - 1));
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
@@ -57,12 +73,14 @@ class NewChatMenu extends StatelessWidget {
           _Item(
             action: action,
             // The one nearest the + comes out first, the next follows.
+            // The steps fit any number of items: an Interval must end by 1.
             animation: CurvedAnimation(
               parent: animation,
-              curve:
-                  Interval(i * 0.15, 0.7 + i * 0.15, curve: Curves.easeOutBack),
-              reverseCurve:
-                  Interval(i * 0.1, 0.6 + i * 0.1, curve: Curves.easeIn),
+              curve: Interval(i * _step(0.15, 0.3), 0.7 + i * _step(0.15, 0.3),
+                  curve: Curves.easeOutBack),
+              reverseCurve: Interval(
+                  i * _step(0.1, 0.4), 0.6 + i * _step(0.1, 0.4),
+                  curve: Curves.easeIn),
             ),
             // Rises from the + button's centre to its own place.
             rise:

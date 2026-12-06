@@ -1790,4 +1790,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get liveTypingNotice =>
       'Живой набор включён: в личных чатах собеседник видит ваш текст, пока вы печатаете, если у него он тоже включён. Отключить можно в профиле.';
+
+  @override
+  String get noChatsHowTo =>
+      'Нажмите на кнопку + внизу. Там можно создать новый чат или войти в чат друга по его коду из 6 букв.';
+
+  @override
+  String get shareMyCode => 'Поделиться своим кодом';
 }
