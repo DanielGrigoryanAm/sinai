@@ -10,6 +10,7 @@ import 'package:sinai/common/toast.dart';
 import 'package:sinai/router/app_router.dart';
 import 'package:sinai/api/safety_api.dart';
 import 'package:sinai/common/app_icons.dart';
+import 'package:sinai/common/profile_cover.dart';
 import 'package:sinai/common/settings_section.dart';
 import 'package:sinai/features/safety/safety_actions.dart';
 import 'package:sinai/common/chat_avatar.dart';
@@ -99,7 +100,6 @@ class _PersonProfileScreenState extends State<PersonProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
-    final barBottom = CustomAppBar.extentOf(context);
     final chatCode = widget.chatCode;
     final userId = widget.userId;
     final person = _person;
@@ -135,8 +135,8 @@ class _PersonProfileScreenState extends State<PersonProfileScreen> {
                   : ChatStatusController.lastSeenText(lastSeen);
 
           return ListView(
-            padding: EdgeInsets.fromLTRB(24, barBottom + 16, 24,
-                32 + MediaQuery.paddingOf(context).bottom),
+            padding: EdgeInsets.only(
+                bottom: 32 + MediaQuery.paddingOf(context).bottom),
             children: [
               _ProfileHead(
                 name: shownName,
@@ -145,35 +145,44 @@ class _PersonProfileScreenState extends State<PersonProfileScreen> {
                 online: online,
                 about: person?.about,
               ),
-              const SizedBox(height: 32),
-              if (userId != ApiClient.instance.userId)
-                _Together(
-                  userId: userId,
-                  person: person,
-                  directChat: direct ? chatCode : null,
-                  openedFrom: chatCode,
-                ),
-              if (widget.onChatInfo case final onChatInfo?) ...[
-                SettingsSection(
-                  rows: [
-                    SettingsRow(
-                      leading: const Icon(AppIcons.chatSettings),
-                      trailing: Icon(
-                        AppIcons.arrowRight,
-                        size: 18,
-                        color: colors.textSecondary,
+              const SizedBox(height: 28),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (userId != ApiClient.instance.userId)
+                      _Together(
+                        userId: userId,
+                        person: person,
+                        directChat: direct ? chatCode : null,
+                        openedFrom: chatCode,
                       ),
-                      onTap: () {
-                        Navigator.of(context).pop();
-                        onChatInfo();
-                      },
-                      child: Text(l10n.chatSettings),
-                    ),
+                    if (widget.onChatInfo case final onChatInfo?) ...[
+                      SettingsSection(
+                        rows: [
+                          SettingsRow(
+                            leading: const Icon(AppIcons.chatSettings),
+                            trailing: Icon(
+                              AppIcons.arrowRight,
+                              size: 18,
+                              color: colors.textSecondary,
+                            ),
+                            onTap: () {
+                              Navigator.of(context).pop();
+                              onChatInfo();
+                            },
+                            child: Text(l10n.chatSettings),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+                    _SafetyRows(
+                        chatCode: chatCode, userId: userId, name: shownName),
                   ],
                 ),
-                const SizedBox(height: 24),
-              ],
-              _SafetyRows(chatCode: chatCode, userId: userId, name: shownName),
+              ),
             ],
           );
         },
@@ -207,7 +216,6 @@ class _CodeProfileScreenState extends State<CodeProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
-    final barBottom = CustomAppBar.extentOf(context);
     final person = widget.person;
     final name = person.name.isEmpty ? l10n.noName : person.name;
 
@@ -216,17 +224,25 @@ class _CodeProfileScreenState extends State<CodeProfileScreen> {
       appBar: const CustomAppBar(showBackButton: true),
       extendBodyBehindAppBar: true,
       body: ListView(
-        padding: EdgeInsets.fromLTRB(
-            24, barBottom + 16, 24, 32 + MediaQuery.paddingOf(context).bottom),
+        padding:
+            EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom),
         children: [
           _ProfileHead(
             name: name,
             photoUrl: person.photoUrl,
             about: person.about,
           ),
-          const SizedBox(height: 32),
-          _Together(userId: person.id, person: person),
-          _BlockRow(userId: person.id, name: name),
+          const SizedBox(height: 28),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Together(userId: person.id, person: person),
+                _BlockRow(userId: person.id, name: name),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -455,7 +471,8 @@ class _TogetherState extends State<_Together> {
   }
 }
 
-/// Photo (full screen on a tap), name and, when known, online status.
+/// The photo across the top (full screen on a tap), name and, when
+/// known, online status over it; what they wrote about themselves under it.
 class _ProfileHead extends StatelessWidget {
   const _ProfileHead({
     required this.name,
@@ -475,51 +492,34 @@ class _ProfileHead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
     final text = context.textTheme;
     final photo = photoUrl;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: GestureDetector(
-            // The photo opens full screen, like in a chat.
-            onTap: photo == null
-                ? null
-                : () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => ImageViewerScreen(imageUrl: photo),
-                      ),
+        ProfileCover(
+          name: name,
+          subtitle: status,
+          subtitleAccent: online,
+          photoUrl: photo,
+          // The photo opens full screen, like in a chat.
+          onPhotoTap: photo == null
+              ? null
+              : () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ImageViewerScreen(imageUrl: photo),
                     ),
-            child: ChatAvatar(title: name, photoUrl: photo, size: 128),
-          ),
+                  ),
         ),
-        const SizedBox(height: 16),
-        Text(
-          name,
-          textAlign: TextAlign.center,
-          style: text.titleLarge.copyWith(fontSize: 24),
-        ),
-        if (status != null) ...[
-          const SizedBox(height: 4),
-          Text(
-            status!,
-            textAlign: TextAlign.center,
-            style: text.bodyLarge.copyWith(
-              fontSize: 15,
-              color: online ? colors.secondary : colors.textSecondary,
+        if (about?.isNotEmpty == true)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+            child: Text.rich(
+              TextSpan(children: emojiSpans(about!)),
+              style: text.bodyLarge.copyWith(fontSize: 15, height: 1.4),
             ),
           ),
-        ],
-        if (about?.isNotEmpty == true) ...[
-          const SizedBox(height: 16),
-          Text.rich(
-            TextSpan(children: emojiSpans(about!)),
-            textAlign: TextAlign.center,
-            style: text.bodyLarge.copyWith(fontSize: 15, height: 1.4),
-          ),
-        ],
       ],
     );
   }

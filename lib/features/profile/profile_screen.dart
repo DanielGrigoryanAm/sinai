@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sinai/common/app_sheet.dart';
-import 'package:sinai/common/chat_avatar.dart';
+import 'package:sinai/common/profile_cover.dart';
 import 'package:sinai/common/photo_crop_screen.dart';
 import 'package:sinai/api/auth_api.dart';
 import 'package:sinai/auth/account_link.dart';
@@ -247,8 +247,6 @@ class _ProfileViewState extends State<_ProfileView> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
-    // The open notch lies over the profile; the profile stays put.
-    final barBottom = PullNotchBar.extentOf(context, open: false);
     final text = context.textTheme;
     final name = _nameController.text.trim();
     final canSave = name.isNotEmpty && name != _savedName && !_saving;
@@ -277,207 +275,205 @@ class _ProfileViewState extends State<_ProfileView> {
               top: false,
               // Scrollable so the form stays reachable above the keyboard.
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(20, barBottom + 12, 20, 32),
+                padding: const EdgeInsets.only(bottom: 32),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Center(
-                      child: _ProfilePhoto(
-                        title: initialSource.isEmpty ? '?' : initialSource,
-                        photoUrl: _photoUrl,
-                        busy: _uploadingPhoto,
-                        onPhotoTap: _uploadingPhoto ? null : _openPhoto,
-                        onCameraTap: _uploadingPhoto ? null : _onPhotoTap,
-                      ),
+                    ProfileCover(
+                      name: _savedName.isEmpty ? l10n.noNameYet : _savedName,
+                      initial: initialSource.isEmpty ? '?' : initialSource,
+                      nameMuted: _savedName.isEmpty,
+                      photoUrl: _photoUrl,
+                      busy: _uploadingPhoto,
+                      onPhotoTap: _uploadingPhoto ? null : _openPhoto,
+                      onCameraTap: _uploadingPhoto ? null : _onPhotoTap,
                     ),
-                    const SizedBox(height: 12),
-                    Text(
-                      _savedName.isEmpty ? l10n.noNameYet : _savedName,
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.titleLarge.copyWith(
-                        color: _savedName.isEmpty ? colors.textSecondary : null,
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-                    SettingsSection(
-                      label: l10n.yourName,
-                      rows: [
-                        SettingsRow(
-                          trailing: _saving
-                              ? SizedBox.square(
-                                  dimension: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: colors.secondary,
-                                  ),
-                                )
-                              : canSave
-                                  ? GestureDetector(
-                                      onTap: () => _save(name),
-                                      child: Text(
-                                        l10n.save,
-                                        style: text.bodyLarge.copyWith(
-                                          fontWeight: FontWeight.w700,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SettingsSection(
+                            label: l10n.yourName,
+                            rows: [
+                              SettingsRow(
+                                trailing: _saving
+                                    ? SizedBox.square(
+                                        dimension: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
                                           color: colors.secondary,
                                         ),
-                                      ),
-                                    )
-                                  // Shows the name can be changed; a tap
-                                  // opens the keyboard.
-                                  : GestureDetector(
-                                      onTap: _nameFocus.requestFocus,
-                                      child: Icon(
-                                        AppIcons.edit,
-                                        size: 18,
-                                        color: colors.textSecondary,
-                                      ),
-                                    ),
-                          child: TextField(
-                            controller: _nameController,
-                            focusNode: _nameFocus,
-                            cursorColor: colors.secondary,
-                            textCapitalization: TextCapitalization.words,
-                            textInputAction: TextInputAction.done,
-                            style: text.bodyLarge.copyWith(
-                              fontWeight: FontWeight.w500,
-                            ),
-                            onChanged: (_) => setState(() {}),
-                            onSubmitted: (_) {
-                              if (canSave) _save(name);
-                            },
-                            decoration: InputDecoration(
-                              isDense: true,
-                              hintText: l10n.enterYourName,
-                              hintStyle: text.bodyLarge
-                                  .copyWith(color: colors.textSecondary),
-                              border: InputBorder.none,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    _AboutSection(initial: _cached?.about ?? ''),
-                    const SizedBox(height: 24),
-                    SettingsSection(
-                      label: l10n.appearance,
-                      rows: [
-                        SettingsRow(
-                          leading: const Icon(AppIcons.palette),
-                          trailing: Icon(
-                            AppIcons.arrowRight,
-                            size: 18,
-                            color: colors.textSecondary,
-                          ),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const AppColorsScreen(),
-                            ),
-                          ),
-                          child: Text(l10n.appColors),
-                        ),
-                        SettingsRow(
-                          leading: const Icon(Icons.language_rounded),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                LocaleStore.instance.value == null
-                                    ? l10n.languageSystem
-                                    : appLanguages
-                                        .firstWhere((l) =>
-                                            l.code ==
-                                            LocaleStore.instance.value)
-                                        .name,
-                                style: text.bodySmall
-                                    .copyWith(color: colors.textSecondary),
-                              ),
-                              const SizedBox(width: 6),
-                              Icon(
-                                AppIcons.arrowRight,
-                                size: 18,
-                                color: colors.textSecondary,
+                                      )
+                                    : canSave
+                                        ? GestureDetector(
+                                            onTap: () => _save(name),
+                                            child: Text(
+                                              l10n.save,
+                                              style: text.bodyLarge.copyWith(
+                                                fontWeight: FontWeight.w700,
+                                                color: colors.secondary,
+                                              ),
+                                            ),
+                                          )
+                                        // Shows the name can be changed; a tap
+                                        // opens the keyboard.
+                                        : GestureDetector(
+                                            onTap: _nameFocus.requestFocus,
+                                            child: Icon(
+                                              AppIcons.edit,
+                                              size: 18,
+                                              color: colors.textSecondary,
+                                            ),
+                                          ),
+                                child: TextField(
+                                  controller: _nameController,
+                                  focusNode: _nameFocus,
+                                  cursorColor: colors.secondary,
+                                  textCapitalization: TextCapitalization.words,
+                                  textInputAction: TextInputAction.done,
+                                  style: text.bodyLarge.copyWith(
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                  onChanged: (_) => setState(() {}),
+                                  onSubmitted: (_) {
+                                    if (canSave) _save(name);
+                                  },
+                                  decoration: InputDecoration(
+                                    isDense: true,
+                                    hintText: l10n.enterYourName,
+                                    hintStyle: text.bodyLarge
+                                        .copyWith(color: colors.textSecondary),
+                                    border: InputBorder.none,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const LanguageScreen(),
-                            ),
-                          ),
-                          child: Text(l10n.language),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    const _LiveTypingSection(),
-                    if (AccountSection.enabled) ...[
-                      const SizedBox(height: 24),
-                      const AccountSection(),
-                    ],
-                    const SizedBox(height: 24),
-                    SettingsSection(
-                      rows: [
-                        SettingsRow(
-                          leading: const Icon(AppIcons.logout),
-                          color: const Color(0xFFDC2626),
-                          onTap: _signingOut ? null : _signOut,
-                          trailing: _signingOut
-                              ? const SizedBox.square(
-                                  dimension: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Color(0xFFDC2626),
+                          const SizedBox(height: 24),
+                          _AboutSection(initial: _cached?.about ?? ''),
+                          const SizedBox(height: 24),
+                          SettingsSection(
+                            label: l10n.appearance,
+                            rows: [
+                              SettingsRow(
+                                leading: const Icon(AppIcons.palette),
+                                trailing: Icon(
+                                  AppIcons.arrowRight,
+                                  size: 18,
+                                  color: colors.textSecondary,
+                                ),
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const AppColorsScreen(),
                                   ),
-                                )
-                              : null,
-                          child: Text(l10n.signOut),
-                        ),
-                        SettingsRow(
-                          leading: const Icon(AppIcons.trash),
-                          color: const Color(0xFFDC2626),
-                          onTap:
-                              _deleting || _signingOut ? null : _deleteAccount,
-                          trailing: _deleting
-                              ? const SizedBox.square(
-                                  dimension: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Color(0xFFDC2626),
+                                ),
+                                child: Text(l10n.appColors),
+                              ),
+                              SettingsRow(
+                                leading: const Icon(Icons.language_rounded),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      LocaleStore.instance.value == null
+                                          ? l10n.languageSystem
+                                          : appLanguages
+                                              .firstWhere((l) =>
+                                                  l.code ==
+                                                  LocaleStore.instance.value)
+                                              .name,
+                                      style: text.bodySmall.copyWith(
+                                          color: colors.textSecondary),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Icon(
+                                      AppIcons.arrowRight,
+                                      size: 18,
+                                      color: colors.textSecondary,
+                                    ),
+                                  ],
+                                ),
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const LanguageScreen(),
                                   ),
-                                )
-                              : null,
-                          child: Text(l10n.deleteAccount),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    SettingsSection(
-                      rows: [
-                        SettingsRow(
-                          leading: const Icon(AppIcons.block),
-                          onTap: () => BlockedPeopleScreen.open(context),
-                          child: Text(l10n.blockedPeople),
-                        ),
-                        SettingsRow(
-                          leading: const Icon(AppIcons.shieldCheck),
-                          onTap: () => launchUrl(
-                            Uri.parse('https://sinaisar.app/privacy'),
-                            mode: LaunchMode.externalApplication,
+                                ),
+                                child: Text(l10n.language),
+                              ),
+                            ],
                           ),
-                          child: Text(l10n.privacyPolicy),
-                        ),
-                        SettingsRow(
-                          leading: const Icon(AppIcons.link),
-                          onTap: () => launchUrl(
-                            Uri.parse('https://sinaisar.app/terms'),
-                            mode: LaunchMode.externalApplication,
+                          const SizedBox(height: 24),
+                          const _LiveTypingSection(),
+                          if (AccountSection.enabled) ...[
+                            const SizedBox(height: 24),
+                            const AccountSection(),
+                          ],
+                          const SizedBox(height: 24),
+                          SettingsSection(
+                            rows: [
+                              SettingsRow(
+                                leading: const Icon(AppIcons.logout),
+                                color: const Color(0xFFDC2626),
+                                onTap: _signingOut ? null : _signOut,
+                                trailing: _signingOut
+                                    ? const SizedBox.square(
+                                        dimension: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Color(0xFFDC2626),
+                                        ),
+                                      )
+                                    : null,
+                                child: Text(l10n.signOut),
+                              ),
+                              SettingsRow(
+                                leading: const Icon(AppIcons.trash),
+                                color: const Color(0xFFDC2626),
+                                onTap: _deleting || _signingOut
+                                    ? null
+                                    : _deleteAccount,
+                                trailing: _deleting
+                                    ? const SizedBox.square(
+                                        dimension: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Color(0xFFDC2626),
+                                        ),
+                                      )
+                                    : null,
+                                child: Text(l10n.deleteAccount),
+                              ),
+                            ],
                           ),
-                          child: Text(l10n.termsOfUse),
-                        ),
-                      ],
+                          const SizedBox(height: 24),
+                          SettingsSection(
+                            rows: [
+                              SettingsRow(
+                                leading: const Icon(AppIcons.block),
+                                onTap: () => BlockedPeopleScreen.open(context),
+                                child: Text(l10n.blockedPeople),
+                              ),
+                              SettingsRow(
+                                leading: const Icon(AppIcons.shieldCheck),
+                                onTap: () => launchUrl(
+                                  Uri.parse('https://sinaisar.app/privacy'),
+                                  mode: LaunchMode.externalApplication,
+                                ),
+                                child: Text(l10n.privacyPolicy),
+                              ),
+                              SettingsRow(
+                                leading: const Icon(AppIcons.link),
+                                onTap: () => launchUrl(
+                                  Uri.parse('https://sinaisar.app/terms'),
+                                  mode: LaunchMode.externalApplication,
+                                ),
+                                child: Text(l10n.termsOfUse),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -638,80 +634,6 @@ class _CodeMenuState extends State<_CodeMenu> {
                     ),
           ),
         ),
-      ],
-    );
-  }
-}
-
-/// The profile photo (or first letter) with a camera badge: a tap on the
-/// photo shows it, on the badge changes it.
-class _ProfilePhoto extends StatelessWidget {
-  const _ProfilePhoto({
-    required this.title,
-    required this.photoUrl,
-    required this.busy,
-    required this.onPhotoTap,
-    required this.onCameraTap,
-  });
-
-  final String title;
-  final String? photoUrl;
-  final bool busy;
-  final VoidCallback? onPhotoTap;
-  final VoidCallback? onCameraTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colorTheme;
-    return Stack(
-      children: [
-        GestureDetector(
-          onTap: onPhotoTap,
-          child: ChatAvatar(title: title, photoUrl: photoUrl, size: 96),
-        ),
-        if (busy)
-          Positioned.fill(
-            child: Container(
-              decoration: const BoxDecoration(
-                color: Color(0x66000000),
-                shape: BoxShape.circle,
-              ),
-              child: const Center(
-                child: SizedBox.square(
-                  dimension: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          )
-        else
-          Positioned(
-            right: 0,
-            bottom: 0,
-            child: GestureDetector(
-              onTap: onCameraTap,
-              behavior: HitTestBehavior.opaque,
-              child: Container(
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  color: colors.secondary,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: colors.backgroundPrimary,
-                    width: 2,
-                  ),
-                ),
-                child: const Icon(
-                  AppIcons.camera,
-                  size: 16,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
       ],
     );
   }
