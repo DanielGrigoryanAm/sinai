@@ -530,5 +530,6 @@
   "aboutHint": "Пару слов о себе",
   "aboutSaved": "Сохранено",
   "couldNotSaveAbout": "Не удалось сохранить",
-  "chatSettings": "Настройки чата"
+  "chatSettings": "Настройки чата",
+  "gameInProgress": "Здесь уже играют двое других"
 }

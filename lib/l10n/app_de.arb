@@ -530,5 +530,6 @@
   "aboutHint": "Ein paar Worte über dich",
   "aboutSaved": "Gespeichert",
   "couldNotSaveAbout": "Konnte nicht gespeichert werden",
-  "chatSettings": "Chat-Einstellungen"
+  "chatSettings": "Chat-Einstellungen",
+  "gameInProgress": "Hier spielen schon zwei andere"
 }

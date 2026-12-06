@@ -1763,4 +1763,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get chatSettings => 'Chat-Einstellungen';
+
+  @override
+  String get gameInProgress => 'Hier spielen schon zwei andere';
 }

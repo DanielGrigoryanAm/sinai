@@ -3293,6 +3293,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chat settings'**
   String get chatSettings;
+
+  /// No description provided for @gameInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Two others are already playing a game here'**
+  String get gameInProgress;
 }
 
 class _AppLocalizationsDelegate

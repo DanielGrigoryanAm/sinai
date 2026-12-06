@@ -1754,4 +1754,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chatSettings => 'Настройки чата';
+
+  @override
+  String get gameInProgress => 'Здесь уже играют двое других';
 }

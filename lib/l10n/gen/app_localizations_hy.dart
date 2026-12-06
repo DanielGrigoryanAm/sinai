@@ -1758,4 +1758,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get chatSettings => 'Զրույցի կարգավորումներ';
+
+  @override
+  String get gameInProgress => 'Այստեղ արդեն խաղում են երկու ուրիշներ';
 }

@@ -194,7 +194,10 @@ class _ChatHeaderState extends State<ChatHeader> {
                     .catchError((_) {}),
             status: status,
             waiting: ChatGames.waitsOnMe(_chat),
-            playing: ChatGames.playing(_chat) != null,
+            // Two others playing: for this user there is no game on.
+            gameTaken: ChatGames.takenByOthers(_chat),
+            playing: ChatGames.playing(_chat) != null &&
+                !ChatGames.takenByOthers(_chat),
             onRestart: () =>
                 ChatGames.restart(widget.chatCode, _chat).catchError((_) {}),
             onCancel: () =>
@@ -335,6 +338,7 @@ class _Notch extends StatefulWidget {
     required this.status,
     required this.waiting,
     required this.playing,
+    this.gameTaken = false,
     required this.onRestart,
     required this.onCancel,
     this.onCall,
@@ -348,6 +352,10 @@ class _Notch extends StatefulWidget {
 
   /// A game is being played: pulling further offers to restart or cancel it.
   final bool playing;
+
+  /// Two others play a game of two: its board isn't shown, and the games
+  /// row won't start one over it.
+  final bool gameTaken;
   final VoidCallback onRestart;
   final VoidCallback onCancel;
 
@@ -796,6 +804,7 @@ class _NotchState extends State<_Notch>
     final peeking = pull > _boardPeek;
     final watchShown = _showWatch;
     final boardShown = !watchShown &&
+        !widget.gameTaken &&
         (_showBoard || (peeking && widget.playing && !_showMenu));
     final menuShown = !watchShown && (_showMenu || boardShown || peeking);
     return ConstrainedBox(
@@ -868,6 +877,7 @@ class _NotchState extends State<_Notch>
                                           pollPanel: widget.pollPanel,
                                           alarmPanel: widget.alarmPanel,
                                           playing: widget.playing,
+                                          gameTaken: widget.gameTaken,
                                           onToggleBoard: _toggleBoard,
                                           // Under the top row in place of
                                           // the rest; taps on it stay in

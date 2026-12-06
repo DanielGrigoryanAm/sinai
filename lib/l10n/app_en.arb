@@ -762,5 +762,6 @@
   "aboutHint": "A few words about yourself",
   "aboutSaved": "Saved",
   "couldNotSaveAbout": "Couldn't save it",
-  "chatSettings": "Chat settings"
+  "chatSettings": "Chat settings",
+  "gameInProgress": "Two others are already playing a game here"
 }

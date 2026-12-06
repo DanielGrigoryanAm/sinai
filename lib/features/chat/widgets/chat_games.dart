@@ -115,6 +115,33 @@ class ChatGames extends StatelessWidget {
     return null;
   }
 
+  /// A two-player game is on and both seats are taken by others: the
+  /// user only watches the chat, so the notch neither shows it nor lets
+  /// them start another over it. Blot rooms are apart from this.
+  static bool takenByOthers(Map<String, dynamic>? chat) {
+    final (first, second) = switch (playing(chat)) {
+      ChatGameType.ticTacToe => (
+          TicTacToe.fromChat(chat)?.x,
+          TicTacToe.fromChat(chat)?.o,
+        ),
+      ChatGameType.chess => (
+          ChessGame.fromChat(chat)?.white,
+          ChessGame.fromChat(chat)?.black,
+        ),
+      ChatGameType.checkers => (
+          CheckersGame.fromChat(chat)?.white,
+          CheckersGame.fromChat(chat)?.black,
+        ),
+      ChatGameType.sea => (
+          SeaGame.fromChat(chat)?.a,
+          SeaGame.fromChat(chat)?.b,
+        ),
+      _ => (null, null),
+    };
+    final me = currentUserId();
+    return first != null && second != null && me != first && me != second;
+  }
+
   /// The game on screen: the one being played, else the last finished one
   /// if it's what's picked, else the pick.
   static ChatGameType shown(Map<String, dynamic>? chat) =>

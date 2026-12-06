@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sinai/common/app_icons.dart';
+import 'package:sinai/common/toast.dart';
 import 'package:sinai/features/chat/widgets/chat_alarm.dart';
 import 'package:sinai/features/chat/widgets/chat_games.dart';
 import 'package:sinai/features/chat/widgets/pinned_list.dart';
@@ -47,14 +48,14 @@ class _Item {
   final int? opensSlots;
 }
 
-/// The icons the notch shows when pulled down, in lines of four and three
-/// by turns, a line of three sitting between the icons of the four:
-/// calls (in chats of two), games, YouTube, then the to-do list, the
-/// pinned messages and the poll on the next line, the timer on the one
-/// after.
+/// The icons the notch shows when pulled down: four on the top line
+/// (calls in chats of two, games, YouTube), the rest (the to-do list, the
+/// pinned messages, the poll, the timer) in as few lines of four as they
+/// need, shared out evenly with the longer lines on top, every line
+/// centred: 3 stays 3, 4 is 4, 5 is 3 over 2, 6 is 3 over 3.
 ///
 /// Games and YouTube open a row under the first line and push the rest
-/// down, the lines after it keeping four and three by turns: a row of
+/// down: a row of
 /// games (chess, tic-tac-toe, checkers, battleship; a game starts when picked), or
 /// YouTube's paste button while the chat watches nothing (the player when
 /// it does). The to-do list, the pinned messages, the poll and the timer
@@ -79,6 +80,7 @@ class NotchMenu extends StatefulWidget {
     required this.pollPanel,
     required this.alarmPanel,
     required this.playing,
+    this.gameTaken = false,
     required this.onToggleBoard,
     this.board,
     this.youtubeRow,
@@ -100,6 +102,10 @@ class NotchMenu extends StatefulWidget {
   /// A game is being played: the games icon shows its board, not the
   /// row of games to pick from.
   final bool playing;
+
+  /// Two others play a game of two: the four games of two say so instead
+  /// of starting one over theirs (blot still opens a room).
+  final bool gameTaken;
 
   /// Folds the board away, or brings it back.
   final VoidCallback onToggleBoard;
@@ -353,6 +359,10 @@ class _NotchMenuState extends State<NotchMenu>
 
   /// Starts [type]: its board replaces the row of games.
   void _pick(ChatGameType type) {
+    if (widget.gameTaken && !type.isBlot) {
+      showToast(l10n.gameInProgress);
+      return;
+    }
     setState(() {
       _row = _Row.none;
       _blotModes = false;
@@ -573,8 +583,7 @@ class _NotchMenuState extends State<NotchMenu>
       ),
     ];
 
-    // Lines of four and three by turns. What an icon opens is the next
-    // line; its slot is always there (empty when closed) so it can fold
+    // What an icon opens is the next line; its slot is always there (empty when closed) so it can fold
     // away with an animation.
     // The calls stay first; the others in the user's order.
     const fixedKeys = {'call', 'video'};
@@ -602,13 +611,24 @@ class _NotchMenuState extends State<NotchMenu>
     Widget icon(_Item it) =>
         _movable(it, keys, fixed: fixedKeys.contains(it.key));
 
+    // The top line takes four; the rest go in as few lines of four as
+    // they need, shared out evenly with the longer lines on top (an
+    // upside-down pyramid: 3 then 2, 4 then 3), every line centred.
+    final sizes = [if (items.isNotEmpty) items.length < 4 ? items.length : 4];
+    final rest0 = items.length - (sizes.isEmpty ? 0 : sizes.first);
+    if (rest0 > 0) {
+      final count = (rest0 + 3) ~/ 4;
+      for (var l = 0; l < count; l++) {
+        sizes.add(rest0 ~/ count + (l < rest0 % count ? 1 : 0));
+      }
+    }
+
     final children = <Widget>[];
     // Where the top line and the rows it opens end.
     int? topEnd;
-    var line = 0;
-    for (var i = 0; i < items.length;) {
-      final slots = line.isEven ? 4 : 3;
-      final take = items.skip(i).take(slots).toList();
+    var i = 0;
+    for (var line = 0; line < sizes.length; line++) {
+      final take = items.skip(i).take(sizes[line]).toList();
       i += take.length;
       children.add(
         Padding(
@@ -621,14 +641,19 @@ class _NotchMenuState extends State<NotchMenu>
                   spacing: _gap,
                   children: [for (final it in take) icon(it)],
                 )
-              : _line([for (final it in take) icon(it)], slots),
+              : SizedBox(
+                  width: _lineWidth,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: _gap,
+                    children: [for (final it in take) icon(it)],
+                  ),
+                ),
         ),
       );
-      line++;
       for (final it in take) {
         final opens = it.opens;
         if (!it.opener) continue;
-        final slotsThere = it.opensSlots ?? (line.isEven ? 4 : 3);
         children.add(
           _animated(
             ValueKey('open-${it.key}'),
@@ -637,14 +662,10 @@ class _NotchMenuState extends State<NotchMenu>
                 : Padding(
                     key: const ValueKey('open'),
                     padding: const EdgeInsets.only(top: _gap),
-                    child: opens(slotsThere),
+                    child: opens(it.opensSlots ?? 4),
                   ),
           ),
         );
-        if (opens != null) {
-          // A line of four where a three was due: the next one is three.
-          line += slotsThere == 4 && line.isOdd ? 2 : 1;
-        }
       }
       topEnd ??= children.length;
     }

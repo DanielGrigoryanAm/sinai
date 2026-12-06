@@ -1755,4 +1755,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get chatSettings => 'Налаштування чату';
+
+  @override
+  String get gameInProgress => 'Тут уже грають двоє інших';
 }
