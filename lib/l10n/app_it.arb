@@ -525,5 +525,10 @@
   "groupDescription": "Descrizione",
   "addDescription": "Aggiungi una descrizione",
   "couldNotSaveDescription": "Impossibile salvare la descrizione",
-  "muteChat": "Silenzia"
+  "muteChat": "Silenzia",
+  "aboutYou": "Su di te",
+  "aboutHint": "Qualche parola su di te",
+  "aboutSaved": "Salvato",
+  "couldNotSaveAbout": "Impossibile salvare",
+  "chatSettings": "Impostazioni della chat"
 }

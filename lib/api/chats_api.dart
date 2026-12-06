@@ -18,6 +18,7 @@ class Person {
     required this.name,
     required this.code,
     this.photoUrl,
+    this.about = '',
   });
 
   factory Person.fromJson(Map<String, dynamic> json) => Person(
@@ -25,12 +26,16 @@ class Person {
         name: ((json['name'] as String?) ?? '').trim(),
         code: json['code'] as String,
         photoUrl: ChatsApi.fileUrl(json['photoUrl']),
+        about: ((json['about'] as String?) ?? '').trim(),
       );
 
   final String id;
   final String name;
   final String code;
   final String? photoUrl;
+
+  /// A few words they wrote about themselves; '' when none.
+  final String about;
 }
 
 /// Chats and messages on the backend, turned into the app's models.
@@ -144,6 +149,11 @@ class ChatsApi {
   Future<Person> person(String code) async => Person.fromJson(await _api
           .get('/v1/users/${Uri.encodeComponent(code.trim().toUpperCase())}')
       as Map<String, dynamic>);
+
+  /// Someone's profile by their user id (opened from a chat).
+  Future<Person> personById(String id) async =>
+      Person.fromJson(await _api.get('/v1/people/${Uri.encodeComponent(id)}')
+          as Map<String, dynamic>);
 
   /// Opens the one-to-one chat with the person with this personal code
   /// (making it the first time); returns its code.

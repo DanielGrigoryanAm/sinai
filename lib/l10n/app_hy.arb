@@ -525,5 +525,10 @@
   "groupDescription": "Նկարագրություն",
   "addDescription": "Ավելացնել նկարագրություն",
   "couldNotSaveDescription": "Չհաջողվեց պահպանել նկարագրությունը",
-  "muteChat": "Անձայն"
+  "muteChat": "Անձայն",
+  "aboutYou": "Ձեր մասին",
+  "aboutHint": "Մի քանի խոսք Ձեր մասին",
+  "aboutSaved": "Պահպանվեց",
+  "couldNotSaveAbout": "Չհաջողվեց պահպանել",
+  "chatSettings": "Զրույցի կարգավորումներ"
 }

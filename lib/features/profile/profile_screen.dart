@@ -144,6 +144,7 @@ class _ProfileViewState extends State<_ProfileView> {
       message: l10n.signOutBody,
       confirmLabel: l10n.signOut,
       destructive: true,
+      icon: AppIcons.logout,
     );
     if (!confirmed || !mounted) return;
     setState(() => _signingOut = true);
@@ -357,6 +358,8 @@ class _ProfileViewState extends State<_ProfileView> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 24),
+                    _AboutSection(initial: _cached?.about ?? ''),
                     const SizedBox(height: 24),
                     SettingsSection(
                       label: l10n.appearance,
@@ -707,6 +710,142 @@ class _ProfilePhoto extends StatelessWidget {
               ),
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// "About": a few words the user writes about themselves, shown on their
+/// profile to anyone who opens it. Saved with the Save that appears once
+/// it changes.
+class _AboutSection extends StatefulWidget {
+  const _AboutSection({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_AboutSection> createState() => _AboutSectionState();
+}
+
+class _AboutSectionState extends State<_AboutSection> {
+  static const _maxLength = 150;
+
+  late String _saved = widget.initial;
+  late final _controller = TextEditingController(text: _saved);
+  final _focus = FocusNode();
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    AuthApi.instance.current.addListener(_onUser);
+  }
+
+  /// Takes a text changed elsewhere, unless one is being typed or saved.
+  void _onUser() {
+    final about = AuthApi.instance.current.value?.about;
+    if (about == null || about == _saved || _saving) return;
+    if (_controller.text.trim() != _saved) return;
+    setState(() {
+      _saved = about;
+      _controller.text = about;
+    });
+  }
+
+  @override
+  void dispose() {
+    AuthApi.instance.current.removeListener(_onUser);
+    _controller.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final about = _controller.text.trim();
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _saving = true);
+    try {
+      final me = await AuthApi.instance.setAbout(about);
+      if (!mounted) return;
+      setState(() {
+        _saved = me.about;
+        _controller.text = me.about;
+      });
+      showToast(l10n.aboutSaved, kind: ToastKind.success);
+    } catch (e) {
+      debugPrint('Saving the about text failed: $e');
+      showToast(l10n.couldNotSaveAbout, kind: ToastKind.error);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    final text = context.textTheme;
+    final canSave = _controller.text.trim() != _saved && !_saving;
+
+    return SettingsSection(
+      label: l10n.aboutYou,
+      rows: [
+        SettingsRow(
+          trailing: _saving
+              ? SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: colors.secondary,
+                  ),
+                )
+              : canSave
+                  ? GestureDetector(
+                      onTap: _save,
+                      child: Text(
+                        l10n.save,
+                        style: text.bodyLarge.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: colors.secondary,
+                        ),
+                      ),
+                    )
+                  : GestureDetector(
+                      onTap: _focus.requestFocus,
+                      child: Icon(
+                        AppIcons.edit,
+                        size: 18,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+          child: TextField(
+            controller: _controller,
+            focusNode: _focus,
+            cursorColor: colors.secondary,
+            textCapitalization: TextCapitalization.sentences,
+            minLines: 1,
+            maxLines: 4,
+            maxLength: _maxLength,
+            maxLengthEnforcement: MaxLengthEnforcement.enforced,
+            // The counter only while typing, near the limit.
+            buildCounter: (context,
+                    {required currentLength, required isFocused, maxLength}) =>
+                isFocused && currentLength > _maxLength - 30
+                    ? Text(
+                        '$currentLength/$_maxLength',
+                        style: text.bodySmall
+                            .copyWith(color: colors.textSecondary),
+                      )
+                    : null,
+            style: text.bodyLarge.copyWith(fontWeight: FontWeight.w500),
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              isDense: true,
+              hintText: l10n.aboutHint,
+              hintStyle: text.bodyLarge.copyWith(color: colors.textSecondary),
+              border: InputBorder.none,
+            ),
+          ),
+        ),
       ],
     );
   }

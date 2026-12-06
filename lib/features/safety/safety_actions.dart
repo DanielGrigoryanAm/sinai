@@ -70,6 +70,7 @@ Future<bool> blockFlow(
     message: l10n.blockBody,
     confirmLabel: l10n.block,
     destructive: true,
+    icon: AppIcons.block,
   );
   if (!confirmed) return false;
   try {

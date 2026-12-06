@@ -525,5 +525,10 @@
   "groupDescription": "Опис",
   "addDescription": "Додати опис",
   "couldNotSaveDescription": "Не вдалося зберегти опис",
-  "muteChat": "Без звуку"
+  "muteChat": "Без звуку",
+  "aboutYou": "Про себе",
+  "aboutHint": "Кілька слів про себе",
+  "aboutSaved": "Збережено",
+  "couldNotSaveAbout": "Не вдалося зберегти",
+  "chatSettings": "Налаштування чату"
 }

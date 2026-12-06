@@ -20,6 +20,7 @@ abstract final class AppIcons {
   static const admin = Icons.shield_rounded;
   static const owner = Icons.star_rounded;
   static const description = Icons.notes_rounded;
+  static const chatSettings = Icons.tune_rounded;
   static const trash = IconData(0xf32d, fontFamily: 'UiconsThin');
   static const edit = IconData(0xeda0, fontFamily: 'UiconsThin');
   static const copy = IconData(0xe53d, fontFamily: 'UiconsThin');

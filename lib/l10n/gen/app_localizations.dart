@@ -3263,6 +3263,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mute'**
   String get muteChat;
+
+  /// No description provided for @aboutYou.
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get aboutYou;
+
+  /// No description provided for @aboutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A few words about yourself'**
+  String get aboutHint;
+
+  /// No description provided for @aboutSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get aboutSaved;
+
+  /// No description provided for @couldNotSaveAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save it'**
+  String get couldNotSaveAbout;
+
+  /// No description provided for @chatSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat settings'**
+  String get chatSettings;
 }
 
 class _AppLocalizationsDelegate

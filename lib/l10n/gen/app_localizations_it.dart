@@ -1736,4 +1736,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get muteChat => 'Silenzia';
+
+  @override
+  String get aboutYou => 'Su di te';
+
+  @override
+  String get aboutHint => 'Qualche parola su di te';
+
+  @override
+  String get aboutSaved => 'Salvato';
+
+  @override
+  String get couldNotSaveAbout => 'Impossibile salvare';
+
+  @override
+  String get chatSettings => 'Impostazioni della chat';
 }

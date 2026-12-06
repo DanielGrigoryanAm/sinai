@@ -237,6 +237,7 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
       message: l10n.removeMemberBody,
       confirmLabel: l10n.remove,
       destructive: true,
+      icon: AppIcons.userMinus,
     );
     if (!confirmed) return;
     try {

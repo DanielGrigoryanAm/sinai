@@ -14,6 +14,7 @@ class ApiUser {
     this.code = '',
     this.photoUrl,
     this.quickReactions,
+    this.about = '',
   });
 
   factory ApiUser.fromJson(Map<String, dynamic> json) => ApiUser(
@@ -23,6 +24,7 @@ class ApiUser {
         photoUrl: ChatsApi.fileUrl(json['photoUrl']),
         quickReactions:
             (json['quickReactions'] as List?)?.whereType<String>().toList(),
+        about: ((json['about'] as String?) ?? '').trim(),
       );
 
   /// For [LocalCache]; [ApiUser.fromJson] reads it back.
@@ -32,6 +34,7 @@ class ApiUser {
         'code': code,
         if (photoUrl != null) 'photoUrl': photoUrl,
         if (quickReactions != null) 'quickReactions': quickReactions,
+        'about': about,
       };
 
   final String id;
@@ -43,6 +46,9 @@ class ApiUser {
 
   /// Their own quick reactions; null for the app's default set.
   final List<String>? quickReactions;
+
+  /// A few words about themselves; '' when not written.
+  final String about;
 }
 
 /// Signs the user in to the backend.
@@ -153,6 +159,11 @@ class AuthApi {
     }) as Map<String, dynamic>));
   }
 
+  /// Saves a few words about the user; '' clears them.
+  Future<ApiUser> setAbout(String about) async => _remember(ApiUser.fromJson(
+        await _api.patch('/v1/me', {'about': about}) as Map<String, dynamic>,
+      ));
+
   Future<ApiUser> removePhoto() async => _remember(ApiUser.fromJson(
         await _api.patch('/v1/me', {'photoUrl': ''}) as Map<String, dynamic>,
       ));
@@ -167,6 +178,7 @@ class AuthApi {
         code: me.code,
         photoUrl: me.photoUrl,
         quickReactions: list,
+        about: me.about,
       ));
     }
   }

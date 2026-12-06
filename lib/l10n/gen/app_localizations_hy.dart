@@ -1743,4 +1743,19 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get muteChat => 'Անձայն';
+
+  @override
+  String get aboutYou => 'Ձեր մասին';
+
+  @override
+  String get aboutHint => 'Մի քանի խոսք Ձեր մասին';
+
+  @override
+  String get aboutSaved => 'Պահպանվեց';
+
+  @override
+  String get couldNotSaveAbout => 'Չհաջողվեց պահպանել';
+
+  @override
+  String get chatSettings => 'Զրույցի կարգավորումներ';
 }

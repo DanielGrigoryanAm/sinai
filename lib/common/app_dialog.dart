@@ -229,20 +229,24 @@ class DialogButton extends StatelessWidget {
     final (fill, ink, border) = switch (kind) {
       DialogButtonKind.primary => (accent, Colors.white, null),
       DialogButtonKind.destructive => (_red, Colors.white, null),
+      // The soft kinds are mostly white: a thin see-through tint darkens
+      // under a sheet's barrier and the glass, and the text gets lost;
+      // a little shows through so they don't glare.
       DialogButtonKind.destructiveSoft => (
-          _red.withAlpha(26),
+          Color.alphaBlend(_red.withAlpha(34), Colors.white.withAlpha(140)),
           _red,
-          _red.withAlpha(50),
+          _red.withAlpha(70),
         ),
       DialogButtonKind.plain => (
-          Colors.white.withAlpha(150),
+          Colors.white.withAlpha(165),
           colors.textPrimary,
           Colors.white.withAlpha(200),
         ),
       DialogButtonKind.soft => (
-          accent.withAlpha(30),
-          accent,
-          accent.withAlpha(60),
+          Color.alphaBlend(accent.withAlpha(44), Colors.white.withAlpha(140)),
+          // A shade darker than the accent, to read on the light fill.
+          Color.lerp(accent, Colors.black, 0.2)!,
+          accent.withAlpha(80),
         ),
     };
     final radius = compact ? 12.0 : (large ? 18.0 : 16.0);
@@ -251,78 +255,81 @@ class DialogButton extends StatelessWidget {
     final enabled = onPressed != null || loading;
     final filled = kind == DialogButtonKind.primary ||
         kind == DialogButtonKind.destructive;
-    final button = DecoratedBox(
-      decoration: BoxDecoration(
+    final material = Material(
+      color: fill,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: filled && enabled
-            ? [
-                BoxShadow(
-                  color: fill.withAlpha(90),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ]
-            : null,
+        side: border == null ? BorderSide.none : BorderSide(color: border),
       ),
-      child: Material(
-        color: fill,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radius),
-          side: border == null ? BorderSide.none : BorderSide(color: border),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed == null || loading
-              ? null
-              : () {
-                  HapticFeedback.lightImpact();
-                  onPressed!();
-                },
-          child: SizedBox(
-            height: height,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 12),
-              child: loading
-                  ? Center(
-                      widthFactor: 1,
-                      child: SizedBox.square(
-                        dimension: iconSize,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.2,
-                          color: ink,
-                        ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onPressed == null || loading
+            ? null
+            : () {
+                HapticFeedback.lightImpact();
+                onPressed!();
+              },
+        child: SizedBox(
+          height: height,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 12),
+            child: loading
+                ? Center(
+                    widthFactor: 1,
+                    child: SizedBox.square(
+                      dimension: iconSize,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: ink,
                       ),
-                    )
-                  : Row(
-                      mainAxisSize:
-                          compact ? MainAxisSize.min : MainAxisSize.max,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      spacing: 8,
-                      children: [
-                        if (icon != null)
-                          Icon(icon, size: iconSize, color: ink),
-                        if (!iconOnly)
-                          Flexible(
-                            child: Text(
-                              label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: compact ? 14 : (large ? 17 : 16),
-                                fontWeight: FontWeight.w700,
-                                color: ink,
-                              ),
+                    ),
+                  )
+                : Row(
+                    mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: 8,
+                    children: [
+                      if (icon != null) Icon(icon, size: iconSize, color: ink),
+                      if (!iconOnly)
+                        Flexible(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: compact ? 14 : (large ? 17 : 16),
+                              fontWeight: FontWeight.w700,
+                              color: ink,
                             ),
                           ),
-                        if (trailingIcon != null)
-                          Icon(trailingIcon, size: iconSize, color: ink),
-                      ],
-                    ),
-            ),
+                        ),
+                      if (trailingIcon != null)
+                        Icon(trailingIcon, size: iconSize, color: ink),
+                    ],
+                  ),
           ),
         ),
       ),
     );
+    // Filled buttons glow in their colour; the light ones are glass like
+    // the sheets: a blur of what is behind, a polished rim, a soft shadow.
+    final button = filled
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(radius),
+              boxShadow: enabled
+                  ? [
+                      BoxShadow(
+                        color: fill.withAlpha(90),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: material,
+          )
+        : GlassShape(shape: RoundedGlassShape(radius), child: material);
     final shown = enabled ? button : Opacity(opacity: 0.45, child: button);
     return iconOnly
         ? Semantics(button: true, label: label, child: shown)

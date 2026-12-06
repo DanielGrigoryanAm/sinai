@@ -7,6 +7,13 @@ Update it when a feature lands or a plan changes.
 
 Newest first, one line per task (see the rule in `CLAUDE.md`).
 
+- 2026-12-06: Settings cards (`SettingsSection`) are glass like the notches instead of white: `GlassShape` + `Glass.tint` fill (blur, polished rim, shadow) — Profile, a person's page, language, create chat, find person, start chat, blocked people, account (`common/settings_section.dart`). Checked in the iOS simulator: Profile, a person's page. Not verified: the other screens, Android (blur cost on weak phones).
+- 2026-12-06: Light buttons read better: `DialogButton` soft (accent) and destructiveSoft (light red) are now half white (~55%) with a stronger tint (were a thin see-through tint that went dark under a sheet's barrier; fully opaque was too bright), soft text a shade darker; plain (Cancel, Close, Remove admin) 165 white instead of 150; and these light kinds are glass now (`GlassShape`: blur of what is behind, polished rim, soft shadow), filled ones keep their coloured glow (`common/app_dialog.dart`, so everywhere: member sheet, chat info, folder editor, reactions, polls, phone, chat ready, empty states). A person's Message is now that light accent button with a chat icon instead of the big filled one (`person_profile_screen.dart`). Checked in the iOS simulator: member sheet Profile / Remove admin / Remove from chat, Message on a profile. Not verified: Android, the other screens.
+- 2026-12-06: Profiles: "About you" (150 characters) in Profile under the name, saved with Save (`_AboutSection` in `profile_screen.dart`, `AuthApi.setAbout`); a person's page shows it under the name to anyone who opens it, loaded by id (`ChatsApi.personById`), and has Message (opens the one-to-one chat) for group members too, not in a direct chat with them (`person_profile_screen.dart`, shared `_MessageButton`); in a direct chat a tap on the notch opens the other person's profile, with a "Chat settings" row there leading to the old info sheet (`chat_screen.dart` `_openHeader`). 5 l10n keys in 7 arb. Backend (deployed 2026-12-06, API healthy, column `users.about` there): `users.about` (migration 0025, ≤150), `PATCH /v1/me {about}` (now checks every field before saving any), `GET /v1/people/{id}` → `{id, name, code, photoUrl, about}`, `about` also in `/v1/users/{code}` and `/v1/me`; `internal/users`, README, tests for id check and length. About text drawn with `emojiSpans`. Checked: `flutter analyze`, `go test ./...`, the iOS simulator against the local backend (saving About, the bot's About on its page, direct-chat notch → profile → Chat settings, group member → Profile → Message opens the direct chat). Not verified: smoke test, Android, emoji in About (the simulator draws no colour emoji at all, reactions included).
+- 2026-12-06: Confirms that delete nothing no longer show the red bin (`showConfirmDialog` puts it on every destructive confirm unless given an icon): sign out → exit icon (`profile_screen.dart`), block → block icon (`safety_actions.dart`), remove a member → user-minus (`chat_info_sheet.dart`). Checked: `flutter analyze`. Not verified: on a phone.
+- 2026-12-06: App Links `sinaisar.app/u/`, `/c/` failed in Play Console (Android 12+ opened them in the browser): `assetlinks.json` had only the debug key. Now it lists the four fingerprints Play suggests (Play signing key among them) plus the upload key `F0:DD:…`; file `../sinai-go/deploy/site/.well-known/assetlinks.json`, copied to the server by rsync (no API restart). Not verified: Play Console "Recheck verification", a link opening the app on a phone.
+- 2026-12-06: Build 1.0.0+6 AAB (100 MB, `build/app/outputs/bundle/release/app-release.aab`, signed with the upload key). To build: `compileSdk = 37` (`receive_sharing_intent` needs it; `android.suppressUnsupportedCompileSdk=37` in `gradle.properties`) and `flutter_local_notifications` pinned to 22.3.3 (23.x pulls androidx.core 1.19, which needs Android Gradle plugin 9.1; we are on 9.0.1). Upgrading AGP to 9.1 lifts the pin. Next AAB is +7. Not verified: upload to Play, notifications with Reply on a phone.
+- 2026-12-05: Committed and pushed (app `56dcaff` on `development`, backend `a7e583e` on `main`); backend deployed: API healthy, migration 0024 (messenger basics) applied. AAB 1.0.0+6: Daniel builds it himself. Not verified: the new features against production on a phone.
 - 2026-12-05: The message menu (long press: quick reactions and actions) is glass like the sheets and dialogs: blur, polished rim, 40% fill, light "+" circle, darker icons (`message_menu.dart`; the dialog's clipper is now the shared `RoundedGlassShape` in `app_dialog.dart`). Checked in the iOS simulator. Not verified: readability over photos and dark wallpapers, Android.
 - 2026-12-05: Chat info: tapping the members card (its title, arrow or empty space) opens a sheet with everyone in a vertical list (avatar with role and online marks, name, role · last seen); picking someone opens their card (`_AllMembers` in `chat_info_sheet.dart`). Checked in the iOS simulator with 3 members. Not verified: a long list scrolling, Android.
 - 2026-12-05: Folder editor: the icons are one line that scrolls sideways like the colours (was a 3-line grid), opening at the folder's own icon, so the notch stays short with the keyboard up (`folder_menu.dart`). Checked in the iOS simulator (without the on-screen keyboard). Not verified: Android with the keyboard.
@@ -197,12 +204,6 @@ Newest first, one line per task (see the rule in `CLAUDE.md`).
 
 ## Planned / ideas
 
-- Profiles (Daniel, 2026-12-05, later): from a group or a chat open a
-  member's own profile page (now: name, photo, block/report, Message)
-  and let each user add a few details of their own there (to decide:
-  which fields — about, status, birthday, links — and who sees them).
-  Backend fields + API in `../sinai-go`, the page in
-  `person_profile_screen.dart`, filled in from Profile.
 - Battleship: first version built 2026-12-03 (see Recent changes); left:
   deploy the backend, try it on two phones, maybe placing ships by hand
   (drag, tap to turn), a hit/sink animation and sound.
@@ -263,9 +264,7 @@ Newest first, one line per task (see the rule in `CLAUDE.md`).
   default. Rollout: register the apps in the console (Daniel), try the
   debug provider, build with the flag, `log` first, then `enforce`.
   After the release with signed uploads, raise `min_build`.
-- Profiles, next: more than photo and name (bio, a Message button for
-  group members, shared media), maybe opened straight from a direct
-  chat's header.
+- Profiles, next: shared media (photos from common chats) on a person's page; maybe more fields (status, birthday, links). Decided 2026-12-06: profile fields are seen by everyone who opens the profile.
 - Direct chats, next: what "Delete chat" means there (now the one who
   opened it deletes it for both, the other only leaves).
 - Firebase console (Daniel): turn off the Anonymous provider.

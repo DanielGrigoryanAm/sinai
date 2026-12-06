@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:sinai/common/app_dialog.dart';
+import 'package:sinai/features/chat/widgets/edge_tab.dart';
 import 'package:flutter/services.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 
-/// One block of a settings-like screen: a small label, a white rounded
-/// card of [rows] (the same look as the app's search fields).
+/// One block of a settings-like screen: a small label, a rounded glass
+/// card of [rows].
 class SettingsSection extends StatelessWidget {
   const SettingsSection({
     super.key,
@@ -36,33 +37,27 @@ class SettingsSection extends StatelessWidget {
               ),
             ),
           ),
-        Container(
-          decoration: BoxDecoration(
-            color: colors.backgroundSecondary,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x14000000),
-                blurRadius: 8,
-                offset: Offset(0, 2),
-              ),
-            ],
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              for (final (i, row) in rows.indexed) ...[
-                if (i > 0)
-                  Divider(
-                    height: 1,
-                    thickness: 1,
-                    indent: 16,
-                    endIndent: 16,
-                    color: colors.border,
-                  ),
-                row,
+        // Glass like the notches and sheets: what is behind shows
+        // through blurred, with a polished rim.
+        GlassShape(
+          shape: const RoundedGlassShape(16),
+          child: Material(
+            color: Glass.tint(colors.backgroundSecondary),
+            child: Column(
+              children: [
+                for (final (i, row) in rows.indexed) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      indent: 16,
+                      endIndent: 16,
+                      color: colors.border,
+                    ),
+                  row,
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ],

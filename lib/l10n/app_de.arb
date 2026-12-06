@@ -525,5 +525,10 @@
   "groupDescription": "Beschreibung",
   "addDescription": "Beschreibung hinzufügen",
   "couldNotSaveDescription": "Beschreibung konnte nicht gespeichert werden",
-  "muteChat": "Stummschalten"
+  "muteChat": "Stummschalten",
+  "aboutYou": "Über dich",
+  "aboutHint": "Ein paar Worte über dich",
+  "aboutSaved": "Gespeichert",
+  "couldNotSaveAbout": "Konnte nicht gespeichert werden",
+  "chatSettings": "Chat-Einstellungen"
 }

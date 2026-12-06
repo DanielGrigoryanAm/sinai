@@ -757,5 +757,10 @@
   "groupDescription": "Description",
   "addDescription": "Add a description",
   "couldNotSaveDescription": "Couldn't save the description",
-  "muteChat": "Mute"
+  "muteChat": "Mute",
+  "aboutYou": "About you",
+  "aboutHint": "A few words about yourself",
+  "aboutSaved": "Saved",
+  "couldNotSaveAbout": "Couldn't save it",
+  "chatSettings": "Chat settings"
 }

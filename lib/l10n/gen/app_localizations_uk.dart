@@ -1740,4 +1740,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get muteChat => 'Без звуку';
+
+  @override
+  String get aboutYou => 'Про себе';
+
+  @override
+  String get aboutHint => 'Кілька слів про себе';
+
+  @override
+  String get aboutSaved => 'Збережено';
+
+  @override
+  String get couldNotSaveAbout => 'Не вдалося зберегти';
+
+  @override
+  String get chatSettings => 'Налаштування чату';
 }
