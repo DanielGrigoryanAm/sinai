@@ -66,7 +66,7 @@ class SettingsSection extends StatelessWidget {
 }
 
 /// A row of a [SettingsSection]: an icon or mark, its text, and something
-/// on the right. All rows are the same height.
+/// on the right; 52 high unless told otherwise.
 class SettingsRow extends StatelessWidget {
   const SettingsRow({
     super.key,
@@ -75,9 +75,11 @@ class SettingsRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.color,
+    this.height = 52,
   });
 
-  static const height = 52.0;
+  /// Taller for rows with two lines (a group and its member count).
+  final double height;
 
   final Widget? leading;
 

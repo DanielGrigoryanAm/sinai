@@ -1757,4 +1757,26 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get gameInProgress => 'Здесь уже играют двое других';
+
+  @override
+  String get callAction => 'Позвонить';
+
+  @override
+  String get videoAction => 'Видео';
+
+  @override
+  String get sharedMedia => 'Фото, голосовые и файлы';
+
+  @override
+  String groupsTogether(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Вы вместе в $count группах',
+      many: 'Вы вместе в $count группах',
+      few: 'Вы вместе в $count группах',
+      one: 'Вы вместе в $count группе',
+    );
+    return '$_temp0';
+  }
 }

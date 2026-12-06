@@ -531,5 +531,9 @@
   "aboutSaved": "Salvato",
   "couldNotSaveAbout": "Impossibile salvare",
   "chatSettings": "Impostazioni della chat",
-  "gameInProgress": "Qui stanno già giocando altri due"
+  "gameInProgress": "Qui stanno già giocando altri due",
+  "callAction": "Chiama",
+  "videoAction": "Video",
+  "sharedMedia": "Foto, vocali e file",
+  "groupsTogether": "{count, plural, =1{Siete insieme in 1 gruppo} other{Siete insieme in {count} gruppi}}"
 }

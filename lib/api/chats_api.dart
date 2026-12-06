@@ -38,6 +38,45 @@ class Person {
   final String about;
 }
 
+/// A group chat the user shares with someone, listed on their profile.
+class CommonGroup {
+  const CommonGroup({
+    required this.code,
+    required this.name,
+    this.photoUrl,
+    this.members = 0,
+  });
+
+  factory CommonGroup.fromJson(Map<String, dynamic> json) => CommonGroup(
+        code: json['code'] as String,
+        name: ((json['name'] as String?) ?? '').trim(),
+        photoUrl: ChatsApi.fileUrl(json['photoUrl']),
+        members: (json['members'] as num?)?.toInt() ?? 0,
+      );
+
+  final String code;
+  final String name;
+  final String? photoUrl;
+  final int members;
+}
+
+/// What the user shares with someone: the groups they are both in and
+/// their one-to-one chat, if there is one the user is in.
+class Together {
+  const Together({this.groups = const [], this.direct});
+
+  factory Together.fromJson(Map<String, dynamic> json) => Together(
+        groups: [
+          for (final g in (json['groups'] as List?) ?? const [])
+            CommonGroup.fromJson(g as Map<String, dynamic>),
+        ],
+        direct: json['direct'] as String?,
+      );
+
+  final List<CommonGroup> groups;
+  final String? direct;
+}
+
 /// Chats and messages on the backend, turned into the app's models.
 class ChatsApi {
   ChatsApi([ApiClient? client]) : _api = client ?? ApiClient.instance;
@@ -153,6 +192,11 @@ class ChatsApi {
   /// Someone's profile by their user id (opened from a chat).
   Future<Person> personById(String id) async =>
       Person.fromJson(await _api.get('/v1/people/${Uri.encodeComponent(id)}')
+          as Map<String, dynamic>);
+
+  /// The groups and the direct chat the user shares with person [id].
+  Future<Together> together(String id) async => Together.fromJson(
+      await _api.get('/v1/people/${Uri.encodeComponent(id)}/chats')
           as Map<String, dynamic>);
 
   /// Opens the one-to-one chat with the person with this personal code

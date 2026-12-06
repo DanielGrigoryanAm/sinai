@@ -1761,4 +1761,24 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get gameInProgress => 'Այստեղ արդեն խաղում են երկու ուրիշներ';
+
+  @override
+  String get callAction => 'Զանգել';
+
+  @override
+  String get videoAction => 'Տեսազանգ';
+
+  @override
+  String get sharedMedia => 'Լուսանկարներ, ձայնային և ֆայլեր';
+
+  @override
+  String groupsTogether(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Դուք միասին եք $count խմբում',
+      one: 'Դուք միասին եք 1 խմբում',
+    );
+    return '$_temp0';
+  }
 }

@@ -531,5 +531,9 @@
   "aboutSaved": "Պահպանվեց",
   "couldNotSaveAbout": "Չհաջողվեց պահպանել",
   "chatSettings": "Զրույցի կարգավորումներ",
-  "gameInProgress": "Այստեղ արդեն խաղում են երկու ուրիշներ"
+  "gameInProgress": "Այստեղ արդեն խաղում են երկու ուրիշներ",
+  "callAction": "Զանգել",
+  "videoAction": "Տեսազանգ",
+  "sharedMedia": "Լուսանկարներ, ձայնային և ֆայլեր",
+  "groupsTogether": "{count, plural, =1{Դուք միասին եք 1 խմբում} other{Դուք միասին եք {count} խմբում}}"
 }

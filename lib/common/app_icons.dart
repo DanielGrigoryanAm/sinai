@@ -34,6 +34,11 @@ abstract final class AppIcons {
   static const share = IconData(0xf046, fontFamily: 'UiconsThin');
   static const reply = IconData(0xe0fd, fontFamily: 'UiconsThin');
   static const addImage = IconData(0xe032, fontFamily: 'UiconsThin');
+  // Filled, for the round badges of a profile's Message / Call / Video.
+  static const message = Icons.chat_bubble_rounded;
+  static const call = Icons.call_rounded;
+  static const video = Icons.videocam_rounded;
+  static const group = Icons.group_rounded;
   static const phone = IconData(0xee13, fontFamily: 'UiconsThin');
   static const userMinus = IconData(0xf3d8, fontFamily: 'UiconsThin');
   static const user = IconData(0xe44b, fontFamily: 'UiconsThin');

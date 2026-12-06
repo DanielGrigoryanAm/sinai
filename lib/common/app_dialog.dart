@@ -194,7 +194,12 @@ class DialogButton extends StatelessWidget {
     this.loading = false,
     this.trailingIcon,
     this.color,
+    this.stacked = false,
   });
+
+  /// The [icon] in a round accent badge above a smaller label, for a row
+  /// of narrow buttons (Message, Call, Video on a profile).
+  final bool stacked;
 
   /// Taller, with bigger text: the main button of a screen.
   final bool large;
@@ -250,7 +255,7 @@ class DialogButton extends StatelessWidget {
         ),
     };
     final radius = compact ? 12.0 : (large ? 18.0 : 16.0);
-    final height = compact ? 36.0 : (large ? 56.0 : 50.0);
+    final height = stacked ? 72.0 : (compact ? 36.0 : (large ? 56.0 : 50.0));
     final iconSize = compact ? 16.0 : (large ? 22.0 : 20.0);
     final enabled = onPressed != null || loading;
     final filled = kind == DialogButtonKind.primary ||
@@ -284,29 +289,69 @@ class DialogButton extends StatelessWidget {
                       ),
                     ),
                   )
-                : Row(
-                    mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: 8,
-                    children: [
-                      if (icon != null) Icon(icon, size: iconSize, color: ink),
-                      if (!iconOnly)
-                        Flexible(
-                          child: Text(
+                : stacked
+                    ? Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: 4,
+                        children: [
+                          // A round badge in the accent: the plain
+                          // glass stays clear and the action still shows.
+                          if (icon != null)
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: accent,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: accent.withAlpha(70),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: SizedBox.square(
+                                dimension: 32,
+                                child:
+                                    Icon(icon, size: 17, color: Colors.white),
+                              ),
+                            ),
+                          Text(
                             label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: compact ? 14 : (large ? 17 : 16),
+                              fontSize: 13,
                               fontWeight: FontWeight.w700,
                               color: ink,
                             ),
                           ),
-                        ),
-                      if (trailingIcon != null)
-                        Icon(trailingIcon, size: iconSize, color: ink),
-                    ],
-                  ),
+                        ],
+                      )
+                    : Row(
+                        mainAxisSize:
+                            compact ? MainAxisSize.min : MainAxisSize.max,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: 8,
+                        children: [
+                          if (icon != null)
+                            Icon(icon, size: iconSize, color: ink),
+                          if (!iconOnly)
+                            Flexible(
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: compact ? 14 : (large ? 17 : 16),
+                                  fontWeight: FontWeight.w700,
+                                  color: ink,
+                                ),
+                              ),
+                            ),
+                          if (trailingIcon != null)
+                            Icon(trailingIcon, size: iconSize, color: ink),
+                        ],
+                      ),
           ),
         ),
       ),

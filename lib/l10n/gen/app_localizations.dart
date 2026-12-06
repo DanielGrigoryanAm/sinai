@@ -3299,6 +3299,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Two others are already playing a game here'**
   String get gameInProgress;
+
+  /// No description provided for @callAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get callAction;
+
+  /// No description provided for @videoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get videoAction;
+
+  /// No description provided for @sharedMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos, voice & files'**
+  String get sharedMedia;
+
+  /// No description provided for @groupsTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You\'re in 1 group together} other{You\'re in {count} groups together}}'**
+  String groupsTogether(int count);
 }
 
 class _AppLocalizationsDelegate

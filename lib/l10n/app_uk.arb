@@ -531,5 +531,9 @@
   "aboutSaved": "Збережено",
   "couldNotSaveAbout": "Не вдалося зберегти",
   "chatSettings": "Налаштування чату",
-  "gameInProgress": "Тут уже грають двоє інших"
+  "gameInProgress": "Тут уже грають двоє інших",
+  "callAction": "Подзвонити",
+  "videoAction": "Відео",
+  "sharedMedia": "Фото, голосові та файли",
+  "groupsTogether": "{count, plural, one{Ви разом у {count} групі} few{Ви разом у {count} групах} many{Ви разом у {count} групах} other{Ви разом у {count} групах}}"
 }

@@ -15,7 +15,9 @@ import 'package:sinai/features/safety/safety_actions.dart';
 import 'package:sinai/common/chat_avatar.dart';
 import 'package:sinai/common/custom_app_bar.dart';
 import 'package:sinai/common/emoji_text.dart';
+import 'package:sinai/features/call/call_service.dart';
 import 'package:sinai/features/chat/chat_status.dart';
+import 'package:sinai/features/chat/widgets/chat_media_screen.dart';
 import 'package:sinai/features/chat/widgets/image_viewer_screen.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
@@ -23,8 +25,8 @@ import 'package:sinai/l10n/l10n.dart';
 
 /// Someone else's profile, opened from a chat they are in: their photo,
 /// name and whether they are online, kept live from the chat, what they
-/// wrote about themselves and, outside a direct chat with them, a button
-/// to write to them.
+/// wrote about themselves, Message / Call / Video, the media of the direct
+/// chat with them and the groups the user shares with them.
 class PersonProfileScreen extends StatefulWidget {
   const PersonProfileScreen({
     super.key,
@@ -121,10 +123,9 @@ class _PersonProfileScreenState extends State<PersonProfileScreen> {
           final photo = (member?['photoUrl'] as String?) ??
               person?.photoUrl ??
               widget.photoUrl;
-          // In a direct chat with them, Message would open this chat.
+          // A direct chat with them: Message leads back to it, calls ring
+          // in it.
           final direct = snapshot.data?['direct'] == true;
-          final canMessage =
-              person != null && !direct && userId != ApiClient.instance.userId;
           final online = member?['online'] == true;
           final lastSeen = member?['lastSeen'] as DateTime?;
           final status = online
@@ -145,10 +146,13 @@ class _PersonProfileScreenState extends State<PersonProfileScreen> {
                 about: person?.about,
               ),
               const SizedBox(height: 32),
-              if (canMessage) ...[
-                _MessageButton(person: person),
-                const SizedBox(height: 24),
-              ],
+              if (userId != ApiClient.instance.userId)
+                _Together(
+                  userId: userId,
+                  person: person,
+                  directChat: direct ? chatCode : null,
+                  openedFrom: chatCode,
+                ),
               if (widget.onChatInfo case final onChatInfo?) ...[
                 SettingsSection(
                   rows: [
@@ -221,8 +225,7 @@ class _CodeProfileScreenState extends State<CodeProfileScreen> {
             about: person.about,
           ),
           const SizedBox(height: 32),
-          _MessageButton(person: person),
-          const SizedBox(height: 24),
+          _Together(userId: person.id, person: person),
           _BlockRow(userId: person.id, name: name),
         ],
       ),
@@ -230,49 +233,226 @@ class _CodeProfileScreenState extends State<CodeProfileScreen> {
   }
 }
 
-/// Message: opens (or makes) the one-to-one chat with [person], in place
-/// of this profile.
-class _MessageButton extends StatefulWidget {
-  const _MessageButton({required this.person});
+/// What the user has with this person: Message, Call and Video, the
+/// photos, voice and files of their direct chat, and the groups they are
+/// both in. Each part ends with its own gap below.
+class _Together extends StatefulWidget {
+  const _Together({
+    required this.userId,
+    required this.person,
+    this.directChat,
+    this.openedFrom,
+  });
 
-  final Person person;
+  final String userId;
+
+  /// Their profile; Message and the calls wait for it (its code opens the
+  /// direct chat).
+  final Person? person;
+
+  /// Opened from the direct chat with them: its code.
+  final String? directChat;
+
+  /// The chat the profile was opened from: a tap on that group goes back.
+  final String? openedFrom;
 
   @override
-  State<_MessageButton> createState() => _MessageButtonState();
+  State<_Together> createState() => _TogetherState();
 }
 
-class _MessageButtonState extends State<_MessageButton> {
-  bool _opening = false;
+class _TogetherState extends State<_Together> {
+  Together? _together;
 
-  Future<void> _message() async {
-    final person = widget.person;
-    setState(() => _opening = true);
+  /// Which button is opening the chat: 'message', 'call' or 'video'.
+  String? _busy;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
     try {
-      final chatCode = await ChatsApi.instance.openDirect(person.code);
-      if (!mounted) return;
-      final router = context.router;
-      // Back from the chat leads where the profile was opened from.
-      Navigator.of(context).pop();
-      await router.push(ChatRoute(chatCode: chatCode, chatName: person.name));
+      final together = await ChatsApi.instance.together(widget.userId);
+      if (mounted) setState(() => _together = together);
     } catch (e) {
-      debugPrint('Opening the chat with ${person.code} failed: $e');
-      if (!mounted) return;
-      setState(() => _opening = false);
-      showToast(
-        e is ApiException ? e.readable : l10n.couldNotOpenChat,
-        kind: ToastKind.error,
-      );
+      debugPrint('Loading what we share with ${widget.userId} failed: $e');
     }
   }
 
+  String? get _direct => widget.directChat ?? _together?.direct;
+
+  /// The direct chat's code, making the chat if there is none yet.
+  Future<String> _openDirect(Person person) async =>
+      _direct ?? await ChatsApi.instance.openDirect(person.code);
+
+  Future<void> _run(String what, Future<void> Function(Person) action) async {
+    final person = widget.person;
+    if (person == null || _busy != null) return;
+    setState(() => _busy = what);
+    try {
+      await action(person);
+    } catch (e) {
+      debugPrint('$what with ${person.code} failed: $e');
+      if (mounted) {
+        showToast(
+          e is ApiException ? e.readable : l10n.couldNotOpenChat,
+          kind: ToastKind.error,
+        );
+      }
+    }
+    if (mounted) setState(() => _busy = null);
+  }
+
+  Future<void> _message(Person person) async {
+    // From the direct chat itself, back to it.
+    if (widget.directChat != null) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final chatCode = await _openDirect(person);
+    if (!mounted) return;
+    final router = context.router;
+    // Back from the chat leads where the profile was opened from.
+    Navigator.of(context).pop();
+    await router.push(ChatRoute(chatCode: chatCode, chatName: person.name));
+  }
+
+  Future<void> _call(Person person, {required bool video}) async {
+    final chatCode = await _openDirect(person);
+    // The call lies over the whole app; the profile stays under it.
+    await CallService.instance.call(chatCode, video: video);
+  }
+
+  void _openGroup(CommonGroup group) {
+    final navigator = Navigator.of(context);
+    if (group.code == widget.openedFrom) {
+      navigator.pop();
+      return;
+    }
+    final router = context.router;
+    navigator.pop();
+    router.push(ChatRoute(chatCode: group.code, chatName: group.name));
+  }
+
   @override
-  Widget build(BuildContext context) => DialogButton(
-        label: l10n.message,
-        icon: AppIcons.chat,
-        kind: DialogButtonKind.soft,
-        loading: _opening,
-        onPressed: _opening ? null : _message,
-      );
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    final text = context.textTheme;
+    final ready = widget.person != null;
+    final direct = _direct;
+    final groups = _together?.groups ?? const <CommonGroup>[];
+
+    Widget button(String what, String label, IconData icon,
+            Future<void> Function(Person) action) =>
+        Expanded(
+          child: DialogButton(
+            label: label,
+            icon: icon,
+            kind: DialogButtonKind.plain,
+            stacked: true,
+            loading: _busy == what,
+            onPressed: ready && _busy == null ? () => _run(what, action) : null,
+          ),
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          spacing: 10,
+          children: [
+            button('message', l10n.message, AppIcons.message, _message),
+            button('call', l10n.callAction, AppIcons.call,
+                (p) => _call(p, video: false)),
+            button('video', l10n.videoAction, AppIcons.video,
+                (p) => _call(p, video: true)),
+          ],
+        ),
+        const SizedBox(height: 24),
+        if (direct != null) ...[
+          SettingsSection(
+            rows: [
+              SettingsRow(
+                leading: const Icon(AppIcons.images),
+                trailing: Icon(
+                  AppIcons.arrowRight,
+                  size: 18,
+                  color: colors.textSecondary,
+                ),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ChatMediaScreen(chatCode: direct),
+                  ),
+                ),
+                child: Text(l10n.sharedMedia),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+        ],
+        if (groups.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(
+              l10n.groupsTogether(groups.length),
+              style: text.bodyLarge.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: colors.textSecondary,
+              ),
+            ),
+          ),
+          SettingsSection(
+            rows: [
+              for (final group in groups)
+                SettingsRow(
+                  height: 64,
+                  trailing: Icon(
+                    AppIcons.arrowRight,
+                    size: 18,
+                    color: colors.textSecondary,
+                  ),
+                  onTap: () => _openGroup(group),
+                  child: Row(
+                    children: [
+                      ChatAvatar(
+                        title: group.name,
+                        photoUrl: group.photoUrl,
+                        size: 40,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              group.name.isEmpty ? l10n.noName : group.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              l10n.membersCount(group.members),
+                              style: text.bodyLarge.copyWith(
+                                fontSize: 13,
+                                color: colors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 24),
+        ],
+      ],
+    );
+  }
 }
 
 /// Photo (full screen on a tap), name and, when known, online status.

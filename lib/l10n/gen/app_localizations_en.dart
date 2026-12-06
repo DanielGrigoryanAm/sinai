@@ -1745,4 +1745,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gameInProgress => 'Two others are already playing a game here';
+
+  @override
+  String get callAction => 'Call';
+
+  @override
+  String get videoAction => 'Video';
+
+  @override
+  String get sharedMedia => 'Photos, voice & files';
+
+  @override
+  String groupsTogether(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You\'re in $count groups together',
+      one: 'You\'re in 1 group together',
+    );
+    return '$_temp0';
+  }
 }
