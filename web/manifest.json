@@ -1,11 +1,11 @@
 {
-    "name": "sinay",
-    "short_name": "sinay",
+    "name": "S-Kap",
+    "short_name": "S-Kap",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "S-Kap: chats you join with a code.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

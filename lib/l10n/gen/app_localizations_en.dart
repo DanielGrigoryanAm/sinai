@@ -865,6 +865,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign in to start. Your name and chats stay with your account, on any phone.';
 
   @override
+  String get onboardingHeadline => 'Chats you join\nwith a six-letter code';
+
+  @override
+  String get onboardingPullHint => 'Pull the drop up';
+
+  @override
   String get continueWithGoogle => 'Continue with Google';
 
   @override

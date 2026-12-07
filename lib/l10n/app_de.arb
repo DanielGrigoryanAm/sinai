@@ -261,6 +261,8 @@
   "resendCode": "Code erneut senden",
   "welcome": "Willkommen bei S-Kap",
   "onboardingText": "Melde dich an, um loszulegen. Dein Name und deine Chats bleiben bei deinem Konto, auf jedem Telefon.",
+  "onboardingHeadline": "Chats, die man mit einem\nCode aus sechs Buchstaben betritt",
+  "onboardingPullHint": "Zieh den Tropfen nach oben",
   "continueWithGoogle": "Weiter mit Google",
   "couldNotOpenChat": "Chat konnte nicht geöffnet werden",
   "messageSomeone": "Jemandem schreiben",

@@ -123,7 +123,11 @@ void main() async {
   await ReactionStyleStore.instance.load();
 
   final signedIn = hasAccount && await OnboardingPrefs.isSignedIn();
-  appRouter = AppRouter(showOnboarding: !signedIn);
+  // `--dart-define=SHOW_ONBOARDING=true` (debug only): the onboarding even
+  // when signed in, to look at it without signing out.
+  const forceOnboarding =
+      kDebugMode && bool.fromEnvironment('SHOW_ONBOARDING');
+  appRouter = AppRouter(showOnboarding: !signedIn || forceOnboarding);
   toastOverlay = () => appRouter.navigatorKey.currentState?.overlay;
   // sinaisar.app/u/… and /c/… links open the chat.
   InviteLinks.instance.start(appRouter);

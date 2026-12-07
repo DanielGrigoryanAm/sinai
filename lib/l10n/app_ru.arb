@@ -261,6 +261,8 @@
   "resendCode": "Отправить код ещё раз",
   "welcome": "Добро пожаловать в S-Kap",
   "onboardingText": "Войдите, чтобы начать. Имя и чаты хранятся в вашем аккаунте — на любом телефоне.",
+  "onboardingHeadline": "Чаты, в которые входят\nпо коду из шести букв",
+  "onboardingPullHint": "Потяните каплю вверх",
   "continueWithGoogle": "Продолжить с Google",
   "couldNotOpenChat": "Не удалось открыть чат",
   "messageSomeone": "Написать кому-то",

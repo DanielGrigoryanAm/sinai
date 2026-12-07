@@ -872,6 +872,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Accedi per iniziare. Nome e chat restano nel tuo account, su qualsiasi telefono.';
 
   @override
+  String get onboardingHeadline =>
+      'Chat in cui si entra\ncon un codice di sei lettere';
+
+  @override
+  String get onboardingPullHint => 'Trascina la goccia in alto';
+
+  @override
   String get continueWithGoogle => 'Continua con Google';
 
   @override

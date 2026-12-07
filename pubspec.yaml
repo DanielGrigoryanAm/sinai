@@ -94,6 +94,9 @@ flutter:
     - assets/blot/english/
     - assets/blot/french/
 
+  shaders:
+    - shaders/drop.frag
+
   fonts:
     - family: UiconsThin
       fonts:

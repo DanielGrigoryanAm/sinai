@@ -1674,6 +1674,18 @@ abstract class AppLocalizations {
   /// **'Sign in to start. Your name and chats stay with your account, on any phone.'**
   String get onboardingText;
 
+  /// Big text on the first screen, under the app icon drawn as a drop of water
+  ///
+  /// In en, this message translates to:
+  /// **'Chats you join\nwith a six-letter code'**
+  String get onboardingHeadline;
+
+  /// Under the drop: drag it upward to continue
+  ///
+  /// In en, this message translates to:
+  /// **'Pull the drop up'**
+  String get onboardingPullHint;
+
   /// No description provided for @continueWithGoogle.
   ///
   /// In en, this message translates to:

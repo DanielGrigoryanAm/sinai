@@ -16,7 +16,7 @@ import 'package:sinai/l10n/l10n.dart';
 import 'package:sinai/router/app_router.dart';
 
 /// "Share" from other apps (Android): text, links, photos and files sent
-/// to Sinai land in a chat the user picks, which then opens.
+/// to S-Kap land in a chat the user picks, which then opens.
 ///
 /// iOS would need a share extension, which needs a paid developer account.
 class ShareIntake {

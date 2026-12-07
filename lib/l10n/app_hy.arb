@@ -261,6 +261,8 @@
   "resendCode": "Կրկին ուղարկել կոդը",
   "welcome": "Բարի գալուստ S-Kap",
   "onboardingText": "Մուտք գործեք՝ սկսելու համար։ Ձեր անունը և զրույցները մնում են ձեր հաշվում՝ ցանկացած հեռախոսում։",
+  "onboardingHeadline": "Զրույցներ, որոնց միանում են\nվեցտառանոց կոդով",
+  "onboardingPullHint": "Քաշեք կաթիլը վերև",
   "continueWithGoogle": "Շարունակել Google-ով",
   "couldNotOpenChat": "Չհաջողվեց բացել զրույցը",
   "messageSomeone": "Գրել ինչ-որ մեկին",

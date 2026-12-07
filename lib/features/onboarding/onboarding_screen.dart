@@ -1,9 +1,9 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import 'package:sinai/common/custom_app_bar.dart';
+import 'package:flutter/services.dart';
 import 'package:sinai/common/custom_button.dart';
 import 'package:sinai/features/account/account_options.dart';
-import 'package:sinai/gen/assets.gen.dart';
+import 'package:sinai/features/onboarding/liquid_drop.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/l10n/l10n.dart';
@@ -33,45 +33,61 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
     final text = context.textTheme;
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: l10n.welcome,
-      ),
-      backgroundColor: colors.backgroundPrimary,
-      body: Padding(
-        // Above the system bar (Android buttons cover the terms otherwise).
-        padding: EdgeInsets.fromLTRB(
-          30,
-          0,
-          30,
-          MediaQuery.paddingOf(context).bottom,
-        ),
-        child: Column(
-          children: [
-            SizedBox(height: 20),
-            Expanded(
-              child: Center(
-                // The app icon's circle, filling the 200 pt round
-                // (source: assets/icon/logo.svg).
-                child: Assets.images.logo.image(width: 200, height: 200),
-              ),
+    final lightBg = colors.backgroundPrimary.computeLuminance() > 0.5;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: lightBg ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: colors.backgroundPrimary,
+        // The app icon as a drop: pulled up, it pops and the sign-in shows.
+        body: LiquidDropIntro(
+          headline: Text(
+            l10n.onboardingHeadline,
+            textAlign: TextAlign.center,
+            style: text.titleLarge.copyWith(
+              fontSize: 28,
+              height: 1.25,
+              fontWeight: FontWeight.w600,
+              color: colors.textPrimary,
             ),
-            SizedBox(height: 20),
-            Text(
-              l10n.onboardingText,
-              textAlign: TextAlign.center,
-              style: text.bodyLarge.copyWith(color: colors.textSecondary),
+          ),
+          hint: l10n.onboardingPullHint,
+          content: Padding(
+            // Above the system bar (Android buttons cover the terms otherwise).
+            padding: EdgeInsets.fromLTRB(
+              30,
+              0,
+              30,
+              MediaQuery.paddingOf(context).bottom,
             ),
-            SizedBox(height: 20),
-            CustomButton.primary(
-              text: l10n.continueWithGoogle,
-              isLoading: _busy,
-              onTap: _busy ? null : _google,
+            child: Column(
+              children: [
+                Text(
+                  l10n.welcome,
+                  textAlign: TextAlign.center,
+                  style: text.titleLarge.copyWith(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w600,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.onboardingText,
+                  textAlign: TextAlign.center,
+                  style: text.bodyLarge.copyWith(color: colors.textSecondary),
+                ),
+                const Spacer(),
+                CustomButton.primary(
+                  text: l10n.continueWithGoogle,
+                  isLoading: _busy,
+                  onTap: _busy ? null : _google,
+                ),
+                const SizedBox(height: 16),
+                const _TermsLine(),
+                const SizedBox(height: 40),
+              ],
             ),
-            const SizedBox(height: 16),
-            const _TermsLine(),
-            const SizedBox(height: 40),
-          ],
+          ),
         ),
       ),
     );

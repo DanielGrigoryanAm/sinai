@@ -872,6 +872,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Войдите, чтобы начать. Имя и чаты хранятся в вашем аккаунте — на любом телефоне.';
 
   @override
+  String get onboardingHeadline =>
+      'Чаты, в которые входят\nпо коду из шести букв';
+
+  @override
+  String get onboardingPullHint => 'Потяните каплю вверх';
+
+  @override
   String get continueWithGoogle => 'Продолжить с Google';
 
   @override

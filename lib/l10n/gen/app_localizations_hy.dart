@@ -875,6 +875,13 @@ class AppLocalizationsHy extends AppLocalizations {
       'Մուտք գործեք՝ սկսելու համար։ Ձեր անունը և զրույցները մնում են ձեր հաշվում՝ ցանկացած հեռախոսում։';
 
   @override
+  String get onboardingHeadline =>
+      'Զրույցներ, որոնց միանում են\nվեցտառանոց կոդով';
+
+  @override
+  String get onboardingPullHint => 'Քաշեք կաթիլը վերև';
+
+  @override
   String get continueWithGoogle => 'Շարունակել Google-ով';
 
   @override

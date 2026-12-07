@@ -874,6 +874,13 @@ class AppLocalizationsUk extends AppLocalizations {
       'Увійдіть, щоб почати. Ім\'я та чати зберігаються у вашому акаунті — на будь-якому телефоні.';
 
   @override
+  String get onboardingHeadline =>
+      'Чати, до яких входять\nза кодом із шести літер';
+
+  @override
+  String get onboardingPullHint => 'Потягніть краплю вгору';
+
+  @override
   String get continueWithGoogle => 'Продовжити з Google';
 
   @override
