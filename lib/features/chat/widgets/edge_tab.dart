@@ -19,7 +19,6 @@ class EdgeTab extends StatelessWidget {
     this.child,
     this.size,
     this.color,
-    this.inChat = false,
   });
 
   static const width = 53.0;
@@ -41,9 +40,6 @@ class EdgeTab extends StatelessWidget {
   /// The tab's fill; null is white.
   final Color? color;
 
-  /// In a chat: its clearer glass ([Glass.chatOpacity], [Glass.chatBlur]).
-  final bool inChat;
-
   @override
   Widget build(BuildContext context) {
     final shape = EdgeTabShape(side);
@@ -56,12 +52,8 @@ class EdgeTab extends StatelessWidget {
         height: (size?.height ?? tabHeight) + fillet,
         child: GlassShape(
           shape: shape,
-          blur: inChat ? Glass.chatBlur : Glass.blur,
           child: Material(
-            color: Glass.tint(
-              color ?? Colors.white,
-              opacity: inChat ? Glass.chatOpacity : Glass.opacity,
-            ),
+            color: Glass.tint(color ?? Colors.white),
             child: InkWell(
               onTap: onTap,
               child: Padding(
@@ -73,17 +65,12 @@ class EdgeTab extends StatelessWidget {
                   right: isLeft ? 6 : 0,
                 ),
                 child: Center(
-                  child: GlassHalo(
-                    color: inChat
-                        ? Glass.chatGlassOver(context.colorTheme.chatBackground)
-                        : null,
-                    child: child ??
-                        Icon(
-                          icon,
-                          size: 20,
-                          color: context.colorTheme.textPrimary,
-                        ),
-                  ),
+                  child: child ??
+                      Icon(
+                        icon,
+                        size: 20,
+                        color: context.colorTheme.textPrimary,
+                      ),
                 ),
               ),
             ),
@@ -169,9 +156,7 @@ abstract final class Glass {
     0, 0, 0, 1, 0, //
   ];
 
-  /// In a chat, like iOS's glass: a thin fill and a light blur, so the
-  /// chat's pattern shows through, softened.
-  static const chatOpacity = 0.32;
+  /// Dialogs, sheets and the message menu blur lightly.
   static const chatBlur = 3.0;
 
   /// Around text and icons on that clear glass, 2–3 px of the glass's own
@@ -186,14 +171,6 @@ abstract final class Glass {
           ),
         Shadow(color: color.withValues(alpha: 0.7), blurRadius: 6),
       ];
-
-  /// What the chat's clear glass looks like over [background]: the halo's
-  /// colour.
-  static Color chatGlassOver(
-    Color background, {
-    double opacity = chatOpacity,
-  }) =>
-      Color.lerp(background, Colors.white, opacity + 0.06)!;
 
   /// Dialogs, sheets and the message menu: the same glass, but denser
   /// than the notch, as they carry more text, and grey rather than white.

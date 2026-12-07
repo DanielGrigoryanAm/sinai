@@ -286,7 +286,6 @@ class _ChatHeaderState extends State<ChatHeader> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               EdgeTab(
-                inChat: true,
                 side: EdgeSide.left,
                 icon: AppIcons.arrowLeft,
                 tooltip: l10n.back,
@@ -298,7 +297,6 @@ class _ChatHeaderState extends State<ChatHeader> {
               Padding(
                 padding: const EdgeInsets.only(top: EdgeTab.fillet),
                 child: EdgeTab(
-                  inChat: true,
                   side: EdgeSide.right,
                   icon: AppIcons.search,
                   tooltip: l10n.search,
@@ -822,168 +820,163 @@ class _NotchState extends State<_Notch>
         onVerticalDragCancel: _release,
         child: GlassShape(
           shape: shape,
-          blur: Glass.chatBlur,
           child: Material(
-            color: Glass.tint(Colors.white, opacity: Glass.chatOpacity),
-            // Clear glass: a dense rim keeps the name, status and icons
-            // readable over the chat behind.
-            child: GlassHalo(
-                color: Glass.chatGlassOver(context.colorTheme.chatBackground),
-                child: InkWell(
-                  onTap: _tap,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: NotchShape.fillet,
-                    ),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minWidth: _dropWidth,
-                        minHeight: top + _dropHeight,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          // The name and status grow out of the droplet.
-                          ClipRect(
-                            child: Align(
+            color: Glass.tint(Colors.white),
+            child: InkWell(
+              onTap: _tap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: NotchShape.fillet,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: _dropWidth,
+                    minHeight: top + _dropHeight,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      // The name and status grow out of the droplet.
+                      ClipRect(
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          widthFactor: open.clamp(0, 1.2),
+                          heightFactor: open.clamp(0, 1.2),
+                          child: Opacity(
+                            opacity: (open * open).clamp(0, 1),
+                            // Grows and shrinks smoothly as the status
+                            // text changes. Held at the top: when what's
+                            // inside animates its own size (a row of the
+                            // menu opening), this one snaps to it, and
+                            // centred that made everything jump.
+                            child: AnimatedSize(
+                              duration: const Duration(milliseconds: 250),
+                              curve: Curves.easeOutCubic,
                               alignment: Alignment.topCenter,
-                              widthFactor: open.clamp(0, 1.2),
-                              heightFactor: open.clamp(0, 1.2),
-                              child: Opacity(
-                                opacity: (open * open).clamp(0, 1),
-                                // Grows and shrinks smoothly as the status
-                                // text changes. Held at the top: when what's
-                                // inside animates its own size (a row of the
-                                // menu opening), this one snaps to it, and
-                                // centred that made everything jump.
-                                child: AnimatedSize(
-                                  duration: const Duration(milliseconds: 250),
-                                  curve: Curves.easeOutCubic,
-                                  alignment: Alignment.topCenter,
-                                  // The one side margin for everything in the
-                                  // notch; what goes inside adds none.
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: _notchInset,
-                                    ),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        widget.child,
-                                        if (menuShown)
-                                          // Taps on the icons stay in the menu.
-                                          GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () {},
-                                            child: NotchMenu(
-                                              onGame: _startGame,
-                                              onYoutube: _openWatch,
-                                              todoPanel: widget.todoPanel,
-                                              pinnedPanel: widget.pinnedPanel,
-                                              pollPanel: widget.pollPanel,
-                                              alarmPanel: widget.alarmPanel,
-                                              playing: widget.playing,
-                                              gameTaken: widget.gameTaken,
-                                              onToggleBoard: _toggleBoard,
-                                              // Under the top row in place of
-                                              // the rest; taps on it stay in
-                                              // the game and close the
-                                              // keyboard, letting it grow back.
-                                              board: !boardShown
-                                                  ? null
-                                                  : GestureDetector(
-                                                      behavior: HitTestBehavior
-                                                          .opaque,
-                                                      onTap: () => FocusManager
-                                                          .instance.primaryFocus
-                                                          ?.unfocus(),
-                                                      child: Column(
-                                                        mainAxisSize:
-                                                            MainAxisSize.min,
-                                                        children: [
-                                                          widget.board(
-                                                            pull > _boardPull,
-                                                            _actionIcons(),
-                                                          ),
-                                                          // Always under a
-                                                          // game in play.
-                                                          if (widget.playing &&
-                                                              !widget
-                                                                  .boardHasActions)
-                                                            _actions(),
-                                                        ],
+                              // The one side margin for everything in the
+                              // notch; what goes inside adds none.
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: _notchInset,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    widget.child,
+                                    if (menuShown)
+                                      // Taps on the icons stay in the menu.
+                                      GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () {},
+                                        child: NotchMenu(
+                                          onGame: _startGame,
+                                          onYoutube: _openWatch,
+                                          todoPanel: widget.todoPanel,
+                                          pinnedPanel: widget.pinnedPanel,
+                                          pollPanel: widget.pollPanel,
+                                          alarmPanel: widget.alarmPanel,
+                                          playing: widget.playing,
+                                          gameTaken: widget.gameTaken,
+                                          onToggleBoard: _toggleBoard,
+                                          // Under the top row in place of
+                                          // the rest; taps on it stay in
+                                          // the game and close the
+                                          // keyboard, letting it grow back.
+                                          board: !boardShown
+                                              ? null
+                                              : GestureDetector(
+                                                  behavior:
+                                                      HitTestBehavior.opaque,
+                                                  onTap: () => FocusManager
+                                                      .instance.primaryFocus
+                                                      ?.unfocus(),
+                                                  child: Column(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      widget.board(
+                                                        pull > _boardPull,
+                                                        _actionIcons(),
                                                       ),
-                                                    ),
-                                              // Paste under the icons; the
-                                              // player once it starts.
-                                              youtubeRow: widget.watching
-                                                  ? null
-                                                  : WatchLinkButton(
-                                                      chatCode: widget.chatCode,
-                                                      onStarted: _openWatch,
-                                                    ),
-                                              onCall: widget.onCall == null
-                                                  ? null
-                                                  : _call,
-                                              expanded: _menuAll,
-                                              onExpand: () => setState(
-                                                () => _menuAll = true,
-                                              ),
-                                            ),
+                                                      // Always under a
+                                                      // game in play.
+                                                      if (widget.playing &&
+                                                          !widget
+                                                              .boardHasActions)
+                                                        _actions(),
+                                                    ],
+                                                  ),
+                                                ),
+                                          // Paste under the icons; the
+                                          // player once it starts.
+                                          youtubeRow: widget.watching
+                                              ? null
+                                              : WatchLinkButton(
+                                                  chatCode: widget.chatCode,
+                                                  onStarted: _openWatch,
+                                                ),
+                                          onCall: widget.onCall == null
+                                              ? null
+                                              : _call,
+                                          expanded: _menuAll,
+                                          onExpand: () => setState(
+                                            () => _menuAll = true,
                                           ),
-                                        if (watchShown)
-                                          GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () {},
-                                            child: widget.watchPanel(
-                                              widget.watchWidth,
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
+                                        ),
+                                      ),
+                                    if (watchShown)
+                                      GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () {},
+                                        child: widget.watchPanel(
+                                          widget.watchWidth,
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
                             ),
                           ),
-                          // Folded, the name (with its room for the status
-                          // bar) is gone: the player and typing dots keep
-                          // that room themselves, plus a little air.
-                          Padding(
-                            padding: EdgeInsets.only(
-                              top: (top + 4) * (1 - open).clamp(0.0, 1.0),
-                            ),
-                            child: NotchExtras(
-                              status: widget.status,
-                              folded: open < 0.5,
-                              alarm: ChatAlarm.fromChat(widget.chat),
-                            ),
-                          ),
-                          // Overshoots up a little while wobbling back; never
-                          // shrinks below its own size.
-                          SizedBox(
-                            height: pull.clamp(0, double.infinity) + _hopOffset,
-                            // With the video open, the pull says what it does.
-                            child: _pullingToFullscreen && pull > _boardPeek
-                                ? _FullscreenHint(progress: _fullscreenProgress)
-                                : null,
-                          ),
-                          // A home-indicator bar hinting that it can be pulled.
-                          Container(
-                            width: 36,
-                            height: _grabber,
-                            decoration: BoxDecoration(
-                              color: Colors.black.withAlpha(45),
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
-                          const SizedBox(height: _grabberGap),
-                        ],
+                        ),
                       ),
-                    ),
+                      // Folded, the name (with its room for the status
+                      // bar) is gone: the player and typing dots keep
+                      // that room themselves, plus a little air.
+                      Padding(
+                        padding: EdgeInsets.only(
+                          top: (top + 4) * (1 - open).clamp(0.0, 1.0),
+                        ),
+                        child: NotchExtras(
+                          status: widget.status,
+                          folded: open < 0.5,
+                          alarm: ChatAlarm.fromChat(widget.chat),
+                        ),
+                      ),
+                      // Overshoots up a little while wobbling back; never
+                      // shrinks below its own size.
+                      SizedBox(
+                        height: pull.clamp(0, double.infinity) + _hopOffset,
+                        // With the video open, the pull says what it does.
+                        child: _pullingToFullscreen && pull > _boardPeek
+                            ? _FullscreenHint(progress: _fullscreenProgress)
+                            : null,
+                      ),
+                      // A home-indicator bar hinting that it can be pulled.
+                      Container(
+                        width: 36,
+                        height: _grabber,
+                        decoration: BoxDecoration(
+                          color: Colors.black.withAlpha(45),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      const SizedBox(height: _grabberGap),
+                    ],
                   ),
-                )),
+                ),
+              ),
+            ),
           ),
         ),
       ),
