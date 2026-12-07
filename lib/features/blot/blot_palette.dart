@@ -91,7 +91,7 @@ void registerBlotLicenses() {
   for (final deck in ['english', 'french']) {
     LicenseRegistry.addLicense(() async* {
       final text = await rootBundle.loadString('assets/blot/LICENSE-$deck.txt');
-      yield LicenseEntryWithLineBreaks(['Sinai: blot cards ($deck)'], text);
+      yield LicenseEntryWithLineBreaks(['S-Kap: blot cards ($deck)'], text);
     });
   }
 }

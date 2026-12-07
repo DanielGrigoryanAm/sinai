@@ -239,7 +239,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String switchAccountMessage(String what) {
-    return 'Este $what ya pertenece a otra cuenta de SinaiSar. Al iniciar sesión con ella, reemplazará tu cuenta actual en este teléfono y sus chats dejarán de estar disponibles aquí.';
+    return 'Este $what ya pertenece a otra cuenta de S-Kap. Al iniciar sesión con ella, reemplazará tu cuenta actual en este teléfono y sus chats dejarán de estar disponibles aquí.';
   }
 
   @override
@@ -256,7 +256,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get versionNoLongerWorks =>
-      'Esta versión de SinaiSar ya no funciona. Actualiza la app para seguir chateando.';
+      'Esta versión de S-Kap ya no funciona. Actualiza la app para seguir chateando.';
 
   @override
   String get previewHi => '¡Hola! ¿Qué tal?';
@@ -578,12 +578,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String sharePersonText(String link) {
-    return 'Escríbeme en SinaiSar: $link';
+    return 'Escríbeme en S-Kap: $link';
   }
 
   @override
   String shareChatText(String name, String link) {
-    return 'Únete a mi chat \"$name\" en SinaiSar: $link';
+    return 'Únete a mi chat \"$name\" en S-Kap: $link';
   }
 
   @override
@@ -860,7 +860,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get resendCode => 'Reenviar código';
 
   @override
-  String get welcome => 'Bienvenido a SinaiSar';
+  String get welcome => 'Bienvenido a S-Kap';
 
   @override
   String get onboardingText =>
@@ -1137,10 +1137,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get scanQr => 'Escanear QR';
 
   @override
-  String get scanQrHint => 'Apunta la cámara a un código QR de SinaiSar';
+  String get scanQrHint => 'Apunta la cámara a un código QR de S-Kap';
 
   @override
-  String get notSinaiQr => 'Ese no es un código de SinaiSar';
+  String get notSinaiQr => 'Ese no es un código de S-Kap';
 
   @override
   String get ownQrCode => 'Ese es tu propio código';

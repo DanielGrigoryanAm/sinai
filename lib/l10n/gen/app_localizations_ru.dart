@@ -239,7 +239,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String switchAccountMessage(String what) {
-    return 'Этот $what уже привязан к другому аккаунту SinaiSar. Если войти в него, он заменит ваш текущий аккаунт на этом телефоне, и его чаты здесь больше не будут доступны.';
+    return 'Этот $what уже привязан к другому аккаунту S-Kap. Если войти в него, он заменит ваш текущий аккаунт на этом телефоне, и его чаты здесь больше не будут доступны.';
   }
 
   @override
@@ -256,7 +256,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get versionNoLongerWorks =>
-      'Эта версия SinaiSar больше не работает. Обновите приложение, чтобы продолжить общение.';
+      'Эта версия S-Kap больше не работает. Обновите приложение, чтобы продолжить общение.';
 
   @override
   String get previewHi => 'Привет! Как дела?';
@@ -582,12 +582,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String sharePersonText(String link) {
-    return 'Напиши мне в SinaiSar: $link';
+    return 'Напиши мне в S-Kap: $link';
   }
 
   @override
   String shareChatText(String name, String link) {
-    return 'Заходи в мой чат «$name» в SinaiSar: $link';
+    return 'Заходи в мой чат «$name» в S-Kap: $link';
   }
 
   @override
@@ -865,7 +865,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resendCode => 'Отправить код ещё раз';
 
   @override
-  String get welcome => 'Добро пожаловать в SinaiSar';
+  String get welcome => 'Добро пожаловать в S-Kap';
 
   @override
   String get onboardingText =>
@@ -1143,10 +1143,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scanQr => 'Сканировать QR';
 
   @override
-  String get scanQrHint => 'Наведите камеру на QR-код SinaiSar';
+  String get scanQrHint => 'Наведите камеру на QR-код S-Kap';
 
   @override
-  String get notSinaiQr => 'Это не код SinaiSar';
+  String get notSinaiQr => 'Это не код S-Kap';
 
   @override
   String get ownQrCode => 'Это ваш собственный код';

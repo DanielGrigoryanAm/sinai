@@ -17,7 +17,7 @@
 		<string>uk</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>SinaiSar</string>
+	<string>S-Kap</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -25,7 +25,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>SinaiSar</string>
+	<string>S-Kap</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -49,17 +49,17 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>SinaiSar uses the camera for video calls, to take photos you send in chats and to scan QR codes.</string>
+	<string>S-Kap uses the camera for video calls, to take photos you send in chats and to scan QR codes.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>SinaiSar uses the microphone for calls and to record voice messages.</string>
+	<string>S-Kap uses the microphone for calls and to record voice messages.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
 	</array>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>SinaiSar saves photos from chats to your library.</string>
+	<string>S-Kap saves photos from chats to your library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>SinaiSar accesses your photos so you can send them in chats.</string>
+	<string>S-Kap accesses your photos so you can send them in chats.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

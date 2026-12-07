@@ -46,8 +46,8 @@ abstract final class SystemCall {
     final name = '${data['callerName'] ?? ''}'.trim();
     await FlutterCallkitIncoming.showCallkitIncoming(CallKitParams(
       id: uuid(id),
-      nameCaller: name.isEmpty ? 'SinaiSar' : name,
-      appName: 'SinaiSar',
+      nameCaller: name.isEmpty ? 'S-Kap' : name,
+      appName: 'S-Kap',
       handle: video ? l10n.videoCall : l10n.call,
       type: video ? 1 : 0,
       duration: left,

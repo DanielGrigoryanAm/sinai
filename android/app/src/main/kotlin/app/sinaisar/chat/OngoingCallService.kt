@@ -76,7 +76,7 @@ class OngoingCallService : Service() {
         }
         val notification = builder
             .setSmallIcon(applicationInfo.icon)
-            .setContentTitle(if (name.isEmpty()) "SinaiSar" else name)
+            .setContentTitle(if (name.isEmpty()) "S-Kap" else name)
             .setContentText(if (video) "Video call in progress" else "Call in progress")
             .setContentIntent(open)
             .setOngoing(true)

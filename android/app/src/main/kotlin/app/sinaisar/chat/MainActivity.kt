@@ -12,6 +12,8 @@ import android.media.Ringtone
 import android.media.RingtoneManager
 import android.os.Build
 import android.os.Bundle
+import com.android.installreferrer.api.InstallReferrerClient
+import com.android.installreferrer.api.InstallReferrerStateListener
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -44,6 +46,12 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // What Google Play was given with the install: the site's invite
+        // page sends "invite=u/<code>" or "invite=c/<code>"; null if none.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sinai/referrer")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "get") installReferrer(result) else result.notImplemented()
+            }
         // Incoming calls ring with the phone's own ringtone, in a loop, at
         // the ringer's volume (so silent and vibrate modes keep it quiet).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sinai/ringtone")
@@ -90,6 +98,32 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    private fun installReferrer(result: MethodChannel.Result) {
+        val client = InstallReferrerClient.newBuilder(applicationContext).build()
+        var answered = false
+        fun answer(value: String?) {
+            if (answered) return
+            answered = true
+            runOnUiThread { result.success(value) }
+            try { client.endConnection() } catch (_: Exception) {}
+        }
+        try {
+            client.startConnection(object : InstallReferrerStateListener {
+                override fun onInstallReferrerSetupFinished(code: Int) {
+                    answer(
+                        if (code == InstallReferrerClient.InstallReferrerResponse.OK) {
+                            try { client.installReferrer.installReferrer } catch (_: Exception) { null }
+                        } else null
+                    )
+                }
+
+                override fun onInstallReferrerServiceDisconnected() = answer(null)
+            })
+        } catch (_: Exception) {
+            answer(null)
+        }
     }
 
     private fun startRingtone() {

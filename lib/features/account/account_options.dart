@@ -11,7 +11,7 @@ import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/l10n/l10n.dart';
 
 /// Onboarding: signs in with a Google account. The first time it makes a
-/// SinaiSar account; after that it brings the same one back, chats included.
+/// S-Kap account; after that it brings the same one back, chats included.
 Future<void> signInWithGoogle(BuildContext context) async {
   final auth = AuthRepository();
   try {

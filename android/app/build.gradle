@@ -74,4 +74,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"
+    // Google Play's install referrer: an invite link's code after install.
+    implementation "com.android.installreferrer:installreferrer:2.2"
 }

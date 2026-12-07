@@ -81,7 +81,7 @@
   "waitStillSending": "Wait a moment, it is still sending",
   "googleNotSetUp": "Google sign-in is not set up for this app yet",
   "switchAccountTitle": "Switch account?",
-  "switchAccountMessage": "This {what} already belongs to another SinaiSar account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.",
+  "switchAccountMessage": "This {what} already belongs to another S-Kap account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.",
   "@switchAccountMessage": {
     "placeholders": {
       "what": {
@@ -93,7 +93,7 @@
   "newVersionAvailable": "A new version is available",
   "update": "Update",
   "updateRequired": "Update required",
-  "versionNoLongerWorks": "This version of SinaiSar no longer works. Update the app to keep chatting.",
+  "versionNoLongerWorks": "This version of S-Kap no longer works. Update the app to keep chatting.",
   "previewHi": "Hi! How are you?",
   "previewGreat": "Great, thanks! 😊",
   "googleDidNotConfirm": "Google did not confirm the account",
@@ -287,7 +287,7 @@
       }
     }
   },
-  "sharePersonText": "Message me in SinaiSar: {link}",
+  "sharePersonText": "Message me in S-Kap: {link}",
   "@sharePersonText": {
     "placeholders": {
       "link": {
@@ -295,7 +295,7 @@
       }
     }
   },
-  "shareChatText": "Join my chat \"{name}\" in SinaiSar: {link}",
+  "shareChatText": "Join my chat \"{name}\" in S-Kap: {link}",
   "@shareChatText": {
     "placeholders": {
       "name": {
@@ -419,7 +419,7 @@
     }
   },
   "resendCode": "Resend code",
-  "welcome": "Welcome to SinaiSar",
+  "welcome": "Welcome to S-Kap",
   "onboardingText": "Sign in to start. Your name and chats stay with your account, on any phone.",
   "continueWithGoogle": "Continue with Google",
   "couldNotOpenChat": "Could not open the chat",
@@ -556,8 +556,8 @@
   "tryAgain": "Try again",
   "watchingYouTube": "Watching YouTube",
   "scanQr": "Scan QR code",
-  "scanQrHint": "Point the camera at a SinaiSar QR code",
-  "notSinaiQr": "That's not a SinaiSar code",
+  "scanQrHint": "Point the camera at a S-Kap QR code",
+  "notSinaiQr": "That's not a S-Kap code",
   "ownQrCode": "That's your own code",
   "noCameraForQr": "No access to the camera. Allow it in the phone's settings.",
   "qrCode": "QR code",

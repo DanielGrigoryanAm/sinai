@@ -239,7 +239,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String switchAccountMessage(String what) {
-    return 'Diese $what gehört bereits zu einem anderen SinaiSar-Konto. Wenn du dich damit anmeldest, ersetzt es dein aktuelles Konto auf diesem Telefon, und seine Chats sind hier nicht mehr verfügbar.';
+    return 'Diese $what gehört bereits zu einem anderen S-Kap-Konto. Wenn du dich damit anmeldest, ersetzt es dein aktuelles Konto auf diesem Telefon, und seine Chats sind hier nicht mehr verfügbar.';
   }
 
   @override
@@ -257,7 +257,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get versionNoLongerWorks =>
-      'Diese Version von SinaiSar funktioniert nicht mehr. Aktualisiere die App, um weiter zu chatten.';
+      'Diese Version von S-Kap funktioniert nicht mehr. Aktualisiere die App, um weiter zu chatten.';
 
   @override
   String get previewHi => 'Hallo! Wie geht\'s?';
@@ -583,12 +583,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String sharePersonText(String link) {
-    return 'Schreib mir in SinaiSar: $link';
+    return 'Schreib mir in S-Kap: $link';
   }
 
   @override
   String shareChatText(String name, String link) {
-    return 'Komm in meinen Chat „$name“ in SinaiSar: $link';
+    return 'Komm in meinen Chat „$name“ in S-Kap: $link';
   }
 
   @override
@@ -869,7 +869,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get resendCode => 'Code erneut senden';
 
   @override
-  String get welcome => 'Willkommen bei SinaiSar';
+  String get welcome => 'Willkommen bei S-Kap';
 
   @override
   String get onboardingText =>
@@ -1150,10 +1150,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get scanQr => 'QR-Code scannen';
 
   @override
-  String get scanQrHint => 'Richte die Kamera auf einen SinaiSar-QR-Code';
+  String get scanQrHint => 'Richte die Kamera auf einen S-Kap-QR-Code';
 
   @override
-  String get notSinaiQr => 'Das ist kein SinaiSar-Code';
+  String get notSinaiQr => 'Das ist kein S-Kap-Code';
 
   @override
   String get ownQrCode => 'Das ist dein eigener Code';

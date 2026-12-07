@@ -33,7 +33,7 @@
         android:maxSdkVersion="29"
         tools:replace="android:maxSdkVersion" />
     <application
-        android:label="SinaiSar"
+        android:label="S-Kap"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:requestLegacyExternalStorage="true">
@@ -68,7 +68,7 @@
                 <data android:scheme="https" android:host="sinaisar.app" android:pathPrefix="/c/"/>
             </intent-filter>
             <!-- "Share" from other apps: text, photos and files go to a chat
-                 picked in SinaiSar (receive_sharing_intent, ShareIntake). -->
+                 picked in S-Kap (receive_sharing_intent, ShareIntake). -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND"/>
                 <category android:name="android.intent.category.DEFAULT"/>

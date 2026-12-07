@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:app_links/app_links.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/auth_api.dart';
@@ -17,7 +20,8 @@ import 'package:sinai/router/app_router.dart';
 /// profile (its Message button opens or makes the chat), `/c/<chat code>`
 /// joins that chat. Android opens them in the app (App Links,
 /// `assetlinks.json` on the site); without the app the site's page sends
-/// to Google Play.
+/// to Google Play with the link in the install referrer, which the app
+/// reads on its first start, so the chat opens after install + sign-in.
 class InviteLinks {
   InviteLinks._();
 
@@ -32,6 +36,15 @@ class InviteLinks {
   _Invite? _pending;
   bool _running = false;
 
+  /// Google Play's install referrer, read natively (MainActivity).
+  static const _referrer = MethodChannel('sinai/referrer');
+
+  /// Set once the referrer's invite was acted on, or there was none.
+  static const _referrerDoneKey = 'installReferrerDone';
+
+  /// The waiting link came from the install referrer.
+  bool _fromReferrer = false;
+
   /// Starts listening; a link that opened the app comes first.
   void start(AppRouter router) {
     _router = router;
@@ -40,6 +53,32 @@ class InviteLinks {
     });
     // Signed in later (onboarding, or the session came back online).
     AuthApi.instance.current.addListener(run);
+    unawaited(_checkReferrer());
+  }
+
+  /// Installed from an invite page: Google Play kept "invite=u/<code>"
+  /// (or c/) for the app. Read until acted on, so quitting during
+  /// onboarding doesn't lose it; Play keeps it for 90 days.
+  Future<void> _checkReferrer() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_referrerDoneKey) ?? false) return;
+    String? value;
+    try {
+      value = await _referrer.invokeMethod<String>('get');
+    } catch (e) {
+      debugPrint('Install referrer failed: $e');
+      return;
+    }
+    final invite = _Invite.fromReferrer(value);
+    // None, or a link opened the app anyway: nothing more to wait for.
+    if (invite == null || _pending != null) {
+      await prefs.setBool(_referrerDoneKey, true);
+      return;
+    }
+    _pending = invite;
+    _fromReferrer = true;
+    await run();
   }
 
   /// Whether [uri] is an invite link (`/u/…` or `/c/…` on the site).
@@ -75,6 +114,11 @@ class InviteLinks {
     if (!await OnboardingPrefs.isSignedIn()) return;
     _pending = null;
     _running = true;
+    if (_fromReferrer) {
+      _fromReferrer = false;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_referrerDoneKey, true);
+    }
     try {
       if (invite.isPerson) {
         // Their own link: nothing to open.
@@ -137,6 +181,20 @@ class _Invite {
 
   final bool isPerson;
   final String code;
+
+  /// From the install referrer: "invite=u/<code>" (Play may leave it
+  /// URL-encoded); null for anything else, e.g. organic installs.
+  static _Invite? fromReferrer(String? referrer) {
+    if (referrer == null || referrer.isEmpty) return null;
+    final String? path;
+    try {
+      path = Uri.splitQueryString(referrer)['invite'];
+    } catch (_) {
+      return null;
+    }
+    if (path == null) return null;
+    return parse(Uri.https(InviteLinks.host, '/$path'));
+  }
 
   static _Invite? parse(Uri uri) {
     if (uri.host != InviteLinks.host && uri.host != 'www.${InviteLinks.host}') {

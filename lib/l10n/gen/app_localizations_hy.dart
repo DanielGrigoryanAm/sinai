@@ -239,7 +239,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String switchAccountMessage(String what) {
-    return 'Այս $what-ն արդեն պատկանում է SinaiSar-ի մեկ այլ հաշվի։ Դրանով մուտք գործելը կփոխարինի ձեր ներկայիս հաշիվն այս հեռախոսում, և դրա զրույցներն այստեղ այլևս հասանելի չեն լինի։';
+    return 'Այս $what-ն արդեն պատկանում է S-Kap-ի մեկ այլ հաշվի։ Դրանով մուտք գործելը կփոխարինի ձեր ներկայիս հաշիվն այս հեռախոսում, և դրա զրույցներն այստեղ այլևս հասանելի չեն լինի։';
   }
 
   @override
@@ -256,7 +256,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get versionNoLongerWorks =>
-      'SinaiSar-ի այս տարբերակն այլևս չի աշխատում։ Թարմացրեք հավելվածը՝ զրուցելը շարունակելու համար։';
+      'S-Kap-ի այս տարբերակն այլևս չի աշխատում։ Թարմացրեք հավելվածը՝ զրուցելը շարունակելու համար։';
 
   @override
   String get previewHi => 'Բարև։ Ինչպե՞ս ես';
@@ -582,12 +582,12 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String sharePersonText(String link) {
-    return 'Գրիր ինձ SinaiSar-ում՝ $link';
+    return 'Գրիր ինձ S-Kap-ում՝ $link';
   }
 
   @override
   String shareChatText(String name, String link) {
-    return 'Միացիր իմ «$name» զրույցին SinaiSar-ում՝ $link';
+    return 'Միացիր իմ «$name» զրույցին S-Kap-ում՝ $link';
   }
 
   @override
@@ -868,7 +868,7 @@ class AppLocalizationsHy extends AppLocalizations {
   String get resendCode => 'Կրկին ուղարկել կոդը';
 
   @override
-  String get welcome => 'Բարի գալուստ SinaiSar';
+  String get welcome => 'Բարի գալուստ S-Kap';
 
   @override
   String get onboardingText =>
@@ -1147,10 +1147,10 @@ class AppLocalizationsHy extends AppLocalizations {
   String get scanQr => 'Սկանավորել QR';
 
   @override
-  String get scanQrHint => 'Ուղղեք տեսախցիկը SinaiSar-ի QR կոդին';
+  String get scanQrHint => 'Ուղղեք տեսախցիկը S-Kap-ի QR կոդին';
 
   @override
-  String get notSinaiQr => 'Սա SinaiSar-ի կոդ չէ';
+  String get notSinaiQr => 'Սա S-Kap-ի կոդ չէ';
 
   @override
   String get ownQrCode => 'Սա ձեր սեփական կոդն է';

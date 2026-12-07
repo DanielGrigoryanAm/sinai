@@ -9,7 +9,7 @@ import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/l10n/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// First start: the only way in is signing in. Google makes a SinaiSar
+/// First start: the only way in is signing in. Google makes a S-Kap
 /// account the first time and brings the same one back after that.
 @RoutePage()
 class OnboardingScreen extends StatefulWidget {

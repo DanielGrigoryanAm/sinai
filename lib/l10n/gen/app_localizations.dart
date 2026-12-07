@@ -555,7 +555,7 @@ abstract class AppLocalizations {
   /// No description provided for @switchAccountMessage.
   ///
   /// In en, this message translates to:
-  /// **'This {what} already belongs to another SinaiSar account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.'**
+  /// **'This {what} already belongs to another S-Kap account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.'**
   String switchAccountMessage(String what);
 
   /// No description provided for @couldNotSignIn.
@@ -585,7 +585,7 @@ abstract class AppLocalizations {
   /// No description provided for @versionNoLongerWorks.
   ///
   /// In en, this message translates to:
-  /// **'This version of SinaiSar no longer works. Update the app to keep chatting.'**
+  /// **'This version of S-Kap no longer works. Update the app to keep chatting.'**
   String get versionNoLongerWorks;
 
   /// No description provided for @previewHi.
@@ -1143,13 +1143,13 @@ abstract class AppLocalizations {
   /// No description provided for @sharePersonText.
   ///
   /// In en, this message translates to:
-  /// **'Message me in SinaiSar: {link}'**
+  /// **'Message me in S-Kap: {link}'**
   String sharePersonText(String link);
 
   /// No description provided for @shareChatText.
   ///
   /// In en, this message translates to:
-  /// **'Join my chat \"{name}\" in SinaiSar: {link}'**
+  /// **'Join my chat \"{name}\" in S-Kap: {link}'**
   String shareChatText(String name, String link);
 
   /// No description provided for @chatReady.
@@ -1665,7 +1665,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcome.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to SinaiSar'**
+  /// **'Welcome to S-Kap'**
   String get welcome;
 
   /// No description provided for @onboardingText.
@@ -2175,13 +2175,13 @@ abstract class AppLocalizations {
   /// No description provided for @scanQrHint.
   ///
   /// In en, this message translates to:
-  /// **'Point the camera at a SinaiSar QR code'**
+  /// **'Point the camera at a S-Kap QR code'**
   String get scanQrHint;
 
   /// No description provided for @notSinaiQr.
   ///
   /// In en, this message translates to:
-  /// **'That\'s not a SinaiSar code'**
+  /// **'That\'s not a S-Kap code'**
   String get notSinaiQr;
 
   /// No description provided for @ownQrCode.

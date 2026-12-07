@@ -237,7 +237,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String switchAccountMessage(String what) {
-    return 'This $what already belongs to another SinaiSar account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.';
+    return 'This $what already belongs to another S-Kap account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.';
   }
 
   @override
@@ -254,7 +254,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get versionNoLongerWorks =>
-      'This version of SinaiSar no longer works. Update the app to keep chatting.';
+      'This version of S-Kap no longer works. Update the app to keep chatting.';
 
   @override
   String get previewHi => 'Hi! How are you?';
@@ -577,12 +577,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String sharePersonText(String link) {
-    return 'Message me in SinaiSar: $link';
+    return 'Message me in S-Kap: $link';
   }
 
   @override
   String shareChatText(String name, String link) {
-    return 'Join my chat \"$name\" in SinaiSar: $link';
+    return 'Join my chat \"$name\" in S-Kap: $link';
   }
 
   @override
@@ -858,7 +858,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resendCode => 'Resend code';
 
   @override
-  String get welcome => 'Welcome to SinaiSar';
+  String get welcome => 'Welcome to S-Kap';
 
   @override
   String get onboardingText =>
@@ -1133,10 +1133,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanQr => 'Scan QR code';
 
   @override
-  String get scanQrHint => 'Point the camera at a SinaiSar QR code';
+  String get scanQrHint => 'Point the camera at a S-Kap QR code';
 
   @override
-  String get notSinaiQr => 'That\'s not a SinaiSar code';
+  String get notSinaiQr => 'That\'s not a S-Kap code';
 
   @override
   String get ownQrCode => 'That\'s your own code';
