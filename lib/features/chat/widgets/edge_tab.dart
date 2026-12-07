@@ -277,10 +277,14 @@ class GlassShape extends StatelessWidget {
     required this.shape,
     required this.child,
     this.blur = Glass.blur,
+    this.shadow = true,
   });
 
   final CustomClipper<Path> shape;
   final Widget child;
+
+  /// The soft shadow under the glass; off for glass lying flat on a list.
+  final bool shadow;
 
   /// How much what is behind is blurred.
   final double blur;
@@ -288,7 +292,7 @@ class GlassShape extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: ClipShadowPainter(shape),
+      painter: shadow ? ClipShadowPainter(shape) : null,
       foregroundPainter: _RimPainter(shape),
       child: ClipPath(
         clipper: shape,

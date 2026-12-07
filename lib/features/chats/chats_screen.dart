@@ -650,7 +650,11 @@ class _ChatRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           child: Row(
             children: [
-              ChatAvatar(title: chat.title, photoUrl: chat.photoUrl),
+              ChatAvatar(
+                title: chat.title,
+                photoUrl: chat.photoUrl,
+                glass: true,
+              ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
