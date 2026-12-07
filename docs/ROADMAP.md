@@ -7,6 +7,7 @@ Update it when a feature lands or a plan changes.
 
 Newest first, one line per task (see the rule in `CLAUDE.md`).
 
+- 2026-12-07: Live tests sign in again: `test/live/fake_firebase.dart` stands in for Firebase like the backend's smoke test (openssl key kept in the temp folder, certs served on :9098 or `--dart-define=FAKE_FIREBASE_PORT`, Google ID token), replacing the removed `/v1/auth/guest` in both live tests; `TypingReporter` in the test got `showsText`. Checked: all 7 live tests pass against a local server (`FIREBASE_TEST_CERTS_URL=http://localhost:9095`, since callbot holds 9097/9098). Not verified: nothing left.
 - 2026-12-07: Any colour from a palette (Daniel): every colour list in Chat colors and App colors (own colours) ends with a rainbow circle that opens a sheet with a shade square and a hue strip, dragged with a finger, Done applies (`lib/common/color_palette.dart`, `_PaletteSwatch` in `app_colors_screen.dart`; `showAppSheet(enableDrag:)` so the drag doesn't pull the sheet down; key `colorPaletteTitle` in 7 languages). A picked colour that isn't a ready one shows in that circle. Checked: simulator (Chat colors → background → palette → drag → Done). Not verified: App colors, Android.
 - 2026-12-07: Dialogs, sheets and the message menu are grey glass (Daniel: "смуглый"), not white; the message menu a bit lighter (grey 35% towards white) and narrower (252, was 284; reaction buttons 34; the "more reactions" button: a plain plus in its white circle, without the icon's own ring) (`message_menu.dart`): `Glass.overlayTint` 0xFFA9B0B4 at 85%, no halo there (it smudged text on the light cards inside), grey text on it is black (Daniel), the dialog's message too (`AppDialog`; `OverlayGlassContent` sets textSecondary = textPrimary; `edge_tab.dart`). Chat colors: the Text section is gone (`ColorSlot.text` removed, old saved text colours are ignored); a new Background colour section comes first, before the pattern (`ColorSlot.chatBackground` → `ColorTheme.chatBackgroundOverride`, which `chatBackground` returns when set; default swatch = the app's darkened background; keys `slotChatBackground(Hint)` in 7 languages replace `slotText(Hint)`; `app_colors_screen.dart`, `theme_store.dart`, `color_theme.dart`). Pattern thumbnails and previews use the chat's background. Checked: `flutter analyze`, simulator (grey sheet, chat info sheet, Chat colors screen, picking a colour). Not verified: Android, a dialog, the chat itself with a picked colour, dark colours with the pattern.
 - 2026-12-07: Clear glass a bit denser (Daniel): `Glass.chatOpacity` 0.12 → 0.32 (chat notch and tabs, dialogs, sheets, message menu; `edge_tab.dart`). The circles of the notch menu's icons are solid (their tint over white) and without the halo (`notch_menu.dart`). Then dialogs, sheets and the message menu denser still: `Glass.overlayOpacity` 0.85 (notch and tabs stay 0.32). Not verified on screen yet.
@@ -303,8 +304,6 @@ Newest first, one line per task (see the rule in `CLAUDE.md`).
 - More link players (Twitch, Rutube…), if wanted.
 
 ## Not verified yet
-
-- `test/live/chat_bloc_backend_test.dart` still signs in through the removed `/v1/auth/guest`; needs the fake-Firebase sign-in the smoke test uses.
 
 - Red heart emoji on Android, chess pieces in the release APK (fixed,
   waiting for Daniel's phone check).

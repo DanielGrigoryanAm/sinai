@@ -1,4 +1,5 @@
 // Drives the real ChatBloc on the backend; needs a running server:
+// started with the Firebase stand-in of fake_firebase.dart (see there),
 //   flutter test test/live --dart-define=API_BASE_URL=http://localhost:8080 \
 //     --dart-define=LIVE_TEST=true
 @Tags(['live'])
@@ -27,6 +28,8 @@ import 'package:sinai/features/chat/typing_reporter.dart';
 import 'package:sinai/api/live_socket.dart';
 import 'package:sinai/api/media_url.dart';
 import 'package:sinai/api/session_store.dart';
+
+import 'fake_firebase.dart';
 import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 
 class MemoryStore extends SessionStore {
@@ -54,11 +57,9 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
     // Alice is the app's user; Bob writes from another client.
     final alice = ApiClient.instance;
-    await alice.startSession(await alice.postPublic(
-        '/v1/auth/guest', {'name': 'Alice'}) as Map<String, dynamic>);
+    await signInAs(alice, 'Alice');
     final bob = ApiClient(store: MemoryStore());
-    await bob.startSession(await bob.postPublic(
-        '/v1/auth/guest', {'name': 'Bob'}) as Map<String, dynamic>);
+    await signInAs(bob, 'Bob');
     LiveSocket.instance.start();
     for (var i = 0; i < 50 && !LiveSocket.instance.connected.value; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -80,8 +81,10 @@ void main() {
     final pending = await next<MessagesLoaded>(
         chat, (s) => s.messages.any((m) => m.text == 'Привет, Боб'));
     expect(pending.messages.last.text, 'Привет, Боб');
-    final sent = await next<MessagesLoaded>(chat,
-        (s) => s.messages.any((m) => m.text == 'Привет, Боб' && m.createdAt != null));
+    final sent = await next<MessagesLoaded>(
+        chat,
+        (s) => s.messages
+            .any((m) => m.text == 'Привет, Боб' && m.createdAt != null));
     expect(sent.messages.where((m) => m.text == 'Привет, Боб'), hasLength(1),
         reason: 'the sending copy is replaced, not duplicated');
 
@@ -101,14 +104,18 @@ void main() {
     // Reactions and edits come back live.
     chat.add(ToggleReactionEvent(
         chatCode: code, messageId: bobsMessage.id, reaction: '❤️'));
-    await next<MessagesLoaded>(chat, (s) => s.messages
-        .any((m) => m.id == bobsMessage.id && m.reactions.values.contains('❤️')));
+    await next<MessagesLoaded>(
+        chat,
+        (s) => s.messages.any((m) =>
+            m.id == bobsMessage.id && m.reactions.values.contains('❤️')));
     final mine = sent.messages.firstWhere((m) => m.text == 'Привет, Боб');
-    chat.add(EditMessageEvent(chatCode: code, messageId: mine.id, text: 'Привет!'));
+    chat.add(
+        EditMessageEvent(chatCode: code, messageId: mine.id, text: 'Привет!'));
     await next<MessagesLoaded>(
         chat, (s) => s.messages.any((m) => m.id == mine.id && m.isEdited));
     chat.add(DeleteMessageEvent(chatCode: code, messageId: mine.id));
-    await next<MessagesLoaded>(chat, (s) => !s.messages.any((m) => m.id == mine.id));
+    await next<MessagesLoaded>(
+        chat, (s) => !s.messages.any((m) => m.id == mine.id));
 
     // The chats list shows the chat with its last message and unread count.
     // Leave the chat first: while it is open, new messages count as read.
@@ -120,8 +127,10 @@ void main() {
     expect(row.isOwner, isTrue);
     expect(row.lastMessage, 'Привет, Алиса');
 
-    final updatedSoon = next<ChatsLoaded>(list, (s) =>
-        s.chats.any((c) => c.code == code && c.lastMessage == 'Ещё одно'));
+    final updatedSoon = next<ChatsLoaded>(
+        list,
+        (s) =>
+            s.chats.any((c) => c.code == code && c.lastMessage == 'Ещё одно'));
     await bob.post('/v1/chats/$code/messages', {'text': 'Ещё одно'});
     final updated = await updatedSoon;
     expect(updated.chats.firstWhere((c) => c.code == code).hasUnread, isTrue);
@@ -153,21 +162,20 @@ void main() {
     final alice = ApiClient.instance;
     if (!alice.isSignedIn) {
       FlutterSecureStorage.setMockInitialValues({});
-      await alice.startSession(await alice.postPublic(
-          '/v1/auth/guest', {'name': 'Alice'}) as Map<String, dynamic>);
+      await signInAs(alice, 'Alice');
     }
     LiveSocket.instance.start();
     for (var i = 0; i < 50 && !LiveSocket.instance.connected.value; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     final bob = ApiClient(store: MemoryStore());
-    await bob.startSession(await bob.postPublic(
-        '/v1/auth/guest', {'name': 'Bob'}) as Map<String, dynamic>);
+    await signInAs(bob, 'Bob');
     final bobId = bob.userId!;
 
     final code = await ChatsApi.instance.create('Info test');
     final updates = watchChat(code).asBroadcastStream();
-    Future<Map<String, dynamic>?> until(bool Function(Map<String, dynamic>?) f) =>
+    Future<Map<String, dynamic>?> until(
+            bool Function(Map<String, dynamic>?) f) =>
         updates.firstWhere(f).timeout(const Duration(seconds: 8));
 
     final first = await until((c) => c != null);
@@ -175,7 +183,8 @@ void main() {
     expect(first['ownerId'], alice.userId);
 
     // Bob joins and comes online.
-    final joined = until((c) => (c?['participantIds'] as List?)?.contains(bobId) ?? false);
+    final joined =
+        until((c) => (c?['participantIds'] as List?)?.contains(bobId) ?? false);
     await bob.post('/v1/chats/$code/join');
     await joined;
     final online = until((c) => c?['members']?[bobId]?['online'] == true);
@@ -193,12 +202,15 @@ void main() {
     await renamed;
     final photo = until((c) =>
         (c?['photoUrl'] as String?)?.startsWith(ApiConfig.baseUrl) ?? false);
-    await ChatsApi.instance.setPhoto(code, Uint8List.fromList([1, 2, 3]), 'image/jpeg');
+    await ChatsApi.instance
+        .setPhoto(code, Uint8List.fromList([1, 2, 3]), 'image/jpeg');
     await photo;
 
     // Bob can't rename; the owner removes him and his view ends.
-    await expectLater(ChatsApi(bob).rename(code, 'x'), throwsA(isA<ApiException>()));
-    final gone = until((c) => !((c?['participantIds'] as List?)?.contains(bobId) ?? true));
+    await expectLater(
+        ChatsApi(bob).rename(code, 'x'), throwsA(isA<ApiException>()));
+    final gone = until(
+        (c) => !((c?['participantIds'] as List?)?.contains(bobId) ?? true));
     await ChatsApi.instance.removeMember(code, bobId);
     await gone;
 
@@ -211,8 +223,7 @@ void main() {
     final alice = ApiClient.instance;
     if (!alice.isSignedIn) {
       FlutterSecureStorage.setMockInitialValues({});
-      await alice.startSession(await alice.postPublic(
-          '/v1/auth/guest', {'name': 'Alice'}) as Map<String, dynamic>);
+      await signInAs(alice, 'Alice');
     }
     final api = ChatsApi.instance;
     final code = await api.create('Media test');
@@ -222,7 +233,10 @@ void main() {
     final key = await api.upload(code,
         kind: 'image', contentType: 'image/jpeg', bytes: photo);
     final sent = await api.send(code,
-        text: 'фото с подписью', imageKey: key, imageWidth: 10, imageHeight: 10);
+        text: 'фото с подписью',
+        imageKey: key,
+        imageWidth: 10,
+        imageHeight: 10);
     expect(sent.imageUrl, startsWith(ApiConfig.baseUrl));
 
     // Loads with the token in the address, cached by the address without.
@@ -254,16 +268,14 @@ void main() {
     final alice = ApiClient.instance;
     if (!alice.isSignedIn) {
       FlutterSecureStorage.setMockInitialValues({});
-      await alice.startSession(await alice.postPublic(
-          '/v1/auth/guest', {'name': 'Alice'}) as Map<String, dynamic>);
+      await signInAs(alice, 'Alice');
     }
     LiveSocket.instance.start();
     for (var i = 0; i < 50 && !LiveSocket.instance.connected.value; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     final bob = ApiClient(store: MemoryStore());
-    await bob.startSession(await bob.postPublic(
-        '/v1/auth/guest', {'name': 'Bob'}) as Map<String, dynamic>);
+    await signInAs(bob, 'Bob');
     final code = await ChatsApi.instance.create('Status test');
     await bob.post('/v1/chats/$code/join');
 
@@ -273,6 +285,7 @@ void main() {
       void check() {
         if (f(status.status.value) && !done.isCompleted) done.complete();
       }
+
       status.status.addListener(check);
       check();
       await done.future.timeout(const Duration(seconds: 8));
@@ -298,12 +311,14 @@ void main() {
 
     // Alice typing reaches Bob through TypingReporter.
     final bobEvents = LiveSocket(bob)..start();
-    final heard = bobEvents.eventsOf(code).firstWhere((e) => e.type == 'typing');
+    final heard =
+        bobEvents.eventsOf(code).firstWhere((e) => e.type == 'typing');
     for (var i = 0; i < 50 && !bobEvents.connected.value; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     final field = TextEditingController();
-    final reporter = TypingReporter(chatCode: code, controller: field);
+    final reporter = TypingReporter(
+        chatCode: code, controller: field, showsText: () => false);
     field.text = 'Прив';
     final typed = await heard.timeout(const Duration(seconds: 5));
     expect(typed.data['name'], 'Alice');
@@ -323,12 +338,10 @@ void main() {
     final alice = ApiClient.instance;
     if (!alice.isSignedIn) {
       FlutterSecureStorage.setMockInitialValues({});
-      await alice.startSession(await alice.postPublic(
-          '/v1/auth/guest', {'name': 'Alice'}) as Map<String, dynamic>);
+      await signInAs(alice, 'Alice');
     }
     final bob = ApiClient(store: MemoryStore());
-    await bob.startSession(await bob.postPublic(
-        '/v1/auth/guest', {'name': 'Bob'}) as Map<String, dynamic>);
+    await signInAs(bob, 'Bob');
     final code = await ChatsApi.instance.create('Games test');
     await bob.post('/v1/chats/$code/join');
     Future<Map<String, dynamic>> chat() => ChatsApi.instance.chat(code);
@@ -351,7 +364,10 @@ void main() {
       'game': {
         ...game,
         'board': [...game['board']]..[0] = 'o',
-        'o': bob.userId, 'turn': 'x', 'by': bob.userId, 'at': 2,
+        'o': bob.userId,
+        'turn': 'x',
+        'by': bob.userId,
+        'at': 2,
       },
     });
     ttt = TicTacToe.fromChat(await chat())!;
@@ -389,8 +405,7 @@ void main() {
     final alice = ApiClient.instance;
     if (!alice.isSignedIn) {
       FlutterSecureStorage.setMockInitialValues({});
-      await alice.startSession(await alice.postPublic(
-          '/v1/auth/guest', {'name': 'Alice'}) as Map<String, dynamic>);
+      await signInAs(alice, 'Alice');
     }
     final store = QuickReactionsStore.instance;
     store.start();
