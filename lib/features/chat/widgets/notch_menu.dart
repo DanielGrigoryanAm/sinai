@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/common/toast.dart';
+import 'package:sinai/features/chat/widgets/edge_tab.dart';
 import 'package:sinai/features/chat/widgets/chat_alarm.dart';
 import 'package:sinai/features/chat/widgets/chat_games.dart';
 import 'package:sinai/features/chat/widgets/pinned_list.dart';
@@ -857,11 +858,17 @@ class NotchMenuIcon extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: color.withAlpha(selected ? 70 : 32),
+            // Solid, so the clear glass and its halo don't grey it.
+            color: Color.alphaBlend(
+              color.withAlpha(selected ? 70 : 32),
+              Colors.white,
+            ),
             border: selected ? Border.all(color: color, width: 1.5) : null,
           ),
           alignment: Alignment.center,
-          child: Icon(icon, size: 20, color: color),
+          child: GlassHalo.none(
+            child: Icon(icon, size: 20, color: color),
+          ),
         ),
       ),
     );

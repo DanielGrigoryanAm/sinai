@@ -17,7 +17,7 @@ Future<T?> showAppDialog<T>({
     context: context,
     barrierDismissible: barrierDismissible,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Colors.black.withAlpha(70),
+    barrierColor: Glass.overlayBarrier,
     transitionDuration: const Duration(milliseconds: 260),
     pageBuilder: (context, _, __) => builder(context),
     transitionBuilder: (context, animation, _, child) {
@@ -83,72 +83,78 @@ class AppDialog extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 360),
+            // The same clear glass as the chat's notch: what is behind
+            // shows through, text and icons keep a rim of the glass.
             child: GlassShape(
               shape: const RoundedGlassShape(_radius),
+              blur: Glass.chatBlur,
               child: Material(
-                color: Glass.tint(colors.backgroundSecondary),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (icon != null) ...[
-                        Center(
-                          child: Container(
-                            width: 56,
-                            height: 56,
-                            decoration: BoxDecoration(
-                              color: accent.withAlpha(36),
-                              shape: BoxShape.circle,
+                color: Glass.tint(Glass.overlayTint,
+                    opacity: Glass.overlayOpacity),
+                child: OverlayGlassContent(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (icon != null) ...[
+                          Center(
+                            child: Container(
+                              width: 56,
+                              height: 56,
+                              decoration: BoxDecoration(
+                                color: accent.withAlpha(36),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(icon, color: accent, size: 26),
                             ),
-                            child: Icon(icon, color: accent, size: 26),
                           ),
-                        ),
-                        const SizedBox(height: 14),
-                      ],
-                      if (title != null)
-                        Text(
-                          title!,
-                          textAlign: TextAlign.center,
-                          style: text.titleLarge.copyWith(
-                            fontSize: 20,
-                            height: 1.25,
+                          const SizedBox(height: 14),
+                        ],
+                        if (title != null)
+                          Text(
+                            title!,
+                            textAlign: TextAlign.center,
+                            style: text.titleLarge.copyWith(
+                              fontSize: 20,
+                              height: 1.25,
+                            ),
                           ),
-                        ),
-                      if (message != null) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          message!,
-                          textAlign: TextAlign.center,
-                          style: text.bodyLarge.copyWith(
-                            fontSize: 15,
-                            height: 1.4,
-                            color: colors.textSecondary,
+                        if (message != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            message!,
+                            textAlign: TextAlign.center,
+                            style: text.bodyLarge.copyWith(
+                              fontSize: 15,
+                              height: 1.4,
+                              color: colors.textPrimary,
+                            ),
                           ),
-                        ),
+                        ],
+                        if (content != null) ...[
+                          SizedBox(height: title == null ? 0 : 16),
+                          content!,
+                        ],
+                        if (actions.isNotEmpty) ...[
+                          const SizedBox(height: 20),
+                          if (stacked)
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              spacing: 8,
+                              children: actions,
+                            )
+                          else
+                            Row(
+                              spacing: 10,
+                              children: [
+                                for (final a in actions) Expanded(child: a),
+                              ],
+                            ),
+                        ],
                       ],
-                      if (content != null) ...[
-                        SizedBox(height: title == null ? 0 : 16),
-                        content!,
-                      ],
-                      if (actions.isNotEmpty) ...[
-                        const SizedBox(height: 20),
-                        if (stacked)
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: 8,
-                            children: actions,
-                          )
-                        else
-                          Row(
-                            spacing: 10,
-                            children: [
-                              for (final a in actions) Expanded(child: a),
-                            ],
-                          ),
-                      ],
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -375,7 +381,9 @@ class DialogButton extends StatelessWidget {
             child: material,
           )
         : GlassShape(shape: RoundedGlassShape(radius), child: material);
-    final shown = enabled ? button : Opacity(opacity: 0.45, child: button);
+    final shown = GlassHalo.none(
+      child: enabled ? button : Opacity(opacity: 0.45, child: button),
+    );
     return iconOnly
         ? Semantics(button: true, label: label, child: shown)
         : shown;

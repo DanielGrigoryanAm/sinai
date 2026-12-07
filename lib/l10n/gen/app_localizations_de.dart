@@ -1119,10 +1119,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get slotMyMessagesHint => 'Blasen deiner eigenen Nachrichten';
 
   @override
-  String get slotText => 'Text';
+  String get slotChatBackground => 'Hintergrundfarbe';
 
   @override
-  String get slotTextHint => 'Nachrichtentext und Titel in diesem Chat';
+  String get slotChatBackgroundHint => 'Hinter den Nachrichten in diesem Chat';
+
+  @override
+  String get colorPaletteTitle => 'Beliebige Farbe';
 
   @override
   String get languageSystem => 'Wie auf dem Telefon';

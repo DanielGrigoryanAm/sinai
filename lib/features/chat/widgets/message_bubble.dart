@@ -1596,7 +1596,8 @@ class MessageDatePill extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
           decoration: BoxDecoration(
-            color: colors.textSecondary.withAlpha(24),
+            // Light on the chat's dark background, like the notches.
+            color: Colors.white.withValues(alpha: 0.82),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(

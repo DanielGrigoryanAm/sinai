@@ -10,7 +10,10 @@ String get emojiFontFamily => defaultTargetPlatform == TargetPlatform.iOS ||
     : 'Noto Color Emoji';
 
 /// A style for emoji alone.
-TextStyle get emojiStyle => TextStyle(fontFamily: emojiFontFamily);
+/// No shadows: the halo of the clear glass ([GlassHalo]) breaks colour
+/// emoji into empty boxes.
+TextStyle get emojiStyle =>
+    TextStyle(fontFamily: emojiFontFamily, shadows: const []);
 
 final _emoji = RegExp(
   // The analyzer reads this without the unicode flag; it runs fine.

@@ -11,19 +11,24 @@ Future<void> showBlotSettings(BuildContext context) => showModalBottomSheet(
       context: context,
       // The glass is the sheet's own, cut to its round top.
       backgroundColor: Colors.transparent,
+      barrierColor: Glass.overlayBarrier,
       elevation: 0,
       isScrollControlled: true,
-      builder: (_) => GlassShape(
+      // The same clear glass as every sheet.
+      builder: (context) => GlassShape(
         shape: const _SheetShape(),
+        blur: Glass.chatBlur,
         child: Material(
-          color: Glass.tint(Colors.white),
-          child: const Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // The bar saying it can be pulled down, as on every sheet.
-              _Grabber(),
-              Flexible(child: _BlotSettingsSheet()),
-            ],
+          color: Glass.tint(Glass.overlayTint, opacity: Glass.overlayOpacity),
+          child: OverlayGlassContent(
+            child: const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // The bar saying it can be pulled down, as on every sheet.
+                _Grabber(),
+                Flexible(child: _BlotSettingsSheet()),
+              ],
+            ),
           ),
         ),
       ),

@@ -13,6 +13,11 @@ class ColorTheme {
   /// Bubbles of the user's own messages.
   final Color myBubble;
 
+  /// Behind a chat's messages, when the chat has its own (chat → Chat
+  /// colors); null is [ChatBackground.chatBackground] made from the app's
+  /// background.
+  final Color? chatBackgroundOverride;
+
   const ColorTheme({
     required this.primary,
     required this.secondary,
@@ -22,6 +27,7 @@ class ColorTheme {
     required this.textSecondary,
     required this.border,
     required this.myBubble,
+    this.chatBackgroundOverride,
   });
 
   ColorTheme copyWith({
@@ -29,7 +35,9 @@ class ColorTheme {
     Color? backgroundPrimary,
     Color? backgroundSecondary,
     Color? textPrimary,
+    Color? textSecondary,
     Color? myBubble,
+    Color? chatBackgroundOverride,
   }) =>
       ColorTheme(
         primary: primary,
@@ -37,9 +45,11 @@ class ColorTheme {
         backgroundPrimary: backgroundPrimary ?? this.backgroundPrimary,
         backgroundSecondary: backgroundSecondary ?? this.backgroundSecondary,
         textPrimary: textPrimary ?? this.textPrimary,
-        textSecondary: textSecondary,
+        textSecondary: textSecondary ?? this.textSecondary,
         border: border,
         myBubble: myBubble ?? this.myBubble,
+        chatBackgroundOverride:
+            chatBackgroundOverride ?? this.chatBackgroundOverride,
       );
 
   @override
@@ -52,11 +62,20 @@ class ColorTheme {
       other.textPrimary == textPrimary &&
       other.textSecondary == textSecondary &&
       other.border == border &&
-      other.myBubble == myBubble;
+      other.myBubble == myBubble &&
+      other.chatBackgroundOverride == chatBackgroundOverride;
 
   @override
-  int get hashCode => Object.hash(primary, secondary, backgroundPrimary,
-      backgroundSecondary, textPrimary, textSecondary, border, myBubble);
+  int get hashCode => Object.hash(
+      primary,
+      secondary,
+      backgroundPrimary,
+      backgroundSecondary,
+      textPrimary,
+      textSecondary,
+      border,
+      myBubble,
+      chatBackgroundOverride);
 }
 
 /// Carries the user's colors in the theme, so screens rebuild when they
@@ -101,5 +120,20 @@ const darkColorTheme = ColorTheme(
 extension ColorThemeExtension on BuildContext {
   ColorTheme get colorTheme {
     return Theme.of(this).extension<AppColors>()?.colors ?? lightColorTheme;
+  }
+}
+
+extension ChatBackground on ColorTheme {
+  /// Behind a chat's messages: the background made much darker, so the
+  /// light glass notches and buttons stand out from it. A dark background
+  /// stays as it is. A chat's own colour wins.
+  Color get chatBackground {
+    if (chatBackgroundOverride case final own?) return own;
+    final hsl = HSLColor.fromColor(backgroundPrimary);
+    if (hsl.lightness < 0.5) return backgroundPrimary;
+    return hsl
+        .withLightness((hsl.lightness - 0.24).clamp(0.0, 1.0))
+        .withSaturation((hsl.saturation * 1.15).clamp(0.0, 1.0))
+        .toColor();
   }
 }

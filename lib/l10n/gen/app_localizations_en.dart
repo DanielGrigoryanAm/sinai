@@ -1103,10 +1103,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get slotMyMessagesHint => 'Bubbles of your own messages';
 
   @override
-  String get slotText => 'Text';
+  String get slotChatBackground => 'Background colour';
 
   @override
-  String get slotTextHint => 'Message text and titles in this chat';
+  String get slotChatBackgroundHint => 'Behind the messages in this chat';
+
+  @override
+  String get colorPaletteTitle => 'Any colour';
 
   @override
   String get languageSystem => 'As on the phone';

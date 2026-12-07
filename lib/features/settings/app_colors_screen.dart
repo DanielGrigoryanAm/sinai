@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:sinai/theme/reaction_style_store.dart';
+import 'package:sinai/common/color_palette.dart';
 import 'package:sinai/common/custom_button.dart';
 import 'package:sinai/common/emoji_text.dart';
 import 'package:sinai/common/toast.dart';
@@ -36,8 +37,9 @@ class AppColorsScreen extends StatelessWidget {
   }
 }
 
-/// One chat's own colors: the user's message bubbles and the text. Other
-/// chats keep theirs.
+/// One chat's own look: its background colour first, then the pattern
+/// over it, reactions and the user's message bubbles. Other chats keep
+/// theirs.
 class ChatColorsScreen extends StatelessWidget {
   const ChatColorsScreen({super.key, required this.chatCode});
 
@@ -52,13 +54,21 @@ class ChatColorsScreen extends StatelessWidget {
         title: l10n.chatColors,
         chatCode: chatCode,
         top: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            _SlotPicker(
+              slot: ColorSlot.chatBackground,
+              chatCode: chatCode,
+              onPick: (c) => ChatColorsStore.instance
+                  .set(chatCode, ColorSlot.chatBackground, c),
+            ),
+            const SizedBox(height: 20),
             _WallpaperPicker(chatCode: chatCode),
             const SizedBox(height: 20),
             _ReactionStylePicker(chatCode: chatCode),
           ],
         ),
-        slots: ColorSlot.chat,
+        slots: const [ColorSlot.myBubble],
         onPick: (slot, color) =>
             ChatColorsStore.instance.set(chatCode, slot, color),
         onReset: () {
@@ -326,15 +336,17 @@ class _SlotPicker extends StatelessWidget {
       Color(0xFFC8E6A0),
       Color(0xFFB5C7F7),
     ],
-    ColorSlot.text: [
-      Color(0xFF000000),
-      Color(0xFF1B2030),
-      Color(0xFF2E2A24),
-      Color(0xFF1F3A5F),
-      Color(0xFF233D2E),
-      Color(0xFF4A2338),
-      Color(0xFF3B2F5C),
-      Color(0xFF444444),
+    // After the default, made from the app's background (added in build).
+    ColorSlot.chatBackground: [
+      Color(0xFFB7C9B4),
+      Color(0xFFC9B79B),
+      Color(0xFFB4BCC6),
+      Color(0xFFA9BCD6),
+      Color(0xFFB3A9C6),
+      Color(0xFFC4A9B2),
+      Color(0xFFC7B29E),
+      Color(0xFFA8A8A8),
+      Color(0xFF7F9493),
     ],
   };
 
@@ -342,7 +354,11 @@ class _SlotPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
     final current = slot.of(colors);
-    final swatches = _swatches[slot]!;
+    final swatches = [
+      if (slot == ColorSlot.chatBackground)
+        ThemeStore.instance.value.chatBackground,
+      ..._swatches[slot]!,
+    ];
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -364,7 +380,8 @@ class _SlotPicker extends StatelessWidget {
             slot.hint,
             style: TextStyle(fontSize: 13, color: colors.textSecondary),
           ),
-          if (slot.isChat) ...[
+          // The background shows in the pattern's preview just below.
+          if (slot == ColorSlot.myBubble) ...[
             const SizedBox(height: 14),
             _ChatPreview(chatCode: chatCode),
           ],
@@ -379,6 +396,12 @@ class _SlotPicker extends StatelessWidget {
                   selected: swatch.toARGB32() == current.toARGB32(),
                   onTap: () => onPick(swatch),
                 ),
+              // Any colour, from the palette; shows it once picked.
+              _PaletteSwatch(
+                current: current,
+                own: !swatches.any((s) => s.toARGB32() == current.toARGB32()),
+                onPick: onPick,
+              ),
             ],
           ),
         ],
@@ -386,6 +409,71 @@ class _SlotPicker extends StatelessWidget {
     );
   }
 }
+
+/// The last circle: a rainbow that opens the palette, or the colour picked
+/// there when it isn't one of the ready ones.
+class _PaletteSwatch extends StatelessWidget {
+  const _PaletteSwatch({
+    required this.current,
+    required this.own,
+    required this.onPick,
+  });
+
+  final Color current;
+  final bool own;
+  final ValueChanged<Color> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = current.computeLuminance() < 0.4;
+    return GestureDetector(
+      onTap: () async {
+        final picked = await showColorPalette(context, current);
+        if (picked != null) onPick(picked);
+      },
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: own ? current : null,
+          gradient: own ? null : _rainbow,
+          border: Border.all(
+            color: own
+                ? context.colorTheme.textPrimary
+                : Colors.black.withAlpha(25),
+            width: own ? 2.5 : 1,
+          ),
+        ),
+        child: Center(
+          child: Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: own ? Colors.transparent : Colors.white,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              AppIcons.palette,
+              size: 14,
+              color: own ? (dark ? Colors.white : Colors.black) : Colors.black,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+const _rainbow = SweepGradient(colors: [
+  Color(0xFFE86A8E),
+  Color(0xFFF0B45D),
+  Color(0xFF5FA777),
+  Color(0xFF0ABAB5),
+  Color(0xFF4A90D9),
+  Color(0xFF8E7CC3),
+  Color(0xFFE86A8E),
+]);
 
 class _Swatch extends StatelessWidget {
   const _Swatch({
@@ -468,7 +556,8 @@ class _ChatPreview extends StatelessWidget {
       duration: const Duration(milliseconds: 200),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: colors.backgroundPrimary,
+        // As in the chat: its own darker background.
+        color: code == null ? colors.backgroundPrimary : colors.chatBackground,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Stack(
@@ -539,7 +628,7 @@ class _WallpaperPickerState extends State<_WallpaperPicker> {
         final current = _store.of(widget.chatCode);
         final custom = current != null && !current.isPreset;
         Widget pattern(ChatWallpaper w) => ColoredBox(
-              color: colors.backgroundPrimary,
+              color: colors.chatBackground,
               child: CustomPaint(
                 painter: WallpaperPainter(w,
                     scale: 0.42, opacity: 0.75, lineColor: colors.textPrimary),

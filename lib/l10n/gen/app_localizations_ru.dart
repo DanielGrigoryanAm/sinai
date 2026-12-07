@@ -1114,10 +1114,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get slotMyMessagesHint => 'Пузыри ваших сообщений';
 
   @override
-  String get slotText => 'Текст';
+  String get slotChatBackground => 'Цвет фона';
 
   @override
-  String get slotTextHint => 'Текст сообщений и заголовки в этом чате';
+  String get slotChatBackgroundHint => 'За сообщениями в этом чате';
+
+  @override
+  String get colorPaletteTitle => 'Любой цвет';
 
   @override
   String get languageSystem => 'Как на телефоне';

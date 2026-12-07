@@ -15,11 +15,14 @@ Future<T?> showAppSheet<T>({
   required WidgetBuilder builder,
   bool wide = false,
   bool isScrollControlled = false,
+  bool enableDrag = true,
 }) =>
     showModalBottomSheet<T>(
       context: context,
       isScrollControlled: isScrollControlled,
+      enableDrag: enableDrag,
       backgroundColor: Colors.transparent,
+      barrierColor: Glass.overlayBarrier,
       elevation: 0,
       // The sheet sizes itself, but stays under the status bar.
       constraints: BoxConstraints(
@@ -42,7 +45,6 @@ class AppSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
     final bottom = MediaQuery.paddingOf(context).bottom;
     const shape = BottomNotchShape();
     const f = NotchShape.fillet;
@@ -87,15 +89,19 @@ class AppSheet extends StatelessWidget {
       // this to tell how far a swipe down went, and lets it close only
       // past half of it.
       heightFactor: 1,
+      // The same clear glass as the chat's notch.
       child: GlassShape(
         shape: shape,
+        blur: Glass.chatBlur,
         child: ColoredBox(
-          color: Glass.tint(colors.backgroundSecondary),
-          child: Padding(
-            // The curves take the outer [f]; the content keeps clear of the
-            // round edge.
-            padding: EdgeInsets.fromLTRB(f + 8, 0, f + 8, bottom),
-            child: body,
+          color: Glass.tint(Glass.overlayTint, opacity: Glass.overlayOpacity),
+          child: OverlayGlassContent(
+            child: Padding(
+              // The curves take the outer [f]; the content keeps clear of
+              // the round edge.
+              padding: EdgeInsets.fromLTRB(f + 8, 0, f + 8, bottom),
+              child: body,
+            ),
           ),
         ),
       ),

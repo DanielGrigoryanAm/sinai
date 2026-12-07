@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -18,6 +19,7 @@ class EdgeTab extends StatelessWidget {
     this.child,
     this.size,
     this.color,
+    this.inChat = false,
   });
 
   static const width = 53.0;
@@ -39,6 +41,9 @@ class EdgeTab extends StatelessWidget {
   /// The tab's fill; null is white.
   final Color? color;
 
+  /// In a chat: its clearer glass ([Glass.chatOpacity], [Glass.chatBlur]).
+  final bool inChat;
+
   @override
   Widget build(BuildContext context) {
     final shape = EdgeTabShape(side);
@@ -51,8 +56,12 @@ class EdgeTab extends StatelessWidget {
         height: (size?.height ?? tabHeight) + fillet,
         child: GlassShape(
           shape: shape,
+          blur: inChat ? Glass.chatBlur : Glass.blur,
           child: Material(
-            color: Glass.tint(color ?? Colors.white),
+            color: Glass.tint(
+              color ?? Colors.white,
+              opacity: inChat ? Glass.chatOpacity : Glass.opacity,
+            ),
             child: InkWell(
               onTap: onTap,
               child: Padding(
@@ -64,12 +73,17 @@ class EdgeTab extends StatelessWidget {
                   right: isLeft ? 6 : 0,
                 ),
                 child: Center(
-                  child: child ??
-                      Icon(
-                        icon,
-                        size: 20,
-                        color: context.colorTheme.textPrimary,
-                      ),
+                  child: GlassHalo(
+                    color: inChat
+                        ? Glass.chatGlassOver(context.colorTheme.chatBackground)
+                        : null,
+                    child: child ??
+                        Icon(
+                          icon,
+                          size: 20,
+                          color: context.colorTheme.textPrimary,
+                        ),
+                  ),
                 ),
               ),
             ),
@@ -134,10 +148,16 @@ abstract final class Glass {
   static const saturation = 1.6;
 
   /// What is behind the glass: blurred, then more saturated.
-  static final filter = ui.ImageFilter.compose(
-    outer: const ColorFilter.matrix(_saturate),
-    inner: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-  );
+  static final filter = filterFor(blur);
+
+  static final _filters = <double, ui.ImageFilter>{};
+
+  /// [filter] with a blur of [sigma].
+  static ui.ImageFilter filterFor(double sigma) =>
+      _filters[sigma] ??= ui.ImageFilter.compose(
+        outer: const ColorFilter.matrix(_saturate),
+        inner: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+      );
 
   static const _r = 0.2126 * (1 - saturation);
   static const _g = 0.7152 * (1 - saturation);
@@ -149,18 +169,121 @@ abstract final class Glass {
     0, 0, 0, 1, 0, //
   ];
 
-  /// [color] made glass-clear.
-  static Color tint(Color color) => color.withValues(alpha: color.a * opacity);
+  /// In a chat, like iOS's glass: a thin fill and a light blur, so the
+  /// chat's pattern shows through, softened.
+  static const chatOpacity = 0.32;
+  static const chatBlur = 3.0;
+
+  /// Around text and icons on that clear glass, 2–3 px of the glass's own
+  /// colour, solid, so the pattern doesn't run through the letters; not
+  /// lighter than the glass, so it doesn't glow.
+  static List<Shadow> halo(Color color) => [
+        for (var k = 0; k < 12; k++)
+          Shadow(
+            color: color,
+            offset: Offset.fromDirection(k * math.pi / 6, 2),
+            blurRadius: 1.5,
+          ),
+        Shadow(color: color.withValues(alpha: 0.7), blurRadius: 6),
+      ];
+
+  /// What the chat's clear glass looks like over [background]: the halo's
+  /// colour.
+  static Color chatGlassOver(
+    Color background, {
+    double opacity = chatOpacity,
+  }) =>
+      Color.lerp(background, Colors.white, opacity + 0.06)!;
+
+  /// Dialogs, sheets and the message menu: the same glass, but denser
+  /// than the notch, as they carry more text, and grey rather than white.
+  static const overlayOpacity = 0.85;
+  static const overlayTint = Color(0xFFA9B0B4);
+
+  /// Over a chat (the message menu, the message field): that grey a bit
+  /// lighter, a third of the way to white.
+  static const chatOverlayTint = Color(0xFFC6CBCE);
+
+  /// What dims the screen under dialogs and sheets.
+  static const overlayBarrier = Color(0x46000000);
+
+  /// [color] made glass-clear ([opacity] of it kept, by default the
+  /// usual [Glass.opacity]).
+  static Color tint(Color color, {double opacity = opacity}) =>
+      color.withValues(alpha: color.a * opacity);
+}
+
+/// The content of a dialog, sheet or menu on the grey glass: secondary
+/// text is as dark as the main text, as grey is lost on the grey glass. No halo: the glass is dense enough, and on the
+/// light cards inside it a halo would only smudge the text.
+class OverlayGlassContent extends StatelessWidget {
+  const OverlayGlassContent({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.colorTheme;
+    final dense = colors.copyWith(textSecondary: colors.textPrimary);
+    return Theme(
+      data: theme.copyWith(extensions: [
+        for (final e in theme.extensions.values)
+          if (e is! AppColors) e,
+        AppColors(dense),
+      ]),
+      child: child,
+    );
+  }
+}
+
+/// Gives the text and icons in [child] a [Glass.halo] of [color], or
+/// nothing when [color] is null.
+class GlassHalo extends StatelessWidget {
+  const GlassHalo({super.key, required this.color, required this.child})
+      : _clear = false;
+
+  /// Takes a halo from outside away from [child]: a filled button on the
+  /// glass, whose own background already carries its text.
+  const GlassHalo.none({super.key, required this.child})
+      : color = null,
+        _clear = true;
+
+  final Color? color;
+  final Widget child;
+  final bool _clear;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = this.color;
+    if (color == null && !_clear) return child;
+    final shadows = color == null ? const <Shadow>[] : Glass.halo(color);
+    return DefaultTextStyle.merge(
+      style: TextStyle(shadows: shadows),
+      child: IconTheme.merge(
+        data: IconThemeData(shadows: shadows),
+        child: child,
+      ),
+    );
+  }
 }
 
 /// [child] cut to [shape] over a blur of what is behind, with a shadow
 /// outside it and a thin light rim along its edge. The fill is
 /// [child]'s own: give it a [Glass.tint] colour.
 class GlassShape extends StatelessWidget {
-  const GlassShape({super.key, required this.shape, required this.child});
+  const GlassShape({
+    super.key,
+    required this.shape,
+    required this.child,
+    this.blur = Glass.blur,
+  });
 
   final CustomClipper<Path> shape;
   final Widget child;
+
+  /// How much what is behind is blurred.
+  final double blur;
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +293,7 @@ class GlassShape extends StatelessWidget {
       child: ClipPath(
         clipper: shape,
         child: BackdropFilter(
-          filter: Glass.filter,
+          filter: Glass.filterFor(blur),
           child: child,
         ),
       ),
@@ -186,21 +309,23 @@ class _RimPainter extends CustomPainter {
 
   /// How far the polished edge reaches in: the bright line, and the soft
   /// light inside it.
-  static const _line = 1.4;
-  static const _glow = 4.0;
+  static const _line = 1.2;
+  static const _glow = 3.0;
 
   @override
   void paint(Canvas canvas, Size size) {
     final path = shape.getClip(size);
     final bounds = Offset.zero & size;
-    // Lit from above: bright at the top, dimmer towards the bottom.
-    Shader light(double top, double bottom) => LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
+    // Light catches the edge where it turns towards it, top left and
+    // bottom right, as on iOS; elsewhere the rim is barely there. Screen
+    // blending lightens what is under it instead of painting it white.
+    Shader light(double peak, double low) => SweepGradient(
+          center: Alignment.center,
           colors: [
-            Colors.white.withValues(alpha: top),
-            Colors.white.withValues(alpha: bottom),
+            for (final a in [low, peak * 0.7, low, peak, low])
+              Colors.white.withValues(alpha: a),
           ],
+          stops: const [0.0, 0.125, 0.4, 0.625, 1.0],
         ).createShader(bounds);
 
     canvas
@@ -232,7 +357,8 @@ class _RimPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = _glow * 2
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2)
-          ..shader = light(0.45, 0.15),
+          ..blendMode = BlendMode.screen
+          ..shader = light(0.35, 0.04),
       )
       // The bright line on the edge; half of it is clipped away.
       ..drawPath(
@@ -240,7 +366,8 @@ class _RimPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = _line * 2
-          ..shader = light(0.95, 0.5),
+          ..blendMode = BlendMode.screen
+          ..shader = light(0.6, 0.1),
       )
       ..restore();
   }

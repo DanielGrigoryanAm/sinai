@@ -1114,10 +1114,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get slotMyMessagesHint => 'Бульбашки ваших повідомлень';
 
   @override
-  String get slotText => 'Текст';
+  String get slotChatBackground => 'Колір фону';
 
   @override
-  String get slotTextHint => 'Текст повідомлень і заголовки в цьому чаті';
+  String get slotChatBackgroundHint => 'За повідомленнями в цьому чаті';
+
+  @override
+  String get colorPaletteTitle => 'Будь-який колір';
 
   @override
   String get languageSystem => 'Як на телефоні';

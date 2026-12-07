@@ -1116,11 +1116,14 @@ class AppLocalizationsHy extends AppLocalizations {
       'Ձեր սեփական հաղորդագրությունների պղպջակները';
 
   @override
-  String get slotText => 'Տեքստ';
+  String get slotChatBackground => 'Ֆոնի գույն';
 
   @override
-  String get slotTextHint =>
-      'Հաղորդագրությունների տեքստը և վերնագրերը այս զրույցում';
+  String get slotChatBackgroundHint =>
+      'Հաղորդագրությունների հետևում այս զրույցում';
+
+  @override
+  String get colorPaletteTitle => 'Ցանկացած գույն';
 
   @override
   String get languageSystem => 'Ինչպես հեռախոսում';

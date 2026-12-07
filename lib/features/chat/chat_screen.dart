@@ -565,7 +565,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
         }
       },
       child: Scaffold(
-        backgroundColor: context.colorTheme.backgroundPrimary,
+        backgroundColor: context.colorTheme.chatBackground,
         body: BlocListener<ChatBloc, ChatState>(
           listener: (context, state) {
             if (state is ChatError) {
@@ -838,7 +838,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                       Positioned.fill(
                         top: 15, // the field's top edge, past its padding
                         child: ProgressiveBlur(
-                          color: context.colorTheme.backgroundPrimary,
+                          color: context.colorTheme.chatBackground,
                         ),
                       ),
                       Column(

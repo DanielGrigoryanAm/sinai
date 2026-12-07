@@ -2112,17 +2112,23 @@ abstract class AppLocalizations {
   /// **'Bubbles of your own messages'**
   String get slotMyMessagesHint;
 
-  /// No description provided for @slotText.
+  /// No description provided for @slotChatBackground.
   ///
   /// In en, this message translates to:
-  /// **'Text'**
-  String get slotText;
+  /// **'Background colour'**
+  String get slotChatBackground;
 
-  /// No description provided for @slotTextHint.
+  /// No description provided for @slotChatBackgroundHint.
   ///
   /// In en, this message translates to:
-  /// **'Message text and titles in this chat'**
-  String get slotTextHint;
+  /// **'Behind the messages in this chat'**
+  String get slotChatBackgroundHint;
+
+  /// No description provided for @colorPaletteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Any colour'**
+  String get colorPaletteTitle;
 
   /// No description provided for @languageSystem.
   ///

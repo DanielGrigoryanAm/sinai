@@ -1108,10 +1108,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get slotMyMessagesHint => 'Burbujas de tus propios mensajes';
 
   @override
-  String get slotText => 'Texto';
+  String get slotChatBackground => 'Color de fondo';
 
   @override
-  String get slotTextHint => 'Texto de los mensajes y títulos en este chat';
+  String get slotChatBackgroundHint => 'Detrás de los mensajes en este chat';
+
+  @override
+  String get colorPaletteTitle => 'Cualquier color';
 
   @override
   String get languageSystem => 'Como en el teléfono';

@@ -54,7 +54,7 @@ class MessageMenuActionResult extends MessageMenuResult {
 }
 
 const _deleteColor = Color(0xFFDC2626);
-const _menuWidth = 284.0;
+const _menuWidth = 252.0;
 const _reactionsRowHeight = 52.0;
 const _actionHeight = 46.0;
 
@@ -199,88 +199,102 @@ class _MenuCard extends StatelessWidget {
     final muted = colors.textPrimary.withAlpha(165);
     return GlassShape(
       shape: const RoundedGlassShape(20),
+      blur: Glass.chatBlur,
       child: Material(
-        color: Glass.tint(colors.backgroundSecondary),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                height: _reactionsRowHeight,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      for (final (slot, emoji) in QuickReactionsStore
-                          .instance.reactions.value.indexed)
-                        QuickReactionButton(
-                          emoji: emoji,
-                          selected: emoji == current,
-                          onTap: () =>
-                              closeMessageMenu(MessageMenuReact(emoji)),
-                          // Long press replaces this emoji in the user's set.
-                          onLongPress: () =>
-                              closeMessageMenu(MessageMenuEditQuick(slot)),
-                        ),
-                      Material(
-                        color: Colors.white.withAlpha(150),
-                        shape: CircleBorder(
-                          side: BorderSide(color: Colors.white.withAlpha(200)),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: () => closeMessageMenu(
-                            const MessageMenuMoreReactions(),
-                          ),
-                          child: SizedBox.square(
-                            dimension: 32,
-                            child: Icon(
-                              AppIcons.add,
-                              size: 20,
-                              color: muted,
-                              semanticLabel: l10n.moreReactions,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              if (actions.isNotEmpty)
-                Divider(height: 1, color: Colors.black.withAlpha(18)),
-              for (final (action, label, icon, color) in actions)
-                InkWell(
-                  onTap: () =>
-                      closeMessageMenu(MessageMenuActionResult(action)),
+        color: Glass.tint(
+          Glass.chatOverlayTint,
+          opacity: Glass.overlayOpacity,
+        ),
+        child: OverlayGlassContent(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Emoji keep their own look, no halo.
+                GlassHalo.none(
                   child: SizedBox(
-                    height: _actionHeight,
+                    height: _reactionsRowHeight,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
                       child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Expanded(
-                            child: Text(
-                              label,
-                              style: context.textTheme.bodyLarge.copyWith(
-                                color: color ?? colors.textPrimary,
+                          for (final (slot, emoji) in QuickReactionsStore
+                              .instance.reactions.value.indexed)
+                            QuickReactionButton(
+                              size: 34,
+                              emoji: emoji,
+                              selected: emoji == current,
+                              onTap: () =>
+                                  closeMessageMenu(MessageMenuReact(emoji)),
+                              // Long press replaces this emoji in the user's set.
+                              onLongPress: () =>
+                                  closeMessageMenu(MessageMenuEditQuick(slot)),
+                            ),
+                          // The white circle with a plain plus in it (the
+                          // icon font's plus has a ring of its own).
+                          Material(
+                            color: Colors.white.withAlpha(150),
+                            shape: CircleBorder(
+                              side: BorderSide(
+                                  color: Colors.white.withAlpha(200)),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: () => closeMessageMenu(
+                                const MessageMenuMoreReactions(),
+                              ),
+                              child: Semantics(
+                                button: true,
+                                label: l10n.moreReactions,
+                                child: SizedBox.square(
+                                  dimension: 32,
+                                  child: Center(
+                                    child: PlusIcon(size: 18, color: muted),
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                          Icon(
-                            icon,
-                            size: 20,
-                            color: color ?? muted,
                           ),
                         ],
                       ),
                     ),
                   ),
                 ),
-            ],
+                if (actions.isNotEmpty)
+                  Divider(height: 1, color: Colors.black.withAlpha(18)),
+                for (final (action, label, icon, color) in actions)
+                  InkWell(
+                    onTap: () =>
+                        closeMessageMenu(MessageMenuActionResult(action)),
+                    child: SizedBox(
+                      height: _actionHeight,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                label,
+                                style: context.textTheme.bodyLarge.copyWith(
+                                  color: color ?? colors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              icon,
+                              size: 20,
+                              color: color ?? muted,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

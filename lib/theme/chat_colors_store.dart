@@ -6,7 +6,8 @@ import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/theme/theme_store.dart';
 
 /// Colors set for one chat only (chat → Chat colors): the user's message
-/// bubbles and the text. Other chats keep the app's. Saved on the device.
+/// bubbles and the background. Other chats keep the app's. Saved on the
+/// device.
 class ChatColorsStore
     extends ValueNotifier<Map<String, Map<ColorSlot, Color>>> {
   ChatColorsStore._() : super(const {});

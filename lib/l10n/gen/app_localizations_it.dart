@@ -1111,10 +1111,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get slotMyMessagesHint => 'Fumetti dei tuoi messaggi';
 
   @override
-  String get slotText => 'Testo';
+  String get slotChatBackground => 'Colore di sfondo';
 
   @override
-  String get slotTextHint => 'Testo dei messaggi e titoli in questa chat';
+  String get slotChatBackgroundHint => 'Dietro i messaggi in questa chat';
+
+  @override
+  String get colorPaletteTitle => 'Qualsiasi colore';
 
   @override
   String get languageSystem => 'Come sul telefono';
