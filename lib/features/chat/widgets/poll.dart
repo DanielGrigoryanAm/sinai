@@ -115,10 +115,19 @@ class _PollPanelState extends State<PollPanel> {
                 padding: const EdgeInsets.only(top: 6),
                 child: _field(_options[i], l10n.pollOption(i + 1), 100),
               ),
+            const SizedBox(height: 8),
+            // Start always shows whole; Add option gives way (its label
+            // shortens) when the notch is narrow or the font is large.
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                if (_options.length < _maxOptions) addOption,
-                const Spacer(),
+                if (_options.length < _maxOptions)
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: addOption,
+                    ),
+                  ),
                 DialogButton(
                   label: l10n.pollStart,
                   kind: DialogButtonKind.primary,

@@ -190,9 +190,16 @@ class TicTacToeBoard extends StatelessWidget {
         children: [
           Text(status, style: _caption(colors)),
           const SizedBox(height: 8),
-          SizedBox(
+          // An opaque card: the chat behind the notch must not show
+          // through the board.
+          Container(
             width: _cell * 3,
             height: _cell * 3,
+            decoration: BoxDecoration(
+              color: colors.backgroundSecondary,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            clipBehavior: Clip.antiAlias,
             child: GridView.count(
               crossAxisCount: 3,
               physics: const NeverScrollableScrollPhysics(),

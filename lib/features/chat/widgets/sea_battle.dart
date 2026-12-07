@@ -638,10 +638,15 @@ class _SeaPainter extends CustomPainter {
 
     final cell = size.width / SeaGame.size;
     final board = Offset.zero & size;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(board, const Radius.circular(10)),
-      Paint()..color = _water.withAlpha(active ? 46 : 26),
-    );
+    final rounded = RRect.fromRectAndRadius(board, const Radius.circular(10));
+    // An opaque card first: the chat behind the notch must not show
+    // through the water.
+    canvas
+      ..drawRRect(rounded, Paint()..color = colors.backgroundSecondary)
+      ..drawRRect(
+        rounded,
+        Paint()..color = _water.withAlpha(active ? 46 : 26),
+      );
     final grid = Paint()
       ..color = _water.withAlpha(50)
       ..strokeWidth = 0.6;
