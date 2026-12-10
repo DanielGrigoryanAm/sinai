@@ -36,6 +36,7 @@ abstract final class AppIcons {
   static const addImage = IconData(0xe032, fontFamily: 'UiconsThin');
   // Filled, for the round badges of a profile's Message / Call / Video.
   static const message = Icons.chat_bubble_rounded;
+  static const heart = Icons.favorite_rounded;
   static const call = Icons.call_rounded;
   static const video = Icons.videocam_rounded;
   static const keyboard = Icons.keyboard_rounded;

@@ -4,6 +4,8 @@ import 'package:sinai/common/state_message.dart';
 import 'package:sinai/features/call/call_service.dart';
 import 'package:sinai/common/app_dialog.dart';
 import 'package:sinai/common/app_icons.dart';
+import 'package:sinai/common/tip_bubble.dart';
+import 'package:sinai/common/tips.dart';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:sinai/api/chat_watch.dart';
@@ -314,6 +316,55 @@ class _ChatScreenViewState extends State<ChatScreenView> {
   /// Messages picked to copy, forward or delete together; picking mode
   /// while not empty.
   Set<String> _selected = const {};
+
+  /// The message gesture hint shown while this chat is open: one per
+  /// opening, the next one the next time, and none while the notch's own
+  /// hint still waits, so only one hint shows at a time.
+  Tip? _gestureTip;
+
+  Future<void> _pickGestureTip() async {
+    await Tips.load();
+    if (!mounted || Tips.due(Tip.notch)) return;
+    final next = Tip.gestures.where(Tips.due).firstOrNull;
+    if (next != null) setState(() => _gestureTip = next);
+  }
+
+  /// The hint card above the message field, once there are messages to
+  /// try it on.
+  Widget _gestureTipCard() {
+    final tip = _gestureTip;
+    if (tip == null) return const SizedBox.shrink();
+    return BlocBuilder<ChatBloc, ChatState>(
+      buildWhen: (previous, current) =>
+          (previous is MessagesLoaded && previous.messages.isNotEmpty) !=
+          (current is MessagesLoaded && current.messages.isNotEmpty),
+      builder: (context, state) => ValueListenableBuilder(
+        valueListenable: Tips.done,
+        builder: (context, _, _) {
+          if (state is! MessagesLoaded ||
+              state.messages.isEmpty ||
+              !Tips.due(tip)) {
+            return const SizedBox.shrink();
+          }
+          final (icon, text) = switch (tip) {
+            Tip.reply => (AppIcons.reply, l10n.tipSwipeReply),
+            Tip.like => (AppIcons.heart, l10n.tipDoubleTapLike),
+            _ => (AppIcons.more, l10n.tipHoldMenu),
+          };
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(15, 8, 15, 0),
+            child: TipCard(
+              icon: icon,
+              text: text,
+              index: Tip.gestures.indexOf(tip) + 1,
+              count: Tip.gestures.length,
+              onClose: () => Tips.finish(tip),
+            ),
+          );
+        },
+      ),
+    );
+  }
   bool get _selecting => _selected.isNotEmpty;
 
   void _toggleSelected(ChatMessage message) {
@@ -408,6 +459,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
   @override
   void initState() {
     super.initState();
+    _pickGestureTip();
     _blocked = SafetyApi.instance.blockedIds.value;
     SafetyApi.instance.blockedIds.addListener(_onBlockedChanged);
     ReactionStyleStore.instance.addListener(_onReactionStyle);
@@ -846,6 +898,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                       Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          _gestureTipCard(),
                           BlocBuilder<ChatBloc, ChatState>(
                             buildWhen: (previous, current) =>
                                 (previous is MessagesLoaded &&
@@ -942,6 +995,53 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                 ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// An icon with its name under it, so nobody has to guess what it does.
+class _BarAction extends StatelessWidget {
+  const _BarAction({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: SizedBox(
+        width: 62,
+        height: 56,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 3,
+          children: [
+            Icon(icon, size: 21, color: color),
+            // Long words (German, Armenian) shrink rather than get cut.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -1125,17 +1225,20 @@ class _SelectionBar extends StatelessWidget {
       shadowColor: Colors.black26,
       borderRadius: BorderRadius.circular(22),
       child: SizedBox(
-        height: 56,
+        height: 64,
         child: Row(
           children: [
-            IconButton(
-              tooltip: l10n.cancel,
-              onPressed: onClose,
-              icon: Icon(AppIcons.close, color: colors.textPrimary),
+            _BarAction(
+              icon: AppIcons.close,
+              label: l10n.cancel,
+              color: colors.textPrimary,
+              onTap: onClose,
             ),
             Expanded(
               child: Text(
                 l10n.selectedCount(count),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
@@ -1143,21 +1246,25 @@ class _SelectionBar extends StatelessWidget {
                 ),
               ),
             ),
-            IconButton(
-              tooltip: l10n.copy,
-              onPressed: onCopy,
-              icon: Icon(AppIcons.copy, color: colors.secondary),
+            _BarAction(
+              icon: AppIcons.copy,
+              label: l10n.copy,
+              color: colors.secondary,
+              onTap: onCopy,
             ),
-            IconButton(
-              tooltip: l10n.forward,
-              onPressed: onForward,
-              icon: Icon(AppIcons.forward, color: colors.secondary),
+            _BarAction(
+              icon: AppIcons.forward,
+              label: l10n.forward,
+              color: colors.secondary,
+              onTap: onForward,
             ),
-            IconButton(
-              tooltip: l10n.delete,
-              onPressed: onDelete,
-              icon: const Icon(AppIcons.trash, color: Color(0xFFDC2626)),
+            _BarAction(
+              icon: AppIcons.trash,
+              label: l10n.delete,
+              color: const Color(0xFFDC2626),
+              onTap: onDelete,
             ),
+            const SizedBox(width: 4),
           ],
         ),
       ),

@@ -8,6 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sinai/features/call/call_service.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/common/notch_stretch.dart';
+import 'package:sinai/common/tip_bubble.dart';
+import 'package:sinai/common/tips.dart';
 import 'package:sinai/features/chat/chat_status.dart';
 import 'package:sinai/features/chat/widgets/chat_alarm.dart';
 import 'package:sinai/features/chat/widgets/chat_games.dart';
@@ -86,6 +88,9 @@ class _ChatHeaderState extends State<ChatHeader> {
   ValueListenable<ChatStatus?> get status => widget.status;
   VoidCallback get onBack => widget.onBack;
   VoidCallback get onInfo => widget.onInfo;
+
+  /// Calls are one to one.
+  bool get _canCall => (_chat?['members'] as Map?)?.length == 2;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: _build);
@@ -202,8 +207,7 @@ class _ChatHeaderState extends State<ChatHeader> {
                 ChatGames.restart(widget.chatCode, _chat).catchError((_) {}),
             onCancel: () =>
                 ChatGames.cancel(widget.chatCode, _chat).catchError((_) {}),
-            // Calls are one to one.
-            onCall: (_chat?['members'] as Map?)?.length == 2
+            onCall: _canCall
                 ? (video) =>
                     CallService.instance.call(widget.chatCode, video: video)
                 : null,
@@ -296,11 +300,28 @@ class _ChatHeaderState extends State<ChatHeader> {
               // this one moves down by the curve to line up with it.
               Padding(
                 padding: const EdgeInsets.only(top: EdgeTab.fillet),
-                child: EdgeTab(
-                  side: EdgeSide.right,
-                  icon: AppIcons.search,
-                  tooltip: l10n.search,
-                  onTap: widget.onSearch,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    EdgeTab(
+                      side: EdgeSide.right,
+                      icon: AppIcons.search,
+                      tooltip: l10n.search,
+                      onTap: widget.onSearch,
+                    ),
+                    // A chat of two: calling is one tap away, not only in
+                    // the notch's menu.
+                    if (_canCall) ...[
+                      const SizedBox(height: 4),
+                      EdgeTab(
+                        side: EdgeSide.right,
+                        icon: AppIcons.call,
+                        tooltip: l10n.call,
+                        onTap: () => CallService.instance
+                            .call(widget.chatCode, video: false),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
@@ -446,6 +467,8 @@ class _NotchState extends State<_Notch>
     super.initState();
     watchOpenRequests.addListener(_onWatchRequest);
     boardOpenRequests.addListener(_onBoardRequest);
+    Tips.done.addListener(_onTips);
+    _hintPull();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _syncHop();
@@ -461,6 +484,19 @@ class _NotchState extends State<_Notch>
         }
       });
     }
+  }
+
+  void _onTips() {
+    if (mounted) setState(() {});
+  }
+
+  /// Until the menu was first pulled open: the notch hops once, shortly
+  /// after the chat opens, and a hint under it says what pulling gives.
+  Future<void> _hintPull() async {
+    await Tips.load();
+    if (!Tips.due(Tip.notch)) return;
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    if (mounted && !_hop.isAnimating) _hop.forward(from: 0);
   }
 
   /// Animates to the droplet or the notch and remembers which.
@@ -609,6 +645,8 @@ class _NotchState extends State<_Notch>
     }
     _drag = 0;
     if (pull > _boardPull) {
+      // Found the menu: the hint has done its job.
+      Tips.finish(Tip.notch);
       if (widget.watching && !_showWatch) {
         // The video the chat is watching comes first.
         _showWatch = true;
@@ -792,6 +830,7 @@ class _NotchState extends State<_Notch>
   void dispose() {
     watchOpenRequests.removeListener(_onWatchRequest);
     boardOpenRequests.removeListener(_onBoardRequest);
+    Tips.done.removeListener(_onTips);
     _hopTimer?.cancel();
     _hop.dispose();
     _open.dispose();
@@ -811,7 +850,7 @@ class _NotchState extends State<_Notch>
         !widget.gameTaken &&
         (_showBoard || (peeking && widget.playing && !_showMenu));
     final menuShown = !watchShown && (_showMenu || boardShown || peeking);
-    return ConstrainedBox(
+    final notch = ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: (boardShown && widget.wide) || watchShown
             ? double.infinity
@@ -984,6 +1023,21 @@ class _NotchState extends State<_Notch>
           ),
         ),
       ),
+    );
+    if (!Tips.due(Tip.notch) || menuShown || watchShown || pull > 0) {
+      return notch;
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        notch,
+        const SizedBox(height: 6),
+        TipBubble(
+          icon: AppIcons.arrowDown,
+          text: l10n.tipPullNotch,
+          onClose: () => Tips.finish(Tip.notch),
+        ),
+      ],
     );
   }
 }

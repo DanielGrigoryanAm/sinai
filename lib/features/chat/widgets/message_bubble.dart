@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:sinai/common/tips.dart';
 import 'package:sinai/common/app_dialog.dart';
 import 'package:sinai/common/toast.dart';
 import 'package:flutter/services.dart';
@@ -96,6 +97,7 @@ class MessageBubble extends StatelessWidget {
   /// Double tap only ever adds a like, like in most messengers; removing it
   /// is done from the reaction chip or the picker.
   void _like() {
+    Tips.finish(Tip.like);
     final mine = message.reactions[myId];
     final like = QuickReactionsStore.instance.like;
     if (mine != null && Reactions.emojiOf(mine) == like) return;
@@ -137,6 +139,7 @@ class MessageBubble extends StatelessWidget {
   }
 
   Future<void> _openMenu(BuildContext bubbleContext) async {
+    Tips.finish(Tip.menu);
     // The menu would open under the keyboard: close it first and let the
     // messages settle before measuring where the bubble is.
     // Read from the window: the chat screen hides the keyboard inset
@@ -790,7 +793,10 @@ class _SwipeToReplyState extends State<_SwipeToReply>
   }
 
   void _end([DragEndDetails? _]) {
-    if (_armed) widget.onReply?.call();
+    if (_armed) {
+      Tips.finish(Tip.reply);
+      widget.onReply?.call();
+    }
     _armed = false;
     _backFrom = _offset;
     _back.forward(from: 0);
