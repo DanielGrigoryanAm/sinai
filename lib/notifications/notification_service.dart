@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sinai/api/api_client.dart';
+import 'package:sinai/api/chats_api.dart';
 
 /// Registers this device for push notifications and opens the right chat
 /// when the user taps one.
@@ -45,7 +46,7 @@ class NotificationService {
 
       // Tapped while the app was closed, which is what launched it.
       final initial = await messaging.getInitialMessage();
-      if (initial != null) _openChatFrom(initial);
+      if (initial != null) unawaited(_openChatFrom(initial));
     } catch (e) {
       debugPrint('Push notifications are unavailable: $e');
     }
@@ -99,9 +100,14 @@ class NotificationService {
     }
   }
 
-  void _openChatFrom(RemoteMessage message) {
+  Future<void> _openChatFrom(RemoteMessage message) async {
     final chatCode = message.data['chatCode'];
     if (chatCode is! String || chatCode.isEmpty) return;
+    // The message the push carries is put in the chat first, so it opens
+    // with it.
+    if (message.data['message'] case final String raw) {
+      await ChatsApi.instance.addToCache(chatCode, [raw]);
+    }
 
     final chatName = message.data['chatName'];
     onOpenChat?.call(

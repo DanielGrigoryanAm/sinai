@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:path_parsing/path_parsing.dart';
@@ -117,6 +118,11 @@ class ChatWallpaperStore extends ValueNotifier<Map<String, ChatWallpaper>> {
 
 /// [chat]'s pattern filling the space behind the messages; nothing when
 /// the chat has none.
+///
+/// Shown as a picture drawn once ([_WallpaperImages]): drawn as it was,
+/// hundreds of turned emoji or outlines, the phone drew them all again
+/// on every frame anything moved (opening the chat, scrolling, the
+/// keyboard), as Impeller keeps no picture of a painting.
 class ChatWallpaperView extends StatelessWidget {
   const ChatWallpaperView({super.key, required this.chatCode});
 
@@ -130,17 +136,142 @@ class ChatWallpaperView extends StatelessWidget {
         final wallpaper = ChatWallpaperStore.instance.of(chatCode);
         if (wallpaper == null) return const SizedBox.shrink();
         return IgnorePointer(
-          // Drawn once and kept while the messages scroll over it.
-          child: RepaintBoundary(
-            child: CustomPaint(
-              painter: WallpaperPainter(wallpaper,
-                  lineColor: context.colorTheme.textPrimary),
-              size: Size.infinite,
-            ),
+          child: _WallpaperImage(
+            wallpaper: wallpaper,
+            lineColor: context.colorTheme.textPrimary,
           ),
         );
       },
     );
+  }
+}
+
+/// The pattern's picture, the size of the whole screen, laid from the
+/// top left: a smaller space (the keyboard up, the preview in Chat
+/// colors) shows its top part, the same cells the painter would draw.
+class _WallpaperImage extends StatefulWidget {
+  const _WallpaperImage({required this.wallpaper, required this.lineColor});
+
+  final ChatWallpaper wallpaper;
+  final Color lineColor;
+
+  @override
+  State<_WallpaperImage> createState() => _WallpaperImageState();
+}
+
+class _WallpaperImageState extends State<_WallpaperImage> {
+  _WallpaperKey? _key;
+
+  /// This view's own handle on the cached picture.
+  ui.Image? _image;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _update();
+  }
+
+  @override
+  void didUpdateWidget(_WallpaperImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _update();
+  }
+
+  void _update() {
+    final size = MediaQuery.sizeOf(context);
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    if (size.isEmpty) return;
+    final key = _WallpaperKey(
+      widget.wallpaper,
+      widget.lineColor,
+      (size.width * ratio).ceil(),
+      (size.height * ratio).ceil(),
+      ratio,
+    );
+    if (key == _key) return;
+    _key = key;
+    _image?.dispose();
+    _image = _WallpaperImages.of(key).clone();
+  }
+
+  @override
+  void dispose() {
+    _image?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RawImage(
+      image: _image,
+      scale: _key?.ratio ?? 1,
+      // Pixel for pixel, cut to the space from the top left.
+      fit: BoxFit.none,
+      alignment: Alignment.topLeft,
+      filterQuality: FilterQuality.none,
+    );
+  }
+}
+
+@immutable
+class _WallpaperKey {
+  const _WallpaperKey(
+      this.wallpaper, this.lineColor, this.width, this.height, this.ratio);
+
+  final ChatWallpaper wallpaper;
+  final Color lineColor;
+
+  /// In pixels.
+  final int width;
+  final int height;
+  final double ratio;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _WallpaperKey &&
+      other.wallpaper == wallpaper &&
+      other.lineColor == lineColor &&
+      other.width == width &&
+      other.height == height &&
+      other.ratio == ratio;
+
+  @override
+  int get hashCode => Object.hash(wallpaper, lineColor, width, height, ratio);
+}
+
+/// The patterns' pictures, drawn once and kept for the last few chats, so
+/// opening one again costs nothing.
+abstract final class _WallpaperImages {
+  /// A screen-sized picture is ~10 MB on a sharp screen.
+  static const _keep = 2;
+
+  /// Oldest used first.
+  static final _cache = <_WallpaperKey, ui.Image>{};
+
+  static ui.Image of(_WallpaperKey key) {
+    final hit = _cache.remove(key);
+    if (hit != null) return _cache[key] = hit;
+    final image = _draw(key);
+    _cache[key] = image;
+    while (_cache.length > _keep) {
+      // Views showing it hold their own handles; this only lets go of ours.
+      _cache.remove(_cache.keys.first)!.dispose();
+    }
+    return image;
+  }
+
+  static ui.Image _draw(_WallpaperKey key) {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)..scale(key.ratio);
+    WallpaperPainter(key.wallpaper, lineColor: key.lineColor).paint(
+      canvas,
+      Size(key.width / key.ratio, key.height / key.ratio),
+    );
+    final picture = recorder.endRecording();
+    // Drawn on the GPU when first shown, then kept as a texture.
+    final image = picture.toImageSync(key.width, key.height);
+    picture.dispose();
+    return image;
   }
 }
 

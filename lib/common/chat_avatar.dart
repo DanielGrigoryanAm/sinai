@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/api/media_url.dart';
 import 'package:sinai/features/chat/widgets/edge_tab.dart';
+import 'package:sinai/theme/color_theme.dart';
 
 /// Round avatar: the photo when there is one, otherwise the first letter
 /// of [title] on a grey circle, or when [glass] on a circle of the notch's
@@ -39,22 +40,29 @@ class ChatAvatar extends StatelessWidget {
     final url = photoUrl;
 
     if (glass && (url == null || url.isEmpty)) {
-      // The notch's clear glass (blur and rim), the letter in the chat's
-      // own colour.
+      // The notch's clear glass (its tint and rim), the letter in the
+      // chat's own colour.
       return SizedBox.square(
         dimension: size,
         child: GlassShape(
           shape: const _CircleShape(),
           shadow: false,
+          // The list behind is plain: the blur showed just its colour,
+          // made more saturated, at the cost of a pass over the screen per
+          // row on every frame. That colour is laid under the tint instead.
+          blur: 0,
           child: ColoredBox(
-            color: Glass.tint(Colors.white, opacity: Glass.opacity + 0.1),
-            child: Center(
-              child: Text(
-                initial,
-                style: context.textTheme.titleSmall.copyWith(
-                  fontSize: size * 0.38,
-                  fontWeight: FontWeight.w700,
-                  color: _letterColors[_shadeOf(trimmed)],
+            color: Glass.saturated(context.colorTheme.backgroundPrimary),
+            child: ColoredBox(
+              color: Glass.tint(Colors.white, opacity: Glass.opacity + 0.1),
+              child: Center(
+                child: Text(
+                  initial,
+                  style: context.textTheme.titleSmall.copyWith(
+                    fontSize: size * 0.38,
+                    fontWeight: FontWeight.w700,
+                    color: _letterColors[_shadeOf(trimmed)],
+                  ),
                 ),
               ),
             ),

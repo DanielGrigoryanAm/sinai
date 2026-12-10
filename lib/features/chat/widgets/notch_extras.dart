@@ -141,10 +141,28 @@ class _Wave extends StatefulWidget {
 }
 
 class _WaveState extends State<_Wave> with SingleTickerProviderStateMixin {
+  // Beats only while playing: paused, the bars lie still and ask for no
+  // frames.
   late final AnimationController _beat = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
-  )..repeat();
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.playing) _beat.repeat();
+  }
+
+  @override
+  void didUpdateWidget(_Wave oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.playing && !_beat.isAnimating) {
+      _beat.repeat();
+    } else if (!widget.playing && _beat.isAnimating) {
+      _beat.stop();
+    }
+  }
 
   @override
   void dispose() {

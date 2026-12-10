@@ -196,6 +196,8 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
     final askedAt = DateTime.now();
     try {
       _summaries = await _chatsApi.chats();
+      // Chats with new messages are fetched now, so they open with them.
+      unawaited(_chatsApi.prefetchUnread(_summaries));
       // Deletions the backend had already made when this was asked for
       // are in it: a chat still listed was joined again, so it shows.
       _gone.removeWhere(
@@ -286,7 +288,9 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
     Emitter<ChatState> emit,
   ) async {
     final code = event.chatCode.toUpperCase();
+    if (_openCode != null) ChatsApi.openChats.remove(_openCode);
     _openCode = code;
+    ChatsApi.openChats.add(code);
     _openMessages = const [];
     _othersRead.clear();
     _more = false;
@@ -724,7 +728,10 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
     _chatsReload?.cancel();
     _cacheSoon?.cancel();
     final code = _openCode;
-    if (code != null) unawaited(_chatsApi.cacheMessages(code, _openMessages));
+    if (code != null) {
+      ChatsApi.openChats.remove(code);
+      unawaited(_chatsApi.cacheMessages(code, _openMessages));
+    }
     for (final timer in _typingTimers.values) {
       timer.cancel();
     }

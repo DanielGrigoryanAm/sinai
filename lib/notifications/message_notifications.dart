@@ -8,6 +8,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sinai/api/api_config.dart';
+import 'package:sinai/api/chats_api.dart' show ChatsApi;
 import 'package:sinai/l10n/l10n.dart';
 
 /// New-message notifications on Android, shown by the app itself: the
@@ -71,6 +72,14 @@ class MessageNotifications {
     final code = payload?['chatCode'] as String?;
     if (code == null || code.isEmpty) return;
     final name = payload?['chatName'] as String?;
+    // The messages this notification lists are put in the chat first, so
+    // it opens with them.
+    await ChatsApi.instance.addToCache(code, [
+      for (final raw
+          in await SharedPreferencesAsync().getStringList(_linesKey(code)) ??
+              const <String>[])
+        if (_payload(raw)?['m'] case final String message) message,
+    ]);
     onOpenChat?.call(code, name == null || name.isEmpty ? null : name);
   }
 
@@ -96,6 +105,8 @@ class MessageNotifications {
         's': sender == null || sender.isEmpty ? strings.someone : sender,
         't': text,
         'at': DateTime.now().millisecondsSinceEpoch,
+        // The message itself, laid into the chat when this is tapped.
+        if (data['message'] case final String message) 'm': message,
       },
     ];
     final kept = lines.length > _maxLines

@@ -494,29 +494,32 @@ class _NotchState extends State<_Notch>
   /// Hops the notch down every 10 seconds while a game or a video waits
   /// on the user; each hop takes 300 ms.
   static const _hopEvery = Duration(seconds: 10);
-  static const _hopUp = 300 / 10000;
 
+  /// One hop. Only runs for its 300 ms: a controller repeating over the
+  /// whole wait asked for a frame on every vsync, and the whole chat
+  /// (pattern, blurs, bubbles) was drawn again at full frame rate.
   late final AnimationController _hop = AnimationController(
     vsync: this,
-    duration: _hopEvery,
-  )..addListener(() {
-      // Rebuilds only during the hop, not for the rest of the wait.
-      if (_hop.value < _hopUp * 1.2) setState(() {});
-    });
+    duration: const Duration(milliseconds: 300),
+  )..addListener(() => setState(() {}));
 
-  double get _hopOffset {
-    final t = _hop.value;
-    return t < _hopUp ? 16 * math.sin(math.pi * t / _hopUp) : 0;
-  }
+  /// Starts a hop every [_hopEvery] while waiting.
+  Timer? _hopTimer;
+
+  double get _hopOffset =>
+      _hop.isAnimating ? 16 * math.sin(math.pi * _hop.value) : 0;
 
   void _syncHop() {
     // A game waiting on the user, a video the chat watches without them,
     // or a poll they haven't voted in.
     final hop =
         (widget.waiting && !_showBoard) || (widget.watching && !_showWatch);
-    if (hop && !_hop.isAnimating) {
-      _hop.repeat();
-    } else if (!hop && _hop.isAnimating) {
+    if (hop && _hopTimer == null) {
+      _hop.forward(from: 0);
+      _hopTimer = Timer.periodic(_hopEvery, (_) => _hop.forward(from: 0));
+    } else if (!hop && _hopTimer != null) {
+      _hopTimer!.cancel();
+      _hopTimer = null;
       _hop
         ..stop()
         ..value = 0;
@@ -789,6 +792,7 @@ class _NotchState extends State<_Notch>
   void dispose() {
     watchOpenRequests.removeListener(_onWatchRequest);
     boardOpenRequests.removeListener(_onBoardRequest);
+    _hopTimer?.cancel();
     _hop.dispose();
     _open.dispose();
     super.dispose();

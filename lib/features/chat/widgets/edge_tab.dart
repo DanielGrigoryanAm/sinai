@@ -146,6 +146,21 @@ abstract final class Glass {
         inner: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
       );
 
+  /// [color] as it looks through the glass's filter: what the blur over a
+  /// plain background shows, for glass drawn without one.
+  static Color saturated(Color color) {
+    double channel(int i) => (_saturate[i * 5] * color.r +
+            _saturate[i * 5 + 1] * color.g +
+            _saturate[i * 5 + 2] * color.b)
+        .clamp(0.0, 1.0);
+    return Color.from(
+      alpha: color.a,
+      red: channel(0),
+      green: channel(1),
+      blue: channel(2),
+    );
+  }
+
   static const _r = 0.2126 * (1 - saturation);
   static const _g = 0.7152 * (1 - saturation);
   static const _b = 0.0722 * (1 - saturation);
@@ -263,7 +278,9 @@ class GlassShape extends StatelessWidget {
   /// The soft shadow under the glass; off for glass lying flat on a list.
   final bool shadow;
 
-  /// How much what is behind is blurred.
+  /// How much what is behind is blurred; 0 skips the blur, for glass
+  /// over a plain background (each blur is a pass over the screen every
+  /// frame, too dear for every row of a list).
   final double blur;
 
   @override
@@ -273,10 +290,12 @@ class GlassShape extends StatelessWidget {
       foregroundPainter: _RimPainter(shape),
       child: ClipPath(
         clipper: shape,
-        child: BackdropFilter(
-          filter: Glass.filterFor(blur),
-          child: child,
-        ),
+        child: blur <= 0
+            ? child
+            : BackdropFilter(
+                filter: Glass.filterFor(blur),
+                child: child,
+              ),
       ),
     );
   }

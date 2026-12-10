@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:http/http.dart' as http;
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/api_config.dart';
@@ -156,6 +158,95 @@ class ChatsApi {
       _messagesCache(code),
       [for (final m in newest) m.toJson()],
     );
+  }
+
+  /// Chats open on screen now: their own bloc keeps their cache, so
+  /// [prefetchUnread] leaves them alone.
+  static final openChats = <String>{};
+
+  /// Each chat's last activity already fetched by [prefetchUnread], so a
+  /// list reload doesn't fetch the same again.
+  static final _prefetched = <String, DateTime?>{};
+
+  /// Brings the cache of chats with unread messages up to date, a few at a
+  /// time, so opening one shows the new messages at once instead of the
+  /// old ones and then, a moment later, the new.
+  Future<void> prefetchUnread(List<ChatSummary> chats, {int most = 8}) async {
+    final todo = [
+      for (final c in chats)
+        if (c.hasUnread &&
+            !openChats.contains(c.code) &&
+            (!_prefetched.containsKey(c.code) ||
+                _prefetched[c.code] != c.lastActivityAt))
+          c,
+    ]..sort((a, b) => (b.lastActivityAt ?? DateTime(0))
+        .compareTo(a.lastActivityAt ?? DateTime(0)));
+    final chosen = todo.take(most).toList();
+    for (final c in chosen) {
+      _prefetched[c.code] = c.lastActivityAt;
+    }
+    // Two at a time: quick, without crowding the requests of the screen.
+    for (var i = 0; i < chosen.length; i += 2) {
+      await Future.wait([
+        for (final c in chosen.skip(i).take(2)) _prefetch(c.code),
+      ]);
+    }
+  }
+
+  Future<void> _prefetch(String code) async {
+    try {
+      final latest = await messages(code, limit: 30);
+      if (openChats.contains(code) || latest.isEmpty) return;
+      final cached = await cachedMessages(code) ?? const <ChatMessage>[];
+      if (openChats.contains(code)) return;
+      // The cached ones are kept only when they reach the new page; with
+      // a gap between, the page alone, as the chat itself would show.
+      final oldestNew = latest.first.createdAt;
+      final newestOld = cached.lastOrNull?.createdAt;
+      final joins = oldestNew != null &&
+          newestOld != null &&
+          !newestOld.isBefore(oldestNew);
+      final ids = {for (final m in latest) m.id};
+      await cacheMessages(code, [
+        if (joins)
+          for (final m in cached)
+            if (!ids.contains(m.id) &&
+                m.createdAt != null &&
+                m.createdAt!.isBefore(oldestNew))
+              m,
+        ...latest,
+      ]);
+    } catch (e) {
+      // Tried again on the next list load.
+      _prefetched.remove(code);
+      debugPrint('Prefetching $code failed: $e');
+    }
+  }
+
+  /// Lays messages that came in pushes (`data.message`, JSON as from
+  /// /messages) into [code]'s cache, so the chat opened from the
+  /// notification shows them at once; its newest page replaces them a
+  /// moment later as usual. Never throws.
+  Future<void> addToCache(String code, Iterable<String> raws) async {
+    try {
+      final added = <ChatMessage>[];
+      for (final raw in raws) {
+        final json = jsonDecode(raw);
+        if (json is Map<String, dynamic>) added.add(message(json));
+      }
+      if (added.isEmpty) return;
+      final ids = {for (final m in added) m.id};
+      final cached = await cachedMessages(code) ?? const <ChatMessage>[];
+      final all = [
+        for (final m in cached)
+          if (!ids.contains(m.id)) m,
+        ...added,
+      ]..sort((a, b) =>
+          (a.createdAt ?? DateTime(0)).compareTo(b.createdAt ?? DateTime(0)));
+      await cacheMessages(code, all);
+    } catch (e) {
+      debugPrint('Could not keep the pushed messages: $e');
+    }
   }
 
   /// Creates a chat; returns its code.

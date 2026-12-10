@@ -469,20 +469,19 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     DraftStore.instance.set(widget.chatCode, chatController.text);
   }
 
-  /// Scrolled up far enough to show the "to the latest" button.
-  bool _scrolledAway = false;
+  /// Scrolled up far enough to show the "to the latest" button. Kept
+  /// apart from the screen's state: a setState here rebuilt every bubble.
+  final _scrolledAway = ValueNotifier(false);
 
   /// Messages from others that arrived while scrolled away.
-  int _newWhileAway = 0;
+  final _newWhileAway = ValueNotifier(0);
   String? _lastMessageId;
 
   void _trackScrolledAway() {
     final away = _messagesScrollController.offset > 400;
-    if (away == _scrolledAway) return;
-    setState(() {
-      _scrolledAway = away;
-      if (!away) _newWhileAway = 0;
-    });
+    if (away == _scrolledAway.value) return;
+    _scrolledAway.value = away;
+    if (!away) _newWhileAway.value = 0;
   }
 
   void _onMessagesChanged(MessagesLoaded state) {
@@ -490,9 +489,23 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     final last = state.messages.last;
     final previous = _lastMessageId;
     _lastMessageId = last.id;
-    if (previous == null || previous == last.id || !_scrolledAway) return;
+    if (previous == null || previous == last.id || !_scrolledAway.value) {
+      return;
+    }
     if (last.senderId == currentUserId()) return;
-    setState(() => _newWhileAway++);
+    _newWhileAway.value++;
+  }
+
+  /// Whether the messages list must be built again for [current]. A
+  /// failure (shown as a toast, the chat comes right back) left the list
+  /// for a frame and rebuilt every bubble; an upload starting or ending
+  /// only changes the "Sending" line under it.
+  static bool _listChanged(ChatState previous, ChatState current) {
+    if (current is! MessagesLoaded) return current is ChatLoading;
+    if (previous is! MessagesLoaded) return true;
+    return !identical(previous.messages, current.messages) ||
+        previous.seenAt != current.seenAt ||
+        previous.isLoadingMore != current.isLoadingMore;
   }
 
   void _scrollToBottom() {
@@ -528,6 +541,8 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     _highlightTimer?.cancel();
     _fieldFocus.dispose();
     _messagesScrollController.dispose();
+    _scrolledAway.dispose();
+    _newWhileAway.dispose();
     super.dispose();
   }
 
@@ -570,6 +585,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                 child: GestureDetector(
                   onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
                   child: BlocBuilder<ChatBloc, ChatState>(
+                    buildWhen: _listChanged,
                     builder: (context, state) {
                       if (state is ChatLoading) {
                         return const Center(child: CircularProgressIndicator());
@@ -791,12 +807,18 @@ class _ChatScreenViewState extends State<ChatScreenView> {
               Positioned(
                 right: 16,
                 bottom: _inputHeight + 8,
-                child: AnimatedScale(
-                  scale: _scrolledAway ? 1 : 0,
-                  duration: const Duration(milliseconds: 180),
-                  child: _ToLatestButton(
-                    count: _newWhileAway,
-                    onTap: _scrollToBottom,
+                child: ValueListenableBuilder(
+                  valueListenable: _scrolledAway,
+                  builder: (context, away, _) => AnimatedScale(
+                    scale: away ? 1 : 0,
+                    duration: const Duration(milliseconds: 180),
+                    child: ValueListenableBuilder(
+                      valueListenable: _newWhileAway,
+                      builder: (context, count, _) => _ToLatestButton(
+                        count: count,
+                        onTap: _scrollToBottom,
+                      ),
+                    ),
                   ),
                 ),
               ),
