@@ -32,6 +32,12 @@ class MainActivity : FlutterActivity() {
         // Opened by answering on the incoming-call screen (maybe on a locked
         // phone): over the lock screen at once, before Flutter even starts.
         if (answeredCall(intent)) overLockScreen(true)
+        // Reopened from Recents (or restored after Android killed the app),
+        // the activity gets its first intent again: a "Share" handled long
+        // ago would show the chat picker once more. Start as a plain launch.
+        if (staleShare(intent, savedInstanceState)) {
+            intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        }
         super.onCreate(savedInstanceState)
         createMessagesChannel()
     }
@@ -39,6 +45,13 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (answeredCall(intent)) overLockScreen(true)
+    }
+
+    private fun staleShare(intent: Intent?, saved: Bundle?): Boolean {
+        val action = intent?.action ?: return false
+        if (action != Intent.ACTION_SEND && action != Intent.ACTION_SEND_MULTIPLE) return false
+        return saved != null ||
+            (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
     }
 
     private fun answeredCall(intent: Intent?) =
