@@ -549,5 +549,19 @@
   "codeFieldHint": "Код",
   "codeKindsHint": "6 символов — группа, 8 — профиль человека",
   "alreadyMember": "Вы уже в этом чате",
-  "groupLabel": "Группа"
+  "groupLabel": "Группа",
+  "whoCanJoin": "Кто может вступить",
+  "privateGroup": "Приватная группа",
+  "privateGroupHint": "Вступить и читать сообщения могут только те, кого примете вы или админ",
+  "openGroupHint": "Любой с кодом может читать сообщения и вступить",
+  "privateGroupGuestHint": "Это приватная группа. Попросите вступить, чтобы видеть сообщения",
+  "askToJoinHint": "Владелец или админ увидит вашу заявку",
+  "joinRequestSentHint": "Заявка отправлена. Вы получите уведомление, когда вас примут",
+  "joinRequestDeclinedHint": "Заявку отклонили. Попросить снова можно через сутки",
+  "cancelJoinRequest": "Заявка отправлена · Отменить",
+  "requestToJoin": "Попросить вступить",
+  "joinRequests": "Заявки на вступление",
+  "noJoinRequests": "Заявок нет",
+  "joinRequestsWaiting": "{count, plural, one{{count} ждёт} few{{count} ждут} many{{count} ждут} other{{count} ждут}}",
+  "joinRequestAccepted": "{name} теперь в группе"
 }

@@ -81,8 +81,10 @@ void main() async {
     }
     await FirebaseAuth.instance.signOut();
   }
+  // A debug build against a local backend signs in as its test user
+  // first, even when a Google account is still signed in here.
   final hasAccount =
-      FirebaseAuth.instance.currentUser != null || await _devSignIn();
+      await _devSignIn() || FirebaseAuth.instance.currentUser != null;
 
   // The backend may end the session (e.g. a refresh token used twice, as
   // when two copies of the app renewed it): start a new one from the

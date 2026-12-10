@@ -249,16 +249,47 @@ class ChatsApi {
     }
   }
 
-  /// Creates a chat; returns its code.
-  Future<String> create(String name) async {
-    final chat = await _api.post('/v1/chats', {'name': name}) as Map;
+  /// Creates a chat; returns its code. A [private] group is joined only
+  /// by a request the owner or an admin accepts.
+  Future<String> create(String name, {bool private = false}) async {
+    final chat = await _api
+        .post('/v1/chats', {'name': name, if (private) 'private': true}) as Map;
     return chat['code'] as String;
   }
+
+  /// Asks to join the private group with this code; returns its preview
+  /// as the user now sees it (`request: pending`). Throws [ApiException]
+  /// 403 `declined` within a day of a decline.
+  Future<Map<String, dynamic>> askToJoin(String code) async =>
+      await _api.post('${_chat(code)}/requests') as Map<String, dynamic>;
+
+  /// Takes the user's waiting request to join back.
+  Future<void> cancelJoinRequest(String code) =>
+      _api.delete('${_chat(code)}/requests/me');
+
+  /// Owner and admins: who asks to join (`[{userId, name, photoUrl,
+  /// createdAt}]`), oldest first.
+  Future<List<Map<String, dynamic>>> joinRequests(String code) async => [
+        for (final r in await _api.get('${_chat(code)}/requests') as List)
+          Map<String, dynamic>.from(r as Map),
+      ];
+
+  /// Owner and admins: lets the asker in, or declines (they may ask again
+  /// in a day).
+  Future<void> answerJoinRequest(String code, String userId,
+          {required bool accept}) =>
+      _api.post(
+          '${_chat(code)}/requests/$userId/${accept ? 'accept' : 'decline'}');
+
+  /// Owner only: makes the group private or open again.
+  Future<void> setPrivate(String code, bool private) =>
+      _api.patch(_chat(code), {'private': private});
 
   Future<void> join(String code) => _api.post('${_chat(code)}/join');
 
   /// What the group with this code is, before joining: `{code, name,
-  /// members, member, removed}`; throws [ApiException] 404 for a wrong
+  /// members, member, removed, photoUrl, private, request, askAgainAt}`
+  /// (`request`: `pending`, `declined` or empty); throws [ApiException] 404 for a wrong
   /// code.
   Future<Map<String, dynamic>> groupPreview(String code) async =>
       await _api.get('${_chat(code)}/preview') as Map<String, dynamic>;
@@ -569,6 +600,7 @@ class ChatsApi {
       folder: c['folder'] as String?,
       pinned: c['pinnedAt'] != null,
       mutedUntil: DateTime.tryParse('${c['mutedUntil']}')?.toLocal(),
+      requests: (c['requests'] as num?)?.toInt() ?? 0,
     );
   }
 }

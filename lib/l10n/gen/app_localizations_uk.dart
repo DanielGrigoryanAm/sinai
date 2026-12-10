@@ -1827,4 +1827,63 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get groupLabel => 'Група';
+
+  @override
+  String get whoCanJoin => 'Хто може вступити';
+
+  @override
+  String get privateGroup => 'Приватна група';
+
+  @override
+  String get privateGroupHint =>
+      'Вступити й читати повідомлення можуть лише ті, кого приймете ви або адмін';
+
+  @override
+  String get openGroupHint =>
+      'Будь-хто з кодом може читати повідомлення й вступити';
+
+  @override
+  String get privateGroupGuestHint =>
+      'Це приватна група. Попросіть вступити, щоб бачити повідомлення';
+
+  @override
+  String get askToJoinHint => 'Власник або адмін побачить вашу заявку';
+
+  @override
+  String get joinRequestSentHint =>
+      'Заявку надіслано. Ви отримаєте сповіщення, коли вас приймуть';
+
+  @override
+  String get joinRequestDeclinedHint =>
+      'Заявку відхилили. Попросити знову можна через добу';
+
+  @override
+  String get cancelJoinRequest => 'Заявку надіслано · Скасувати';
+
+  @override
+  String get requestToJoin => 'Попросити вступити';
+
+  @override
+  String get joinRequests => 'Заявки на вступ';
+
+  @override
+  String get noJoinRequests => 'Заявок немає';
+
+  @override
+  String joinRequestsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count чекають',
+      many: '$count чекають',
+      few: '$count чекають',
+      one: '$count чекає',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String joinRequestAccepted(String name) {
+    return '$name тепер у групі';
+  }
 }

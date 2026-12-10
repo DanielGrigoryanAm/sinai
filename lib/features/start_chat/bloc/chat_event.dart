@@ -10,10 +10,13 @@ sealed class ChatEvent extends Equatable {
 class CreateChatEvent extends ChatEvent {
   final String name;
 
-  const CreateChatEvent(this.name);
+  /// Joined only by a request the owner or an admin accepts.
+  final bool private;
+
+  const CreateChatEvent(this.name, {this.private = false});
 
   @override
-  List<Object> get props => [name];
+  List<Object> get props => [name, private];
 }
 
 class JoinChatEvent extends ChatEvent {

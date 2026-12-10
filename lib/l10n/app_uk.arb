@@ -549,5 +549,19 @@
   "codeFieldHint": "Код",
   "codeKindsHint": "6 символів — група, 8 — профіль людини",
   "alreadyMember": "Ви вже в цьому чаті",
-  "groupLabel": "Група"
+  "groupLabel": "Група",
+  "whoCanJoin": "Хто може вступити",
+  "privateGroup": "Приватна група",
+  "privateGroupHint": "Вступити й читати повідомлення можуть лише ті, кого приймете ви або адмін",
+  "openGroupHint": "Будь-хто з кодом може читати повідомлення й вступити",
+  "privateGroupGuestHint": "Це приватна група. Попросіть вступити, щоб бачити повідомлення",
+  "askToJoinHint": "Власник або адмін побачить вашу заявку",
+  "joinRequestSentHint": "Заявку надіслано. Ви отримаєте сповіщення, коли вас приймуть",
+  "joinRequestDeclinedHint": "Заявку відхилили. Попросити знову можна через добу",
+  "cancelJoinRequest": "Заявку надіслано · Скасувати",
+  "requestToJoin": "Попросити вступити",
+  "joinRequests": "Заявки на вступ",
+  "noJoinRequests": "Заявок немає",
+  "joinRequestsWaiting": "{count, plural, one{{count} чекає} few{{count} чекають} many{{count} чекають} other{{count} чекають}}",
+  "joinRequestAccepted": "{name} тепер у групі"
 }

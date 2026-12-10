@@ -1821,4 +1821,62 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get groupLabel => 'Gruppo';
+
+  @override
+  String get whoCanJoin => 'Chi può entrare';
+
+  @override
+  String get privateGroup => 'Gruppo privato';
+
+  @override
+  String get privateGroupHint =>
+      'Possono entrare e leggere i messaggi solo le persone accettate da te o da un admin';
+
+  @override
+  String get openGroupHint =>
+      'Chiunque abbia il codice può leggere i messaggi ed entrare';
+
+  @override
+  String get privateGroupGuestHint =>
+      'Questo gruppo è privato. Chiedi di entrare per vedere i messaggi';
+
+  @override
+  String get askToJoinHint =>
+      'Il proprietario o un admin vedrà la tua richiesta';
+
+  @override
+  String get joinRequestSentHint =>
+      'Richiesta inviata. Riceverai una notifica quando verrai accettato';
+
+  @override
+  String get joinRequestDeclinedHint =>
+      'La tua richiesta è stata rifiutata. Puoi chiedere di nuovo tra un giorno';
+
+  @override
+  String get cancelJoinRequest => 'Richiesta inviata · Annulla';
+
+  @override
+  String get requestToJoin => 'Chiedi di entrare';
+
+  @override
+  String get joinRequests => 'Richieste di ingresso';
+
+  @override
+  String get noJoinRequests => 'Nessuna richiesta';
+
+  @override
+  String joinRequestsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count in attesa',
+      one: '$count in attesa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String joinRequestAccepted(String name) {
+    return '$name ora è nel gruppo';
+  }
 }

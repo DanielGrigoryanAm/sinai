@@ -756,8 +756,12 @@ class _ChatRow extends StatelessWidget {
                                     ),
                                   )),
                         ),
-                        if (chat.hasUnread) ...[
+                        if (chat.requests > 0) ...[
                           const SizedBox(width: 12),
+                          _RequestsBadge(count: chat.requests),
+                        ],
+                        if (chat.hasUnread) ...[
+                          SizedBox(width: chat.requests > 0 ? 6 : 12),
                           _UnreadBadge(
                             count: chat.unreadCount,
                             muted: chat.muted,
@@ -781,6 +785,45 @@ class _ChatRow extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// People asking to join the group: a person-plus and their number, in an
+/// outlined pill, so it reads apart from the unread count.
+class _RequestsBadge extends StatelessWidget {
+  const _RequestsBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    return Semantics(
+      label: l10n.joinRequestsWaiting(count),
+      child: Container(
+        height: 22,
+        padding: const EdgeInsets.only(left: 6, right: 8),
+        decoration: BoxDecoration(
+          border: Border.all(color: colors.secondary, width: 1.5),
+          borderRadius: BorderRadius.circular(11),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(AppIcons.personAdd, size: 14, color: colors.secondary),
+            const SizedBox(width: 3),
+            Text(
+              count > 99 ? '99+' : '$count',
+              style: TextStyle(
+                color: colors.secondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -787,5 +787,21 @@
   "codeFieldHint": "Code",
   "codeKindsHint": "6 characters: a group. 8: a person's profile",
   "alreadyMember": "You're already in this chat",
-  "groupLabel": "Group"
+  "groupLabel": "Group",
+  "whoCanJoin": "Who can join",
+  "privateGroup": "Private group",
+  "privateGroupHint": "Only people you or an admin accept can join and read the messages",
+  "openGroupHint": "Anyone with the code can read the messages and join",
+  "privateGroupGuestHint": "This group is private. Ask to join to see its messages",
+  "askToJoinHint": "The owner or an admin will see your request",
+  "joinRequestSentHint": "Request sent. You'll be notified when you're let in",
+  "joinRequestDeclinedHint": "Your request was declined. You can ask again in a day",
+  "cancelJoinRequest": "Request sent · Cancel",
+  "requestToJoin": "Request to join",
+  "joinRequests": "Join requests",
+  "noJoinRequests": "No requests",
+  "joinRequestsWaiting": "{count, plural, one{{count} waiting} other{{count} waiting}}",
+  "@joinRequestsWaiting": {"placeholders": {"count": {"type": "int"}}},
+  "joinRequestAccepted": "{name} is in the group now",
+  "@joinRequestAccepted": {"placeholders": {"name": {"type": "String"}}}
 }

@@ -22,6 +22,7 @@ class ChatSummary extends Equatable {
     this.folder,
     this.pinned = false,
     this.mutedUntil,
+    this.requests = 0,
   });
 
   final String code;
@@ -78,6 +79,10 @@ class ChatSummary extends Equatable {
   /// future: for good); null when they are on.
   final DateTime? mutedUntil;
 
+  /// People asking to join this private group; only its owner and admins
+  /// get more than 0.
+  final int requests;
+
   /// Notifications are off right now.
   bool get muted => mutedUntil?.isAfter(DateTime.now()) ?? false;
 
@@ -112,6 +117,7 @@ class ChatSummary extends Equatable {
         folder: folder,
         pinned: pinned ?? this.pinned,
         mutedUntil: clearMuted ? null : mutedUntil ?? this.mutedUntil,
+        requests: requests,
       );
 
   /// Something in the chat is going on now: a move to make or a video.
@@ -139,5 +145,6 @@ class ChatSummary extends Equatable {
         folder,
         pinned,
         mutedUntil,
+        requests,
       ];
 }

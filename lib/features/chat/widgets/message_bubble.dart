@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:sinai/common/chat_avatar.dart';
 import 'package:sinai/common/tips.dart';
 import 'package:sinai/common/app_dialog.dart';
 import 'package:sinai/common/toast.dart';
@@ -52,7 +53,30 @@ class MessageBubble extends StatelessWidget {
     this.onTick,
     this.reactionChips = false,
     this.mentionNames = const [],
+    this.showAvatar = false,
+    this.senderPhotoUrl,
+    this.endsGroup = true,
+    this.onAvatarTap,
   });
+
+  /// The sender's photo was tapped: their profile.
+  final VoidCallback? onAvatarTap;
+
+  /// A group's layout: someone else's messages have a column on the left
+  /// with their photo by the last message of a run, their name in colour
+  /// inside the first, and every bubble's tail is at the bottom of a run's
+  /// last message instead of the top of its first.
+  final bool showAvatar;
+
+  /// The next message is someone else's (or on another day): this one
+  /// closes the run.
+  final bool endsGroup;
+
+  /// The sender's photo; null shows their first letter.
+  final String? senderPhotoUrl;
+
+  static const _avatarSize = 38.0;
+  static const _avatarGap = 8.0;
 
   /// The chat's members' names, highlighted where "@Name" mentions them.
   final List<String> mentionNames;
@@ -432,21 +456,89 @@ class MessageBubble extends StatelessWidget {
     );
   }
 
+  /// [bubble] with the sender's photo column on its left, when [on]: the
+  /// photo by the last message of a run (level with the tail), empty room
+  /// by the rest so their bubbles line up.
+  Widget _withAvatar(bool on, Widget bubble) {
+    if (!on) return bubble;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        SizedBox(
+          width: _avatarSize,
+          child: endsGroup
+              ? GestureDetector(
+                  onTap: onAvatarTap,
+                  child: ChatAvatar(
+                    title: message.senderName,
+                    photoUrl: senderPhotoUrl,
+                    size: _avatarSize,
+                    // A coloured letter, the colour of their name.
+                    glass: true,
+                  ),
+                )
+              : null,
+        ),
+        const SizedBox(width: _avatarGap),
+        Flexible(child: bubble),
+      ],
+    );
+  }
+
+  /// A group's text bubble opens with the sender's name in their colour.
+  Widget _withName(bool on, Widget content) {
+    if (!on) return content;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          message.senderName,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: avatarColorFor(message.senderName),
+          ),
+        ),
+        const SizedBox(height: 2),
+        content,
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
     final text = context.textTheme;
-    final maxWidth = MediaQuery.sizeOf(context).width * 0.76;
+    final withAvatar = showAvatar && !isMe;
+    final maxWidth = MediaQuery.sizeOf(context).width * 0.76 -
+        (withAvatar ? _avatarSize + _avatarGap : 0);
     final metaColor = isMe
         ? const Color(0xFF1B2030).withAlpha(140)
         : colors.textSecondary.withAlpha(190);
 
+    // A group's tail is at the bottom of a run's last bubble.
+    final tailBelow = showAvatar;
+    final tail = tailBelow ? endsGroup : startsGroup;
     final bubbleRadius = BorderRadius.only(
-      topLeft: !isMe && startsGroup ? _tailRadius : _radius,
-      topRight: isMe && startsGroup ? _tailRadius : _radius,
-      bottomLeft: _radius,
-      bottomRight: _radius,
+      topLeft: !isMe && tail && !tailBelow ? _tailRadius : _radius,
+      topRight: isMe && tail && !tailBelow ? _tailRadius : _radius,
+      bottomLeft: !isMe && tail && tailBelow ? _tailRadius : _radius,
+      bottomRight: isMe && tail && tailBelow ? _tailRadius : _radius,
     );
+    final plainText = message.blot == null &&
+        !message.isImage &&
+        message.file == null &&
+        message.todo == null &&
+        message.poll == null &&
+        message.call == null &&
+        !message.isVoice;
+    // In a group the name sits inside a text bubble, in the sender's
+    // colour; over other kinds of bubble it stays above.
+    final nameInside = showAvatar && startsGroup && !isMe && plainText;
 
     return _SwipeToReply(
       onReply: onReply,
@@ -455,174 +547,166 @@ class MessageBubble extends StatelessWidget {
         padding: EdgeInsets.only(top: startsGroup ? 12 : 4),
         child: Align(
           alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
-            child: Column(
-              crossAxisAlignment:
-                  isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-              children: [
-                if (startsGroup && !isMe)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 6, bottom: 4),
-                    child: Text(
-                      message.senderName,
-                      style: text.bodySmall.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                  ),
-                if (message.forwardedFrom != null)
-                  Padding(
-                    padding:
-                        const EdgeInsets.only(left: 6, right: 6, bottom: 3),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          AppIcons.forward,
-                          size: 13,
-                          color: colors.textSecondary,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            l10n.forwardedFrom(message.forwardedFrom!),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.bodySmall.copyWith(
-                              fontSize: 12,
-                              fontStyle: FontStyle.italic,
-                              color: colors.textSecondary,
-                            ),
+          child: _withAvatar(
+              withAvatar,
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                child: Column(
+                  crossAxisAlignment:
+                      isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                  children: [
+                    if (startsGroup && !isMe && !nameInside)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 6, bottom: 4),
+                        child: Text(
+                          message.senderName,
+                          style: text.bodySmall.copyWith(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: showAvatar
+                                ? avatarColorFor(message.senderName)
+                                : colors.textPrimary,
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                if (message.replyTo != null &&
-                    (message.isImage || message.isVoice))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
-                      decoration: BoxDecoration(
-                        color:
-                            isMe ? colors.myBubble : colors.backgroundSecondary,
-                        borderRadius: BorderRadius.circular(12),
                       ),
-                      child: _ReplyQuote(
-                        reply: message.replyTo!,
-                        isMe: isMe,
-                        onTap: onReplyTap,
+                    if (message.forwardedFrom != null)
+                      Padding(
+                        padding:
+                            const EdgeInsets.only(left: 6, right: 6, bottom: 3),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              AppIcons.forward,
+                              size: 13,
+                              color: colors.textSecondary,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                l10n.forwardedFrom(message.forwardedFrom!),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: text.bodySmall.copyWith(
+                                  fontSize: 12,
+                                  fontStyle: FontStyle.italic,
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ),
-                _Ear(
-                  show: startsGroup,
-                  isMe: isMe,
-                  color: message.isImage
-                      ? colors.backgroundSecondary
-                      : isMe
-                          ? colors.myBubble
-                          : colors.backgroundSecondary,
-                  child: _DoubleTapLike(
-                    // Messages still being sent have nothing to act on yet.
-                    onLongPress: message.createdAt == null ? null : _openMenu,
-                    onDoubleTap: onReact == null ? null : _like,
-                    onScrubPick: onReact == null || message.createdAt == null
-                        ? null
-                        : _pickFromScrubber,
-                    currentReaction: message.reactions[myId],
-                    child: message.blot != null && chatCode != null
-                        ? BlotRoomBubble(
-                            chatCode: chatCode!,
-                            messageId: message.id,
-                            view: message.blot!,
-                          )
-                        : message.isImage
-                            ? _buildImage(
-                                context,
-                                bubbleRadius,
-                                isMe
-                                    ? colors.myBubble
-                                    : colors.backgroundSecondary,
-                                metaColor,
+                    if (message.replyTo != null &&
+                        (message.isImage || message.isVoice))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+                          decoration: BoxDecoration(
+                            color: isMe
+                                ? colors.myBubble
+                                : colors.backgroundSecondary,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: _ReplyQuote(
+                            reply: message.replyTo!,
+                            isMe: isMe,
+                            onTap: onReplyTap,
+                          ),
+                        ),
+                      ),
+                    _Ear(
+                      show: tail,
+                      below: tailBelow,
+                      isMe: isMe,
+                      color: message.isImage
+                          ? colors.backgroundSecondary
+                          : isMe
+                              ? colors.myBubble
+                              : colors.backgroundSecondary,
+                      child: _DoubleTapLike(
+                        // Messages still being sent have nothing to act on yet.
+                        onLongPress:
+                            message.createdAt == null ? null : _openMenu,
+                        onDoubleTap: onReact == null ? null : _like,
+                        onScrubPick:
+                            onReact == null || message.createdAt == null
+                                ? null
+                                : _pickFromScrubber,
+                        currentReaction: message.reactions[myId],
+                        child: message.blot != null && chatCode != null
+                            ? BlotRoomBubble(
+                                chatCode: chatCode!,
+                                messageId: message.id,
+                                view: message.blot!,
                               )
-                            : message.file != null
-                                ? FileBubble(
-                                    file: message.file!,
-                                    color: isMe
+                            : message.isImage
+                                ? _buildImage(
+                                    context,
+                                    bubbleRadius,
+                                    isMe
                                         ? colors.myBubble
                                         : colors.backgroundSecondary,
-                                    radius: bubbleRadius,
-                                    meta: _buildMeta(
-                                      context,
-                                      color: metaColor,
-                                      seenColor: myAccent(context),
-                                    ),
+                                    metaColor,
                                   )
-                                : message.todo != null
-                                    ? TodoBubble(
-                                        todo: message.todo!,
+                                : message.file != null
+                                    ? FileBubble(
+                                        file: message.file!,
                                         color: isMe
                                             ? colors.myBubble
                                             : colors.backgroundSecondary,
                                         radius: bubbleRadius,
-                                        onTick: message.createdAt == null
-                                            ? null
-                                            : onTick,
                                         meta: _buildMeta(
                                           context,
                                           color: metaColor,
                                           seenColor: myAccent(context),
                                         ),
                                       )
-                                    : message.poll != null
-                                        ? PollBubble(
-                                            poll: message.poll!,
+                                    : message.todo != null
+                                        ? TodoBubble(
+                                            todo: message.todo!,
                                             color: isMe
                                                 ? colors.myBubble
                                                 : colors.backgroundSecondary,
                                             radius: bubbleRadius,
-                                            onVote: message.createdAt == null
+                                            onTick: message.createdAt == null
                                                 ? null
-                                                : onVote,
+                                                : onTick,
                                             meta: _buildMeta(
                                               context,
                                               color: metaColor,
                                               seenColor: myAccent(context),
                                             ),
                                           )
-                                        : message.call != null
-                                            ? _CallBubble(
-                                                call: message.call!,
-                                                isMe: isMe,
+                                        : message.poll != null
+                                            ? PollBubble(
+                                                poll: message.poll!,
                                                 color: isMe
                                                     ? colors.myBubble
                                                     : colors
                                                         .backgroundSecondary,
                                                 radius: bubbleRadius,
-                                                onTap: onCall,
+                                                onVote:
+                                                    message.createdAt == null
+                                                        ? null
+                                                        : onVote,
                                                 meta: _buildMeta(
                                                   context,
                                                   color: metaColor,
                                                   seenColor: myAccent(context),
                                                 ),
                                               )
-                                            : message.isVoice
-                                                ? _VoiceBubble(
-                                                    message: message,
-                                                    backdrop: !reactionChips,
+                                            : message.call != null
+                                                ? _CallBubble(
+                                                    call: message.call!,
+                                                    isMe: isMe,
                                                     color: isMe
                                                         ? colors.myBubble
                                                         : colors
                                                             .backgroundSecondary,
                                                     radius: bubbleRadius,
-                                                    accentColor: isMe
-                                                        ? myAccent(context)
-                                                        : colors.secondary,
+                                                    onTap: onCall,
                                                     meta: _buildMeta(
                                                       context,
                                                       color: metaColor,
@@ -630,108 +714,126 @@ class MessageBubble extends StatelessWidget {
                                                           myAccent(context),
                                                     ),
                                                   )
-                                                : Container(
-                                                    decoration: BoxDecoration(
-                                                      color: isMe
-                                                          ? colors.myBubble
-                                                          : colors
-                                                              .backgroundSecondary,
-                                                      borderRadius:
-                                                          bubbleRadius,
-                                                      boxShadow: _shadow,
-                                                    ),
-                                                    // The reactions' emoji fill the bubble
-                                                    // behind the text.
-                                                    child: ReactionBackdrop(
-                                                      seed: message.id,
-                                                      reactions: reactionChips
-                                                          ? const {}
-                                                          : message.reactions,
-                                                      radius: bubbleRadius,
-                                                      child: Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .fromLTRB(
-                                                                16, 10, 12, 8),
-                                                        // The time sits on the last line when it fits next to the
-                                                        // text and drops to its own line otherwise.
-                                                        child: _withQuote(
-                                                          _withLinkPreview(
-                                                              context,
-                                                              Wrap(
-                                                                alignment:
-                                                                    WrapAlignment
-                                                                        .end,
-                                                                crossAxisAlignment:
-                                                                    WrapCrossAlignment
-                                                                        .end,
-                                                                spacing: 10,
-                                                                runSpacing: 2,
-                                                                children: [
-                                                                  LinkText(
-                                                                    message
-                                                                        .text,
-                                                                    mentions:
-                                                                        mentionNames,
-                                                                    style: text
-                                                                        .bodyLarge
-                                                                        .copyWith(
-                                                                      height:
-                                                                          1.4,
-                                                                      color: context
-                                                                          .colorTheme
-                                                                          .textPrimary,
-                                                                    ),
-                                                                  ),
-                                                                  Padding(
-                                                                    padding: const EdgeInsets
-                                                                        .only(
-                                                                        bottom:
-                                                                            2),
-                                                                    child:
-                                                                        _buildMeta(
+                                                : message.isVoice
+                                                    ? _VoiceBubble(
+                                                        message: message,
+                                                        backdrop:
+                                                            !reactionChips,
+                                                        color: isMe
+                                                            ? colors.myBubble
+                                                            : colors
+                                                                .backgroundSecondary,
+                                                        radius: bubbleRadius,
+                                                        accentColor: isMe
+                                                            ? myAccent(context)
+                                                            : colors.secondary,
+                                                        meta: _buildMeta(
+                                                          context,
+                                                          color: metaColor,
+                                                          seenColor:
+                                                              myAccent(context),
+                                                        ),
+                                                      )
+                                                    : Container(
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: isMe
+                                                              ? colors.myBubble
+                                                              : colors
+                                                                  .backgroundSecondary,
+                                                          borderRadius:
+                                                              bubbleRadius,
+                                                          boxShadow: _shadow,
+                                                        ),
+                                                        // The reactions' emoji fill the bubble
+                                                        // behind the text.
+                                                        child: ReactionBackdrop(
+                                                          seed: message.id,
+                                                          reactions:
+                                                              reactionChips
+                                                                  ? const {}
+                                                                  : message
+                                                                      .reactions,
+                                                          radius: bubbleRadius,
+                                                          child: Padding(
+                                                            padding:
+                                                                const EdgeInsets
+                                                                    .fromLTRB(
+                                                                    16,
+                                                                    10,
+                                                                    12,
+                                                                    8),
+                                                            // The time sits on the last line when it fits next to the
+                                                            // text and drops to its own line otherwise.
+                                                            child: _withName(
+                                                                nameInside,
+                                                                _withQuote(
+                                                                  _withLinkPreview(
                                                                       context,
-                                                                      color:
-                                                                          metaColor,
-                                                                      seenColor:
-                                                                          myAccent(
-                                                                              context),
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              )),
+                                                                      Wrap(
+                                                                        alignment:
+                                                                            WrapAlignment.end,
+                                                                        crossAxisAlignment:
+                                                                            WrapCrossAlignment.end,
+                                                                        spacing:
+                                                                            10,
+                                                                        runSpacing:
+                                                                            2,
+                                                                        children: [
+                                                                          LinkText(
+                                                                            message.text,
+                                                                            mentions:
+                                                                                mentionNames,
+                                                                            style:
+                                                                                text.bodyLarge.copyWith(
+                                                                              height: 1.4,
+                                                                              color: context.colorTheme.textPrimary,
+                                                                            ),
+                                                                          ),
+                                                                          Padding(
+                                                                            padding:
+                                                                                const EdgeInsets.only(bottom: 2),
+                                                                            child:
+                                                                                _buildMeta(
+                                                                              context,
+                                                                              color: metaColor,
+                                                                              seenColor: myAccent(context),
+                                                                            ),
+                                                                          ),
+                                                                        ],
+                                                                      )),
+                                                                )),
+                                                          ),
                                                         ),
                                                       ),
-                                                    ),
-                                                  ),
-                  ),
-                ),
-                // Text and voice show their reactions as the bubble's
-                // background (ReactionBackdrop), unless the user chose chips
-                // for the chat; images, calls and the rest as chips.
-                if (message.reactions.isNotEmpty &&
-                    (reactionChips ||
-                        message.isImage ||
-                        message.call != null ||
-                        message.poll != null ||
-                        message.blot != null ||
-                        message.todo != null ||
-                        message.file != null))
-                  // Pulled up onto the bubble's lower edge, touching it.
-                  Transform.translate(
-                    offset: const Offset(0, -8),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: ReactionChips(
-                        reactions: message.reactions,
-                        myId: myId,
-                        onTap: (reaction) => onReact?.call(reaction),
                       ),
                     ),
-                  ),
-              ],
-            ),
-          ),
+                    // Text and voice show their reactions as the bubble's
+                    // background (ReactionBackdrop), unless the user chose chips
+                    // for the chat; images, calls and the rest as chips.
+                    if (message.reactions.isNotEmpty &&
+                        (reactionChips ||
+                            message.isImage ||
+                            message.call != null ||
+                            message.poll != null ||
+                            message.blot != null ||
+                            message.todo != null ||
+                            message.file != null))
+                      // Pulled up onto the bubble's lower edge, touching it.
+                      Transform.translate(
+                        offset: const Offset(0, -8),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: ReactionChips(
+                            reactions: message.reactions,
+                            myId: myId,
+                            onTap: (reaction) => onReact?.call(reaction),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              )),
         ),
       ),
     );
@@ -1625,6 +1727,7 @@ class MessageDatePill extends StatelessWidget {
 class _Ear extends StatelessWidget {
   const _Ear({
     required this.show,
+    this.below = false,
     required this.isMe,
     required this.color,
     required this.child,
@@ -1633,6 +1736,9 @@ class _Ear extends StatelessWidget {
   static const size = 10.0;
 
   final bool show;
+
+  /// At the bubble's bottom corner (a group) instead of its top.
+  final bool below;
   final bool isMe;
   final Color color;
   final Widget child;
@@ -1645,12 +1751,13 @@ class _Ear extends StatelessWidget {
       children: [
         child,
         Positioned(
-          top: 0,
+          top: below ? null : 0,
+          bottom: below ? 0 : null,
           left: isMe ? null : -size,
           right: isMe ? -size : null,
           child: CustomPaint(
             size: const Size.square(size),
-            painter: _EarPainter(color: color, isMe: isMe),
+            painter: _EarPainter(color: color, isMe: isMe, below: below),
           ),
         ),
       ],
@@ -1659,10 +1766,15 @@ class _Ear extends StatelessWidget {
 }
 
 class _EarPainter extends CustomPainter {
-  const _EarPainter({required this.color, required this.isMe});
+  const _EarPainter({
+    required this.color,
+    required this.isMe,
+    this.below = false,
+  });
 
   final Color color;
   final bool isMe;
+  final bool below;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1680,11 +1792,18 @@ class _EarPainter extends CustomPainter {
         ..translate(s, 0)
         ..scale(-1, 1);
     }
+    // Mirrored top to bottom for a tail at the bubble's bottom corner.
+    if (below) {
+      canvas
+        ..translate(0, s)
+        ..scale(1, -1);
+    }
     canvas.drawPath(path, Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(_EarPainter old) => old.color != color || old.isMe != isMe;
+  bool shouldRepaint(_EarPainter old) =>
+      old.color != color || old.isMe != isMe || old.below != below;
 }
 
 /// "Watch together" under a YouTube link: plays it for everyone in the

@@ -3407,6 +3407,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Group'**
   String get groupLabel;
+
+  /// No description provided for @whoCanJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can join'**
+  String get whoCanJoin;
+
+  /// No description provided for @privateGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Private group'**
+  String get privateGroup;
+
+  /// No description provided for @privateGroupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people you or an admin accept can join and read the messages'**
+  String get privateGroupHint;
+
+  /// No description provided for @openGroupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the code can read the messages and join'**
+  String get openGroupHint;
+
+  /// No description provided for @privateGroupGuestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This group is private. Ask to join to see its messages'**
+  String get privateGroupGuestHint;
+
+  /// No description provided for @askToJoinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner or an admin will see your request'**
+  String get askToJoinHint;
+
+  /// No description provided for @joinRequestSentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. You\'ll be notified when you\'re let in'**
+  String get joinRequestSentHint;
+
+  /// No description provided for @joinRequestDeclinedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request was declined. You can ask again in a day'**
+  String get joinRequestDeclinedHint;
+
+  /// No description provided for @cancelJoinRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent · Cancel'**
+  String get cancelJoinRequest;
+
+  /// No description provided for @requestToJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Request to join'**
+  String get requestToJoin;
+
+  /// No description provided for @joinRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Join requests'**
+  String get joinRequests;
+
+  /// No description provided for @noJoinRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests'**
+  String get noJoinRequests;
+
+  /// No description provided for @joinRequestsWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} waiting} other{{count} waiting}}'**
+  String joinRequestsWaiting(int count);
+
+  /// No description provided for @joinRequestAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is in the group now'**
+  String joinRequestAccepted(String name);
 }
 
 class _AppLocalizationsDelegate

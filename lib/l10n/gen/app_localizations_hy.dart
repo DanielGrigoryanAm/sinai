@@ -1828,4 +1828,61 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get groupLabel => 'Խումբ';
+
+  @override
+  String get whoCanJoin => 'Ով կարող է միանալ';
+
+  @override
+  String get privateGroup => 'Փակ խումբ';
+
+  @override
+  String get privateGroupHint =>
+      'Միանալ և հաղորդագրությունները կարդալ կարող են միայն նրանք, ում կընդունեք դուք կամ ադմինը';
+
+  @override
+  String get openGroupHint =>
+      'Կոդն ունեցող ցանկացած ոք կարող է կարդալ հաղորդագրությունները և միանալ';
+
+  @override
+  String get privateGroupGuestHint =>
+      'Սա փակ խումբ է։ Խնդրեք միանալ՝ հաղորդագրությունները տեսնելու համար';
+
+  @override
+  String get askToJoinHint => 'Սեփականատերը կամ ադմինը կտեսնի ձեր հայտը';
+
+  @override
+  String get joinRequestSentHint =>
+      'Հայտն ուղարկված է։ Ծանուցում կստանաք, երբ ձեզ ընդունեն';
+
+  @override
+  String get joinRequestDeclinedHint =>
+      'Ձեր հայտը մերժվել է։ Կրկին խնդրել կարող եք մեկ օր հետո';
+
+  @override
+  String get cancelJoinRequest => 'Հայտն ուղարկված է · Չեղարկել';
+
+  @override
+  String get requestToJoin => 'Խնդրել միանալ';
+
+  @override
+  String get joinRequests => 'Միանալու հայտեր';
+
+  @override
+  String get noJoinRequests => 'Հայտեր չկան';
+
+  @override
+  String joinRequestsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count սպասում են',
+      one: '$count սպասում է',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String joinRequestAccepted(String name) {
+    return '$name-ն այժմ խմբում է';
+  }
 }

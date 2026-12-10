@@ -549,5 +549,19 @@
   "codeFieldHint": "Código",
   "codeKindsHint": "6 caracteres: un grupo, 8: el perfil de una persona",
   "alreadyMember": "Ya estás en este chat",
-  "groupLabel": "Grupo"
+  "groupLabel": "Grupo",
+  "whoCanJoin": "Quién puede unirse",
+  "privateGroup": "Grupo privado",
+  "privateGroupHint": "Solo pueden unirse y leer los mensajes las personas que aceptes tú o un admin",
+  "openGroupHint": "Cualquiera con el código puede leer los mensajes y unirse",
+  "privateGroupGuestHint": "Este grupo es privado. Pide unirte para ver sus mensajes",
+  "askToJoinHint": "El propietario o un admin verá tu solicitud",
+  "joinRequestSentHint": "Solicitud enviada. Recibirás un aviso cuando te acepten",
+  "joinRequestDeclinedHint": "Tu solicitud fue rechazada. Puedes volver a pedirlo en un día",
+  "cancelJoinRequest": "Solicitud enviada · Cancelar",
+  "requestToJoin": "Pedir unirse",
+  "joinRequests": "Solicitudes para unirse",
+  "noJoinRequests": "No hay solicitudes",
+  "joinRequestsWaiting": "{count, plural, one{{count} esperando} other{{count} esperando}}",
+  "joinRequestAccepted": "{name} ya está en el grupo"
 }

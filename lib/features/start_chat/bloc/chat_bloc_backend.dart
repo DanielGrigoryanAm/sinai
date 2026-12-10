@@ -157,7 +157,8 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
     emit(ChatLoading());
     try {
       final name = event.name.trim();
-      emit(ChatCreated(await _chatsApi.create(name), name));
+      emit(ChatCreated(
+          await _chatsApi.create(name, private: event.private), name));
     } catch (e) {
       debugPrint('Creating the chat failed: $e');
       emit(ChatError(l10n.failedCreateChat));

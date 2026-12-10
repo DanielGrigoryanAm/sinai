@@ -34,6 +34,8 @@ import 'package:sinai/features/chat/widgets/chat_header.dart';
 import 'package:sinai/features/chat/widgets/poll.dart';
 import 'package:sinai/features/chat/widgets/todo_list.dart';
 import 'package:sinai/features/chat/widgets/chat_info_sheet.dart';
+import 'package:sinai/features/chat/widgets/join_request.dart';
+import 'package:sinai/features/profile/person_profile_screen.dart';
 import 'package:sinai/features/chat/widgets/message_bubble.dart';
 import 'package:sinai/features/chat/widgets/message_field.dart';
 import 'package:sinai/features/chat/widgets/message_menu.dart';
@@ -57,6 +59,8 @@ class ChatScreen extends StatefulWidget {
     this.chatName,
     this.guest = false,
     this.members,
+    this.private = false,
+    this.photoUrl,
   });
 
   final String chatCode;
@@ -68,6 +72,13 @@ class ChatScreen extends StatefulWidget {
 
   /// How many are in the group, shown under its name while a guest.
   final int? members;
+
+  /// A private group, for a guest: no messages, its photo and name
+  /// instead, and "Request to join" where the field is.
+  final bool private;
+
+  /// The group's photo, shown to a guest of a private group.
+  final String? photoUrl;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -82,8 +93,14 @@ class _ChatScreenState extends State<ChatScreen> {
     // takes the button's place and nothing navigates.
     return BlocProvider(
       key: ValueKey(_guest),
-      create: (context) => ChatBloc()
-        ..add(MessagesSubscribeEvent(widget.chatCode, guest: _guest)),
+      create: (context) {
+        final bloc = ChatBloc();
+        // A private group's messages are not a guest's to read.
+        if (!(_guest && widget.private)) {
+          bloc.add(MessagesSubscribeEvent(widget.chatCode, guest: _guest));
+        }
+        return bloc;
+      },
       // The chat's own colors (Chat colors) over the app's.
       child: ChatColorsScope(
         chatCode: widget.chatCode,
@@ -93,6 +110,8 @@ class _ChatScreenState extends State<ChatScreen> {
           chatName: widget.chatName,
           guest: _guest,
           members: widget.members,
+          private: widget.private,
+          photoUrl: widget.photoUrl,
           onJoined: () => setState(() => _guest = false),
         ),
       ),
@@ -107,6 +126,8 @@ class ChatScreenView extends StatefulWidget {
     this.chatName,
     this.guest = false,
     this.members,
+    this.private = false,
+    this.photoUrl,
     this.onJoined,
   });
 
@@ -116,6 +137,13 @@ class ChatScreenView extends StatefulWidget {
   /// Not joined yet: read only, with a Join button for the field.
   final bool guest;
   final int? members;
+
+  /// With [guest]: a private group, shown as its cover with "Request to
+  /// join" instead of its messages.
+  final bool private;
+  final String? photoUrl;
+
+  bool get _privateGuest => guest && private;
 
   /// The user joined from the Join button.
   final VoidCallback? onJoined;
@@ -415,6 +443,25 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     );
   }
 
+  /// The message at [index] is the last of its sender's run: the next one
+  /// is someone else's or on another day.
+  bool _endsRun(List<ChatMessage> messages, int index) {
+    if (index + 1 >= messages.length) return true;
+    final m = messages[index];
+    final next = messages[index + 1];
+    return next.senderId != m.senderId ||
+        !DateUtils.isSameDay(
+            next.createdAt ?? DateTime.now(), m.createdAt ?? DateTime.now());
+  }
+
+  /// A group member's photo, from the live chat; null if they have none
+  /// or left.
+  String? _memberPhoto(String? uid) {
+    final members = _chat?['members'] as Map?;
+    final m = uid == null ? null : members?[uid];
+    return m is Map ? m['photoUrl'] as String? : null;
+  }
+
   bool get _selecting => _selected.isNotEmpty;
 
   void _toggleSelected(ChatMessage message) {
@@ -649,6 +696,12 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     super.dispose();
   }
 
+  /// The chat's own background; a private group's cover has the app's
+  /// plain one, as the chats list, so its grey text reads.
+  Color get _background => widget._privateGuest
+      ? context.colorTheme.backgroundPrimary
+      : context.colorTheme.chatBackground;
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -663,7 +716,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
         }
       },
       child: Scaffold(
-        backgroundColor: context.colorTheme.chatBackground,
+        backgroundColor: _background,
         body: BlocListener<ChatBloc, ChatState>(
           listener: (context, state) {
             if (state is ChatError) {
@@ -678,10 +731,13 @@ class _ChatScreenViewState extends State<ChatScreenView> {
           // in towards the bottom instead of cutting messages off.
           child: Stack(
             children: [
-              // The chat's emoji pattern, if it has one (Chat colors).
-              Positioned.fill(
-                child: ChatWallpaperView(chatCode: widget.chatCode),
-              ),
+              // The chat's emoji pattern, if it has one (Chat colors). Not
+              // behind a private group's cover: its grey text needs the
+              // plain background.
+              if (!widget._privateGuest)
+                Positioned.fill(
+                  child: ChatWallpaperView(chatCode: widget.chatCode),
+                ),
               Positioned.fill(
                 // A tap on the messages closes the keyboard, giving the
                 // chess board its room back.
@@ -690,6 +746,15 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                   child: BlocBuilder<ChatBloc, ChatState>(
                     buildWhen: _listChanged,
                     builder: (context, state) {
+                      // A private group's messages are not a guest's:
+                      // its cover instead (no messages are loaded).
+                      if (widget._privateGuest) {
+                        return PrivateGroupCover(
+                          name: widget.chatName ?? widget.chatCode,
+                          photoUrl: widget.photoUrl,
+                          members: widget.members,
+                        );
+                      }
                       if (state is ChatLoading) {
                         return const Center(child: CircularProgressIndicator());
                       }
@@ -799,6 +864,19 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                           previous?.senderId !=
                                               message.senderId,
                                       myId: myId,
+                                      showAvatar: _chat?['direct'] == false,
+                                      endsGroup: _endsRun(messages, index),
+                                      onAvatarTap: () =>
+                                          PersonProfileScreen.open(
+                                        context,
+                                        chatCode: widget.chatCode,
+                                        userId: message.senderId,
+                                        name: message.senderName,
+                                        photoUrl:
+                                            _memberPhoto(message.senderId),
+                                      ),
+                                      senderPhotoUrl:
+                                          _memberPhoto(message.senderId),
                                       mentionNames:
                                           _memberNames.values.toList(),
                                       // A message still being sent has no
@@ -882,7 +960,9 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                                 name: message.senderName,
                                               )
                                           : null,
-                                      onCall: message.call == null
+                                      // Calls back only in a direct chat.
+                                      onCall: message.call == null ||
+                                              _chat?['direct'] != true
                                           ? null
                                           : () => CallService.instance.call(
                                                 widget.chatCode,
@@ -943,7 +1023,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                       Positioned.fill(
                         top: 15, // the field's top edge, past its padding
                         child: ProgressiveBlur(
-                          color: context.colorTheme.chatBackground,
+                          color: _background,
                         ),
                       ),
                       Column(
@@ -991,10 +1071,15 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                             child: Padding(
                               padding: const EdgeInsets.all(15),
                               child: widget.guest
-                                  ? _JoinBar(
-                                      chatCode: widget.chatCode,
-                                      onJoined: widget.onJoined,
-                                    )
+                                  ? widget._privateGuest
+                                      ? RequestToJoinBar(
+                                          chatCode: widget.chatCode,
+                                          onJoined: widget.onJoined,
+                                        )
+                                      : _JoinBar(
+                                          chatCode: widget.chatCode,
+                                          onJoined: widget.onJoined,
+                                        )
                                   : MessageField(
                                       chatController: chatController,
                                       chatCode: widget.chatCode,
@@ -1081,7 +1166,13 @@ class _JoinBarState extends State<_JoinBar> {
       widget.onJoined?.call();
     } on ApiException catch (e) {
       showToast(
-        e.isNotFound ? l10n.chatNotFoundGeneric : e.readable,
+        e.isNotFound
+            ? l10n.chatNotFoundGeneric
+            // Made private since the user opened it: ask from the code
+            // screen again.
+            : e.code == 'private'
+                ? l10n.privateGroupGuestHint
+                : e.readable,
         kind: ToastKind.error,
       );
       if (mounted) setState(() => _joining = false);

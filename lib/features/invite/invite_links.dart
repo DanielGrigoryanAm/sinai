@@ -142,6 +142,8 @@ class InviteLinks {
         chatName: name.isEmpty ? null : name,
         guest: group['member'] != true,
         members: (group['members'] as num?)?.toInt(),
+        private: group['private'] == true,
+        photoUrl: ChatsApi.fileUrl(group['photoUrl']),
       ));
     } on ApiException catch (e) {
       showToast(

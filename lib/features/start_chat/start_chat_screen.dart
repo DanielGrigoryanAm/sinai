@@ -46,6 +46,7 @@ class _FoundGroup extends _Found {
     required this.members,
     required this.member,
     this.photoUrl,
+    this.private = false,
   });
 
   final String code;
@@ -55,6 +56,9 @@ class _FoundGroup extends _Found {
   /// The user is in it already: the card just opens it.
   final bool member;
   final String? photoUrl;
+
+  /// Joined by a request: no messages before that.
+  final bool private;
 }
 
 class _FoundPerson extends _Found {
@@ -166,6 +170,7 @@ class _StartChatScreenState extends State<StartChatScreen> {
             members: (group['members'] as num?)?.toInt() ?? 0,
             member: group['member'] == true,
             photoUrl: ChatsApi.fileUrl(group['photoUrl']),
+            private: group['private'] == true,
           );
         }
       }
@@ -190,13 +195,22 @@ class _StartChatScreenState extends State<StartChatScreen> {
 
   void _open(_Found found) {
     switch (found) {
-      case _FoundGroup(:final code, :final name, :final members, :final member):
+      case _FoundGroup(
+          :final code,
+          :final name,
+          :final members,
+          :final member,
+          :final private,
+          :final photoUrl,
+        ):
         // Back from the chat leads to the chats list, not here.
         context.router.replace(ChatRoute(
           chatCode: code,
           chatName: name,
           guest: !member,
           members: members,
+          private: private,
+          photoUrl: photoUrl,
         ));
       case _FoundPerson(:final person):
         CodeProfileScreen.open(Navigator.of(context), person);
@@ -334,13 +348,15 @@ class _ResultCard extends StatelessWidget {
         :final name,
         :final members,
         :final member,
-        :final photoUrl
+        :final photoUrl,
+        :final private,
       ) =>
         (
           name,
           member
               ? l10n.alreadyMember
-              : '${l10n.groupLabel} · ${l10n.membersCount(members)}',
+              : '${private ? l10n.privateGroup : l10n.groupLabel} · '
+                  '${l10n.membersCount(members)}',
           photoUrl,
         ),
       _FoundPerson(:final person) => (

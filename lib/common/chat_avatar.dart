@@ -110,6 +110,10 @@ class ChatAvatar extends StatelessWidget {
   }
 }
 
+/// The colour of [title]'s letter avatar, for things that go with it (a
+/// sender's name in a group).
+Color avatarColorFor(String title) => _letterColors[_shadeOf(title.trim())];
+
 /// The colours of letters on glass avatars.
 const _letterColors = <Color>[
   Color(0xFFE0584A), // red

@@ -549,5 +549,19 @@
   "codeFieldHint": "Code",
   "codeKindsHint": "6 Zeichen: eine Gruppe, 8: das Profil einer Person",
   "alreadyMember": "Du bist schon in diesem Chat",
-  "groupLabel": "Gruppe"
+  "groupLabel": "Gruppe",
+  "whoCanJoin": "Wer beitreten kann",
+  "privateGroup": "Private Gruppe",
+  "privateGroupHint": "Nur wen du oder ein Admin annehmen, kann beitreten und die Nachrichten lesen",
+  "openGroupHint": "Jeder mit dem Code kann die Nachrichten lesen und beitreten",
+  "privateGroupGuestHint": "Diese Gruppe ist privat. Bitte um Beitritt, um die Nachrichten zu sehen",
+  "askToJoinHint": "Der Besitzer oder ein Admin sieht deine Anfrage",
+  "joinRequestSentHint": "Anfrage gesendet. Du wirst benachrichtigt, sobald du drin bist",
+  "joinRequestDeclinedHint": "Deine Anfrage wurde abgelehnt. Du kannst in einem Tag erneut fragen",
+  "cancelJoinRequest": "Anfrage gesendet · Zurückziehen",
+  "requestToJoin": "Beitritt anfragen",
+  "joinRequests": "Beitrittsanfragen",
+  "noJoinRequests": "Keine Anfragen",
+  "joinRequestsWaiting": "{count, plural, one{{count} wartet} other{{count} warten}}",
+  "joinRequestAccepted": "{name} ist jetzt in der Gruppe"
 }

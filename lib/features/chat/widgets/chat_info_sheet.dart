@@ -4,6 +4,7 @@ import 'package:sinai/common/app_sheet.dart';
 import 'package:sinai/common/toast.dart';
 import 'package:sinai/features/settings/app_colors_screen.dart';
 import 'package:sinai/features/chat/widgets/chat_media_screen.dart';
+import 'package:sinai/features/chat/widgets/join_requests_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:sinai/common/photo_crop_screen.dart';
 import 'package:sinai/api/chat_watch.dart';
@@ -129,6 +130,71 @@ class ChatInfoSheet extends StatefulWidget {
   State<ChatInfoSheet> createState() => _ChatInfoSheetState();
 }
 
+/// A setting switched on the spot, with what it means under it.
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.hint,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final String? hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    return Material(
+      color: _cardFill,
+      shape: _cardShape(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+          child: Row(
+            children: [
+              Icon(icon, color: colors.secondary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: context.textTheme.bodyLarge.copyWith(
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                    if (hint != null)
+                      Text(
+                        hint!,
+                        style: context.textTheme.bodySmall.copyWith(
+                          fontSize: 12,
+                          color: _muted(context),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Switch.adaptive(
+                value: value,
+                activeTrackColor: colors.secondary,
+                onChanged: onChanged,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ChatInfoSheetState extends State<ChatInfoSheet> {
   // Live, so a new photo or a removed member shows at once.
   late final Stream<Map<String, dynamic>?> _chat = watchChat(widget.chatCode);
@@ -208,6 +274,21 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
       debugPrint('Letting a member back failed: $e');
       showToast(l10n.couldNotLetBack, kind: ToastKind.error);
     }
+  }
+
+  /// Owner only: makes the group private (joined by request) or open.
+  /// The sheet follows the chat's live update.
+  bool _savingPrivate = false;
+
+  Future<void> _setPrivate(bool private) async {
+    setState(() => _savingPrivate = true);
+    try {
+      await ChatsApi.instance.setPrivate(widget.chatCode, private);
+    } catch (e) {
+      debugPrint('Changing who can join failed: $e');
+      showToast(l10n.checkInternetTryAgain, kind: ToastKind.error);
+    }
+    if (mounted) setState(() => _savingPrivate = false);
   }
 
   /// Owner and admins: picks a photo and makes it the chat's picture.
@@ -361,6 +442,8 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
             final canEdit = manages && !direct;
             final photoUrl = data?['photoUrl'] as String?;
             final description = (data?['description'] as String?) ?? '';
+            final private = data?['private'] == true;
+            final requests = (data?['requests'] as int?) ?? 0;
             final mutedUntil = data?['mutedUntil'] as DateTime?;
             final muted =
                 mutedUntil != null && mutedUntil.isAfter(DateTime.now());
@@ -610,6 +693,31 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
                       value: peerStatus,
                       onTap: () => _openPeer(memberIds, memberInfo),
                     ),
+                    const SizedBox(height: 12),
+                  ],
+                  // Who can join: the owner switches it; owner and admins
+                  // answer the requests of a private group.
+                  if (!direct && manages) ...[
+                    if (isOwner)
+                      _SwitchRow(
+                        icon: AppIcons.lock,
+                        label: l10n.privateGroup,
+                        value: private,
+                        hint: private
+                            ? l10n.privateGroupHint
+                            : l10n.openGroupHint,
+                        onChanged: _savingPrivate ? null : _setPrivate,
+                      ),
+                    if (isOwner && private) const SizedBox(height: 12),
+                    if (private)
+                      _SheetRow(
+                        icon: AppIcons.group,
+                        label: l10n.joinRequests,
+                        value: requests > 0
+                            ? l10n.joinRequestsWaiting(requests)
+                            : l10n.noJoinRequests,
+                        onTap: () => showJoinRequests(context, widget.chatCode),
+                      ),
                     const SizedBox(height: 12),
                   ],
                   _SheetRow(

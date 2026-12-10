@@ -105,6 +105,10 @@ Map<String, dynamic> _shape(Map<String, dynamic> raw) {
     'participantIds': members.keys.toList(),
     'members': members,
     'description': ((raw['description'] as String?) ?? '').trim(),
+    // A private group: joined only by a request owner or admins accept.
+    'private': raw['private'] == true,
+    // How many ask to join (shown to owner and admins).
+    'requests': (raw['requests'] as num?)?.toInt() ?? 0,
     // The reader's own: notifications off until (null: on), pinned when.
     'mutedUntil': _time(raw['mutedUntil']),
     'pinnedAt': _time(raw['pinnedAt']),

@@ -42,6 +42,7 @@ abstract final class AppIcons {
   static const keyboard = Icons.keyboard_rounded;
   static const arrowUp = Icons.keyboard_arrow_up_rounded;
   static const group = Icons.group_rounded;
+  static const personAdd = Icons.person_add_alt_1_rounded;
   static const phone = IconData(0xee13, fontFamily: 'UiconsThin');
   static const userMinus = IconData(0xf3d8, fontFamily: 'UiconsThin');
   static const user = IconData(0xe44b, fontFamily: 'UiconsThin');

@@ -549,5 +549,19 @@
   "codeFieldHint": "Կոդ",
   "codeKindsHint": "6 նիշ՝ խումբ, 8՝ մարդու պրոֆիլ",
   "alreadyMember": "Դուք արդեն այս զրույցում եք",
-  "groupLabel": "Խումբ"
+  "groupLabel": "Խումբ",
+  "whoCanJoin": "Ով կարող է միանալ",
+  "privateGroup": "Փակ խումբ",
+  "privateGroupHint": "Միանալ և հաղորդագրությունները կարդալ կարող են միայն նրանք, ում կընդունեք դուք կամ ադմինը",
+  "openGroupHint": "Կոդն ունեցող ցանկացած ոք կարող է կարդալ հաղորդագրությունները և միանալ",
+  "privateGroupGuestHint": "Սա փակ խումբ է։ Խնդրեք միանալ՝ հաղորդագրությունները տեսնելու համար",
+  "askToJoinHint": "Սեփականատերը կամ ադմինը կտեսնի ձեր հայտը",
+  "joinRequestSentHint": "Հայտն ուղարկված է։ Ծանուցում կստանաք, երբ ձեզ ընդունեն",
+  "joinRequestDeclinedHint": "Ձեր հայտը մերժվել է։ Կրկին խնդրել կարող եք մեկ օր հետո",
+  "cancelJoinRequest": "Հայտն ուղարկված է · Չեղարկել",
+  "requestToJoin": "Խնդրել միանալ",
+  "joinRequests": "Միանալու հայտեր",
+  "noJoinRequests": "Հայտեր չկան",
+  "joinRequestsWaiting": "{count, plural, one{{count} սպասում է} other{{count} սպասում են}}",
+  "joinRequestAccepted": "{name}-ն այժմ խմբում է"
 }

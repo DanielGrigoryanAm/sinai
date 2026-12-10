@@ -94,8 +94,8 @@ class _ChatHeaderState extends State<ChatHeader> {
   VoidCallback get onBack => widget.onBack;
   VoidCallback get onInfo => widget.onInfo;
 
-  /// Calls are one to one.
-  bool get _canCall => (_chat?['members'] as Map?)?.length == 2;
+  /// Calls are only in a one-to-one chat, never in a group (even of two).
+  bool get _canCall => _chat?['direct'] == true;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: _build);

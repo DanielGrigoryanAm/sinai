@@ -83,6 +83,8 @@ class ChatRoute extends PageRouteInfo<ChatRouteArgs> {
     String? chatName,
     bool guest = false,
     int? members,
+    bool private = false,
+    String? photoUrl,
     List<PageRouteInfo>? children,
   }) : super(
           ChatRoute.name,
@@ -92,6 +94,8 @@ class ChatRoute extends PageRouteInfo<ChatRouteArgs> {
             chatName: chatName,
             guest: guest,
             members: members,
+            private: private,
+            photoUrl: photoUrl,
           ),
           initialChildren: children,
         );
@@ -108,6 +112,8 @@ class ChatRoute extends PageRouteInfo<ChatRouteArgs> {
         chatName: args.chatName,
         guest: args.guest,
         members: args.members,
+        private: args.private,
+        photoUrl: args.photoUrl,
       );
     },
   );
@@ -120,6 +126,8 @@ class ChatRouteArgs {
     this.chatName,
     this.guest = false,
     this.members,
+    this.private = false,
+    this.photoUrl,
   });
 
   final Key? key;
@@ -132,9 +140,13 @@ class ChatRouteArgs {
 
   final int? members;
 
+  final bool private;
+
+  final String? photoUrl;
+
   @override
   String toString() {
-    return 'ChatRouteArgs{key: $key, chatCode: $chatCode, chatName: $chatName, guest: $guest, members: $members}';
+    return 'ChatRouteArgs{key: $key, chatCode: $chatCode, chatName: $chatName, guest: $guest, members: $members, private: $private, photoUrl: $photoUrl}';
   }
 
   @override
@@ -145,7 +157,9 @@ class ChatRouteArgs {
         chatCode == other.chatCode &&
         chatName == other.chatName &&
         guest == other.guest &&
-        members == other.members;
+        members == other.members &&
+        private == other.private &&
+        photoUrl == other.photoUrl;
   }
 
   @override
@@ -154,7 +168,9 @@ class ChatRouteArgs {
       chatCode.hashCode ^
       chatName.hashCode ^
       guest.hashCode ^
-      members.hashCode;
+      members.hashCode ^
+      private.hashCode ^
+      photoUrl.hashCode;
 }
 
 /// generated route for
