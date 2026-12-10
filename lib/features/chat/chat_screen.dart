@@ -5,6 +5,8 @@ import 'package:sinai/features/call/call_service.dart';
 import 'package:sinai/common/app_dialog.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/common/tip_bubble.dart';
+import 'package:sinai/common/custom_button.dart';
+import 'package:sinai/api/api_client.dart';
 import 'package:sinai/common/tips.dart';
 
 import 'package:auto_route/auto_route.dart';
@@ -48,26 +50,50 @@ import 'package:sinai/api/safety_api.dart';
 import 'package:sinai/features/safety/safety_actions.dart';
 
 @RoutePage()
-class ChatScreen extends StatelessWidget {
+class ChatScreen extends StatefulWidget {
   const ChatScreen({
     super.key,
     required this.chatCode,
     this.chatName,
+    this.guest = false,
+    this.members,
   });
 
   final String chatCode;
   final String? chatName;
 
+  /// A group the user holds the code of but hasn't joined: its messages
+  /// show, and a Join button stands where the field is.
+  final bool guest;
+
+  /// How many are in the group, shown under its name while a guest.
+  final int? members;
+
+  @override
+  State<ChatScreen> createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen> {
+  late bool _guest = widget.guest;
+
   @override
   Widget build(BuildContext context) {
+    // Joining builds the chat again in place, as a member: the field
+    // takes the button's place and nothing navigates.
     return BlocProvider(
-      create: (context) => ChatBloc()..add(MessagesSubscribeEvent(chatCode)),
+      key: ValueKey(_guest),
+      create: (context) => ChatBloc()
+        ..add(MessagesSubscribeEvent(widget.chatCode, guest: _guest)),
       // The chat's own colors (Chat colors) over the app's.
       child: ChatColorsScope(
-        chatCode: chatCode,
+        chatCode: widget.chatCode,
         child: ChatScreenView(
-          chatCode: chatCode,
-          chatName: chatName,
+          key: ValueKey(_guest),
+          chatCode: widget.chatCode,
+          chatName: widget.chatName,
+          guest: _guest,
+          members: widget.members,
+          onJoined: () => setState(() => _guest = false),
         ),
       ),
     );
@@ -79,10 +105,20 @@ class ChatScreenView extends StatefulWidget {
     super.key,
     required this.chatCode,
     this.chatName,
+    this.guest = false,
+    this.members,
+    this.onJoined,
   });
 
   final String chatCode;
   final String? chatName;
+
+  /// Not joined yet: read only, with a Join button for the field.
+  final bool guest;
+  final int? members;
+
+  /// The user joined from the Join button.
+  final VoidCallback? onJoined;
 
   @override
   State<ChatScreenView> createState() => _ChatScreenViewState();
@@ -317,12 +353,25 @@ class _ChatScreenViewState extends State<ChatScreenView> {
   /// while not empty.
   Set<String> _selected = const {};
 
+  /// Under the name while a guest: how many are in the group.
+  late final ValueNotifier<ChatStatus?> _guestStatus = ValueNotifier(
+    widget.members == null
+        ? null
+        : ChatStatus(l10n.membersCount(widget.members!)),
+  );
+
+  /// A guest sees the messages but can't react, reply or open menus on
+  /// them; scrolling still works.
+  Widget _readOnlyForGuest(Widget child) =>
+      widget.guest ? AbsorbPointer(child: child) : child;
+
   /// The message gesture hint shown while this chat is open: one per
   /// opening, the next one the next time, and none while the notch's own
   /// hint still waits, so only one hint shows at a time.
   Tip? _gestureTip;
 
   Future<void> _pickGestureTip() async {
+    if (widget.guest) return;
     await Tips.load();
     if (!mounted || Tips.due(Tip.notch)) return;
     final next = Tip.gestures.where(Tips.due).firstOrNull;
@@ -340,7 +389,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
           (current is MessagesLoaded && current.messages.isNotEmpty),
       builder: (context, state) => ValueListenableBuilder(
         valueListenable: Tips.done,
-        builder: (context, _, _) {
+        builder: (context, done, child) {
           if (state is! MessagesLoaded ||
               state.messages.isEmpty ||
               !Tips.due(tip)) {
@@ -365,6 +414,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
       ),
     );
   }
+
   bool get _selecting => _selected.isNotEmpty;
 
   void _toggleSelected(ChatMessage message) {
@@ -577,6 +627,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
 
   @override
   void dispose() {
+    _guestStatus.dispose();
     SafetyApi.instance.blockedIds.removeListener(_onBlockedChanged);
     ReactionStyleStore.instance.removeListener(_onReactionStyle);
     _nameSub?.cancel();
@@ -728,7 +779,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   if (isNewDay) MessageDatePill(date: date),
-                                  _Selectable(
+                                  _readOnlyForGuest(_Selectable(
                                     selecting:
                                         _selecting && message.createdAt != null,
                                     selected: _selected.contains(message.id),
@@ -843,7 +894,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                                 message.replyTo!.messageId,
                                               ),
                                     ),
-                                  ),
+                                  )),
                                 ],
                               ),
                             );
@@ -939,23 +990,28 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                             top: false,
                             child: Padding(
                               padding: const EdgeInsets.all(15),
-                              child: MessageField(
-                                chatController: chatController,
-                                chatCode: widget.chatCode,
-                                composer: _composer,
-                                focusNode: _fieldFocus,
-                                members: {
-                                  for (final e in _memberNames.entries)
-                                    if (e.key != currentUserId())
-                                      e.key: e.value,
-                                },
-                                onMessageSent: () {
-                                  WidgetsBinding.instance
-                                      .addPostFrameCallback((_) {
-                                    _scrollToBottom();
-                                  });
-                                },
-                              ),
+                              child: widget.guest
+                                  ? _JoinBar(
+                                      chatCode: widget.chatCode,
+                                      onJoined: widget.onJoined,
+                                    )
+                                  : MessageField(
+                                      chatController: chatController,
+                                      chatCode: widget.chatCode,
+                                      composer: _composer,
+                                      focusNode: _fieldFocus,
+                                      members: {
+                                        for (final e in _memberNames.entries)
+                                          if (e.key != currentUserId())
+                                            e.key: e.value,
+                                      },
+                                      onMessageSent: () {
+                                        WidgetsBinding.instance
+                                            .addPostFrameCallback((_) {
+                                          _scrollToBottom();
+                                        });
+                                      },
+                                    ),
                             ),
                           ),
                         ],
@@ -972,7 +1028,8 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                   child: ChatHeader(
                     chatCode: widget.chatCode,
                     title: _liveName ?? widget.chatName ?? l10n.chat,
-                    status: _status.status,
+                    guest: widget.guest,
+                    status: widget.guest ? _guestStatus : _status.status,
                     onBack: _handleExitToChats,
                     onInfo: _openHeader,
                     onSearch: _openSearch,
@@ -997,6 +1054,67 @@ class _ChatScreenViewState extends State<ChatScreenView> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Where the field is, for a group not joined yet: one Join button. Joining
+/// keeps the user here; the chat then shows the field in its place.
+class _JoinBar extends StatefulWidget {
+  const _JoinBar({required this.chatCode, this.onJoined});
+
+  final String chatCode;
+  final VoidCallback? onJoined;
+
+  @override
+  State<_JoinBar> createState() => _JoinBarState();
+}
+
+class _JoinBarState extends State<_JoinBar> {
+  bool _joining = false;
+
+  Future<void> _join() async {
+    setState(() => _joining = true);
+    try {
+      await ChatsApi.instance.join(widget.chatCode);
+      HapticFeedback.mediumImpact();
+      widget.onJoined?.call();
+    } on ApiException catch (e) {
+      showToast(
+        e.isNotFound ? l10n.chatNotFoundGeneric : e.readable,
+        kind: ToastKind.error,
+      );
+      if (mounted) setState(() => _joining = false);
+    } catch (e) {
+      debugPrint('Joining ${widget.chatCode} failed: $e');
+      showToast(l10n.checkInternetTryAgain, kind: ToastKind.error);
+      if (mounted) setState(() => _joining = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            l10n.joinGroupHint,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              color: context.colorTheme.textSecondary,
+            ),
+          ),
+        ),
+        CustomButton.primary(
+          text: l10n.join,
+          isLoading: _joining,
+          onTap: _joining ? null : _join,
+        ),
+      ],
     );
   }
 }

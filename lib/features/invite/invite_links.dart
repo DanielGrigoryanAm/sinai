@@ -9,7 +9,6 @@ import 'package:share_plus/share_plus.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/auth_api.dart';
 import 'package:sinai/api/chats_api.dart';
-import 'package:sinai/common/confirm_dialog.dart';
 import 'package:sinai/common/onboarding_prefs.dart';
 import 'package:sinai/common/toast.dart';
 import 'package:sinai/features/profile/person_profile_screen.dart';
@@ -128,28 +127,22 @@ class InviteLinks {
         await CodeProfileScreen.open(await _navigator(), person);
         return;
       }
-      // A group: say what it is and ask first, so a link tapped in a
-      // message doesn't put the user (name, photo) in a stranger's group.
+      // A group: its chat opens with a Join button where the field is,
+      // so a link tapped in a message never puts the user (name, photo)
+      // in a stranger's group by itself.
       final group = await ChatsApi.instance.groupPreview(invite.code);
       if (group['removed'] == true) {
         showToast(l10n.removedFromChat, kind: ToastKind.error);
         return;
       }
-      if (group['member'] != true) {
-        final navigator = await _navigator();
-        if (!navigator.mounted) return;
-        final name = (group['name'] as String?)?.trim() ?? '';
-        final join = await showConfirmDialog(
-          navigator.context,
-          title: l10n.joinGroupTitle(name.isNotEmpty ? name : invite.code),
-          message: l10n.joinGroupBody((group['members'] as num?)?.toInt() ?? 0),
-          confirmLabel: l10n.join,
-        );
-        if (!join) return;
-        await ChatsApi.instance.join(invite.code);
-      }
+      final name = (group['name'] as String?)?.trim() ?? '';
       await _navigator();
-      await _router.push(ChatRoute(chatCode: invite.code));
+      await _router.push(ChatRoute(
+        chatCode: invite.code,
+        chatName: name.isEmpty ? null : name,
+        guest: group['member'] != true,
+        members: (group['members'] as num?)?.toInt(),
+      ));
     } on ApiException catch (e) {
       showToast(
         e.isNotFound

@@ -147,12 +147,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get newGroup => 'Новая группа';
 
   @override
-  String get newMessage => 'Новое сообщение';
-
-  @override
-  String get createChat => 'Создать чат';
-
-  @override
   String get chatName => 'Название чата';
 
   @override
@@ -732,16 +726,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sendVoice => 'Отправить голосовое';
 
   @override
-  String get joinChat => 'Войти в чат';
-
-  @override
   String get join => 'Войти';
-
-  @override
-  String get chatCode => 'Код чата';
-
-  @override
-  String get orMakeYourOwn => 'Или создайте свой';
 
   @override
   String get tapAgainToExit => 'Нажмите ещё раз, чтобы выйти.';
@@ -885,17 +870,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get couldNotOpenChat => 'Не удалось открыть чат';
 
   @override
-  String get messageSomeone => 'Написать кому-то';
-
-  @override
-  String get theirCode => 'Код человека';
-
-  @override
   String get noOneHasCode =>
       'Ни у кого нет такого кода. Проверьте и попробуйте снова.';
-
-  @override
-  String get thisIsYou => 'Это вы';
 
   @override
   String get message => 'Написать';
@@ -1603,16 +1579,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String joinGroupTitle(String name) {
-    return 'Вступить в «$name»?';
-  }
-
-  @override
-  String joinGroupBody(int count) {
-    return 'Участников: $count. Все в группе увидят ваше имя и фото.';
-  }
-
-  @override
   String get removedFromChat => 'Владелец удалил вас из этого чата';
 
   @override
@@ -1802,9 +1768,62 @@ class AppLocalizationsRu extends AppLocalizations {
       'Живой набор включён: в личных чатах собеседник видит ваш текст, пока вы печатаете, если у него он тоже включён. Отключить можно в профиле.';
 
   @override
-  String get noChatsHowTo =>
-      'Нажмите на кнопку + внизу. Там можно создать новый чат или войти в чат друга по его коду из 6 букв.';
+  String get shareMyCode => 'Поделиться своим кодом';
 
   @override
-  String get shareMyCode => 'Поделиться своим кодом';
+  String get tipPullNotch => 'Потяните вниз: игры, YouTube и другое';
+
+  @override
+  String get tipSwipeReply =>
+      'Проведите по сообщению вправо, чтобы ответить на него';
+
+  @override
+  String get tipDoubleTapLike =>
+      'Коснитесь сообщения дважды, чтобы поставить лайк';
+
+  @override
+  String get tipHoldMenu =>
+      'Удерживайте сообщение, чтобы скопировать, переслать, закрепить или удалить его';
+
+  @override
+  String tipOf(int index, int count) {
+    return 'Подсказка $index из $count';
+  }
+
+  @override
+  String get gotIt => 'Понятно';
+
+  @override
+  String get profileSectionYou => 'Вы';
+
+  @override
+  String get privacy => 'Приватность';
+
+  @override
+  String get chatIsCodeTitle => 'Чат — это код из 6 букв';
+
+  @override
+  String get chatIsCodeBody =>
+      'Получили код от друга — введите его, чтобы войти. Дайте свой код другим, чтобы вам могли написать.';
+
+  @override
+  String get enterChatCode => 'Войти по коду';
+
+  @override
+  String get joinGroupHint => 'Участники увидят ваше имя и фото';
+
+  @override
+  String get codeFieldLabel => 'Код чата или профиля';
+
+  @override
+  String get codeFieldHint => 'Код';
+
+  @override
+  String get codeKindsHint => '6 символов — группа, 8 — профиль человека';
+
+  @override
+  String get alreadyMember => 'Вы уже в этом чате';
+
+  @override
+  String get groupLabel => 'Группа';
 }

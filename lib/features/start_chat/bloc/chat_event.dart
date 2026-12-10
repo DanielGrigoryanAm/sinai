@@ -157,10 +157,14 @@ class ToggleReactionEvent extends ChatEvent {
 class MessagesSubscribeEvent extends ChatEvent {
   final String chatCode;
 
-  const MessagesSubscribeEvent(this.chatCode);
+  /// A group the user hasn't joined yet: only its messages are read,
+  /// nothing is marked read.
+  final bool guest;
+
+  const MessagesSubscribeEvent(this.chatCode, {this.guest = false});
 
   @override
-  List<Object> get props => [chatCode];
+  List<Object> get props => [chatCode, guest];
 }
 
 /// Asks for one more page of older messages in the open chat.

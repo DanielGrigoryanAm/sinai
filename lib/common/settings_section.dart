@@ -169,6 +169,7 @@ class SettingsField extends StatelessWidget {
     required this.hintText,
     this.onChanged,
     this.onSubmitted,
+    this.focusNode,
     this.autofocus = false,
     this.textCapitalization = TextCapitalization.none,
     this.inputFormatters,
@@ -179,6 +180,7 @@ class SettingsField extends StatelessWidget {
   final String hintText;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+  final FocusNode? focusNode;
   final bool autofocus;
   final TextCapitalization textCapitalization;
   final List<TextInputFormatter>? inputFormatters;
@@ -192,6 +194,7 @@ class SettingsField extends StatelessWidget {
     final text = context.textTheme;
     return TextField(
       controller: controller,
+      focusNode: focusNode,
       autofocus: autofocus,
       cursorColor: colors.secondary,
       textCapitalization: textCapitalization,

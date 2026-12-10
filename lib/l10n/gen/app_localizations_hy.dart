@@ -147,12 +147,6 @@ class AppLocalizationsHy extends AppLocalizations {
   String get newGroup => 'Նոր խումբ';
 
   @override
-  String get newMessage => 'Նոր հաղորդագրություն';
-
-  @override
-  String get createChat => 'Ստեղծել զրույց';
-
-  @override
   String get chatName => 'Զրույցի անվանում';
 
   @override
@@ -733,16 +727,7 @@ class AppLocalizationsHy extends AppLocalizations {
   String get sendVoice => 'Ուղարկել ձայնային հաղորդագրությունը';
 
   @override
-  String get joinChat => 'Միանալ զրույցին';
-
-  @override
   String get join => 'Միանալ';
-
-  @override
-  String get chatCode => 'Զրույցի կոդ';
-
-  @override
-  String get orMakeYourOwn => 'Կամ ստեղծեք ձերը';
 
   @override
   String get tapAgainToExit => 'Կրկին հպեք՝ հավելվածից դուրս գալու համար։';
@@ -888,16 +873,7 @@ class AppLocalizationsHy extends AppLocalizations {
   String get couldNotOpenChat => 'Չհաջողվեց բացել զրույցը';
 
   @override
-  String get messageSomeone => 'Գրել ինչ-որ մեկին';
-
-  @override
-  String get theirCode => 'Նրա կոդը';
-
-  @override
   String get noOneHasCode => 'Ոչ ոք չունի այս կոդը։ Ստուգեք և նորից փորձեք։';
-
-  @override
-  String get thisIsYou => 'Սա դուք եք';
 
   @override
   String get message => 'Գրել';
@@ -1606,16 +1582,6 @@ class AppLocalizationsHy extends AppLocalizations {
   }
 
   @override
-  String joinGroupTitle(String name) {
-    return 'Միանա՞լ «$name»-ին';
-  }
-
-  @override
-  String joinGroupBody(int count) {
-    return 'Մասնակիցներ՝ $count։ Խմբում բոլորը կտեսնեն ձեր անունն ու լուսանկարը։';
-  }
-
-  @override
   String get removedFromChat => 'Սեփականատերը ձեզ հեռացրել է այս զրույցից';
 
   @override
@@ -1804,9 +1770,62 @@ class AppLocalizationsHy extends AppLocalizations {
       'Կենդանի մուտքագրումը միացված է․ անձնական զրույցներում զրուցակիցը տեսնում է ձեր տեքստը, մինչ գրում եք, եթե նրա մոտ էլ է միացված։ Կարող եք անջատել պրոֆիլում։';
 
   @override
-  String get noChatsHowTo =>
-      'Սեղմեք ներքևի + կոճակը։ Այնտեղ կարող եք ստեղծել նոր զրույց կամ մտնել ընկերոջ զրույցը նրա 6 տառանոց կոդով։';
+  String get shareMyCode => 'Կիսվել իմ կոդով';
 
   @override
-  String get shareMyCode => 'Կիսվել իմ կոդով';
+  String get tipPullNotch => 'Քաշեք ներքև՝ խաղեր, YouTube և այլն';
+
+  @override
+  String get tipSwipeReply =>
+      'Սահեցրեք հաղորդագրությունը աջ՝ պատասխանելու համար';
+
+  @override
+  String get tipDoubleTapLike =>
+      'Կրկնակի հպեք հաղորդագրությանը՝ հավանելու համար';
+
+  @override
+  String get tipHoldMenu =>
+      'Պահեք հաղորդագրությունը՝ պատճենելու, փոխանցելու, ամրացնելու կամ ջնջելու համար';
+
+  @override
+  String tipOf(int index, int count) {
+    return 'Հուշում $index՝ $count-ից';
+  }
+
+  @override
+  String get gotIt => 'Հասկանալի է';
+
+  @override
+  String get profileSectionYou => 'Դուք';
+
+  @override
+  String get privacy => 'Գաղտնիություն';
+
+  @override
+  String get chatIsCodeTitle => 'Զրույցը 6 նիշանոց կոդ է';
+
+  @override
+  String get chatIsCodeBody =>
+      'Ընկերը կո՞դ է ուղարկել։ Մուտքագրեք այն՝ միանալու համար։ Տվեք ձեր կոդը ուրիշներին, որ կարողանան ձեզ գրել։';
+
+  @override
+  String get enterChatCode => 'Մուտք կոդով';
+
+  @override
+  String get joinGroupHint => 'Անդամները կտեսնեն ձեր անունը և լուսանկարը';
+
+  @override
+  String get codeFieldLabel => 'Զրույցի կամ պրոֆիլի կոդ';
+
+  @override
+  String get codeFieldHint => 'Կոդ';
+
+  @override
+  String get codeKindsHint => '6 նիշ՝ խումբ, 8՝ մարդու պրոֆիլ';
+
+  @override
+  String get alreadyMember => 'Դուք արդեն այս զրույցում եք';
+
+  @override
+  String get groupLabel => 'Խումբ';
 }

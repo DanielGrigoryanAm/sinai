@@ -147,12 +147,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newGroup => 'New group';
 
   @override
-  String get newMessage => 'New message';
-
-  @override
-  String get createChat => 'Create a chat';
-
-  @override
   String get chatName => 'Chat name';
 
   @override
@@ -727,16 +721,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendVoice => 'Send voice message';
 
   @override
-  String get joinChat => 'Join a chat';
-
-  @override
   String get join => 'Join';
-
-  @override
-  String get chatCode => 'Chat code';
-
-  @override
-  String get orMakeYourOwn => 'Or make your own';
 
   @override
   String get tapAgainToExit => 'Tap again to exit the app.';
@@ -877,16 +862,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotOpenChat => 'Could not open the chat';
 
   @override
-  String get messageSomeone => 'Message someone';
-
-  @override
-  String get theirCode => 'Their code';
-
-  @override
   String get noOneHasCode => 'No one has this code. Check it and try again.';
-
-  @override
-  String get thisIsYou => 'This is you';
 
   @override
   String get message => 'Message';
@@ -1590,16 +1566,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String joinGroupTitle(String name) {
-    return 'Join “$name”?';
-  }
-
-  @override
-  String joinGroupBody(int count) {
-    return 'Members: $count. Everyone in the group will see your name and photo.';
-  }
-
-  @override
   String get removedFromChat => 'The owner removed you from this chat';
 
   @override
@@ -1787,9 +1753,59 @@ class AppLocalizationsEn extends AppLocalizations {
       'Live typing is on: in direct chats the other person sees your text as you type, if they have it on too. You can turn it off in Profile.';
 
   @override
-  String get noChatsHowTo =>
-      'Tap the + button below. There you can create a new chat, or join a friend\'s chat with their 6-letter code.';
+  String get shareMyCode => 'Share my code';
 
   @override
-  String get shareMyCode => 'Share my code';
+  String get tipPullNotch => 'Pull down: games, YouTube and more';
+
+  @override
+  String get tipSwipeReply => 'Swipe a message to the right to reply to it';
+
+  @override
+  String get tipDoubleTapLike => 'Double-tap a message to like it';
+
+  @override
+  String get tipHoldMenu => 'Hold a message to copy, forward, pin or delete it';
+
+  @override
+  String tipOf(int index, int count) {
+    return 'Tip $index of $count';
+  }
+
+  @override
+  String get gotIt => 'Got it';
+
+  @override
+  String get profileSectionYou => 'You';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get chatIsCodeTitle => 'A chat is a six-letter code';
+
+  @override
+  String get chatIsCodeBody =>
+      'Got a code from a friend? Enter it to join. Give yours to others so they can message you.';
+
+  @override
+  String get enterChatCode => 'Enter a code';
+
+  @override
+  String get joinGroupHint => 'Members will see your name and photo';
+
+  @override
+  String get codeFieldLabel => 'Chat or profile code';
+
+  @override
+  String get codeFieldHint => 'Code';
+
+  @override
+  String get codeKindsHint => '6 characters: a group. 8: a person\'s profile';
+
+  @override
+  String get alreadyMember => 'You\'re already in this chat';
+
+  @override
+  String get groupLabel => 'Group';
 }

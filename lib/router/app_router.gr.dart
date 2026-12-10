@@ -81,10 +81,18 @@ class ChatRoute extends PageRouteInfo<ChatRouteArgs> {
     Key? key,
     required String chatCode,
     String? chatName,
+    bool guest = false,
+    int? members,
     List<PageRouteInfo>? children,
   }) : super(
           ChatRoute.name,
-          args: ChatRouteArgs(key: key, chatCode: chatCode, chatName: chatName),
+          args: ChatRouteArgs(
+            key: key,
+            chatCode: chatCode,
+            chatName: chatName,
+            guest: guest,
+            members: members,
+          ),
           initialChildren: children,
         );
 
@@ -98,13 +106,21 @@ class ChatRoute extends PageRouteInfo<ChatRouteArgs> {
         key: args.key,
         chatCode: args.chatCode,
         chatName: args.chatName,
+        guest: args.guest,
+        members: args.members,
       );
     },
   );
 }
 
 class ChatRouteArgs {
-  const ChatRouteArgs({this.key, required this.chatCode, this.chatName});
+  const ChatRouteArgs({
+    this.key,
+    required this.chatCode,
+    this.chatName,
+    this.guest = false,
+    this.members,
+  });
 
   final Key? key;
 
@@ -112,9 +128,13 @@ class ChatRouteArgs {
 
   final String? chatName;
 
+  final bool guest;
+
+  final int? members;
+
   @override
   String toString() {
-    return 'ChatRouteArgs{key: $key, chatCode: $chatCode, chatName: $chatName}';
+    return 'ChatRouteArgs{key: $key, chatCode: $chatCode, chatName: $chatName, guest: $guest, members: $members}';
   }
 
   @override
@@ -123,11 +143,18 @@ class ChatRouteArgs {
     if (other is! ChatRouteArgs) return false;
     return key == other.key &&
         chatCode == other.chatCode &&
-        chatName == other.chatName;
+        chatName == other.chatName &&
+        guest == other.guest &&
+        members == other.members;
   }
 
   @override
-  int get hashCode => key.hashCode ^ chatCode.hashCode ^ chatName.hashCode;
+  int get hashCode =>
+      key.hashCode ^
+      chatCode.hashCode ^
+      chatName.hashCode ^
+      guest.hashCode ^
+      members.hashCode;
 }
 
 /// generated route for
@@ -158,22 +185,6 @@ class CreateChatRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const CreateChatScreen();
-    },
-  );
-}
-
-/// generated route for
-/// [FindPersonScreen]
-class FindPersonRoute extends PageRouteInfo<void> {
-  const FindPersonRoute({List<PageRouteInfo>? children})
-      : super(FindPersonRoute.name, initialChildren: children);
-
-  static const String name = 'FindPersonRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const FindPersonScreen();
     },
   );
 }

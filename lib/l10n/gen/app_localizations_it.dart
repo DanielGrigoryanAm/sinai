@@ -147,12 +147,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get newGroup => 'Nuovo gruppo';
 
   @override
-  String get newMessage => 'Nuovo messaggio';
-
-  @override
-  String get createChat => 'Crea una chat';
-
-  @override
   String get chatName => 'Nome della chat';
 
   @override
@@ -732,16 +726,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sendVoice => 'Invia messaggio vocale';
 
   @override
-  String get joinChat => 'Unisciti a una chat';
-
-  @override
   String get join => 'Unisciti';
-
-  @override
-  String get chatCode => 'Codice chat';
-
-  @override
-  String get orMakeYourOwn => 'Oppure creane una tua';
 
   @override
   String get tapAgainToExit => 'Tocca di nuovo per uscire dall\'app.';
@@ -885,16 +870,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get couldNotOpenChat => 'Impossibile aprire la chat';
 
   @override
-  String get messageSomeone => 'Scrivi a qualcuno';
-
-  @override
-  String get theirCode => 'Il suo codice';
-
-  @override
   String get noOneHasCode => 'Nessuno ha questo codice. Controllalo e riprova.';
-
-  @override
-  String get thisIsYou => 'Sei tu';
 
   @override
   String get message => 'Scrivi';
@@ -1599,16 +1575,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String joinGroupTitle(String name) {
-    return 'Entrare in «$name»?';
-  }
-
-  @override
-  String joinGroupBody(int count) {
-    return 'Membri: $count. Tutti nel gruppo vedranno il tuo nome e la tua foto.';
-  }
-
-  @override
   String get removedFromChat => 'Il proprietario ti ha rimosso da questa chat';
 
   @override
@@ -1797,9 +1763,62 @@ class AppLocalizationsIt extends AppLocalizations {
       'La scrittura dal vivo è attiva: nelle chat private l\'altra persona vede il tuo testo mentre scrivi, se l\'ha attiva anche lei. Puoi disattivarla nel profilo.';
 
   @override
-  String get noChatsHowTo =>
-      'Tocca il pulsante + in basso. Lì puoi creare una nuova chat o entrare nella chat di un amico con il suo codice di 6 lettere.';
+  String get shareMyCode => 'Condividi il mio codice';
 
   @override
-  String get shareMyCode => 'Condividi il mio codice';
+  String get tipPullNotch => 'Trascina giù: giochi, YouTube e altro';
+
+  @override
+  String get tipSwipeReply => 'Scorri un messaggio verso destra per rispondere';
+
+  @override
+  String get tipDoubleTapLike =>
+      'Tocca due volte un messaggio per mettere mi piace';
+
+  @override
+  String get tipHoldMenu =>
+      'Tieni premuto un messaggio per copiarlo, inoltrarlo, fissarlo o eliminarlo';
+
+  @override
+  String tipOf(int index, int count) {
+    return 'Suggerimento $index di $count';
+  }
+
+  @override
+  String get gotIt => 'Ho capito';
+
+  @override
+  String get profileSectionYou => 'Tu';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get chatIsCodeTitle => 'Una chat è un codice di 6 caratteri';
+
+  @override
+  String get chatIsCodeBody =>
+      'Hai ricevuto un codice da un amico? Inseriscilo per entrare. Dai il tuo codice agli altri perché possano scriverti.';
+
+  @override
+  String get enterChatCode => 'Entra con un codice';
+
+  @override
+  String get joinGroupHint => 'I membri vedranno il tuo nome e la tua foto';
+
+  @override
+  String get codeFieldLabel => 'Codice della chat o del profilo';
+
+  @override
+  String get codeFieldHint => 'Codice';
+
+  @override
+  String get codeKindsHint =>
+      '6 caratteri: un gruppo, 8: il profilo di una persona';
+
+  @override
+  String get alreadyMember => 'Sei già in questa chat';
+
+  @override
+  String get groupLabel => 'Gruppo';
 }

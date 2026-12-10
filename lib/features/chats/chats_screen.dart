@@ -439,15 +439,16 @@ class _ChatsScreenState extends State<ChatsScreen>
                       animation: _menu,
                       onToggle: _toggleMenu,
                       actions: [
+                        // Any code: a group's or a person's.
                         NewChatAction(
-                          label: l10n.newGroup,
-                          icon: AppIcons.chat,
+                          label: l10n.enterChatCode,
+                          icon: AppIcons.search,
                           onTap: () => _openFromMenu(const StartChatRoute()),
                         ),
                         NewChatAction(
-                          label: l10n.newMessage,
-                          icon: AppIcons.user,
-                          onTap: () => _openFromMenu(const FindPersonRoute()),
+                          label: l10n.newGroup,
+                          icon: AppIcons.chat,
+                          onTap: () => _openFromMenu(const CreateChatRoute()),
                         ),
                         NewChatAction(
                           label: l10n.scanQr,
@@ -486,7 +487,10 @@ class _ChatsScreenState extends State<ChatsScreen>
     void refresh() => context.read<ChatBloc>().add(const GetChatsEvent());
 
     if (state.chats.isEmpty) {
-      return const EmptyChats();
+      return EmptyChats(
+        onJoin: () => context.router.push(const StartChatRoute()),
+        onShare: _shareMyCode,
+      );
     }
 
     final chats = _filter(state.chats);

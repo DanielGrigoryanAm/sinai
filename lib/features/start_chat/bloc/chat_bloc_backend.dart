@@ -38,6 +38,9 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
   /// page replaces all of it, not just the newest part.
   bool _fromCache = false;
 
+  /// The open chat is a group the user is looking at before joining.
+  bool _guest = false;
+
   void _registerBackend() {
     on<CreateChatEvent>(_beCreate);
     on<JoinChatEvent>(_beJoin);
@@ -290,6 +293,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
     final code = event.chatCode.toUpperCase();
     if (_openCode != null) ChatsApi.openChats.remove(_openCode);
     _openCode = code;
+    _guest = event.guest;
     ChatsApi.openChats.add(code);
     _openMessages = const [];
     _othersRead.clear();
@@ -316,13 +320,17 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
     final code = _openCode;
     if (code == null) return;
     try {
+      // A guest may read the messages, but not the chat itself (members,
+      // read marks).
       final results = await Future.wait([
         _chatsApi.messages(code, limit: _pageSize),
-        _chatsApi.chat(code),
+        if (!_guest) _chatsApi.chat(code),
       ]);
       if (_openCode != code) return;
       final latest = results[0] as List<ChatMessage>;
-      final chat = results[1] as Map<String, dynamic>;
+      final chat = _guest
+          ? const <String, dynamic>{}
+          : results[1] as Map<String, dynamic>;
 
       // Keep older pages already loaded; the newest page replaces the rest.
       final latestIds = {for (final m in latest) m.id};
@@ -391,7 +399,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
   /// message.
   void _markRead() {
     final code = _openCode;
-    if (code == null || _openMessages.isEmpty) return;
+    if (code == null || _guest || _openMessages.isEmpty) return;
     final last = _openMessages.lastWhere((m) => !m.isLocal,
         orElse: () => _openMessages.last);
     if (last.isLocal || last.id == _lastReadId) return;

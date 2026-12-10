@@ -38,6 +38,7 @@ class ChatHeader extends StatefulWidget implements PreferredSizeWidget {
     required this.onInfo,
     required this.onSearch,
     required this.onOpenMessage,
+    this.guest = false,
   });
 
   static const height = 88.0;
@@ -55,6 +56,10 @@ class ChatHeader extends StatefulWidget implements PreferredSizeWidget {
 
   /// Scrolls to a message: a pinned one tapped in the menu.
   final ValueChanged<String> onOpenMessage;
+
+  /// A group not joined yet: the name and status only; the notch doesn't
+  /// open and there is no search or call.
+  final bool guest;
 
   @override
   Size get preferredSize => const Size.fromHeight(height);
@@ -154,6 +159,7 @@ class _ChatHeaderState extends State<ChatHeader> {
           alignment: Alignment.topCenter,
           maxHeight: double.infinity,
           child: _Notch(
+            guest: widget.guest,
             narrowWidth: width - 2 * (EdgeTab.width + 6),
             wide: ChatGames.shown(_chat).isWide,
             top: 0,
@@ -298,32 +304,33 @@ class _ChatHeaderState extends State<ChatHeader> {
               const Spacer(),
               // The left tab's curve is above it and this one's below, so
               // this one moves down by the curve to line up with it.
-              Padding(
-                padding: const EdgeInsets.only(top: EdgeTab.fillet),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    EdgeTab(
-                      side: EdgeSide.right,
-                      icon: AppIcons.search,
-                      tooltip: l10n.search,
-                      onTap: widget.onSearch,
-                    ),
-                    // A chat of two: calling is one tap away, not only in
-                    // the notch's menu.
-                    if (_canCall) ...[
-                      const SizedBox(height: 4),
+              if (!widget.guest)
+                Padding(
+                  padding: const EdgeInsets.only(top: EdgeTab.fillet),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       EdgeTab(
                         side: EdgeSide.right,
-                        icon: AppIcons.call,
-                        tooltip: l10n.call,
-                        onTap: () => CallService.instance
-                            .call(widget.chatCode, video: false),
+                        icon: AppIcons.search,
+                        tooltip: l10n.search,
+                        onTap: widget.onSearch,
                       ),
+                      // A chat of two: calling is one tap away, not only in
+                      // the notch's menu.
+                      if (_canCall) ...[
+                        const SizedBox(height: 4),
+                        EdgeTab(
+                          side: EdgeSide.right,
+                          icon: AppIcons.call,
+                          tooltip: l10n.call,
+                          onTap: () => CallService.instance
+                              .call(widget.chatCode, video: false),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -363,7 +370,11 @@ class _Notch extends StatefulWidget {
     required this.onRestart,
     required this.onCancel,
     this.onCall,
+    this.guest = false,
   });
+
+  /// Not joined yet: shows the name only, can't be pulled or tapped.
+  final bool guest;
 
   /// Calls the other person; null when the chat isn't one of two.
   final void Function(bool video)? onCall;
@@ -493,6 +504,7 @@ class _NotchState extends State<_Notch>
   /// Until the menu was first pulled open: the notch hops once, shortly
   /// after the chat opens, and a hint under it says what pulling gives.
   Future<void> _hintPull() async {
+    if (widget.guest) return;
     await Tips.load();
     if (!Tips.due(Tip.notch)) return;
     await Future<void>.delayed(const Duration(milliseconds: 900));
@@ -1024,6 +1036,7 @@ class _NotchState extends State<_Notch>
         ),
       ),
     );
+    if (widget.guest) return IgnorePointer(child: notch);
     if (!Tips.due(Tip.notch) || menuShown || watchShown || pull > 0) {
       return notch;
     }

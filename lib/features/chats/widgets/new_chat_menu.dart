@@ -42,6 +42,9 @@ class NewChatMenu extends StatelessWidget {
   static const _tabWidth = 62.0;
   static const _tabHeight = 54.0;
   static const _miniSize = 44.0;
+
+  /// Extra space between the item circles and the right screen edge.
+  static const _edgeRoom = 12.0;
   static const _gap = 14.0;
 
   /// The + sits this far from the screen edge (the tab's content leaves
@@ -148,7 +151,10 @@ class _Item extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.only(
           bottom: NewChatMenu._gap,
-          right: NewChatMenu._plusFromEdge - NewChatMenu._miniSize / 2,
+          // A little left of the + so the circles don't hug the edge.
+          right: NewChatMenu._plusFromEdge -
+              NewChatMenu._miniSize / 2 +
+              NewChatMenu._edgeRoom,
         ),
         child: GestureDetector(
           onTap: action.onTap,

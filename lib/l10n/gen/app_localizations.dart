@@ -378,18 +378,6 @@ abstract class AppLocalizations {
   /// **'New group'**
   String get newGroup;
 
-  /// No description provided for @newMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'New message'**
-  String get newMessage;
-
-  /// No description provided for @createChat.
-  ///
-  /// In en, this message translates to:
-  /// **'Create a chat'**
-  String get createChat;
-
   /// No description provided for @chatName.
   ///
   /// In en, this message translates to:
@@ -1428,29 +1416,11 @@ abstract class AppLocalizations {
   /// **'Send voice message'**
   String get sendVoice;
 
-  /// No description provided for @joinChat.
-  ///
-  /// In en, this message translates to:
-  /// **'Join a chat'**
-  String get joinChat;
-
   /// No description provided for @join.
   ///
   /// In en, this message translates to:
   /// **'Join'**
   String get join;
-
-  /// No description provided for @chatCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Chat code'**
-  String get chatCode;
-
-  /// No description provided for @orMakeYourOwn.
-  ///
-  /// In en, this message translates to:
-  /// **'Or make your own'**
-  String get orMakeYourOwn;
 
   /// No description provided for @tapAgainToExit.
   ///
@@ -1698,29 +1668,11 @@ abstract class AppLocalizations {
   /// **'Could not open the chat'**
   String get couldNotOpenChat;
 
-  /// No description provided for @messageSomeone.
-  ///
-  /// In en, this message translates to:
-  /// **'Message someone'**
-  String get messageSomeone;
-
-  /// No description provided for @theirCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Their code'**
-  String get theirCode;
-
   /// No description provided for @noOneHasCode.
   ///
   /// In en, this message translates to:
   /// **'No one has this code. Check it and try again.'**
   String get noOneHasCode;
-
-  /// No description provided for @thisIsYou.
-  ///
-  /// In en, this message translates to:
-  /// **'This is you'**
-  String get thisIsYou;
 
   /// No description provided for @message.
   ///
@@ -3018,18 +2970,6 @@ abstract class AppLocalizations {
   /// **'You have: {combos}'**
   String blotYouHave(String combos);
 
-  /// No description provided for @joinGroupTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Join “{name}”?'**
-  String joinGroupTitle(String name);
-
-  /// No description provided for @joinGroupBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Members: {count}. Everyone in the group will see your name and photo.'**
-  String joinGroupBody(int count);
-
   /// No description provided for @removedFromChat.
   ///
   /// In en, this message translates to:
@@ -3360,17 +3300,113 @@ abstract class AppLocalizations {
   /// **'Live typing is on: in direct chats the other person sees your text as you type, if they have it on too. You can turn it off in Profile.'**
   String get liveTypingNotice;
 
-  /// No description provided for @noChatsHowTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the + button below. There you can create a new chat, or join a friend\'s chat with their 6-letter code.'**
-  String get noChatsHowTo;
-
   /// No description provided for @shareMyCode.
   ///
   /// In en, this message translates to:
   /// **'Share my code'**
   String get shareMyCode;
+
+  /// No description provided for @tipPullNotch.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull down: games, YouTube and more'**
+  String get tipPullNotch;
+
+  /// No description provided for @tipSwipeReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe a message to the right to reply to it'**
+  String get tipSwipeReply;
+
+  /// No description provided for @tipDoubleTapLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-tap a message to like it'**
+  String get tipDoubleTapLike;
+
+  /// No description provided for @tipHoldMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a message to copy, forward, pin or delete it'**
+  String get tipHoldMenu;
+
+  /// No description provided for @tipOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip {index} of {count}'**
+  String tipOf(int index, int count);
+
+  /// No description provided for @gotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get gotIt;
+
+  /// No description provided for @profileSectionYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get profileSectionYou;
+
+  /// No description provided for @privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacy;
+
+  /// No description provided for @chatIsCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A chat is a six-letter code'**
+  String get chatIsCodeTitle;
+
+  /// No description provided for @chatIsCodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Got a code from a friend? Enter it to join. Give yours to others so they can message you.'**
+  String get chatIsCodeBody;
+
+  /// No description provided for @enterChatCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a code'**
+  String get enterChatCode;
+
+  /// No description provided for @joinGroupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Members will see your name and photo'**
+  String get joinGroupHint;
+
+  /// No description provided for @codeFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat or profile code'**
+  String get codeFieldLabel;
+
+  /// No description provided for @codeFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get codeFieldHint;
+
+  /// No description provided for @codeKindsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'6 characters: a group. 8: a person\'s profile'**
+  String get codeKindsHint;
+
+  /// No description provided for @alreadyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already in this chat'**
+  String get alreadyMember;
+
+  /// No description provided for @groupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get groupLabel;
 }
 
 class _AppLocalizationsDelegate

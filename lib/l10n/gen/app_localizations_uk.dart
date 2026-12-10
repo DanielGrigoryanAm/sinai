@@ -147,12 +147,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get newGroup => 'Нова група';
 
   @override
-  String get newMessage => 'Нове повідомлення';
-
-  @override
-  String get createChat => 'Створити чат';
-
-  @override
   String get chatName => 'Назва чату';
 
   @override
@@ -734,16 +728,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sendVoice => 'Надіслати голосове';
 
   @override
-  String get joinChat => 'Приєднатися до чату';
-
-  @override
   String get join => 'Увійти';
-
-  @override
-  String get chatCode => 'Код чату';
-
-  @override
-  String get orMakeYourOwn => 'Або створіть свій';
 
   @override
   String get tapAgainToExit => 'Натисніть ще раз, щоб вийти.';
@@ -887,17 +872,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get couldNotOpenChat => 'Не вдалося відкрити чат';
 
   @override
-  String get messageSomeone => 'Написати комусь';
-
-  @override
-  String get theirCode => 'Код людини';
-
-  @override
   String get noOneHasCode =>
       'Ні в кого немає такого коду. Перевірте й спробуйте знову.';
-
-  @override
-  String get thisIsYou => 'Це ви';
 
   @override
   String get message => 'Написати';
@@ -1604,16 +1580,6 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String joinGroupTitle(String name) {
-    return 'Приєднатися до «$name»?';
-  }
-
-  @override
-  String joinGroupBody(int count) {
-    return 'Учасників: $count. Усі в групі побачать ваше ім\'я та фото.';
-  }
-
-  @override
   String get removedFromChat => 'Власник видалив вас із цього чату';
 
   @override
@@ -1803,9 +1769,62 @@ class AppLocalizationsUk extends AppLocalizations {
       'Живий набір увімкнено: в особистих чатах співрозмовник бачить ваш текст, поки ви друкуєте, якщо в нього він теж увімкнений. Вимкнути можна в профілі.';
 
   @override
-  String get noChatsHowTo =>
-      'Натисніть кнопку + внизу. Там можна створити новий чат або увійти в чат друга за його кодом із 6 літер.';
+  String get shareMyCode => 'Поділитися своїм кодом';
 
   @override
-  String get shareMyCode => 'Поділитися своїм кодом';
+  String get tipPullNotch => 'Потягніть вниз: ігри, YouTube та інше';
+
+  @override
+  String get tipSwipeReply =>
+      'Проведіть по повідомленню вправо, щоб відповісти на нього';
+
+  @override
+  String get tipDoubleTapLike =>
+      'Торкніться повідомлення двічі, щоб поставити лайк';
+
+  @override
+  String get tipHoldMenu =>
+      'Утримуйте повідомлення, щоб скопіювати, переслати, закріпити чи видалити його';
+
+  @override
+  String tipOf(int index, int count) {
+    return 'Підказка $index з $count';
+  }
+
+  @override
+  String get gotIt => 'Зрозуміло';
+
+  @override
+  String get profileSectionYou => 'Ви';
+
+  @override
+  String get privacy => 'Приватність';
+
+  @override
+  String get chatIsCodeTitle => 'Чат — це код із 6 літер';
+
+  @override
+  String get chatIsCodeBody =>
+      'Отримали код від друга — введіть його, щоб увійти. Дайте свій код іншим, щоб вам могли написати.';
+
+  @override
+  String get enterChatCode => 'Увійти за кодом';
+
+  @override
+  String get joinGroupHint => 'Учасники побачать ваше ім’я та фото';
+
+  @override
+  String get codeFieldLabel => 'Код чату або профілю';
+
+  @override
+  String get codeFieldHint => 'Код';
+
+  @override
+  String get codeKindsHint => '6 символів — група, 8 — профіль людини';
+
+  @override
+  String get alreadyMember => 'Ви вже в цьому чаті';
+
+  @override
+  String get groupLabel => 'Група';
 }

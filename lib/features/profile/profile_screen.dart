@@ -294,9 +294,10 @@ class _ProfileViewState extends State<_ProfileView> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           SettingsSection(
-                            label: l10n.yourName,
+                            label: l10n.profileSectionYou,
                             rows: [
                               SettingsRow(
+                                leading: const Icon(AppIcons.user),
                                 trailing: _saving
                                     ? SizedBox.square(
                                         dimension: 18,
@@ -348,10 +349,35 @@ class _ProfileViewState extends State<_ProfileView> {
                                   ),
                                 ),
                               ),
+                              _AboutRow(initial: _cached?.about ?? ''),
+                              // The code lives in the notch; this row says
+                              // so and opens it.
+                              SettingsRow(
+                                leading: const Icon(Icons.qr_code_rounded),
+                                onTap: () => _notch.currentState?.set(true),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      _code ?? '',
+                                      style: text.bodySmall.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 1.5,
+                                        color: colors.textSecondary,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Icon(
+                                      AppIcons.arrowRight,
+                                      size: 18,
+                                      color: colors.textSecondary,
+                                    ),
+                                  ],
+                                ),
+                                child: Text(l10n.yourCode),
+                              ),
                             ],
                           ),
-                          const SizedBox(height: 24),
-                          _AboutSection(initial: _cached?.about ?? ''),
                           const SizedBox(height: 24),
                           SettingsSection(
                             label: l10n.appearance,
@@ -404,13 +430,16 @@ class _ProfileViewState extends State<_ProfileView> {
                             ],
                           ),
                           const SizedBox(height: 24),
-                          const _LiveTypingSection(),
+                          const _PrivacySection(),
                           if (AccountSection.enabled) ...[
                             const SizedBox(height: 24),
                             const AccountSection(),
                           ],
                           const SizedBox(height: 24),
                           SettingsSection(
+                            // Under the phone section's own "Account" title
+                            // when that one is shown.
+                            label: AccountSection.enabled ? null : l10n.account,
                             rows: [
                               SettingsRow(
                                 leading: const Icon(AppIcons.logout),
@@ -449,11 +478,6 @@ class _ProfileViewState extends State<_ProfileView> {
                           const SizedBox(height: 24),
                           SettingsSection(
                             rows: [
-                              SettingsRow(
-                                leading: const Icon(AppIcons.block),
-                                onTap: () => BlockedPeopleScreen.open(context),
-                                child: Text(l10n.blockedPeople),
-                              ),
                               SettingsRow(
                                 leading: const Icon(AppIcons.shieldCheck),
                                 onTap: () => launchUrl(
@@ -639,19 +663,17 @@ class _CodeMenuState extends State<_CodeMenu> {
   }
 }
 
-/// "About": a few words the user writes about themselves, shown on their
-/// profile to anyone who opens it. Saved with the Save that appears once
-/// it changes.
-/// The Live typing switch: in direct chats both people see each other's
-/// text as it is typed, when both have it on. On by default.
-class _LiveTypingSection extends StatefulWidget {
-  const _LiveTypingSection();
+/// Privacy: the Live typing switch (in direct chats both people see each
+/// other's text as it is typed, when both have it on; on by default) and
+/// the blocked people, with what Live typing means under them.
+class _PrivacySection extends StatefulWidget {
+  const _PrivacySection();
 
   @override
-  State<_LiveTypingSection> createState() => _LiveTypingSectionState();
+  State<_PrivacySection> createState() => _LiveTypingSectionState();
 }
 
-class _LiveTypingSectionState extends State<_LiveTypingSection> {
+class _LiveTypingSectionState extends State<_PrivacySection> {
   late bool _on = AuthApi.instance.current.value?.liveTyping ?? true;
   bool _saving = false;
 
@@ -677,6 +699,7 @@ class _LiveTypingSectionState extends State<_LiveTypingSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SettingsSection(
+          label: l10n.privacy,
           rows: [
             SettingsRow(
               leading: const Icon(AppIcons.keyboard),
@@ -687,6 +710,11 @@ class _LiveTypingSectionState extends State<_LiveTypingSection> {
                 onChanged: _saving ? null : _set,
               ),
               child: Text(l10n.liveTyping),
+            ),
+            SettingsRow(
+              leading: const Icon(AppIcons.block),
+              onTap: () => BlockedPeopleScreen.open(context),
+              child: Text(l10n.blockedPeople),
             ),
           ],
         ),
@@ -706,16 +734,19 @@ class _LiveTypingSectionState extends State<_LiveTypingSection> {
   }
 }
 
-class _AboutSection extends StatefulWidget {
-  const _AboutSection({required this.initial});
+/// "About you": a few words the user writes about themselves, shown on
+/// their profile to anyone who opens it; a row of the "You" section,
+/// saved with the Save that appears once it changes.
+class _AboutRow extends StatefulWidget {
+  const _AboutRow({required this.initial});
 
   final String initial;
 
   @override
-  State<_AboutSection> createState() => _AboutSectionState();
+  State<_AboutRow> createState() => _AboutRowState();
 }
 
-class _AboutSectionState extends State<_AboutSection> {
+class _AboutRowState extends State<_AboutRow> {
   static const _maxLength = 150;
 
   late String _saved = widget.initial;
@@ -774,67 +805,62 @@ class _AboutSectionState extends State<_AboutSection> {
     final text = context.textTheme;
     final canSave = _controller.text.trim() != _saved && !_saving;
 
-    return SettingsSection(
-      label: l10n.aboutYou,
-      rows: [
-        SettingsRow(
-          trailing: _saving
-              ? SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: colors.secondary,
+    return SettingsRow(
+      leading: const Icon(AppIcons.description),
+      trailing: _saving
+          ? SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: colors.secondary,
+              ),
+            )
+          : canSave
+              ? GestureDetector(
+                  onTap: _save,
+                  child: Text(
+                    l10n.save,
+                    style: text.bodyLarge.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colors.secondary,
+                    ),
                   ),
                 )
-              : canSave
-                  ? GestureDetector(
-                      onTap: _save,
-                      child: Text(
-                        l10n.save,
-                        style: text.bodyLarge.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: colors.secondary,
-                        ),
-                      ),
-                    )
-                  : GestureDetector(
-                      onTap: _focus.requestFocus,
-                      child: Icon(
-                        AppIcons.edit,
-                        size: 18,
-                        color: colors.textSecondary,
-                      ),
-                    ),
-          child: TextField(
-            controller: _controller,
-            focusNode: _focus,
-            cursorColor: colors.secondary,
-            textCapitalization: TextCapitalization.sentences,
-            minLines: 1,
-            maxLines: 4,
-            maxLength: _maxLength,
-            maxLengthEnforcement: MaxLengthEnforcement.enforced,
-            // The counter only while typing, near the limit.
-            buildCounter: (context,
-                    {required currentLength, required isFocused, maxLength}) =>
-                isFocused && currentLength > _maxLength - 30
-                    ? Text(
-                        '$currentLength/$_maxLength',
-                        style: text.bodySmall
-                            .copyWith(color: colors.textSecondary),
-                      )
-                    : null,
-            style: text.bodyLarge.copyWith(fontWeight: FontWeight.w500),
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: l10n.aboutHint,
-              hintStyle: text.bodyLarge.copyWith(color: colors.textSecondary),
-              border: InputBorder.none,
-            ),
-          ),
+              : GestureDetector(
+                  onTap: _focus.requestFocus,
+                  child: Icon(
+                    AppIcons.edit,
+                    size: 18,
+                    color: colors.textSecondary,
+                  ),
+                ),
+      child: TextField(
+        controller: _controller,
+        focusNode: _focus,
+        cursorColor: colors.secondary,
+        textCapitalization: TextCapitalization.sentences,
+        minLines: 1,
+        maxLines: 4,
+        maxLength: _maxLength,
+        maxLengthEnforcement: MaxLengthEnforcement.enforced,
+        // The counter only while typing, near the limit.
+        buildCounter: (context,
+                {required currentLength, required isFocused, maxLength}) =>
+            isFocused && currentLength > _maxLength - 30
+                ? Text(
+                    '$currentLength/$_maxLength',
+                    style: text.bodySmall.copyWith(color: colors.textSecondary),
+                  )
+                : null,
+        style: text.bodyLarge.copyWith(fontWeight: FontWeight.w500),
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          isDense: true,
+          hintText: l10n.aboutHint,
+          hintStyle: text.bodyLarge.copyWith(color: colors.textSecondary),
+          border: InputBorder.none,
         ),
-      ],
+      ),
     );
   }
 }
