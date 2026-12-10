@@ -7,7 +7,6 @@ import 'package:sinai/common/app_icons.dart';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:sinai/api/chat_watch.dart';
-import 'package:sinai/features/profile/person_profile_screen.dart';
 import 'package:sinai/api/chats_api.dart';
 import 'package:sinai/api/current_user.dart';
 import 'package:flutter/foundation.dart' show mapEquals, setEquals;
@@ -387,28 +386,9 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     context.read<ChatBloc>().add(DeleteChatEvent(widget.chatCode));
   }
 
-  /// A tap on the header: a direct chat opens the other person's
-  /// profile (with the chat's settings in a row there), a group its info.
-  void _openHeader() {
-    final chat = _chat;
-    final members = chat?['members'] as Map<String, Map<String, dynamic>>?;
-    final me = currentUserId();
-    final peer = chat?['direct'] == true
-        ? members?.keys.where((id) => id != me).firstOrNull
-        : null;
-    if (peer == null) {
-      _openChatInfo();
-      return;
-    }
-    PersonProfileScreen.open(
-      context,
-      chatCode: widget.chatCode,
-      userId: peer,
-      name: members?[peer]?['name'] as String?,
-      photoUrl: members?[peer]?['photoUrl'] as String?,
-      onChatInfo: _openChatInfo,
-    );
-  }
+  /// A tap on the header: the chat's sheet (a direct chat's has a
+  /// Profile row leading to the other person).
+  void _openHeader() => _openChatInfo();
 
   /// Live chat name, so a rename shows up without reopening the chat.
   String? _liveName;

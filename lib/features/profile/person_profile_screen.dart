@@ -35,15 +35,10 @@ class PersonProfileScreen extends StatefulWidget {
     required this.userId,
     this.name,
     this.photoUrl,
-    this.onChatInfo,
   });
 
   final String chatCode;
   final String userId;
-
-  /// Opened from a direct chat's header: a "Chat settings" row closes the
-  /// profile and opens the chat's info (mute, colours, delete).
-  final VoidCallback? onChatInfo;
 
   /// What the chat already knew, shown until the live copy arrives.
   final String? name;
@@ -55,7 +50,6 @@ class PersonProfileScreen extends StatefulWidget {
     required String userId,
     String? name,
     String? photoUrl,
-    VoidCallback? onChatInfo,
   }) {
     // Whether they are blocked, for the Block / Unblock row.
     unawaited(SafetyApi.instance.load().then((_) {}, onError: (_) {}));
@@ -66,7 +60,6 @@ class PersonProfileScreen extends StatefulWidget {
           userId: userId,
           name: name,
           photoUrl: photoUrl,
-          onChatInfo: onChatInfo,
         ),
       ),
     );
@@ -158,26 +151,6 @@ class _PersonProfileScreenState extends State<PersonProfileScreen> {
                         directChat: direct ? chatCode : null,
                         openedFrom: chatCode,
                       ),
-                    if (widget.onChatInfo case final onChatInfo?) ...[
-                      SettingsSection(
-                        rows: [
-                          SettingsRow(
-                            leading: const Icon(AppIcons.chatSettings),
-                            trailing: Icon(
-                              AppIcons.arrowRight,
-                              size: 18,
-                              color: colors.textSecondary,
-                            ),
-                            onTap: () {
-                              Navigator.of(context).pop();
-                              onChatInfo();
-                            },
-                            child: Text(l10n.chatSettings),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-                    ],
                     _SafetyRows(
                         chatCode: chatCode, userId: userId, name: shownName),
                   ],

@@ -364,6 +364,15 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
             final mutedUntil = data?['mutedUntil'] as DateTime?;
             final muted =
                 mutedUntil != null && mutedUntil.isAfter(DateTime.now());
+            final peer =
+                direct ? memberIds.where((id) => id != _me).firstOrNull : null;
+            final peerInfo = memberInfo?[peer];
+            final peerLastSeen = peerInfo?['lastSeen'] as DateTime?;
+            final peerStatus = peerInfo?['online'] == true
+                ? l10n.online
+                : peerLastSeen == null
+                    ? null
+                    : ChatStatusController.lastSeenText(peerLastSeen);
             bool isAdmin(String uid) => memberInfo?[uid]?['admin'] == true;
             // Owner first, then admins, the user, everyone else.
             memberIds.sort((a, b) {
@@ -589,6 +598,17 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
                           ),
                         ],
                       ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  // A direct chat: the other person's profile first, with
+                  // whether they are online.
+                  if (direct && peer != null) ...[
+                    _SheetRow(
+                      icon: AppIcons.user,
+                      label: l10n.profile,
+                      value: peerStatus,
+                      onTap: () => _openPeer(memberIds, memberInfo),
                     ),
                     const SizedBox(height: 12),
                   ],
