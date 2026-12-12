@@ -310,24 +310,31 @@ class _ChatHeaderState extends State<ChatHeader> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      EdgeTab(
-                        side: EdgeSide.right,
-                        icon: AppIcons.search,
-                        tooltip: l10n.search,
-                        onTap: widget.onSearch,
-                      ),
-                      // A chat of two: calling is one tap away, not only in
-                      // the notch's menu.
-                      if (_canCall) ...[
-                        const SizedBox(height: 4),
+                      // A direct chat has the call there instead of search
+                      // (Daniel); a group has search.
+                      if (_canCall)
                         EdgeTab(
                           side: EdgeSide.right,
                           icon: AppIcons.call,
                           tooltip: l10n.call,
                           onTap: () => CallService.instance
                               .call(widget.chatCode, video: false),
+                          // Green, as a phone's call button.
+                          child: const Icon(
+                            AppIcons.call,
+                            size: 20,
+                            color: Color(0xFF34C759),
+                          ),
+                        )
+                      // Not before the chat is known, so a direct chat
+                      // doesn't flash search first.
+                      else if (_chat != null)
+                        EdgeTab(
+                          side: EdgeSide.right,
+                          icon: AppIcons.search,
+                          tooltip: l10n.search,
+                          onTap: widget.onSearch,
                         ),
-                      ],
                     ],
                   ),
                 ),
