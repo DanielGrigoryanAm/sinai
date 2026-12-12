@@ -13,7 +13,7 @@ import 'package:sinai/common/toast.dart';
 import 'package:sinai/features/chat/draft_store.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:sinai/common/app_sheet.dart';
 import 'package:sinai/common/chat_avatar.dart';
 import 'package:sinai/common/confirm_dialog.dart';
 import 'package:sinai/features/chats/models/chat_summary.dart';
@@ -21,6 +21,7 @@ import 'package:sinai/features/chat/widgets/chat_header.dart';
 import 'package:sinai/features/chat/widgets/edge_tab.dart';
 import 'package:sinai/features/chats/chat_prefs.dart';
 import 'package:sinai/features/chats/folders.dart';
+import 'package:sinai/features/chats/hidden_chats.dart';
 import 'package:sinai/features/chats/widgets/chats_notch.dart';
 import 'package:sinai/features/chats/widgets/folder_menu.dart';
 import 'package:sinai/features/invite/invite_links.dart';
@@ -256,21 +257,56 @@ class _ChatsScreenState extends State<ChatsScreen>
   }
 
   /// The chats of the folder shown; a search looks through them all.
+  /// Hidden chats show only for their secret word, first.
   List<ChatSummary> _filter(List<ChatSummary> chats) {
     final query = _query.trim().toLowerCase();
+    final visible = chats.where((c) => !c.hidden);
     if (query.isEmpty) {
       return [
-        for (final c in chats)
+        for (final c in visible)
           if (_folders.folderOf(c) == _folder) c,
       ];
     }
-    return chats
-        .where(
-          (chat) =>
-              chat.title.toLowerCase().contains(query) ||
-              chat.code.toLowerCase().contains(query),
-        )
-        .toList();
+    final key = searchKeyFor(_query);
+    return [
+      if (key != null)
+        for (final c in chats)
+          if (c.hiddenKey == key) c,
+      for (final c in visible)
+        if (c.title.toLowerCase().contains(query) ||
+            c.code.toLowerCase().contains(query))
+          c,
+    ];
+  }
+
+  /// A long press on a chat: what can be done with it.
+  Future<void> _chatMenu(ChatSummary chat) async {
+    HapticFeedback.mediumImpact();
+    final action = await showAppSheet<_ChatAction>(
+      context: context,
+      builder: (context) => _ChatMenu(chat: chat),
+    );
+    if (action == null || !mounted) return;
+    void reload() => _bloc.add(const GetChatsEvent());
+    switch (action) {
+      case _ChatAction.pin:
+        if (await setChatPinned(chat.code, !chat.pinned)) reload();
+      case _ChatAction.mute:
+        if (await toggleChatMute(chat.code, muted: chat.muted)) reload();
+      case _ChatAction.move:
+        await _moveChat(chat);
+      case _ChatAction.hide:
+        if (await hideChat(context, chat.code)) reload();
+      case _ChatAction.unhide:
+        if (await unhideChat(chat.code)) reload();
+      case _ChatAction.remove:
+        final confirmed = await confirmRemoveChat(
+          context,
+          chatTitle: chat.title,
+          isOwner: chat.isOwner,
+        );
+        if (confirmed) _bloc.add(DeleteChatEvent(chat.code));
+    }
   }
 
   /// The left tab: opens the search in the notch, or closes it and shows
@@ -299,6 +335,10 @@ class _ChatsScreenState extends State<ChatsScreen>
         autofocus: true,
         textAlign: TextAlign.center,
         textInputAction: TextInputAction.search,
+        // A secret word typed here must not come back as a suggestion.
+        autocorrect: false,
+        enableSuggestions: false,
+        enableIMEPersonalizedLearning: false,
         cursorColor: context.colorTheme.secondary,
         style: context.textTheme.bodyLarge.copyWith(fontSize: 16),
         decoration: InputDecoration(
@@ -403,8 +443,12 @@ class _ChatsScreenState extends State<ChatsScreen>
                           return FolderMenu(
                             selected: _folder,
                             onSelect: _showFolder,
-                            chats:
-                                state is ChatsLoaded ? state.chats : const [],
+                            chats: state is ChatsLoaded
+                                ? [
+                                    for (final c in state.chats)
+                                      if (!c.hidden) c,
+                                  ]
+                                : const [],
                             onWide: wide,
                             onClose: () => _notch.currentState?.set(false),
                             createWith: createWith,
@@ -486,7 +530,7 @@ class _ChatsScreenState extends State<ChatsScreen>
 
     void refresh() => context.read<ChatBloc>().add(const GetChatsEvent());
 
-    if (state.chats.isEmpty) {
+    if (state.chats.every((c) => c.hidden) && _query.trim().isEmpty) {
       return EmptyChats(
         onJoin: () => context.router.push(const StartChatRoute()),
         onShare: _shareMyCode,
@@ -528,66 +572,12 @@ class _ChatsScreenState extends State<ChatsScreen>
         itemCount: chats.length,
         itemBuilder: (context, index) {
           final chat = chats[index];
-          return Slidable(
+          return _ChatRow(
             key: ValueKey(chat.code),
-            startActionPane: ActionPane(
-              motion: const ScrollMotion(),
-              extentRatio: 0.4,
-              children: [
-                SlidableAction(
-                  onPressed: (_) async {
-                    if (await setChatPinned(chat.code, !chat.pinned)) {
-                      _bloc.add(const GetChatsEvent());
-                    }
-                  },
-                  backgroundColor: context.colorTheme.secondary,
-                  foregroundColor: Colors.white,
-                  icon: chat.pinned ? AppIcons.unpin : AppIcons.pin,
-                ),
-                SlidableAction(
-                  onPressed: (_) async {
-                    if (await toggleChatMute(chat.code, muted: chat.muted)) {
-                      _bloc.add(const GetChatsEvent());
-                    }
-                  },
-                  backgroundColor: const Color(0xFF64748B),
-                  foregroundColor: Colors.white,
-                  icon: chat.muted ? AppIcons.bell : AppIcons.bellOff,
-                ),
-              ],
-            ),
-            endActionPane: ActionPane(
-              motion: const ScrollMotion(),
-              extentRatio: 0.4,
-              children: [
-                SlidableAction(
-                  onPressed: (_) => _moveChat(chat),
-                  backgroundColor: context.colorTheme.secondary,
-                  foregroundColor: Colors.white,
-                  icon: Icons.drive_file_move_rounded,
-                ),
-                SlidableAction(
-                  onPressed: (_) async {
-                    final bloc = context.read<ChatBloc>();
-                    final confirmed = await confirmRemoveChat(
-                      context,
-                      chatTitle: chat.title,
-                      isOwner: chat.isOwner,
-                    );
-                    if (confirmed) bloc.add(DeleteChatEvent(chat.code));
-                  },
-                  backgroundColor: const Color(0xFFDC2626),
-                  foregroundColor: Colors.white,
-                  icon: chat.isOwner ? AppIcons.trash : AppIcons.logout,
-                ),
-              ],
-            ),
-            child: _ChatRow(
-              chat: chat,
-              onLongPress: () => _moveChat(chat),
-              onTap: () => context.router.push(
-                ChatRoute(chatCode: chat.code, chatName: chat.name),
-              ),
+            chat: chat,
+            onLongPress: () => _chatMenu(chat),
+            onTap: () => context.router.push(
+              ChatRoute(chatCode: chat.code, chatName: chat.name),
             ),
           );
         },
@@ -596,8 +586,83 @@ class _ChatsScreenState extends State<ChatsScreen>
   }
 }
 
+enum _ChatAction { pin, mute, move, hide, unhide, remove }
+
+/// The long press menu of a chat in the list: its name, then pin, mute,
+/// folder, hide and delete (or leave).
+class _ChatMenu extends StatelessWidget {
+  const _ChatMenu({required this.chat});
+
+  final ChatSummary chat;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    const red = Color(0xFFDC2626);
+    Widget row(IconData icon, String label, _ChatAction action,
+            {Color? color}) =>
+        SheetAction(
+          icon: icon,
+          label: label,
+          color: color,
+          // Only delete / leave reads in its colour; the rest stay plain.
+          labelColor: color == red ? red : null,
+          round: true,
+          onTap: () => Navigator.of(context).pop(action),
+        );
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+            child: Text(
+              chat.title,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.textTheme.titleLarge.copyWith(fontSize: 17),
+            ),
+          ),
+          row(
+            chat.pinned ? AppIcons.unpin : AppIcons.pin,
+            chat.pinned ? l10n.unpinChat : l10n.pinChat,
+            _ChatAction.pin,
+          ),
+          row(
+            chat.muted ? AppIcons.bell : AppIcons.bellOff,
+            chat.muted ? l10n.unmute : l10n.muteChat,
+            _ChatAction.mute,
+            color: const Color(0xFF64748B),
+          ),
+          if (!chat.hidden)
+            row(
+              Icons.drive_file_move_rounded,
+              l10n.moveToFolder,
+              _ChatAction.move,
+            ),
+          chat.hidden
+              ? row(AppIcons.lock, l10n.unhideChat, _ChatAction.unhide,
+                  color: colors.textPrimary)
+              : row(AppIcons.lock, l10n.hideChat, _ChatAction.hide,
+                  color: colors.textPrimary),
+          row(
+            chat.isOwner ? AppIcons.trash : AppIcons.logout,
+            chat.isOwner ? l10n.deleteChat : l10n.leaveChat,
+            _ChatAction.remove,
+            color: red,
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+}
+
 class _ChatRow extends StatelessWidget {
   const _ChatRow({
+    super.key,
     required this.chat,
     required this.onTap,
     required this.onLongPress,
@@ -606,7 +671,7 @@ class _ChatRow extends StatelessWidget {
   final ChatSummary chat;
   final VoidCallback onTap;
 
-  /// Asks which folder the chat goes to.
+  /// Opens the chat's menu.
   final VoidCallback onLongPress;
 
   String _preview() {
@@ -679,6 +744,15 @@ class _ChatRow extends StatelessWidget {
                             ),
                           ),
                         ),
+                        if (chat.hidden) ...[
+                          const SizedBox(width: 4),
+                          Icon(
+                            AppIcons.lock,
+                            size: 14,
+                            color: colors.textSecondary,
+                            semanticLabel: l10n.hiddenChat,
+                          ),
+                        ],
                         if (chat.muted) ...[
                           const SizedBox(width: 4),
                           Icon(

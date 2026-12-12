@@ -399,9 +399,14 @@ class DialogTextField extends StatelessWidget {
     this.multiline = false,
     this.onSubmitted,
     this.hint,
+    this.secret = false,
   });
 
   final TextEditingController controller;
+
+  /// A secret word: no suggestions, no capital, and the keyboard doesn't
+  /// learn it (it would offer it to anyone typing later).
+  final bool secret;
   final int? maxLength;
   final bool multiline;
   final ValueChanged<String>? onSubmitted;
@@ -421,7 +426,11 @@ class DialogTextField extends StatelessWidget {
       minLines: multiline ? 3 : 1,
       maxLines: multiline ? 6 : 1,
       keyboardType: multiline ? TextInputType.multiline : TextInputType.text,
-      textCapitalization: TextCapitalization.sentences,
+      textCapitalization:
+          secret ? TextCapitalization.none : TextCapitalization.sentences,
+      autocorrect: !secret,
+      enableSuggestions: !secret,
+      enableIMEPersonalizedLearning: !secret,
       onSubmitted: multiline ? null : onSubmitted,
       cursorColor: colors.secondary,
       style: context.textTheme.bodyLarge.copyWith(color: colors.textPrimary),

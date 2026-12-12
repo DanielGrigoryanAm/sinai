@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sinai/common/glass_switch.dart';
 import 'package:sinai/common/app_sheet.dart';
 import 'package:sinai/common/profile_cover.dart';
 import 'package:sinai/common/photo_crop_screen.dart';
@@ -704,9 +705,8 @@ class _LiveTypingSectionState extends State<_PrivacySection> {
             SettingsRow(
               leading: const Icon(AppIcons.keyboard),
               onTap: _saving ? null : () => _set(!_on),
-              trailing: Switch.adaptive(
+              trailing: GlassSwitch(
                 value: _on,
-                activeTrackColor: colors.secondary,
                 onChanged: _saving ? null : _set,
               ),
               child: Text(l10n.liveTyping),

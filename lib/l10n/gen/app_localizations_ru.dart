@@ -1884,4 +1884,42 @@ class AppLocalizationsRu extends AppLocalizations {
   String joinRequestAccepted(String name) {
     return '$name теперь в группе';
   }
+
+  @override
+  String get pinChat => 'Закрепить';
+
+  @override
+  String get unpinChat => 'Открепить';
+
+  @override
+  String get hideChat => 'Скрыть чат';
+
+  @override
+  String get unhideChat => 'Показывать в списке';
+
+  @override
+  String get hideChatTitle => 'Скрыть чат';
+
+  @override
+  String get hideChatExplain =>
+      'Придумайте пароль или секретное слово. Чат пропадёт из списка, папок и уведомлений; чтобы найти его, введите это слово в поиске чатов. Собеседники ничего не узнают.';
+
+  @override
+  String get secretWordHint => 'Секретное слово';
+
+  @override
+  String get chatHidden => 'Чат скрыт. Введите слово в поиске, чтобы найти его';
+
+  @override
+  String get chatUnhidden => 'Чат снова в списке';
+
+  @override
+  String get couldNotHideChat => 'Не удалось изменить чат';
+
+  @override
+  String get hiddenChat => 'Скрыт';
+
+  @override
+  String get hiddenChatHint =>
+      'Виден только по секретному слову в поиске чатов';
 }

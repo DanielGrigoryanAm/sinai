@@ -3491,6 +3491,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} is in the group now'**
   String joinRequestAccepted(String name);
+
+  /// No description provided for @pinChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to top'**
+  String get pinChat;
+
+  /// No description provided for @unpinChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get unpinChat;
+
+  /// No description provided for @hideChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide chat'**
+  String get hideChat;
+
+  /// No description provided for @unhideChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in list'**
+  String get unhideChat;
+
+  /// No description provided for @hideChatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide chat'**
+  String get hideChatTitle;
+
+  /// No description provided for @hideChatExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Think of a password or a secret word. The chat leaves your list, folders and notifications; to find it, type the word in the chats search. The other people won\'t know.'**
+  String get hideChatExplain;
+
+  /// No description provided for @secretWordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret word'**
+  String get secretWordHint;
+
+  /// No description provided for @chatHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat hidden. Type your word in the search to find it'**
+  String get chatHidden;
+
+  /// No description provided for @chatUnhidden.
+  ///
+  /// In en, this message translates to:
+  /// **'The chat is back in your list'**
+  String get chatUnhidden;
+
+  /// No description provided for @couldNotHideChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the chat'**
+  String get couldNotHideChat;
+
+  /// No description provided for @hiddenChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get hiddenChat;
+
+  /// No description provided for @hiddenChatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown only when its secret word is typed in the chats search'**
+  String get hiddenChatHint;
 }
 
 class _AppLocalizationsDelegate

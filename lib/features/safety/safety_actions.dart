@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sinai/common/glass_switch.dart';
 import 'package:sinai/common/app_sheet.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/safety_api.dart';
@@ -162,15 +163,18 @@ class _ReportSheetState extends State<_ReportSheet> {
                 onTap: () => Navigator.pop(context, (entry.key, _alsoBlock)),
               ),
             if (widget.canBlock)
-              SwitchListTile(
+              ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                activeThumbColor: _red,
                 title: Text(
                   l10n.alsoBlock(widget.name),
                   style: const TextStyle(color: _red),
                 ),
-                value: _alsoBlock,
-                onChanged: (v) => setState(() => _alsoBlock = v),
+                trailing: GlassSwitch(
+                  value: _alsoBlock,
+                  color: _red,
+                  onChanged: (v) => setState(() => _alsoBlock = v),
+                ),
+                onTap: () => setState(() => _alsoBlock = !_alsoBlock),
               ),
           ],
         ),

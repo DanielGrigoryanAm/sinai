@@ -1879,4 +1879,43 @@ class AppLocalizationsIt extends AppLocalizations {
   String joinRequestAccepted(String name) {
     return '$name ora è nel gruppo';
   }
+
+  @override
+  String get pinChat => 'Fissa in alto';
+
+  @override
+  String get unpinChat => 'Sblocca';
+
+  @override
+  String get hideChat => 'Nascondi chat';
+
+  @override
+  String get unhideChat => 'Mostra nell\'elenco';
+
+  @override
+  String get hideChatTitle => 'Nascondi chat';
+
+  @override
+  String get hideChatExplain =>
+      'Scegli una password o una parola segreta. La chat sparisce dall\'elenco, dalle cartelle e dalle notifiche; per trovarla, scrivi la parola nella ricerca delle chat. Gli altri non lo sapranno.';
+
+  @override
+  String get secretWordHint => 'Parola segreta';
+
+  @override
+  String get chatHidden =>
+      'Chat nascosta. Scrivi la tua parola nella ricerca per trovarla';
+
+  @override
+  String get chatUnhidden => 'La chat è di nuovo nell\'elenco';
+
+  @override
+  String get couldNotHideChat => 'Impossibile modificare la chat';
+
+  @override
+  String get hiddenChat => 'Nascosta';
+
+  @override
+  String get hiddenChatHint =>
+      'Visibile solo scrivendo la parola segreta nella ricerca delle chat';
 }

@@ -188,13 +188,15 @@ abstract final class Glass {
       ];
 
   /// Dialogs, sheets and the message menu: the same glass, but denser
-  /// than the notch, as they carry more text, and grey rather than white.
-  static const overlayOpacity = 0.85;
-  static const overlayTint = Color(0xFFA9B0B4);
+  /// than the notch, as they carry more text; a light grey, so their
+  /// content reads well over the dimmed screen (Daniel: the darker grey
+  /// was too dark).
+  static const overlayOpacity = 0.9;
+  static const overlayTint = Color(0xFFE8ECEE);
 
-  /// Over a chat (the message menu, the message field): that grey a bit
-  /// lighter, a third of the way to white.
-  static const chatOverlayTint = Color(0xFFC6CBCE);
+  /// Over a chat (the message menu, the message field): the same light
+  /// grey.
+  static const chatOverlayTint = overlayTint;
 
   /// What dims the screen under dialogs and sheets.
   static const overlayBarrier = Color(0x46000000);

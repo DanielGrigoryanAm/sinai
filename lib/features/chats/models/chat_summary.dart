@@ -23,6 +23,7 @@ class ChatSummary extends Equatable {
     this.pinned = false,
     this.mutedUntil,
     this.requests = 0,
+    this.hiddenKey,
   });
 
   final String code;
@@ -83,6 +84,13 @@ class ChatSummary extends Equatable {
   /// get more than 0.
   final int requests;
 
+  /// The user hid the chat from their list: the hash of the secret word
+  /// that shows it in the search (see `hidden_chats.dart`); null when not
+  /// hidden.
+  final String? hiddenKey;
+
+  bool get hidden => hiddenKey != null;
+
   /// Notifications are off right now.
   bool get muted => mutedUntil?.isAfter(DateTime.now()) ?? false;
 
@@ -118,6 +126,7 @@ class ChatSummary extends Equatable {
         pinned: pinned ?? this.pinned,
         mutedUntil: clearMuted ? null : mutedUntil ?? this.mutedUntil,
         requests: requests,
+        hiddenKey: hiddenKey,
       );
 
   /// Something in the chat is going on now: a move to make or a video.
@@ -146,5 +155,6 @@ class ChatSummary extends Equatable {
         pinned,
         mutedUntil,
         requests,
+        hiddenKey,
       ];
 }

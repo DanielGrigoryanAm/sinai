@@ -803,5 +803,17 @@
   "joinRequestsWaiting": "{count, plural, one{{count} waiting} other{{count} waiting}}",
   "@joinRequestsWaiting": {"placeholders": {"count": {"type": "int"}}},
   "joinRequestAccepted": "{name} is in the group now",
-  "@joinRequestAccepted": {"placeholders": {"name": {"type": "String"}}}
+  "@joinRequestAccepted": {"placeholders": {"name": {"type": "String"}}},
+  "pinChat": "Pin to top",
+  "unpinChat": "Unpin",
+  "hideChat": "Hide chat",
+  "unhideChat": "Show in list",
+  "hideChatTitle": "Hide chat",
+  "hideChatExplain": "Think of a password or a secret word. The chat leaves your list, folders and notifications; to find it, type the word in the chats search. The other people won't know.",
+  "secretWordHint": "Secret word",
+  "chatHidden": "Chat hidden. Type your word in the search to find it",
+  "chatUnhidden": "The chat is back in your list",
+  "couldNotHideChat": "Couldn't change the chat",
+  "hiddenChat": "Hidden",
+  "hiddenChatHint": "Shown only when its secret word is typed in the chats search"
 }

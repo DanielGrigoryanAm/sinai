@@ -27,6 +27,7 @@ Stream<Map<String, dynamic>?> watchChat(String code) {
     if (!mine && before != null) {
       current!['mutedUntil'] = before['mutedUntil'];
       current!['pinnedAt'] = before['pinnedAt'];
+      current!['hiddenKey'] = before['hiddenKey'];
     }
     if (!out.isClosed) out.add(current);
   }
@@ -54,6 +55,7 @@ Stream<Map<String, dynamic>?> watchChat(String code) {
           final data = e.data as Map<String, dynamic>;
           current!['mutedUntil'] = _time(data['mutedUntil']);
           current!['pinnedAt'] = _time(data['pinnedAt']);
+          current!['hiddenKey'] = data['hiddenKey'] as String?;
           out.add(current);
         } else if ((e.type == 'chat.removed' || e.type == 'chat.deleted') &&
             e.chat == chat) {
@@ -112,6 +114,8 @@ Map<String, dynamic> _shape(Map<String, dynamic> raw) {
     // The reader's own: notifications off until (null: on), pinned when.
     'mutedUntil': _time(raw['mutedUntil']),
     'pinnedAt': _time(raw['pinnedAt']),
+    // Hidden from the reader's list (the hash of their secret word).
+    'hiddenKey': raw['hiddenKey'] as String?,
   };
 }
 

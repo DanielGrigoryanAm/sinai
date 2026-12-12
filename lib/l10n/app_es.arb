@@ -563,5 +563,17 @@
   "joinRequests": "Solicitudes para unirse",
   "noJoinRequests": "No hay solicitudes",
   "joinRequestsWaiting": "{count, plural, one{{count} esperando} other{{count} esperando}}",
-  "joinRequestAccepted": "{name} ya está en el grupo"
+  "joinRequestAccepted": "{name} ya está en el grupo",
+  "pinChat": "Fijar arriba",
+  "unpinChat": "Desfijar",
+  "hideChat": "Ocultar chat",
+  "unhideChat": "Mostrar en la lista",
+  "hideChatTitle": "Ocultar chat",
+  "hideChatExplain": "Piensa una contraseña o una palabra secreta. El chat desaparece de tu lista, de las carpetas y de las notificaciones; para encontrarlo, escribe la palabra en la búsqueda de chats. Los demás no lo sabrán.",
+  "secretWordHint": "Palabra secreta",
+  "chatHidden": "Chat oculto. Escribe tu palabra en la búsqueda para encontrarlo",
+  "chatUnhidden": "El chat vuelve a estar en tu lista",
+  "couldNotHideChat": "No se pudo cambiar el chat",
+  "hiddenChat": "Oculto",
+  "hiddenChatHint": "Solo se ve al escribir su palabra secreta en la búsqueda de chats"
 }

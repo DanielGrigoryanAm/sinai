@@ -1885,4 +1885,43 @@ class AppLocalizationsHy extends AppLocalizations {
   String joinRequestAccepted(String name) {
     return '$name-ն այժմ խմբում է';
   }
+
+  @override
+  String get pinChat => 'Ամրացնել վերևում';
+
+  @override
+  String get unpinChat => 'Ապամրացնել';
+
+  @override
+  String get hideChat => 'Թաքցնել զրույցը';
+
+  @override
+  String get unhideChat => 'Ցույց տալ ցանկում';
+
+  @override
+  String get hideChatTitle => 'Թաքցնել զրույցը';
+
+  @override
+  String get hideChatExplain =>
+      'Մտածեք գաղտնաբառ կամ գաղտնի բառ։ Զրույցը կանհետանա ցանկից, թղթապանակներից և ծանուցումներից․ այն գտնելու համար մուտքագրեք այդ բառը զրույցների որոնման մեջ։ Զրուցակիցները ոչինչ չեն իմանա։';
+
+  @override
+  String get secretWordHint => 'Գաղտնի բառ';
+
+  @override
+  String get chatHidden =>
+      'Զրույցը թաքցված է։ Մուտքագրեք բառը որոնման մեջ՝ այն գտնելու համար';
+
+  @override
+  String get chatUnhidden => 'Զրույցը կրկին ցանկում է';
+
+  @override
+  String get couldNotHideChat => 'Չհաջողվեց փոխել զրույցը';
+
+  @override
+  String get hiddenChat => 'Թաքցված';
+
+  @override
+  String get hiddenChatHint =>
+      'Երևում է միայն զրույցների որոնման մեջ գաղտնի բառը մուտքագրելիս';
 }

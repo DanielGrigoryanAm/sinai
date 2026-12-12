@@ -563,5 +563,17 @@
   "joinRequests": "Заявки на вступление",
   "noJoinRequests": "Заявок нет",
   "joinRequestsWaiting": "{count, plural, one{{count} ждёт} few{{count} ждут} many{{count} ждут} other{{count} ждут}}",
-  "joinRequestAccepted": "{name} теперь в группе"
+  "joinRequestAccepted": "{name} теперь в группе",
+  "pinChat": "Закрепить",
+  "unpinChat": "Открепить",
+  "hideChat": "Скрыть чат",
+  "unhideChat": "Показывать в списке",
+  "hideChatTitle": "Скрыть чат",
+  "hideChatExplain": "Придумайте пароль или секретное слово. Чат пропадёт из списка, папок и уведомлений; чтобы найти его, введите это слово в поиске чатов. Собеседники ничего не узнают.",
+  "secretWordHint": "Секретное слово",
+  "chatHidden": "Чат скрыт. Введите слово в поиске, чтобы найти его",
+  "chatUnhidden": "Чат снова в списке",
+  "couldNotHideChat": "Не удалось изменить чат",
+  "hiddenChat": "Скрыт",
+  "hiddenChatHint": "Виден только по секретному слову в поиске чатов"
 }

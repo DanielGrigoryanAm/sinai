@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:sinai/common/glass_switch.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/common/toast.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -97,9 +98,8 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
                       SettingsRow(
                         leading: const Icon(AppIcons.lock),
                         onTap: () => setState(() => _private = !_private),
-                        trailing: Switch.adaptive(
+                        trailing: GlassSwitch(
                           value: _private,
-                          activeTrackColor: context.colorTheme.secondary,
                           onChanged: (v) => setState(() => _private = v),
                         ),
                         child: Text(l10n.privateGroup),

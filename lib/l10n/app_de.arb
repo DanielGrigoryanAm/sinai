@@ -563,5 +563,17 @@
   "joinRequests": "Beitrittsanfragen",
   "noJoinRequests": "Keine Anfragen",
   "joinRequestsWaiting": "{count, plural, one{{count} wartet} other{{count} warten}}",
-  "joinRequestAccepted": "{name} ist jetzt in der Gruppe"
+  "joinRequestAccepted": "{name} ist jetzt in der Gruppe",
+  "pinChat": "Oben anheften",
+  "unpinChat": "Lösen",
+  "hideChat": "Chat verbergen",
+  "unhideChat": "In der Liste zeigen",
+  "hideChatTitle": "Chat verbergen",
+  "hideChatExplain": "Denk dir ein Passwort oder ein geheimes Wort aus. Der Chat verschwindet aus deiner Liste, den Ordnern und den Mitteilungen; um ihn zu finden, gib das Wort in der Chatsuche ein. Die anderen erfahren nichts davon.",
+  "secretWordHint": "Geheimes Wort",
+  "chatHidden": "Chat verborgen. Gib dein Wort in der Suche ein, um ihn zu finden",
+  "chatUnhidden": "Der Chat ist wieder in deiner Liste",
+  "couldNotHideChat": "Chat konnte nicht geändert werden",
+  "hiddenChat": "Verborgen",
+  "hiddenChatHint": "Nur sichtbar, wenn das geheime Wort in der Chatsuche eingegeben wird"
 }

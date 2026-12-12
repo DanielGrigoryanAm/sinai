@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sinai/common/glass_switch.dart';
 import 'package:sinai/common/app_dialog.dart';
 import 'package:sinai/common/app_sheet.dart';
 import 'package:sinai/common/toast.dart';
@@ -18,6 +19,7 @@ import 'package:sinai/features/profile/person_profile_screen.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/common/app_icons.dart';
+import 'package:sinai/features/chats/hidden_chats.dart';
 import 'package:sinai/l10n/l10n.dart';
 import 'package:sinai/features/invite/invite_links.dart';
 import 'package:sinai/features/invite/invite_qr.dart';
@@ -182,11 +184,7 @@ class _SwitchRow extends StatelessWidget {
                   ],
                 ),
               ),
-              Switch.adaptive(
-                value: value,
-                activeTrackColor: colors.secondary,
-                onChanged: onChanged,
-              ),
+              GlassSwitch(value: value, onChanged: onChanged),
             ],
           ),
         ),
@@ -447,6 +445,7 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
             final mutedUntil = data?['mutedUntil'] as DateTime?;
             final muted =
                 mutedUntil != null && mutedUntil.isAfter(DateTime.now());
+            final hidden = data?['hiddenKey'] != null;
             final peer =
                 direct ? memberIds.where((id) => id != _me).firstOrNull : null;
             final peerInfo = memberInfo?[peer];
@@ -729,6 +728,19 @@ class _ChatInfoSheetState extends State<ChatInfoSheet> {
                       widget.chatCode,
                       mutedUntil: mutedUntil,
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  // Hidden from the list: on asks for the secret word; off
+                  // puts it back, also for a chat opened without its word
+                  // (by the person's or the group's code).
+                  _SwitchRow(
+                    icon: AppIcons.lock,
+                    label: l10n.hideChat,
+                    value: hidden,
+                    hint: hidden ? l10n.hiddenChatHint : null,
+                    onChanged: (on) => on
+                        ? hideChat(context, widget.chatCode)
+                        : unhideChat(widget.chatCode),
                   ),
                   const SizedBox(height: 12),
                   // This chat's own colors; the app's are in the profile.

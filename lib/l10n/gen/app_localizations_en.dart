@@ -1865,4 +1865,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String joinRequestAccepted(String name) {
     return '$name is in the group now';
   }
+
+  @override
+  String get pinChat => 'Pin to top';
+
+  @override
+  String get unpinChat => 'Unpin';
+
+  @override
+  String get hideChat => 'Hide chat';
+
+  @override
+  String get unhideChat => 'Show in list';
+
+  @override
+  String get hideChatTitle => 'Hide chat';
+
+  @override
+  String get hideChatExplain =>
+      'Think of a password or a secret word. The chat leaves your list, folders and notifications; to find it, type the word in the chats search. The other people won\'t know.';
+
+  @override
+  String get secretWordHint => 'Secret word';
+
+  @override
+  String get chatHidden =>
+      'Chat hidden. Type your word in the search to find it';
+
+  @override
+  String get chatUnhidden => 'The chat is back in your list';
+
+  @override
+  String get couldNotHideChat => 'Couldn\'t change the chat';
+
+  @override
+  String get hiddenChat => 'Hidden';
+
+  @override
+  String get hiddenChatHint =>
+      'Shown only when its secret word is typed in the chats search';
 }

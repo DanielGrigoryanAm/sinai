@@ -75,7 +75,7 @@ class _ForwardSheet extends StatelessWidget {
   static Future<List<_ChatOption>> _chats() async {
     final chats = [
       for (final chat in await ChatsApi.instance.chats())
-        _ChatOption(chat.code, chat.title, chat.photoUrl),
+        if (!chat.hidden) _ChatOption(chat.code, chat.title, chat.photoUrl),
     ];
     return chats..sort((a, b) => a.title.compareTo(b.title));
   }

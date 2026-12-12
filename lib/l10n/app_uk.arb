@@ -563,5 +563,17 @@
   "joinRequests": "Заявки на вступ",
   "noJoinRequests": "Заявок немає",
   "joinRequestsWaiting": "{count, plural, one{{count} чекає} few{{count} чекають} many{{count} чекають} other{{count} чекають}}",
-  "joinRequestAccepted": "{name} тепер у групі"
+  "joinRequestAccepted": "{name} тепер у групі",
+  "pinChat": "Закріпити",
+  "unpinChat": "Відкріпити",
+  "hideChat": "Приховати чат",
+  "unhideChat": "Показувати у списку",
+  "hideChatTitle": "Приховати чат",
+  "hideChatExplain": "Придумайте пароль або секретне слово. Чат зникне зі списку, папок і сповіщень; щоб знайти його, введіть це слово в пошуку чатів. Співрозмовники нічого не дізнаються.",
+  "secretWordHint": "Секретне слово",
+  "chatHidden": "Чат приховано. Введіть слово в пошуку, щоб знайти його",
+  "chatUnhidden": "Чат знову у списку",
+  "couldNotHideChat": "Не вдалося змінити чат",
+  "hiddenChat": "Прихований",
+  "hiddenChatHint": "Видно лише за секретним словом у пошуку чатів"
 }

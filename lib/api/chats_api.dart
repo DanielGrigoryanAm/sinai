@@ -381,6 +381,12 @@ class ChatsApi {
       ? _api.put('${_chat(code)}/pinned', const {})
       : _api.delete('${_chat(code)}/pinned');
 
+  /// Hides the chat from the user's list behind [key] (the hash of their
+  /// secret word), or shows it again when [key] is null.
+  Future<void> setHidden(String code, String? key) => key != null
+      ? _api.put('${_chat(code)}/hidden', {'key': key})
+      : _api.delete('${_chat(code)}/hidden');
+
   // Messages
 
   /// Up to [limit] messages older than [before] (newest ones if null),
@@ -601,6 +607,7 @@ class ChatsApi {
       pinned: c['pinnedAt'] != null,
       mutedUntil: DateTime.tryParse('${c['mutedUntil']}')?.toLocal(),
       requests: (c['requests'] as num?)?.toInt() ?? 0,
+      hiddenKey: c['hiddenKey'] as String?,
     );
   }
 }

@@ -61,7 +61,9 @@ abstract final class AppIcons {
   static const play = IconData(0xee6a, fontFamily: 'UiconsRegular');
   static const pause = IconData(0xed86, fontFamily: 'UiconsRegular');
   static const download = IconData(0xe67e, fontFamily: 'UiconsRegular');
-  static const lock = IconData(0xeb79, fontFamily: 'UiconsRegular');
+  // Material's: the Uicons lock sits left of its box, off-centre in a
+  // circle.
+  static const lock = Icons.lock_outline_rounded;
   // The message field's buttons (Regular rounded: picture, microphone,
   // paper-plane-top).
   static const photo = IconData(0xfa78, fontFamily: 'UiconsRegular');
