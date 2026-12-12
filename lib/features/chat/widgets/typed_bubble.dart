@@ -19,7 +19,7 @@ class TypedBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
     final style = context.textTheme.bodyLarge.copyWith(
-      color: colors.textPrimary.withAlpha(150),
+      color: colors.readableOn(colors.theirBubble).textPrimary.withAlpha(150),
     );
     final typed = text;
     final shown = typed == null || typed.characters.length <= _shown
@@ -42,7 +42,7 @@ class TypedBubble extends StatelessWidget {
                   ),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: colors.backgroundSecondary.withAlpha(140),
+                      color: colors.theirBubble.withAlpha(140),
                       borderRadius: BorderRadius.circular(15),
                       border: Border.all(color: Colors.white.withAlpha(170)),
                     ),

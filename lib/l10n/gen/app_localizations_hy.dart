@@ -870,6 +870,20 @@ class AppLocalizationsHy extends AppLocalizations {
   String get continueWithGoogle => 'Շարունակել Google-ով';
 
   @override
+  String get continueWithApple => 'Շարունակել Apple-ով';
+
+  @override
+  String get addGoogleAccount => 'Ավելացնել Google հաշիվ';
+
+  @override
+  String get googleInUseMessage =>
+      'Այս Google հաշիվն արդեն պատկանում է S-Kap-ի մեկ այլ հաշվի։ Դրանով մուտք գործելը կփոխարինի ձեր ներկայիս հաշիվն այս հեռախոսում, և դրա զրույցներն այստեղ այլևս հասանելի չեն լինի։';
+
+  @override
+  String get errUseGoogle =>
+      'Այս էլ. հասցեով արդեն կա S-Kap հաշիվ։ Մուտք գործեք Google-ով';
+
+  @override
   String get couldNotOpenChat => 'Չհաջողվեց բացել զրույցը';
 
   @override
@@ -889,7 +903,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get signOutBody =>
-      'Ձեր զրույցները մնում են ձեր հաշվում։ Մուտք գործեք նույն Google հաշվով՝ դրանք վերադարձնելու համար, կամ մեկ այլ հաշվով։';
+      'Ձեր զրույցները մնում են ձեր հաշվում։ Մուտք գործեք նույն եղանակով՝ դրանք վերադարձնելու համար, կամ մեկ այլ հաշվով։';
 
   @override
   String get deleteAccount => 'Ջնջել հաշիվը';
@@ -1090,6 +1104,13 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get slotMyMessagesHint =>
       'Ձեր սեփական հաղորդագրությունների պղպջակները';
+
+  @override
+  String get slotTheirMessages => 'Զրուցակցի հաղորդագրությունները';
+
+  @override
+  String get slotTheirMessagesHint =>
+      'Մյուսների հաղորդագրությունների պղպջակները';
 
   @override
   String get slotChatBackground => 'Ֆոնի գույն';

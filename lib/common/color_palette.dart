@@ -8,8 +8,8 @@ import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 
 /// A sheet to pick any colour with a finger: shade and brightness on a
-/// square, the hue on a strip under it. Gives the colour on Done, null
-/// when closed.
+/// square, the hue on a strip under it, how see-through on the last
+/// strip. Gives the colour on Done, null when closed.
 Future<Color?> showColorPalette(BuildContext context, Color initial) =>
     showAppSheet<Color>(
       context: context,
@@ -29,7 +29,7 @@ class _ColorPalette extends StatefulWidget {
 }
 
 class _ColorPaletteState extends State<_ColorPalette> {
-  late HSVColor _hsv = HSVColor.fromColor(widget.initial.withAlpha(255));
+  late HSVColor _hsv = HSVColor.fromColor(widget.initial);
 
   void _set(HSVColor hsv) {
     if (hsv == _hsv) return;
@@ -59,14 +59,18 @@ class _ColorPaletteState extends State<_ColorPalette> {
                 ),
               ),
               // The colour as it is now.
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 80),
+              Container(
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: color,
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white, width: 2),
+                ),
+                child: ClipOval(
+                  child: CustomPaint(
+                    painter: _CheckerPainter(),
+                    child: ColoredBox(color: color),
+                  ),
                 ),
               ),
             ],
@@ -75,6 +79,8 @@ class _ColorPaletteState extends State<_ColorPalette> {
           _ShadePad(hsv: _hsv, onChanged: _set),
           const SizedBox(height: 18),
           _HueStrip(hsv: _hsv, onChanged: _set),
+          const SizedBox(height: 18),
+          _AlphaStrip(hsv: _hsv, onChanged: _set),
           const SizedBox(height: 20),
           DialogButton(
             label: l10n.done,
@@ -214,6 +220,87 @@ class _HuePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_HuePainter old) => old.hsv != hsv;
+}
+
+/// How see-through: clear on the left, solid on the right, over a
+/// checkerboard so the clear end shows.
+class _AlphaStrip extends StatelessWidget {
+  const _AlphaStrip({required this.hsv, required this.onChanged});
+
+  final HSVColor hsv;
+  final ValueChanged<HSVColor> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 32,
+      child: LayoutBuilder(builder: (context, box) {
+        final width = box.maxWidth;
+        void at(Offset p) =>
+            onChanged(hsv.withAlpha((p.dx / width).clamp(0.0, 1.0)));
+        return GestureDetector(
+          onPanDown: (d) => at(d.localPosition),
+          onPanUpdate: (d) => at(d.localPosition),
+          onPanEnd: (_) => HapticFeedback.selectionClick(),
+          child: CustomPaint(
+            size: Size(width, 32),
+            painter: _AlphaPainter(hsv),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+class _AlphaPainter extends CustomPainter {
+  const _AlphaPainter(this.hsv);
+
+  final HSVColor hsv;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect =
+        RRect.fromRectAndRadius(rect, Radius.circular(size.height / 2));
+    final solid = hsv.withAlpha(1).toColor();
+    canvas
+      ..save()
+      ..clipRRect(rrect);
+    _checker(canvas, size);
+    canvas
+      ..drawRect(
+        rect,
+        Paint()
+          ..shader = LinearGradient(colors: [solid.withAlpha(0), solid])
+              .createShader(rect),
+      )
+      ..restore();
+    _knob(
+        canvas, Offset(hsv.alpha * size.width, size.height / 2), hsv.toColor());
+  }
+
+  @override
+  bool shouldRepaint(_AlphaPainter old) => old.hsv != hsv;
+}
+
+/// Grey and white squares, behind a see-through colour.
+class _CheckerPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) => _checker(canvas, size);
+
+  @override
+  bool shouldRepaint(_CheckerPainter old) => false;
+}
+
+void _checker(Canvas canvas, Size size) {
+  const cell = 8.0;
+  canvas.drawRect(Offset.zero & size, Paint()..color = Colors.white);
+  final grey = Paint()..color = const Color(0xFFD5D8DC);
+  for (var y = 0; y * cell < size.height; y++) {
+    for (var x = y.isEven ? 0 : 1; x * cell < size.width; x += 2) {
+      canvas.drawRect(Rect.fromLTWH(x * cell, y * cell, cell, cell), grey);
+    }
+  }
 }
 
 /// A white ring with the picked colour in it.

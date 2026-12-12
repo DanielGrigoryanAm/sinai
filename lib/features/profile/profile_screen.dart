@@ -9,6 +9,7 @@ import 'package:sinai/common/profile_cover.dart';
 import 'package:sinai/common/photo_crop_screen.dart';
 import 'package:sinai/api/auth_api.dart';
 import 'package:sinai/auth/account_link.dart';
+import 'package:sinai/auth/repository/auth_repository.dart';
 import 'package:sinai/common/confirm_dialog.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/features/account/account_options.dart';
@@ -164,6 +165,9 @@ class _ProfileViewState extends State<_ProfileView> {
     setState(() => _deleting = true);
     try {
       await deleteAccount(context);
+    } on SignInCancelled {
+      // Backed out in Apple's window.
+      if (mounted) setState(() => _deleting = false);
     } catch (e) {
       debugPrint('Deleting the account failed: $e');
       showToast(l10n.couldNotDeleteAccount, kind: ToastKind.error);

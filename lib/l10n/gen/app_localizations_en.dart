@@ -859,6 +859,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueWithGoogle => 'Continue with Google';
 
   @override
+  String get continueWithApple => 'Continue with Apple';
+
+  @override
+  String get addGoogleAccount => 'Add a Google account';
+
+  @override
+  String get googleInUseMessage =>
+      'This Google account already belongs to another S-Kap account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.';
+
+  @override
+  String get errUseGoogle =>
+      'This email already has an S-Kap account. Sign in with Google';
+
+  @override
   String get couldNotOpenChat => 'Could not open the chat';
 
   @override
@@ -878,7 +892,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutBody =>
-      'Your chats stay with your account. Sign in with the same Google account to get them back, or with another one.';
+      'Your chats stay with your account. Sign in the same way to get them back, or with another account.';
 
   @override
   String get deleteAccount => 'Delete account';
@@ -1077,6 +1091,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get slotMyMessagesHint => 'Bubbles of your own messages';
+
+  @override
+  String get slotTheirMessages => 'Their messages';
+
+  @override
+  String get slotTheirMessagesHint => 'Bubbles of the other people\'s messages';
 
   @override
   String get slotChatBackground => 'Background colour';

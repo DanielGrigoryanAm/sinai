@@ -115,7 +115,7 @@ class _PhoneScreenState extends State<PhoneScreen> {
         context,
         credential,
         restore: widget.restore,
-        what: l10n.numberWord,
+        inUseMessage: l10n.switchAccountMessage(l10n.numberWord),
       );
       if (!mounted) return;
       if (outcome == LinkOutcome.linked) {

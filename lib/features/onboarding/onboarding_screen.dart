@@ -1,7 +1,11 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:sinai/common/app_dialog.dart';
+import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/common/custom_button.dart';
+import 'package:sinai/common/feature_flags.dart';
 import 'package:sinai/features/account/account_options.dart';
 import 'package:sinai/features/onboarding/liquid_drop.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
@@ -9,8 +13,9 @@ import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/l10n/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// First start: the only way in is signing in. Google makes a S-Kap
-/// account the first time and brings the same one back after that.
+/// First start: the only way in is signing in. Google (or Apple, on
+/// iPhones) makes a S-Kap account the first time and brings the same one
+/// back after that.
 @RoutePage()
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -20,13 +25,24 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  bool _busy = false;
+  bool _google = false;
+  bool _apple = false;
+  bool get _busy => _google || _apple;
 
-  Future<void> _google() async {
-    setState(() => _busy = true);
+  static bool get _offersApple =>
+      FeatureFlags.appleSignIn && defaultTargetPlatform == TargetPlatform.iOS;
+
+  Future<void> _signInGoogle() async {
+    setState(() => _google = true);
     // On success this replaces the screen with the chats list.
     await signInWithGoogle(context);
-    if (mounted) setState(() => _busy = false);
+    if (mounted) setState(() => _google = false);
+  }
+
+  Future<void> _signInApple() async {
+    setState(() => _apple = true);
+    await signInWithApple(context);
+    if (mounted) setState(() => _apple = false);
   }
 
   @override
@@ -77,10 +93,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   style: text.bodyLarge.copyWith(color: colors.textSecondary),
                 ),
                 const Spacer(),
+                if (_offersApple) ...[
+                  // Black with Apple's logo, as its guidelines ask.
+                  DialogButton(
+                    label: l10n.continueWithApple,
+                    icon: AppIcons.apple,
+                    kind: DialogButtonKind.primary,
+                    color: Colors.black,
+                    large: true,
+                    loading: _apple,
+                    onPressed: _busy ? null : _signInApple,
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 CustomButton.primary(
                   text: l10n.continueWithGoogle,
-                  isLoading: _busy,
-                  onTap: _busy ? null : _google,
+                  isLoading: _google,
+                  onTap: _busy ? null : _signInGoogle,
                 ),
                 const SizedBox(height: 16),
                 const _TermsLine(),
