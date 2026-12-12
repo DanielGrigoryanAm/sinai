@@ -37,8 +37,8 @@ class NotificationService {
       final settings = await messaging.requestPermission();
       if (settings.authorizationStatus == AuthorizationStatus.denied) return;
 
-      final token = await messaging.getToken();
-      if (token != null) await _saveToken(token);
+      // Listening comes before the token: without one yet (an iPhone still
+      // waiting for Apple's), it arrives here, and taps work regardless.
       messaging.onTokenRefresh.listen(_saveToken);
 
       // Tapped while the app was in the background.
@@ -47,9 +47,25 @@ class NotificationService {
       // Tapped while the app was closed, which is what launched it.
       final initial = await messaging.getInitialMessage();
       if (initial != null) unawaited(_openChatFrom(initial));
+
+      if (!await _appleTokenReady(messaging)) return;
+      final token = await messaging.getToken();
+      if (token != null) await _saveToken(token);
     } catch (e) {
       debugPrint('Push notifications are unavailable: $e');
     }
+  }
+
+  /// On iOS, waits up to 10 seconds for Apple's push token: Firebase
+  /// refuses to give its own before that, and on a first start Apple's
+  /// comes a moment after the permission.
+  Future<bool> _appleTokenReady(FirebaseMessaging messaging) async {
+    if (!Platform.isIOS) return true;
+    for (var i = 0; i < 20; i++) {
+      if (await messaging.getAPNSToken() != null) return true;
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+    return false;
   }
 
   /// Points this phone's notifications at the signed-in account, e.g.

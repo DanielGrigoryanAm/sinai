@@ -112,13 +112,15 @@ enum ColorSlot {
   background,
   surface,
   chatBackground,
-  myBubble;
+  myBubble,
+  theirBubble;
 
   String get label => switch (this) {
         accent => l10n.slotAccent,
         background => l10n.slotBackground,
         surface => l10n.slotCards,
         myBubble => l10n.slotMyMessages,
+        theirBubble => l10n.slotTheirMessages,
         chatBackground => l10n.slotChatBackground,
       };
 
@@ -127,12 +129,14 @@ enum ColorSlot {
         background => l10n.slotBackgroundHint,
         surface => l10n.slotCardsHint,
         myBubble => l10n.slotMyMessagesHint,
+        theirBubble => l10n.slotTheirMessagesHint,
         chatBackground => l10n.slotChatBackgroundHint,
       };
 
   /// Set per chat, in that chat only (see ChatColorsStore); the others
   /// are the app's, everywhere.
-  bool get isChat => this == myBubble || this == chatBackground;
+  bool get isChat =>
+      this == myBubble || this == theirBubble || this == chatBackground;
 
   static List<ColorSlot> get app => [
         for (final s in values)
@@ -148,6 +152,7 @@ enum ColorSlot {
         background => t.backgroundPrimary,
         surface => t.backgroundSecondary,
         myBubble => t.myBubble,
+        theirBubble => t.theirBubble,
         chatBackground => t.chatBackground,
       };
 
@@ -156,6 +161,7 @@ enum ColorSlot {
         background => t.copyWith(backgroundPrimary: c),
         surface => t.copyWith(backgroundSecondary: c),
         myBubble => t.copyWith(myBubble: c),
+        theirBubble => t.copyWith(theirBubbleOverride: c),
         chatBackground => t.copyWith(chatBackgroundOverride: c),
       };
 }

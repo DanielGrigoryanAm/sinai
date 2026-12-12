@@ -47,13 +47,13 @@ class PhoneNumberInUse implements Exception {
 /// The same thing for any way of signing in.
 typedef CredentialInUse = PhoneNumberInUse;
 
-/// The user closed the Google window without picking an account.
+/// The user closed the Google or Apple window without signing in.
 class SignInCancelled implements Exception {
   const SignInCancelled();
 }
 
-/// Ways to sign in: Google (on onboarding), and a phone number that can
-/// be added to the account (off for now).
+/// Ways to sign in: Google and, on iPhones, Apple (on onboarding), and a
+/// phone number that can be added to the account (off for now).
 ///
 /// The number lives only in Firebase Authentication. It is never written to
 /// Firestore, so other users have no way to see it.
@@ -68,6 +68,9 @@ class AuthRepository {
 
   /// The Google account's email linked to this account, if any.
   String? get googleEmail => _provider(GoogleAuthProvider.PROVIDER_ID)?.email;
+
+  /// Whether an Apple account signs in to this account.
+  bool get hasApple => _provider(AppleAuthProvider.PROVIDER_ID) != null;
 
   UserInfo? _provider(String id) {
     for (final info in _auth.currentUser?.providerData ?? const <UserInfo>[]) {
@@ -104,6 +107,44 @@ class AuthRepository {
         throw const SignInCancelled();
       }
       throw PhoneAuthFailure(e.description ?? l10n.googleNotSetUp);
+    }
+  }
+
+  /// Signs in with the iPhone's Apple account, in Apple's own window. The
+  /// name comes only the first time, and only if the user shares it.
+  Future<void> signInWithApple() async {
+    try {
+      await _auth.signInWithProvider(
+        AppleAuthProvider()
+          ..addScope('email')
+          ..addScope('name'),
+      );
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'canceled') throw const SignInCancelled();
+      throw PhoneAuthFailure(_describe(e));
+    }
+  }
+
+  /// Takes back the app's access to the Apple account, which Apple asks
+  /// for when an account is deleted. Apple's window asks to confirm;
+  /// closing it throws [SignInCancelled]. Any other failure is only
+  /// logged, so that the account can still be deleted.
+  Future<void> revokeApple() async {
+    final user = _auth.currentUser;
+    if (user == null ||
+        !hasApple ||
+        defaultTargetPlatform != TargetPlatform.iOS) {
+      return;
+    }
+    try {
+      final result = await user.reauthenticateWithProvider(AppleAuthProvider());
+      final code = result.additionalUserInfo?.authorizationCode;
+      if (code != null) await _auth.revokeTokenWithAuthorizationCode(code);
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'canceled') throw const SignInCancelled();
+      debugPrint('Could not revoke Apple access: $e');
+    } catch (e) {
+      debugPrint('Could not revoke Apple access: $e');
     }
   }
 
@@ -187,6 +228,7 @@ class AuthRepository {
         'network-request-failed' => l10n.errNoInternet,
         'operation-not-allowed' => l10n.errSignInNotEnabled,
         'user-disabled' => l10n.errAccountDisabled,
+        'account-exists-with-different-credential' => l10n.errUseGoogle,
         'provider-already-linked' => l10n.errAlreadyLinked,
         _ => e.message ?? l10n.errSomethingWrong,
       };

@@ -68,12 +68,12 @@ class ChatColorsScreen extends StatelessWidget {
             _ReactionStylePicker(chatCode: chatCode),
           ],
         ),
-        slots: const [ColorSlot.myBubble],
+        slots: const [ColorSlot.myBubble, ColorSlot.theirBubble],
         onPick: (slot, color) =>
             ChatColorsStore.instance.set(chatCode, slot, color),
         onReset: () {
           ChatColorsStore.instance.reset(chatCode);
-          ChatWallpaperStore.instance.set(chatCode, null);
+          ChatWallpaperStore.instance.reset(chatCode);
           ReactionStyleStore.instance.setChips(chatCode, false);
         },
       ),
@@ -336,6 +336,19 @@ class _SlotPicker extends StatelessWidget {
       Color(0xFFC8E6A0),
       Color(0xFFB5C7F7),
     ],
+    // After the default, the app's cards colour (added in build).
+    ColorSlot.theirBubble: [
+      Color(0xFFF4F4F4),
+      Color(0xFFFFF6E5),
+      Color(0xFFE9F7EF),
+      Color(0xFFF3EEFF),
+      Color(0xFFFFEEF2),
+      Color(0xFFDDE6EE),
+      Color(0xFF3A3F47),
+      Color(0xFF2B3A4A),
+      Color(0xFF1F2B24),
+      Color(0xFF3B2F45),
+    ],
     // After the default, made from the app's background (added in build).
     ColorSlot.chatBackground: [
       Color(0xFFB7C9B4),
@@ -357,6 +370,8 @@ class _SlotPicker extends StatelessWidget {
     final swatches = [
       if (slot == ColorSlot.chatBackground)
         ThemeStore.instance.value.chatBackground,
+      if (slot == ColorSlot.theirBubble)
+        ThemeStore.instance.value.backgroundSecondary,
       ..._swatches[slot]!,
     ];
 
@@ -546,7 +561,8 @@ class _ChatPreview extends StatelessWidget {
             ),
             child: Text(
               text,
-              style: TextStyle(fontSize: 15, color: colors.textPrimary),
+              style: TextStyle(
+                  fontSize: 15, color: colors.readableOn(color).textPrimary),
             ),
           ),
         );
@@ -568,7 +584,7 @@ class _ChatPreview extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
             child: Column(
               children: [
-                bubble(l10n.previewHi, colors.backgroundSecondary, mine: false),
+                bubble(l10n.previewHi, colors.theirBubble, mine: false),
                 bubble(l10n.previewGreat, colors.myBubble, mine: true),
               ],
             ),
