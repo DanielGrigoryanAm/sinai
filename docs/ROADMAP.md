@@ -227,7 +227,7 @@ Newest first, one line per task (see the rule in `CLAUDE.md`).
 
 ## Planned / ideas
 
-- Redesign the "New group" (create) screen (Daniel, 2026-12-10).
+- Message translator (Daniel, 2026-12-12, later): "Translate" in the message menu (`message_menu.dart`), the translation under the text with "Show original". Options weighed: (a) unofficial free Google Translate endpoint (the one Chrome uses) called from the phone — no key, all 7 app languages incl. Armenian, but against Google's terms and may break any day; per-user IPs avoid rate limits; (b) Azure Translator F0 via the backend (`POST /translate`, key and region in sinai-go's env, translations cached per message) — ~2M chars/month free, has Armenian, needs an Azure account with a card; (c) Google Cloud Translation, ~500k chars/month free, card; (d) on-device ML Kit (`google_mlkit_translation`) — free and offline, ~30 MB per language, but no Armenian. Yandex: official API is paid, unofficial one breaks often — not used. Leaning to (a) with the UI kept so it can switch to (b) if it breaks; not decided.
 - Private groups (built 2026-12-10, see Recent changes): left — deploy the backend, try on two phones; maybe a push tap for owner/admins opening the requests sheet, and showing "Private" to members in the chat's sheet.
 - Premium and live typing (Daniel, 2026-12-06, later): maybe tie the Live typing switch to premium. For now it is a free mutual switch (see Recent changes). If it becomes paid, weigh GDPR (privacy by default; turning one's own off must stay possible) and store rules on what may be paid.
 - Battleship: first version built 2026-12-03 (see Recent changes); left:
