@@ -268,7 +268,10 @@ class CallService {
     unawaited(localVideo.initialize());
     unawaited(remoteVideo.initialize());
     // The system call screen (app was closed or in the background).
-    FlutterCallkitIncoming.onEvent.listen(_onSystemEvent);
+    SystemCall.events.listen(
+      _onSystemEvent,
+      onError: (Object e) => debugPrint('System call event: $e'),
+    );
     unawaited(SystemCall.setUp());
     unawaited(_takeAnsweredSystemCall());
   }
@@ -333,7 +336,9 @@ class CallService {
 
   /// An iPhone rings on the system screen. The push that it stopped can't
   /// be sent there, so while it rings the socket is kept open, even with
-  /// the app closed, and the backend is asked too.
+  /// the app closed, and the backend is asked too. The phone is asked as
+  /// well whether it was answered: should that event get lost, the caller
+  /// would hear it ring on while this phone shows the call as taken.
   void _watchSystemRing(CallKitParams params) {
     final id = params.extra?['callId'];
     if (id is! String || id.isEmpty || _systemRing == id) return;
@@ -347,16 +352,23 @@ class CallService {
       ..keepOpen = true
       ..start();
     _systemRingCheck?.cancel();
-    var asked = 0;
-    _systemRingCheck = Timer.periodic(const Duration(seconds: 3), (timer) {
+    var ticks = 0;
+    _systemRingCheck = Timer.periodic(const Duration(seconds: 1), (timer) {
       // The backend ends an unanswered call after 45 s.
-      if (_systemRing != id || ++asked > 20) {
+      if (_systemRing != id || ++ticks > 60) {
         timer.cancel();
         return;
       }
-      unawaited(_checkSystemRing(id));
+      unawaited(_checkSystemAnswer(id));
+      if (ticks % 3 == 0) unawaited(_checkSystemRing(id));
     });
     unawaited(_checkSystemRing(id));
+  }
+
+  Future<void> _checkSystemAnswer(String id) async {
+    final call = await SystemCall.active(id);
+    if (call == null || !call.isAccepted || _systemRing != id) return;
+    await _acceptFromSystem(call);
   }
 
   Future<void> _checkSystemRing(String id) async {

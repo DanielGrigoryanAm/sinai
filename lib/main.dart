@@ -179,6 +179,8 @@ class MyApp extends StatelessWidget {
         LocaleStore.instance,
       ]),
       builder: (context, _) => MaterialApp.router(
+        // No ribbon in debug builds: store screenshots are taken from one.
+        debugShowCheckedModeBanner: false,
         locale: LocaleStore.instance.locale,
         supportedLocales: [for (final l in appLanguages) Locale(l.code)],
         localizationsDelegates: const [

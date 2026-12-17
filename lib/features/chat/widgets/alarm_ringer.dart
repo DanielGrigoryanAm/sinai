@@ -9,6 +9,7 @@ import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
 import 'package:sinai/api/chats_api.dart';
 import 'package:sinai/api/live_socket.dart';
 import 'package:sinai/features/chat/widgets/chat_alarm.dart';
+import 'package:sinai/features/call/system_call.dart';
 import 'package:sinai/l10n/l10n.dart';
 import 'package:sinai/notifications/notification_service.dart';
 
@@ -55,7 +56,7 @@ class AlarmRinger {
   void start() {
     if (_events != null) return;
     _events = LiveSocket.instance.events.listen(_onEvent);
-    FlutterCallkitIncoming.onEvent.listen(_onSystemEvent);
+    SystemCall.events.listen(_onSystemEvent);
     unawaited(_takeAnsweredSystemAlarm());
   }
 

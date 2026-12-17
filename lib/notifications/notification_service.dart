@@ -7,6 +7,7 @@ import 'package:flutter_callkit_incoming/entities/entities.dart';
 import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/chats_api.dart';
+import 'package:sinai/features/call/system_call.dart';
 
 /// Registers this device for push notifications and opens the right chat
 /// when the user taps one.
@@ -34,7 +35,7 @@ class NotificationService {
 
     // Calls ring with notifications turned off too.
     if (Platform.isIOS) {
-      FlutterCallkitIncoming.onEvent.listen((event) {
+      SystemCall.events.listen((event) {
         if (event is CallEventActionDidUpdateDevicePushTokenVoip) {
           unawaited(_saveCallToken());
         }

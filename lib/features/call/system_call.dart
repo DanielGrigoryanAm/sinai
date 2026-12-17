@@ -32,6 +32,11 @@ abstract final class SystemCall {
 
   static bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
 
+  /// What happens on the system screen. Always listen here, never to the
+  /// plugin's own `onEvent`: that opens the channel anew each time, and the
+  /// last to listen silently takes the events from everyone before.
+  static final Stream<CallEvent?> events = FlutterCallkitIncoming.onEvent;
+
   /// Leaves the native side (iOS) what it needs before Dart is up.
   static Future<void> setUp() async {
     if (!_ios) return;
