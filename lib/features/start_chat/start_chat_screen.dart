@@ -318,13 +318,21 @@ class _StartChatScreenState extends State<StartChatScreen> {
             ),
           ],
         ),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-            child: CustomButton.outline(
-              text: l10n.scanQr,
-              leadingIcon: Icons.qr_code_scanner_rounded,
-              onTap: () => QrScannerScreen.open(context),
+        // Above the keyboard, which is up from the start.
+        bottomNavigationBar: Builder(
+          builder: (context) => Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(context).bottom,
+            ),
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                child: CustomButton.outline(
+                  text: l10n.scanQr,
+                  leadingIcon: Icons.qr_code_scanner_rounded,
+                  onTap: () => QrScannerScreen.open(context),
+                ),
+              ),
             ),
           ),
         ),

@@ -17,6 +17,8 @@ import 'package:sinai/features/chat/models/chat_message_model.dart';
 import 'package:sinai/features/chat/widgets/camera_gallery_screen.dart';
 import 'package:sinai/features/chat/widgets/chat_file.dart';
 import 'package:sinai/features/chat/widgets/composer_controller.dart';
+import 'package:sinai/features/chat/widgets/poll.dart';
+import 'package:sinai/features/chat/widgets/todo_list.dart';
 import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
@@ -342,10 +344,10 @@ class _MessageFieldState extends State<MessageField> {
   final _clipKey = GlobalKey();
 
   /// The paperclip's bubbles: photos (the camera with the gallery under
-  /// it; they are attached and sent with the send button), or a PDF (sent
-  /// at once).
+  /// it; they are attached and sent with the send button), a PDF (sent at
+  /// once), or a to-do list or a poll, each written in a sheet of its own.
   Future<void> _attachImage() async {
-    const photos = 'photos', pdf = 'pdf';
+    const photos = 'photos', pdf = 'pdf', todo = 'todo', poll = 'poll';
     final choice = await showAttachMenu<String>(
       context: context,
       anchor: _clipKey,
@@ -362,8 +364,37 @@ class _MessageFieldState extends State<MessageField> {
           color: const Color(0xFF64748B),
           label: l10n.attachFile,
         ),
+        AttachOption(
+          value: todo,
+          icon: todoIcon,
+          color: todoColor,
+          label: l10n.todoList,
+        ),
+        AttachOption(
+          value: poll,
+          icon: pollIcon,
+          color: pollColor,
+          label: l10n.poll,
+        ),
       ],
     );
+    if (choice == todo || choice == poll) {
+      if (!mounted) return;
+      final reply = widget.composer.replyTo;
+      final write = choice == todo ? newTodo : newPoll;
+      await write(
+        context,
+        widget.chatCode,
+        replyTo: reply?.id,
+        onSent: () {
+          if (mounted && reply != null && widget.composer.replyTo == reply) {
+            widget.composer.clear();
+          }
+          widget.onMessageSent?.call();
+        },
+      );
+      return;
+    }
     if (choice == pdf) {
       final reply = widget.composer.replyTo;
       if (reply != null) widget.composer.clear();

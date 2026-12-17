@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 /// set has no plain variant). Fonts are subset to the glyphs below.
 abstract final class AppIcons {
   // Not in the subset fonts: Material's, which ship with Flutter.
+  static const apple = Icons.apple;
   static const report = Icons.outlined_flag;
   static const block = Icons.block;
   static const offline = Icons.wifi_off_rounded;

@@ -38,6 +38,9 @@ class ChatWallpaper {
     ChatWallpaper(['🎮', '♟️', '🎬', '🎵', '🎲', '🍿'], 37),
   ];
 
+  /// What a chat shows until its pattern is picked: the first ready one.
+  static const fallback = ChatWallpaper([], 11, doodle: 'chat');
+
   /// At most this many different emoji in one pattern.
   static const maxEmojis = 12;
 
@@ -75,8 +78,9 @@ class ChatWallpaper {
 }
 
 /// Each chat's background pattern (chat → Chat colors), saved on the
-/// device. A chat without one shows the plain background colour.
-class ChatWallpaperStore extends ValueNotifier<Map<String, ChatWallpaper>> {
+/// device. A chat never set shows [ChatWallpaper.fallback]; one set to
+/// none is kept as null and shows the plain background colour.
+class ChatWallpaperStore extends ValueNotifier<Map<String, ChatWallpaper?>> {
   ChatWallpaperStore._() : super(const {});
 
   static final instance = ChatWallpaperStore._();
@@ -91,28 +95,34 @@ class ChatWallpaperStore extends ValueNotifier<Map<String, ChatWallpaper>> {
       final json = jsonDecode(raw) as Map<String, dynamic>;
       value = {
         for (final e in json.entries)
-          if (ChatWallpaper.fromJson(e.value) case final w?) e.key: w,
+          if (e.value == null)
+            e.key: null
+          else if (ChatWallpaper.fromJson(e.value) case final w?)
+            e.key: w,
       };
     } catch (e) {
       debugPrint('Chat wallpapers: could not load: $e');
     }
   }
 
-  ChatWallpaper? of(String chat) => value[chat.toUpperCase()];
-
-  /// Sets [chat]'s pattern; null takes it away.
-  Future<void> set(String chat, ChatWallpaper? wallpaper) async {
+  ChatWallpaper? of(String chat) {
     final code = chat.toUpperCase();
-    final next = {...value};
-    if (wallpaper == null) {
-      next.remove(code);
-    } else {
-      next[code] = wallpaper;
-    }
+    return value.containsKey(code) ? value[code] : ChatWallpaper.fallback;
+  }
+
+  /// Sets [chat]'s pattern; null leaves the plain background colour.
+  Future<void> set(String chat, ChatWallpaper? wallpaper) =>
+      _save({...value, chat.toUpperCase(): wallpaper});
+
+  /// Takes [chat]'s own choice away: it shows the default pattern again.
+  Future<void> reset(String chat) =>
+      _save({...value}..remove(chat.toUpperCase()));
+
+  Future<void> _save(Map<String, ChatWallpaper?> next) async {
     value = next;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_key,
-        jsonEncode({for (final e in value.entries) e.key: e.value.toJson()}));
+        jsonEncode({for (final e in value.entries) e.key: e.value?.toJson()}));
   }
 }
 
@@ -138,7 +148,9 @@ class ChatWallpaperView extends StatelessWidget {
         return IgnorePointer(
           child: _WallpaperImage(
             wallpaper: wallpaper,
-            lineColor: context.colorTheme.textPrimary,
+            lineColor: context.colorTheme
+                .readableOn(context.colorTheme.chatBackground)
+                .textPrimary,
           ),
         );
       },

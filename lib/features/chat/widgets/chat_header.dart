@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sinai/features/call/call_service.dart';
 import 'package:sinai/common/app_icons.dart';
+import 'package:sinai/common/toast.dart';
 import 'package:sinai/common/notch_stretch.dart';
 import 'package:sinai/common/tip_bubble.dart';
 import 'package:sinai/common/tips.dart';
@@ -16,13 +17,11 @@ import 'package:sinai/features/chat/widgets/chat_games.dart';
 import 'package:sinai/features/chat/widgets/edge_tab.dart';
 import 'package:sinai/features/chat/widgets/notch_extras.dart';
 import 'package:sinai/features/chat/widgets/notch_menu.dart';
-import 'package:sinai/features/chat/widgets/todo_list.dart';
 import 'package:sinai/features/chat/widgets/watch_together.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/api/chat_watch.dart';
 import 'package:sinai/features/chat/widgets/pinned_list.dart';
-import 'package:sinai/features/chat/widgets/poll.dart';
 import 'package:sinai/l10n/l10n.dart';
 
 /// Chat header: the back and menu buttons are tabs growing out of the
@@ -178,10 +177,6 @@ class _ChatHeaderState extends State<ChatHeader> {
               width: width,
             ),
             watchWidth: chessSize,
-            pollPanel: (width) => PollPanel(
-              chatCode: widget.chatCode,
-              width: width,
-            ),
             alarmPanel: (width) => AlarmPanel(
               chatCode: widget.chatCode,
               chat: _chat,
@@ -193,16 +188,12 @@ class _ChatHeaderState extends State<ChatHeader> {
               width: width,
               onOpen: widget.onOpenMessage,
             ),
-            todoPanel: (width) => TodoPanel(
-              chatCode: widget.chatCode,
-              width: width,
-            ),
             chat: _chat,
             watching: WatchState.fromChat(_chat) != null,
             chatCode: widget.chatCode,
             onStartGame: (type) =>
                 ChatGames.startType(widget.chatCode, type, chat: _chat)
-                    .catchError((_) {}),
+                    .then((_) => true, onError: (_) => false),
             status: status,
             waiting: ChatGames.waitsOnMe(_chat),
             // Two others playing: for this user there is no game on.
@@ -363,9 +354,7 @@ class _Notch extends StatefulWidget {
     required this.onStartGame,
     required this.watchPanel,
     required this.watchWidth,
-    required this.todoPanel,
     required this.pinnedPanel,
-    required this.pollPanel,
     required this.alarmPanel,
     required this.chat,
     required this.watching,
@@ -413,21 +402,15 @@ class _Notch extends StatefulWidget {
   /// The board shows the restart and cancel icons itself.
   final bool boardHasActions;
 
-  /// A game was picked in the pulled-down menu.
-  final ValueChanged<ChatGameType> onStartGame;
+  /// A game was picked in the pulled-down menu; false: it didn't start.
+  final Future<bool> Function(ChatGameType type) onStartGame;
 
   /// The YouTube panel: a link to paste, or the shared player.
   final Widget Function(double width) watchPanel;
   final double watchWidth;
 
-  /// The chat's to-do list, shown in the menu under its icon.
-  final Widget Function(double width) todoPanel;
-
   /// The chat's pinned messages, shown in the menu under their icon.
   final Widget Function(double width) pinnedPanel;
-
-  /// The chat's poll, shown in the menu under its icon.
-  final Widget Function(double width) pollPanel;
 
   /// The chat's timer or alarm, shown in the menu under its icon.
   final Widget Function(double width) alarmPanel;
@@ -534,6 +517,9 @@ class _NotchState extends State<_Notch>
 
   bool _showBoard = false;
 
+  /// A game was started here and its board hasn't come yet.
+  bool _starting = false;
+
   /// The icon menu (games, YouTube), when no game is being played.
   bool _showMenu = false;
 
@@ -584,6 +570,14 @@ class _NotchState extends State<_Notch>
   @override
   void didUpdateWidget(_Notch oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (ChatGames.hasBoard(widget.chat)) {
+      _starting = false;
+    } else if (_showBoard && !_starting && widget.chat != null) {
+      // The other person put the game away: back to the menu, or a
+      // spinner would wait for a board that isn't coming.
+      _showBoard = false;
+      _showMenu = true;
+    }
     _syncHop();
   }
 
@@ -787,7 +781,7 @@ class _NotchState extends State<_Notch>
   }
 
   /// Starts the picked game and shows its board under the top row.
-  void _startGame(ChatGameType type) {
+  Future<void> _startGame(ChatGameType type) async {
     // A blot room is a message in the chat: the menu folds away, and the
     // table opens from the room.
     if (type.isBlot) {
@@ -795,15 +789,29 @@ class _NotchState extends State<_Notch>
         _showMenu = false;
         _menuAll = false;
       });
-      widget.onStartGame(type);
+      unawaited(widget.onStartGame(type));
       return;
     }
     setState(() {
       _showMenu = true;
       _showBoard = true;
+      _starting = true;
     });
     _syncHop();
-    widget.onStartGame(type);
+    final started = await widget.onStartGame(type);
+    if (!started) {
+      showToast(l10n.couldNotConnect, kind: ToastKind.error);
+    } else {
+      // Its board comes over the socket, unless the other person put the
+      // game away before that.
+      await Future<void>.delayed(const Duration(seconds: 5));
+    }
+    if (!mounted || !_starting) return;
+    setState(() {
+      _starting = false;
+      _showBoard = ChatGames.hasBoard(widget.chat);
+    });
+    _syncHop();
   }
 
   void _restart() => widget.onRestart();
@@ -934,9 +942,7 @@ class _NotchState extends State<_Notch>
                                         child: NotchMenu(
                                           onGame: _startGame,
                                           onYoutube: _openWatch,
-                                          todoPanel: widget.todoPanel,
                                           pinnedPanel: widget.pinnedPanel,
-                                          pollPanel: widget.pollPanel,
                                           alarmPanel: widget.alarmPanel,
                                           playing: widget.playing,
                                           gameTaken: widget.gameTaken,

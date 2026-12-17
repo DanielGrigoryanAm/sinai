@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/theme/glass_store.dart';
 
 /// Which screen edge an [EdgeTab] grows out of.
 enum EdgeSide { left, right }
@@ -42,6 +43,7 @@ class EdgeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = context.colorTheme.textPrimary;
     final shape = EdgeTabShape(side);
     final isLeft = side == EdgeSide.left;
 
@@ -69,7 +71,7 @@ class EdgeTab extends StatelessWidget {
                       Icon(
                         icon,
                         size: 20,
-                        color: context.colorTheme.textPrimary,
+                        color: ink,
                       ),
                 ),
               ),
@@ -126,7 +128,21 @@ class EdgeTabShape extends CustomClipper<Path> with GlassEdge {
 
 /// The light glass of the notches and the edge tabs: what is behind
 /// shows through a little, blurred, under a nearly solid fill.
+///
+/// With the glass turned off (profile, [GlassStore]) the same panels are
+/// plain: opaque white, no blur, no rim, only a shadow.
 abstract final class Glass {
+  static bool get on => GlassStore.instance.value;
+
+  /// The fill of a card, field or button lying on a panel: white with
+  /// [alpha] on the glass, a light grey on the plain white.
+  static Color card(int alpha) =>
+      on ? Colors.white.withAlpha(alpha) : const Color(0xFFF0F3F4);
+
+  /// The thin line around a [card].
+  static Color get cardBorder =>
+      on ? Colors.white.withAlpha(200) : const Color(0xFFE1E6E8);
+
   /// How much of the fill is kept; the rest lets the blur through.
   static const opacity = 0.4;
   static const blur = 14.0;
@@ -192,19 +208,19 @@ abstract final class Glass {
   /// content reads well over the dimmed screen (Daniel: the darker grey
   /// was too dark).
   static const overlayOpacity = 0.9;
-  static const overlayTint = Color(0xFFE8ECEE);
+  static Color get overlayTint => on ? const Color(0xFFE8ECEE) : Colors.white;
 
   /// Over a chat (the message menu, the message field): the same light
   /// grey.
-  static const chatOverlayTint = overlayTint;
+  static Color get chatOverlayTint => overlayTint;
 
   /// What dims the screen under dialogs and sheets.
   static const overlayBarrier = Color(0x46000000);
 
   /// [color] made glass-clear ([opacity] of it kept, by default the
-  /// usual [Glass.opacity]).
+  /// usual [Glass.opacity]); left as it is with the glass off.
   static Color tint(Color color, {double opacity = opacity}) =>
-      color.withValues(alpha: color.a * opacity);
+      on ? color.withValues(alpha: color.a * opacity) : color;
 }
 
 /// The content of a dialog, sheet or menu on the grey glass: secondary
@@ -285,22 +301,26 @@ class GlassShape extends StatelessWidget {
   /// frame, too dear for every row of a list).
   final double blur;
 
+  // The same widgets either way, so what is inside keeps its state when
+  // the design is switched.
   @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: shadow ? ClipShadowPainter(shape) : null,
-      foregroundPainter: _RimPainter(shape),
-      child: ClipPath(
-        clipper: shape,
-        child: blur <= 0
-            ? child
-            : BackdropFilter(
-                filter: Glass.filterFor(blur),
-                child: child,
-              ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: GlassStore.instance,
+        builder: (context, glass, _) => CustomPaint(
+          painter: shadow ? ClipShadowPainter(shape) : null,
+          foregroundPainter: glass ? _RimPainter(shape) : null,
+          child: ClipPath(
+            clipper: shape,
+            child: blur <= 0
+                ? child
+                : BackdropFilter(
+                    enabled: glass,
+                    filter: Glass.filterFor(blur),
+                    child: child,
+                  ),
+          ),
+        ),
+      );
 }
 
 /// The glass's edge catching the light.

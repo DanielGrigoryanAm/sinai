@@ -342,6 +342,18 @@ abstract class AppLocalizations {
   /// **'App colors'**
   String get appColors;
 
+  /// No description provided for @glassDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass design'**
+  String get glassDesign;
+
+  /// No description provided for @glassDesignHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: plain white panels without blur. Try it if the app is slow on your phone.'**
+  String get glassDesignHint;
+
   /// No description provided for @colorSets.
   ///
   /// In en, this message translates to:
@@ -1662,6 +1674,30 @@ abstract class AppLocalizations {
   /// **'Continue with Google'**
   String get continueWithGoogle;
 
+  /// No description provided for @continueWithApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get continueWithApple;
+
+  /// No description provided for @addGoogleAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Google account'**
+  String get addGoogleAccount;
+
+  /// No description provided for @googleInUseMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This Google account already belongs to another S-Kap account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.'**
+  String get googleInUseMessage;
+
+  /// No description provided for @errUseGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an S-Kap account. Sign in with Google'**
+  String get errUseGoogle;
+
   /// No description provided for @couldNotOpenChat.
   ///
   /// In en, this message translates to:
@@ -1701,7 +1737,7 @@ abstract class AppLocalizations {
   /// No description provided for @signOutBody.
   ///
   /// In en, this message translates to:
-  /// **'Your chats stay with your account. Sign in with the same Google account to get them back, or with another one.'**
+  /// **'Your chats stay with your account. Sign in the same way to get them back, or with another account.'**
   String get signOutBody;
 
   /// No description provided for @deleteAccount.
@@ -2064,6 +2100,18 @@ abstract class AppLocalizations {
   /// **'Bubbles of your own messages'**
   String get slotMyMessagesHint;
 
+  /// No description provided for @slotTheirMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Their messages'**
+  String get slotTheirMessages;
+
+  /// No description provided for @slotTheirMessagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubbles of the other people\'s messages'**
+  String get slotTheirMessagesHint;
+
   /// No description provided for @slotChatBackground.
   ///
   /// In en, this message translates to:
@@ -2249,12 +2297,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Option {n}'**
   String pollOption(int n);
-
-  /// No description provided for @pollAddOption.
-  ///
-  /// In en, this message translates to:
-  /// **'Add option'**
-  String get pollAddOption;
 
   /// No description provided for @pollStart.
   ///

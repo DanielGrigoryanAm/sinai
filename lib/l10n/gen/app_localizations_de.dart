@@ -127,6 +127,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appColors => 'App-Farben';
 
   @override
+  String get glassDesign => 'Glasdesign';
+
+  @override
+  String get glassDesignHint =>
+      'Aus: schlichte weiße Flächen ohne Unschärfe. Probier es, wenn die App ruckelt.';
+
+  @override
   String get colorSets => 'Farbsets';
 
   @override
@@ -871,6 +878,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get continueWithGoogle => 'Weiter mit Google';
 
   @override
+  String get continueWithApple => 'Weiter mit Apple';
+
+  @override
+  String get addGoogleAccount => 'Google-Konto hinzufügen';
+
+  @override
+  String get googleInUseMessage =>
+      'Dieses Google-Konto gehört bereits zu einem anderen S-Kap-Konto. Wenn du dich damit anmeldest, ersetzt es dein aktuelles Konto auf diesem Telefon, und seine Chats sind hier nicht mehr verfügbar.';
+
+  @override
+  String get errUseGoogle =>
+      'Zu dieser E-Mail gibt es schon ein S-Kap-Konto. Melde dich mit Google an';
+
+  @override
   String get couldNotOpenChat => 'Chat konnte nicht geöffnet werden';
 
   @override
@@ -891,7 +912,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get signOutBody =>
-      'Deine Chats bleiben bei deinem Konto. Melde dich mit demselben Google-Konto an, um sie zurückzubekommen, oder mit einem anderen.';
+      'Deine Chats bleiben bei deinem Konto. Melde dich auf dieselbe Weise an, um sie zurückzubekommen, oder mit einem anderen Konto.';
 
   @override
   String get deleteAccount => 'Konto löschen';
@@ -1095,6 +1116,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get slotMyMessagesHint => 'Blasen deiner eigenen Nachrichten';
 
   @override
+  String get slotTheirMessages => 'Nachrichten der anderen';
+
+  @override
+  String get slotTheirMessagesHint => 'Blasen der Nachrichten anderer';
+
+  @override
   String get slotChatBackground => 'Hintergrundfarbe';
 
   @override
@@ -1191,9 +1218,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String pollOption(int n) {
     return 'Option $n';
   }
-
-  @override
-  String get pollAddOption => 'Option hinzufügen';
 
   @override
   String get pollStart => 'Starten';

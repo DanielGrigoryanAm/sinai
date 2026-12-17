@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sinai/features/chat/widgets/edge_tab.dart';
 import 'package:sinai/common/glass_switch.dart';
 import 'package:sinai/common/app_dialog.dart';
 import 'package:sinai/common/app_sheet.dart';
@@ -47,10 +48,10 @@ const _searchResult = 'search';
 /// The light glass of the sheet's cards, the same as the Close button.
 ShapeBorder _cardShape() => RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
-      side: BorderSide(color: Colors.white.withAlpha(200)),
+      side: BorderSide(color: Glass.cardBorder),
     );
 
-Color get _cardFill => Colors.white.withAlpha(150);
+Color get _cardFill => Glass.card(150);
 
 /// Small grey text that still reads on the glass.
 Color _muted(BuildContext context) =>

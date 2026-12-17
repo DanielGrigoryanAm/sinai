@@ -18,6 +18,10 @@ class ColorTheme {
   /// background.
   final Color? chatBackgroundOverride;
 
+  /// Bubbles of the others' messages, when the chat has its own (chat →
+  /// Chat colors); null is [backgroundSecondary].
+  final Color? theirBubbleOverride;
+
   const ColorTheme({
     required this.primary,
     required this.secondary,
@@ -28,6 +32,7 @@ class ColorTheme {
     required this.border,
     required this.myBubble,
     this.chatBackgroundOverride,
+    this.theirBubbleOverride,
   });
 
   ColorTheme copyWith({
@@ -38,6 +43,7 @@ class ColorTheme {
     Color? textSecondary,
     Color? myBubble,
     Color? chatBackgroundOverride,
+    Color? theirBubbleOverride,
   }) =>
       ColorTheme(
         primary: primary,
@@ -50,6 +56,7 @@ class ColorTheme {
         myBubble: myBubble ?? this.myBubble,
         chatBackgroundOverride:
             chatBackgroundOverride ?? this.chatBackgroundOverride,
+        theirBubbleOverride: theirBubbleOverride ?? this.theirBubbleOverride,
       );
 
   @override
@@ -63,7 +70,8 @@ class ColorTheme {
       other.textSecondary == textSecondary &&
       other.border == border &&
       other.myBubble == myBubble &&
-      other.chatBackgroundOverride == chatBackgroundOverride;
+      other.chatBackgroundOverride == chatBackgroundOverride &&
+      other.theirBubbleOverride == theirBubbleOverride;
 
   @override
   int get hashCode => Object.hash(
@@ -75,7 +83,8 @@ class ColorTheme {
       textSecondary,
       border,
       myBubble,
-      chatBackgroundOverride);
+      chatBackgroundOverride,
+      theirBubbleOverride);
 }
 
 /// Carries the user's colors in the theme, so screens rebuild when they
@@ -135,5 +144,50 @@ extension ChatBackground on ColorTheme {
         .withLightness((hsl.lightness - 0.24).clamp(0.0, 1.0))
         .withSaturation((hsl.saturation * 1.15).clamp(0.0, 1.0))
         .toColor();
+  }
+}
+
+extension BubbleColors on ColorTheme {
+  /// Bubbles of the others' messages.
+  Color get theirBubble => theirBubbleOverride ?? backgroundSecondary;
+
+  /// These colors with the text made to read on [fill] (a bubble, the
+  /// chat's background): light text on a dark fill, dark on a light one.
+  /// The text stays as it is where it already reads.
+  ColorTheme readableOn(Color fill) {
+    final darkFill = fill.computeLuminance() < 0.3;
+    final darkText = textPrimary.computeLuminance() < 0.3;
+    if (darkFill != darkText) return this;
+    return copyWith(
+      textPrimary: darkFill ? Colors.white : Colors.black,
+      textSecondary:
+          darkFill ? const Color(0xFFC4C7CC) : const Color(0xFF6B6B6B),
+    );
+  }
+
+  /// The theme inside one bubble: [fill] as its surface, so the parts
+  /// drawn in the surface colour match it, and text that reads on it.
+  ColorTheme insideBubble(Color fill, {required bool mine}) =>
+      readableOn(fill).copyWith(backgroundSecondary: mine ? null : fill);
+}
+
+/// Gives [child] the [colors] for the widgets under it.
+class ColorThemeScope extends StatelessWidget {
+  const ColorThemeScope({super.key, required this.colors, required this.child});
+
+  final ColorTheme colors;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(extensions: [
+        for (final e in theme.extensions.values)
+          if (e is! AppColors) e,
+        AppColors(colors),
+      ]),
+      child: child,
+    );
   }
 }

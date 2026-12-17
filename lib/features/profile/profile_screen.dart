@@ -9,6 +9,7 @@ import 'package:sinai/common/profile_cover.dart';
 import 'package:sinai/common/photo_crop_screen.dart';
 import 'package:sinai/api/auth_api.dart';
 import 'package:sinai/auth/account_link.dart';
+import 'package:sinai/auth/repository/auth_repository.dart';
 import 'package:sinai/common/confirm_dialog.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/features/account/account_options.dart';
@@ -25,6 +26,7 @@ import 'package:sinai/features/safety/blocked_people_screen.dart';
 import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
+import 'package:sinai/theme/glass_store.dart';
 import 'package:sinai/l10n/l10n.dart';
 import 'package:sinai/features/invite/invite_links.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -164,6 +166,9 @@ class _ProfileViewState extends State<_ProfileView> {
     setState(() => _deleting = true);
     try {
       await deleteAccount(context);
+    } on SignInCancelled {
+      // Backed out in Apple's window.
+      if (mounted) setState(() => _deleting = false);
     } catch (e) {
       debugPrint('Deleting the account failed: $e');
       showToast(l10n.couldNotDeleteAccount, kind: ToastKind.error);
@@ -397,6 +402,18 @@ class _ProfileViewState extends State<_ProfileView> {
                                 ),
                                 child: Text(l10n.appColors),
                               ),
+                              ValueListenableBuilder(
+                                valueListenable: GlassStore.instance,
+                                builder: (context, glass, _) => SettingsRow(
+                                  leading: const Icon(Icons.blur_on_rounded),
+                                  onTap: () => GlassStore.instance.set(!glass),
+                                  trailing: GlassSwitch(
+                                    value: glass,
+                                    onChanged: GlassStore.instance.set,
+                                  ),
+                                  child: Text(l10n.glassDesign),
+                                ),
+                              ),
                               SettingsRow(
                                 leading: const Icon(Icons.language_rounded),
                                 trailing: Row(
@@ -429,6 +446,17 @@ class _ProfileViewState extends State<_ProfileView> {
                                 child: Text(l10n.language),
                               ),
                             ],
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                            child: Text(
+                              l10n.glassDesignHint,
+                              style: text.bodySmall.copyWith(
+                                fontSize: 13,
+                                height: 1.35,
+                                color: colors.textSecondary,
+                              ),
+                            ),
                           ),
                           const SizedBox(height: 24),
                           const _PrivacySection(),

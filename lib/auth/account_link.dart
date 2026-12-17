@@ -30,15 +30,16 @@ enum LinkOutcome {
 }
 
 /// Adds [credential] to the current account. When it already belongs to
-/// another account, offers to sign in to that one instead ([restore]: on a
-/// fresh install, without asking) and replaces the navigation.
+/// another account, offers to sign in to that one instead, explaining with
+/// [inUseMessage] ([restore]: on a fresh install, without asking), and
+/// replaces the navigation.
 ///
 /// Throws [PhoneAuthFailure] with a readable message.
 Future<LinkOutcome> linkOrSwitch(
   BuildContext context,
   AuthCredential credential, {
   required bool restore,
-  required String what,
+  required String inUseMessage,
 }) async {
   final auth = AuthRepository();
   try {
@@ -50,7 +51,7 @@ Future<LinkOutcome> linkOrSwitch(
         await showConfirmDialog(
           context,
           title: l10n.switchAccountTitle,
-          message: l10n.switchAccountMessage(what),
+          message: inUseMessage,
           confirmLabel: l10n.signIn,
         );
     if (!confirmed || !context.mounted) return LinkOutcome.cancelled;
@@ -68,15 +69,25 @@ Future<LinkOutcome> linkOrSwitch(
 Future<void> signInWith(
   BuildContext context,
   AuthCredential credential,
+) =>
+    _signInVia(context, () => AuthRepository().signIn(credential));
+
+/// [signInWith] for the iPhone's Apple account. Throws [SignInCancelled]
+/// when Apple's window was closed.
+Future<void> signInWithAppleAccount(BuildContext context) =>
+    _signInVia(context, AuthRepository().signInWithApple);
+
+Future<void> _signInVia(
+  BuildContext context,
+  Future<void> Function() firebaseSignIn,
 ) async {
-  final auth = AuthRepository();
   final hadAccount = FirebaseAuth.instance.currentUser != null;
   try {
     // This phone's notifications belong to the account being left.
     if (hadAccount) {
       await NotificationService.instance.removeTokenFromCurrentUser();
     }
-    await auth.signIn(credential);
+    await firebaseSignIn();
     // The backend session follows the Firebase account.
     await AuthApi.instance.switchToFirebaseAccount();
     await NotificationService.instance.addTokenToCurrentUser();
@@ -85,6 +96,9 @@ Future<void> signInWith(
     await Outbox.instance.load();
   } on PhoneAuthFailure {
     // Put this phone's notifications back on the current account.
+    if (hadAccount) await NotificationService.instance.addTokenToCurrentUser();
+    rethrow;
+  } on SignInCancelled {
     if (hadAccount) await NotificationService.instance.addTokenToCurrentUser();
     rethrow;
   } catch (e) {
@@ -109,7 +123,7 @@ Future<void> signInWith(
 
 /// Signs out of this account on this phone: its notifications stop, the
 /// backend session ends, its drafts go, and onboarding asks to sign in
-/// again (with the same Google account or another).
+/// again (with the same account or another).
 Future<void> signOut(BuildContext context) async {
   try {
     // While still signed in, so the backend can forget this phone.
@@ -129,8 +143,11 @@ Future<void> signOut(BuildContext context) async {
 
 /// Deletes the account on the backend (profile, own and one-to-one chats,
 /// everything it sent), then clears the phone as signing out does.
-/// Throws, leaving everything as it was, if the backend refused.
+/// Throws, leaving everything as it was, if the backend refused, or
+/// [SignInCancelled] if the user backed out in Apple's window.
 Future<void> deleteAccount(BuildContext context) async {
+  // Before the backend, which deletes the Firebase account too.
+  await AuthRepository().revokeApple();
   await AuthApi.instance.deleteAccount();
   try {
     await LiveSocket.instance.stop();

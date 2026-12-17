@@ -38,7 +38,14 @@ class SessionData {
 /// preferences, since the refresh token is a long-lived credential.
 class SessionStore {
   SessionStore([FlutterSecureStorage? storage])
-      : _storage = storage ?? const FlutterSecureStorage();
+      : _storage = storage ??
+            const FlutterSecureStorage(
+              // Readable on a locked iPhone (once unlocked after a restart):
+              // a call is answered without unlocking it.
+              iOptions: IOSOptions(
+                accessibility: KeychainAccessibility.first_unlock,
+              ),
+            );
 
   final FlutterSecureStorage _storage;
 

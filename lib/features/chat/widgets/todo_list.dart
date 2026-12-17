@@ -1,245 +1,157 @@
 import 'package:flutter/material.dart';
-import 'package:sinai/common/app_dialog.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/common/toast.dart';
 import 'package:sinai/features/chat/models/chat_message_model.dart';
+import 'package:sinai/features/chat/widgets/lines_sheet.dart';
 import 'package:sinai/l10n/l10n.dart';
 import 'package:sinai/theme/color_theme.dart';
 
-/// The icon of the to-do list in the notch's menu.
+/// The to-do list's icon and color in the paperclip's menu.
 const todoIcon = Icons.checklist_rounded;
 const todoColor = Color(0xFFF59E0B);
 
-/// Sends to-do lists into a chat as messages and ticks their items; the
-/// server ticks one item at a time, so members ticking at once don't
-/// clash.
+/// Sends to-do lists into a chat as messages, ticks and edits them; the
+/// server gets one tick, or only what changed, at a time, so members doing
+/// it at once don't clash.
 abstract final class TodoStore {
   static String _path(String chat) =>
       '/v1/chats/${chat.toUpperCase()}/messages';
 
   /// Sends a list; it comes back into the chat as a new message.
-  static Future<void> send(String chat, String title, List<String> items) =>
+  static Future<void> send(
+    String chat,
+    String title,
+    List<String> items, {
+    String? replyTo,
+  }) =>
       ApiClient.instance.post(_path(chat), {
         'todo': {'title': title, 'items': items},
+        if (replyTo != null) 'replyTo': replyTo,
       });
 
-  /// Marks item [index] of the list [messageId] done or not.
+  /// Marks item [index] of the list [messageId] done or not. [text] is the
+  /// item's: should the list have changed, the server won't tick another.
   static Future<void> tick(
-          String chat, String messageId, int index, bool done) =>
-      ApiClient.instance
-          .put('${_path(chat)}/$messageId/todo/$index', {'done': done});
+    String chat,
+    String messageId,
+    int index,
+    bool done,
+    String text,
+  ) =>
+      ApiClient.instance.put(
+        '${_path(chat)}/$messageId/todo/$index',
+        {'done': done, 'text': text},
+      );
+
+  /// Turns the list [messageId], [was] when it was opened, into [title]
+  /// and [lines]. Only the differences are sent: what others changed
+  /// meanwhile stays.
+  static Future<void> edit(
+    String chat,
+    String messageId,
+    MessageTodo was,
+    String title,
+    List<SheetLine> lines,
+  ) async {
+    final kept = {for (final l in lines) l.origin};
+    final change = [
+      for (final l in lines)
+        if (l.origin case final i? when was.items[i].text != l.text)
+          {'index': i, 'was': was.items[i].text, 'text': l.text},
+    ];
+    final remove = [
+      for (final (i, it) in was.items.indexed)
+        if (!kept.contains(i)) {'index': i, 'was': it.text},
+    ];
+    final add = [
+      for (final l in lines)
+        if (l.origin == null) l.text,
+    ];
+    final renamed = title != was.title;
+    if (!renamed && change.isEmpty && remove.isEmpty && add.isEmpty) return;
+    await ApiClient.instance.patch('${_path(chat)}/$messageId/todo', {
+      if (renamed) 'title': title,
+      'change': change,
+      'remove': remove,
+      'add': add,
+    });
+  }
 }
 
-/// The notch's form for a new to-do list: an optional title, and items
-/// added one by one in the field below. Send puts the list into the chat
-/// as a message and empties the form.
-class TodoPanel extends StatefulWidget {
-  const TodoPanel({super.key, required this.chatCode, required this.width});
-
-  final String chatCode;
-  final double width;
-
-  @override
-  State<TodoPanel> createState() => _TodoPanelState();
-}
-
-class _TodoPanelState extends State<TodoPanel> {
-  static const _maxItems = 30;
-
-  final _title = TextEditingController();
-  final _field = TextEditingController();
-  final _fieldFocus = FocusNode();
-  final _items = <String>[];
-  bool _busy = false;
-
-  @override
-  void dispose() {
-    _title.dispose();
-    _field.dispose();
-    _fieldFocus.dispose();
-    super.dispose();
-  }
-
-  /// Puts what the field says on the list; the field stays focused for
-  /// the next one.
-  void _add() {
-    final text = _field.text.trim();
-    if (text.isEmpty || _items.length >= _maxItems) return;
-    setState(() => _items.add(text));
-    _field.clear();
-    _fieldFocus.requestFocus();
-  }
-
-  Future<void> _send() async {
-    // What is still in the field goes too.
-    final items = [..._items, if (_field.text.trim().isNotEmpty) _field.text];
-    if (items.isEmpty) return;
-    FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => _busy = true);
-    try {
-      await TodoStore.send(widget.chatCode, _title.text.trim(), items);
-      if (!mounted) return;
-      // Sent: the form starts over.
-      _title.clear();
-      _field.clear();
-      _items.clear();
-    } catch (e) {
-      debugPrint('Sending the to-do list failed: $e');
-      if (mounted) showToast(l10n.todoFailed, kind: ToastKind.error);
-    }
-    if (mounted) setState(() => _busy = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colorTheme;
-    final canSend = _items.isNotEmpty || _field.text.trim().isNotEmpty;
-    return Padding(
-      // A little in from the sides, the same for the list and the field.
-      padding: const EdgeInsets.fromLTRB(6, 4, 6, 0),
-      child: SizedBox(
-        width: widget.width - 12,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _input(_title, l10n.todoTitle, 100, colors),
-            if (_items.isNotEmpty)
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 180),
-                child: ListView(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.only(top: 6),
-                  children: [
-                    for (var i = 0; i < _items.length; i++) _row(i, colors),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                Expanded(
-                  child: _input(
-                    _field,
-                    l10n.todoHint,
-                    200,
-                    colors,
-                    focus: _fieldFocus,
-                    onSubmitted: (_) => _add(),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _add,
-                  child: Container(
-                    width: 38,
-                    height: 38,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: todoColor.withAlpha(32),
-                    ),
-                    child:
-                        const Icon(AppIcons.plus, size: 18, color: todoColor),
-                  ),
-                ),
-              ],
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: DialogButton(
-                  label: l10n.send,
-                  kind: DialogButtonKind.primary,
-                  compact: true,
-                  color: todoColor,
-                  loading: _busy,
-                  onPressed: _busy || !canSend ? null : _send,
-                ),
-              ),
-            ),
-          ],
-        ),
+/// Opens the sheet for a new to-do list (the paperclip); sent, it becomes a
+/// message in the chat, an answer to [replyTo] when set.
+Future<void> newTodo(
+  BuildContext context,
+  String chatCode, {
+  String? replyTo,
+  VoidCallback? onSent,
+}) =>
+    LinesSheet.open(
+      context,
+      _todoSheet(
+        action: l10n.send,
+        draftKey: 'todo $chatCode',
+        onDone: (title, lines) async {
+          await TodoStore.send(
+            chatCode,
+            title,
+            [for (final l in lines) l.text],
+            replyTo: replyTo,
+          );
+          onSent?.call();
+        },
       ),
     );
-  }
 
-  Widget _input(
-    TextEditingController controller,
-    String hint,
-    int max,
-    ColorTheme colors, {
-    FocusNode? focus,
-    ValueChanged<String>? onSubmitted,
-  }) {
-    return TextField(
-      controller: controller,
-      focusNode: focus,
-      maxLength: max,
-      textInputAction:
-          onSubmitted == null ? TextInputAction.next : TextInputAction.done,
-      onSubmitted: onSubmitted,
-      // Send lights up as soon as there is something to send.
-      onChanged: (_) => setState(() {}),
-      style: TextStyle(fontSize: 14, color: colors.textPrimary),
-      decoration: InputDecoration(
-        isDense: true,
-        counterText: '',
-        hintText: hint,
-        hintStyle: TextStyle(fontSize: 14, color: colors.textSecondary),
-        filled: true,
-        // Seen on the notch's white.
-        fillColor: Colors.black.withAlpha(10),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 10,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(19),
-          borderSide: BorderSide.none,
-        ),
-      ),
-    );
-  }
-
-  /// An item added so far, with a cross to take it off.
-  Widget _row(int i, ColorTheme colors) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Icon(
-            Icons.radio_button_unchecked_rounded,
-            size: 20,
-            color: colors.textSecondary,
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              _items[i],
-              style: TextStyle(fontSize: 14, color: colors.textPrimary),
-            ),
-          ),
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => setState(() => _items.removeAt(i)),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 6, 2, 6),
-              child:
-                  Icon(AppIcons.close, size: 14, color: colors.textSecondary),
-            ),
-          ),
+/// Opens the list [messageId] in the same sheet, to change its title and
+/// items; any member of the chat may.
+Future<void> editTodo(
+  BuildContext context,
+  String chatCode,
+  String messageId,
+  MessageTodo todo,
+) =>
+    LinesSheet.open(
+      context,
+      _todoSheet(
+        action: l10n.save,
+        title: todo.title,
+        lines: [
+          for (final (i, it) in todo.items.indexed)
+            (text: it.text, origin: i, done: it.done),
         ],
+        onDone: (title, lines) =>
+            TodoStore.edit(chatCode, messageId, todo, title, lines),
       ),
     );
-  }
-}
+
+LinesSheet _todoSheet({
+  required String action,
+  required Future<void> Function(String title, List<SheetLine> lines) onDone,
+  String title = '',
+  List<SheetLine> lines = const [],
+  String? draftKey,
+}) =>
+    LinesSheet(
+      icon: todoIcon,
+      color: todoColor,
+      name: l10n.todoList,
+      titleHint: l10n.todoTitle,
+      titleMax: 100,
+      lineHint: (_) => l10n.todoHint,
+      lineMax: 200,
+      maxLines: 30,
+      failed: l10n.todoFailed,
+      action: action,
+      title: title,
+      lines: lines,
+      draftKey: draftKey,
+      onDone: onDone,
+    );
 
 /// A to-do list in the chat: its title and items; any member taps an item
-/// to tick it off or back.
+/// to tick it off or back, or the pencil to change the list.
 class TodoBubble extends StatefulWidget {
   const TodoBubble({
     super.key,
@@ -248,6 +160,7 @@ class TodoBubble extends StatefulWidget {
     required this.radius,
     required this.meta,
     this.onTick,
+    this.onEdit,
   });
 
   final MessageTodo todo;
@@ -260,6 +173,9 @@ class TodoBubble extends StatefulWidget {
   /// Marks an item done or not; null while the list can't be ticked yet
   /// (still sending).
   final Future<void> Function(int index, bool done)? onTick;
+
+  /// Opens the list for editing; null while it can't be.
+  final VoidCallback? onEdit;
 
   static const width = 260.0;
 
@@ -340,6 +256,20 @@ class _TodoBubbleState extends State<TodoBubble> {
                   color: colors.textSecondary,
                 ),
               ),
+              if (widget.onEdit != null)
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onEdit,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 0, 4),
+                    child: Icon(
+                      AppIcons.edit,
+                      size: 15,
+                      color: todoColor,
+                      semanticLabel: l10n.edit,
+                    ),
+                  ),
+                ),
             ],
           ),
           if (todo.title.isNotEmpty) ...[

@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_callkit_incoming/entities/entities.dart';
 import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
 import 'package:http/http.dart' as http;
@@ -13,15 +14,46 @@ import 'package:sinai/l10n/l10n.dart';
 
 /// The phone's own incoming-call screen (`flutter_callkit_incoming`): full
 /// screen, even when the app is closed or the phone locked. Only for
-/// ringing: an answered call leaves it at once (`CallService`), because
-/// while it is a Telecom/CallKit call the system owns the sound and the
-/// speaker button does nothing. The ongoing-call notification is the
+/// ringing on Android: an answered call leaves it at once (`CallService`), because
+/// while it is a Telecom call the system owns the sound and the speaker
+/// button does nothing. The ongoing-call notification is the
 /// app's own (`OngoingCallService.kt`).
 ///
 /// The backend wakes the phone with a silent push (`type`: `call`,
 /// `call.answered`, `call.ended`); while the app is open, the socket and
 /// the app's own call screen take over.
+///
+/// On iPhones the push is Apple's VoIP one and `AppDelegate.swift` shows
+/// the call, always, with the app open too. The call stays CallKit's until
+/// it is over: that is what keeps the app running and talking while the
+/// phone is locked.
 abstract final class SystemCall {
+  static const _native = MethodChannel('sinai/ringtone');
+
+  static bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// Leaves the native side (iOS) what it needs before Dart is up.
+  static Future<void> setUp() async {
+    if (!_ios) return;
+    await _native.invokeMethod('callSetup', {
+      'api': ApiConfig.uri('').toString().replaceFirst(RegExp(r'/+$'), ''),
+      'missed': l10n.callMissed,
+    }).catchError((Object _) {});
+  }
+
+  /// Takes a call off an iPhone's system screens. Not the plugin's
+  /// endCall: that counts as the user declining.
+  static Future<void> _over(
+    String callId, {
+    required int reason,
+    bool missed = false,
+  }) =>
+      _native.invokeMethod<void>('systemCallOver', {
+        'id': uuid(callId),
+        'reason': reason,
+        'missed': missed,
+      }).catchError((Object _) {});
+
   /// CallKit wants a UUID; call ids are 32 hex digits, the same digits.
   static String uuid(String callId) {
     if (callId.length != 32) return callId;
@@ -88,7 +120,14 @@ abstract final class SystemCall {
 
   /// Stops this phone's system ringing for a call, unless it was answered
   /// here (then the app is in the call).
-  static Future<void> stopRinging(String callId) async {
+  /// [answered]: on another phone; otherwise it was missed.
+  static Future<void> stopRinging(String callId,
+      {bool answered = false}) async {
+    if (_ios) {
+      final call = await active(callId);
+      if (call == null || call.isAccepted) return;
+      return _over(callId, reason: answered ? 4 : 2, missed: !answered);
+    }
     final calls = await FlutterCallkitIncoming.activeCalls();
     for (final c in calls) {
       if (c.id == uuid(callId) && !c.isAccepted) {
@@ -102,7 +141,7 @@ abstract final class SystemCall {
     try {
       final calls = await FlutterCallkitIncoming.activeCalls();
       for (final c in calls) {
-        if (c.id == uuid(callId)) return c;
+        if (c.id.toLowerCase() == uuid(callId)) return c;
       }
     } catch (_) {}
     return null;
@@ -110,12 +149,14 @@ abstract final class SystemCall {
 
   /// Ends the system side of a call: its ringing screen, or the Telecom
   /// call it became when answered there.
-  static Future<void> end(String callId) =>
-      FlutterCallkitIncoming.endCall(uuid(callId)).catchError((Object _) {});
+  static Future<void> end(String callId) => _ios
+      ? _over(callId, reason: 2)
+      : FlutterCallkitIncoming.endCall(uuid(callId)).catchError((Object _) {});
 
   /// Declines on the backend with the push's token: works without the
   /// app's session, even from the background isolate.
   static Future<void> decline(CallKitParams params) async {
+    if (_ios) return; // AppDelegate.swift did
     final extra = params.extra ?? const {};
     final id = extra['callId'] as String?;
     final token = extra['declineToken'] as String?;

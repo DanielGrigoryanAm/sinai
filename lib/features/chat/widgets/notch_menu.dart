@@ -11,15 +11,13 @@ import 'package:sinai/features/chat/widgets/edge_tab.dart';
 import 'package:sinai/features/chat/widgets/chat_alarm.dart';
 import 'package:sinai/features/chat/widgets/chat_games.dart';
 import 'package:sinai/features/chat/widgets/pinned_list.dart';
-import 'package:sinai/features/chat/widgets/poll.dart';
-import 'package:sinai/features/chat/widgets/todo_list.dart';
 import 'package:sinai/l10n/l10n.dart';
 
 /// The row a first-line icon opens under its line.
 enum _Row { none, games, youtube }
 
 /// The panel open under all the lines.
-enum _Panel { none, todo, pinned, poll, alarm }
+enum _Panel { none, pinned, alarm }
 
 /// An icon of the menu and what it opens under its line when open.
 class _Item {
@@ -50,18 +48,16 @@ class _Item {
 }
 
 /// The icons the notch shows when pulled down: four on the top line
-/// (calls in chats of two, games, YouTube), the rest (the to-do list, the
-/// pinned messages, the poll, the timer) in as few lines of four as they
-/// need, shared out evenly with the longer lines on top, every line
+/// (calls in chats of two, games, YouTube), the rest (the
+/// pinned messages, the timer) in as few lines of four as they need, shared out evenly with the longer lines on top, every line
 /// centred: 3 stays 3, 4 is 4, 5 is 3 over 2, 6 is 3 over 3.
 ///
 /// Games and YouTube open a row under the first line and push the rest
 /// down: a row of
 /// games (chess, tic-tac-toe, checkers, battleship; a game starts when picked), or
 /// YouTube's paste button while the chat watches nothing (the player when
-/// it does). The to-do list, the pinned messages, the poll and the timer
-/// open one at a time under all the lines, so no icon moves for them;
-/// opening any of these, a row or a game's board closes whatever else is
+/// it does). The pinned messages and the timer open one at a time under
+/// all the lines, so no icon moves for them; opening any of these, a row or a game's board closes whatever else is
 /// open. Tapping an icon again folds it back.
 ///
 /// The first pull shows only the top line, with a small chevron under it
@@ -76,9 +72,7 @@ class NotchMenu extends StatefulWidget {
     super.key,
     required this.onGame,
     required this.onYoutube,
-    required this.todoPanel,
     required this.pinnedPanel,
-    required this.pollPanel,
     required this.alarmPanel,
     required this.playing,
     this.gameTaken = false,
@@ -121,14 +115,8 @@ class NotchMenu extends StatefulWidget {
   /// YouTube was picked while the chat watches a video: show it.
   final VoidCallback onYoutube;
 
-  /// The chat's to-do list, as wide as a line of four icons.
-  final Widget Function(double width) todoPanel;
-
   /// The chat's pinned messages, as wide as a line of four icons.
   final Widget Function(double width) pinnedPanel;
-
-  /// The chat's poll, or the form to start one; as wide as a line of four.
-  final Widget Function(double width) pollPanel;
 
   /// The chat's timer or alarm, as wide as a line of four.
   final Widget Function(double width) alarmPanel;
@@ -303,8 +291,8 @@ class _NotchMenuState extends State<NotchMenu>
 
   _Row _row = _Row.none;
 
-  /// The one panel open under all the lines: the to-do list, the pinned
-  /// messages, the poll or the timer; opening one closes the other.
+  /// The one panel open under all the lines: the pinned messages or the
+  /// timer; opening one closes the other.
   _Panel _panel = _Panel.none;
 
   /// Opens [panel], closing whatever else is open, or folds it back.
@@ -543,16 +531,6 @@ class _NotchMenuState extends State<NotchMenu>
             : null,
       ),
       _Item(
-        'todo',
-        NotchMenuIcon(
-          icon: todoIcon,
-          label: l10n.todoList,
-          color: todoColor,
-          selected: _panel == _Panel.todo,
-          onTap: () => _togglePanel(_Panel.todo),
-        ),
-      ),
-      _Item(
         'pinned',
         NotchMenuIcon(
           icon: AppIcons.pin,
@@ -560,16 +538,6 @@ class _NotchMenuState extends State<NotchMenu>
           color: pinnedColor,
           selected: _panel == _Panel.pinned,
           onTap: () => _togglePanel(_Panel.pinned),
-        ),
-      ),
-      _Item(
-        'poll',
-        NotchMenuIcon(
-          icon: pollIcon,
-          label: l10n.poll,
-          color: pollColor,
-          selected: _panel == _Panel.poll,
-          onTap: () => _togglePanel(_Panel.poll),
         ),
       ),
       _Item(
@@ -698,9 +666,7 @@ class _NotchMenuState extends State<NotchMenu>
               key: ValueKey(panel),
               padding: const EdgeInsets.only(top: _gap + 2),
               child: switch (panel) {
-                _Panel.todo => widget.todoPanel(_lineWidth),
                 _Panel.pinned => widget.pinnedPanel(_lineWidth),
-                _Panel.poll => widget.pollPanel(_lineWidth),
                 _ => widget.alarmPanel(_lineWidth),
               },
             ),

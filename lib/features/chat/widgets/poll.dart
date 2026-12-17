@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:sinai/common/app_dialog.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/current_user.dart';
-import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/common/toast.dart';
 import 'package:sinai/features/chat/models/chat_message_model.dart';
+import 'package:sinai/features/chat/widgets/lines_sheet.dart';
 import 'package:sinai/l10n/l10n.dart';
 import 'package:sinai/theme/color_theme.dart';
 
-/// The poll's icon and color in the notch's menu.
+/// The poll's icon and color in the paperclip's menu.
 const pollIcon = Icons.poll_rounded;
 const pollColor = Color(0xFFE11D74);
 
@@ -20,9 +19,14 @@ abstract final class PollStore {
 
   /// Sends a poll; it comes back into the chat as a new message.
   static Future<void> send(
-          String chat, String question, List<String> options) =>
+    String chat,
+    String question,
+    List<String> options, {
+    String? replyTo,
+  }) =>
       ApiClient.instance.post(_path(chat), {
         'poll': {'question': question, 'options': options},
+        if (replyTo != null) 'replyTo': replyTo,
       });
 
   /// Votes for [option] in the poll [messageId], or takes the vote back
@@ -32,145 +36,43 @@ abstract final class PollStore {
           .put('${_path(chat)}/$messageId/vote', {'option': option});
 }
 
-/// The notch's form for a new poll: a question and 2–6 options. Start
-/// sends it into the chat as a message and empties the form.
-class PollPanel extends StatefulWidget {
-  const PollPanel({super.key, required this.chatCode, required this.width});
-
-  final String chatCode;
-  final double width;
-
-  @override
-  State<PollPanel> createState() => _PollPanelState();
-}
-
-class _PollPanelState extends State<PollPanel> {
-  static const _maxOptions = 6;
-
-  bool _busy = false;
-
-  final _question = TextEditingController();
-  final _options = [TextEditingController(), TextEditingController()];
-
-  @override
-  void dispose() {
-    _question.dispose();
-    for (final c in _options) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  Future<void> _start() async {
-    final question = _question.text.trim();
-    final options = [
-      for (final c in _options)
-        if (c.text.trim().isNotEmpty) c.text.trim(),
-    ];
-    if (question.isEmpty || options.length < 2) {
-      showToast(l10n.pollNeedsMore);
-      return;
-    }
-    FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => _busy = true);
-    try {
-      await PollStore.send(widget.chatCode, question, options);
-      if (!mounted) return;
-      // Sent: the form starts over, with two empty options.
-      _question.clear();
-      for (final c in _options.skip(2)) {
-        c.dispose();
-      }
-      _options.removeRange(2, _options.length);
-      for (final c in _options) {
-        c.clear();
-      }
-    } catch (e) {
-      debugPrint('Poll failed: $e');
-      if (mounted) showToast(l10n.pollFailed, kind: ToastKind.error);
-    }
-    if (mounted) setState(() => _busy = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final addOption = DialogButton(
-      icon: AppIcons.plus,
-      label: l10n.pollAddOption,
-      kind: DialogButtonKind.soft,
-      compact: true,
-      onPressed: () => setState(() => _options.add(TextEditingController())),
-    );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(6, 4, 6, 0),
-      child: SizedBox(
-        width: widget.width - 12,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _field(_question, l10n.pollQuestion, 200),
-            for (var i = 0; i < _options.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: _field(_options[i], l10n.pollOption(i + 1), 100),
-              ),
-            const SizedBox(height: 8),
-            // Start always shows whole; Add option gives way (its label
-            // shortens) when the notch is narrow or the font is large.
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                if (_options.length < _maxOptions)
-                  Flexible(
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: addOption,
-                    ),
-                  ),
-                DialogButton(
-                  label: l10n.pollStart,
-                  kind: DialogButtonKind.primary,
-                  compact: true,
-                  color: pollColor,
-                  loading: _busy,
-                  onPressed: _busy ? null : _start,
-                ),
-              ],
-            ),
-          ],
-        ),
+/// Opens the sheet for a new poll (the paperclip): a question and 2–6
+/// options; sent, it becomes a message in the chat, an answer to [replyTo]
+/// when set.
+Future<void> newPoll(
+  BuildContext context,
+  String chatCode, {
+  String? replyTo,
+  VoidCallback? onSent,
+}) =>
+    LinesSheet.open(
+      context,
+      LinesSheet(
+        icon: pollIcon,
+        color: pollColor,
+        name: l10n.poll,
+        titleHint: l10n.pollQuestion,
+        titleMax: 200,
+        titleNeeded: true,
+        lineHint: (i) => l10n.pollOption(i + 1),
+        lineMax: 100,
+        minLines: 2,
+        maxLines: 6,
+        needsMore: l10n.pollNeedsMore,
+        failed: l10n.pollFailed,
+        action: l10n.pollStart,
+        draftKey: 'poll $chatCode',
+        onDone: (question, lines) async {
+          await PollStore.send(
+            chatCode,
+            question,
+            [for (final l in lines) l.text],
+            replyTo: replyTo,
+          );
+          onSent?.call();
+        },
       ),
     );
-  }
-
-  Widget _field(TextEditingController controller, String hint, int max) {
-    final colors = context.colorTheme;
-    return TextField(
-      controller: controller,
-      maxLength: max,
-      textInputAction: TextInputAction.next,
-      style: TextStyle(fontSize: 14, color: colors.textPrimary),
-      decoration: InputDecoration(
-        isDense: true,
-        counterText: '',
-        hintText: hint,
-        hintStyle: TextStyle(fontSize: 14, color: colors.textSecondary),
-        filled: true,
-        // Seen on the notch's white.
-        fillColor: Colors.black.withAlpha(10),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 10,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(19),
-          borderSide: BorderSide.none,
-        ),
-      ),
-    );
-  }
-}
 
 /// A poll in the chat: the question, its options with the share of the
 /// votes; tap one to vote, again to take the vote back.

@@ -84,6 +84,12 @@ class _LiquidDropIntroState extends State<LiquidDropIntro>
   Offset _finger = Offset.zero;
   double _launchAge = 0;
 
+  /// Resting, the drop hops up a little now and then: it wants to be
+  /// touched. Seconds to the next hop, and the push (about 28 px up).
+  static const _hopEvery = 2.4;
+  static const _hopPush = 650.0;
+  double _hopIn = 1.2;
+
   // The drop: position, its stretch (a jelly spring) and size.
   Offset? _pos;
   Offset _vel = Offset.zero;
@@ -178,6 +184,18 @@ class _LiquidDropIntroState extends State<LiquidDropIntro>
     dt = math.min(dt, 1 / 30);
     _time += dt;
     _pos ??= _rest;
+
+    if (_phase == _Phase.idle && !_dragging) {
+      _hopIn -= dt;
+      if (_hopIn <= 0) {
+        _hopIn = _hopEvery;
+        if (!MediaQuery.disableAnimationsOf(context)) {
+          _vel += const Offset(0, -_hopPush);
+        }
+      }
+    } else {
+      _hopIn = _hopEvery;
+    }
 
     // Small steps keep the stiff springs steady.
     const steps = 4;

@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_callkit_incoming/entities/entities.dart';
+import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/chats_api.dart';
 
@@ -30,6 +32,16 @@ class NotificationService {
     if (_initialized) return addTokenToCurrentUser();
     _initialized = true;
 
+    // Calls ring with notifications turned off too.
+    if (Platform.isIOS) {
+      FlutterCallkitIncoming.onEvent.listen((event) {
+        if (event is CallEventActionDidUpdateDevicePushTokenVoip) {
+          unawaited(_saveCallToken());
+        }
+      });
+      unawaited(_saveCallToken());
+    }
+
     try {
       final messaging = FirebaseMessaging.instance;
 
@@ -37,8 +49,8 @@ class NotificationService {
       final settings = await messaging.requestPermission();
       if (settings.authorizationStatus == AuthorizationStatus.denied) return;
 
-      final token = await messaging.getToken();
-      if (token != null) await _saveToken(token);
+      // Listening comes before the token: without one yet (an iPhone still
+      // waiting for Apple's), it arrives here, and taps work regardless.
       messaging.onTokenRefresh.listen(_saveToken);
 
       // Tapped while the app was in the background.
@@ -47,14 +59,31 @@ class NotificationService {
       // Tapped while the app was closed, which is what launched it.
       final initial = await messaging.getInitialMessage();
       if (initial != null) unawaited(_openChatFrom(initial));
+
+      if (!await _appleTokenReady(messaging)) return;
+      final token = await messaging.getToken();
+      if (token != null) await _saveToken(token);
     } catch (e) {
       debugPrint('Push notifications are unavailable: $e');
     }
   }
 
+  /// On iOS, waits up to 10 seconds for Apple's push token: Firebase
+  /// refuses to give its own before that, and on a first start Apple's
+  /// comes a moment after the permission.
+  Future<bool> _appleTokenReady(FirebaseMessaging messaging) async {
+    if (!Platform.isIOS) return true;
+    for (var i = 0; i < 20; i++) {
+      if (await messaging.getAPNSToken() != null) return true;
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+    return false;
+  }
+
   /// Points this phone's notifications at the signed-in account, e.g.
   /// after switching to another account by phone number.
   Future<void> addTokenToCurrentUser() async {
+    await _saveCallToken();
     try {
       final token = await FirebaseMessaging.instance.getToken();
       if (token != null) await _saveToken(token);
@@ -79,6 +108,13 @@ class NotificationService {
   /// may still be edited.
   Future<void> removeTokenFromCurrentUser() async {
     try {
+      if (await callToken() case final token?) {
+        await ApiClient.instance.delete('/v1/devices/$token');
+      }
+    } catch (e) {
+      debugPrint('Could not detach the call token: $e');
+    }
+    try {
       final token = await FirebaseMessaging.instance.getToken();
       if (token != null) {
         await ApiClient.instance
@@ -89,11 +125,28 @@ class NotificationService {
     }
   }
 
-  Future<void> _saveToken(String token) async {
+  /// An iPhone's second token, for pushes that ring it (AppDelegate.swift);
+  /// null elsewhere, or when there is none yet.
+  static Future<String?> callToken() async {
+    if (!Platform.isIOS) return null;
+    final token = await FlutterCallkitIncoming.getDevicePushTokenVoIP();
+    return token == null || token.isEmpty ? null : token;
+  }
+
+  Future<void> _saveCallToken() async {
+    try {
+      final token = await callToken();
+      if (token != null) await _saveToken(token, platform: 'ios-voip');
+    } catch (e) {
+      debugPrint('Could not save the call token: $e');
+    }
+  }
+
+  Future<void> _saveToken(String token, {String? platform}) async {
     try {
       await ApiClient.instance.put('/v1/devices', {
         'token': token,
-        'platform': Platform.isIOS ? 'ios' : 'android',
+        'platform': platform ?? (Platform.isIOS ? 'ios' : 'android'),
       });
     } catch (e) {
       debugPrint('Could not save the push token: $e');

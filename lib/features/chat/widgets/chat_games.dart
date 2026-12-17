@@ -147,6 +147,16 @@ class ChatGames extends StatelessWidget {
   static ChatGameType shown(Map<String, dynamic>? chat) =>
       playing(chat) ?? ChatGameType.pickedIn(chat);
 
+  /// Whether there is a game to show: one being played, or the last one
+  /// finished if it is still the pick. None once someone put it away.
+  static bool hasBoard(Map<String, dynamic>? chat) => switch (shown(chat)) {
+        ChatGameType.ticTacToe => TicTacToe.fromChat(chat) != null,
+        ChatGameType.chess => ChessGame.fromChat(chat) != null,
+        ChatGameType.checkers => CheckersGame.fromChat(chat) != null,
+        ChatGameType.sea => SeaGame.fromChat(chat) != null,
+        _ => false,
+      };
+
   /// Whether the game waits on the current user.
   static bool waitsOnMe(Map<String, dynamic>? chat) {
     final uid = currentUserId() ?? '';

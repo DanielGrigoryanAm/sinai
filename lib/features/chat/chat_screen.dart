@@ -921,21 +921,32 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                         message.id,
                                         index,
                                         done,
+                                        message.todo!.items[index].text,
                                       ),
                                       onPin: message.createdAt == null
                                           ? null
                                           : () => _togglePin(message),
-                                      onEdit: isMe &&
-                                              message.createdAt != null &&
-                                              !message.isImage &&
-                                              !message.isVoice &&
-                                              !message.isCall &&
-                                              !message.isPoll &&
-                                              !message.isTodo &&
-                                              !message.isFile &&
-                                              !message.isBlot
-                                          ? () => _edit(message)
-                                          : null,
+                                      onEdit: message.isTodo
+                                          // Any member changes a list.
+                                          ? widget.guest ||
+                                                  message.createdAt == null
+                                              ? null
+                                              : () => editTodo(
+                                                    context,
+                                                    widget.chatCode,
+                                                    message.id,
+                                                    message.todo!,
+                                                  )
+                                          : isMe &&
+                                                  message.createdAt != null &&
+                                                  !message.isImage &&
+                                                  !message.isVoice &&
+                                                  !message.isCall &&
+                                                  !message.isPoll &&
+                                                  !message.isFile &&
+                                                  !message.isBlot
+                                              ? () => _edit(message)
+                                              : null,
                                       // For the user anything; for everyone
                                       // their own, or any for who runs the chat.
                                       onDelete: message.createdAt != null

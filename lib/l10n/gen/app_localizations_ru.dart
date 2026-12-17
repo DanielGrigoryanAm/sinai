@@ -127,6 +127,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appColors => 'Цвета приложения';
 
   @override
+  String get glassDesign => 'Стеклянный дизайн';
+
+  @override
+  String get glassDesignHint =>
+      'Выключено: обычные белые панели без размытия. Попробуйте, если приложение тормозит.';
+
+  @override
   String get colorSets => 'Наборы цветов';
 
   @override
@@ -867,6 +874,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get continueWithGoogle => 'Продолжить с Google';
 
   @override
+  String get continueWithApple => 'Продолжить с Apple';
+
+  @override
+  String get addGoogleAccount => 'Добавить аккаунт Google';
+
+  @override
+  String get googleInUseMessage =>
+      'Этот аккаунт Google уже привязан к другому аккаунту S-Kap. Если войти в него, он заменит ваш текущий аккаунт на этом телефоне, и его чаты здесь больше не будут доступны.';
+
+  @override
+  String get errUseGoogle =>
+      'С этой почтой уже есть аккаунт S-Kap. Войдите через Google';
+
+  @override
   String get couldNotOpenChat => 'Не удалось открыть чат';
 
   @override
@@ -887,7 +908,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get signOutBody =>
-      'Ваши чаты останутся в аккаунте. Войдите с тем же аккаунтом Google, чтобы вернуть их, или с другим.';
+      'Ваши чаты останутся в аккаунте. Войдите тем же способом, чтобы вернуть их, или с другим аккаунтом.';
 
   @override
   String get deleteAccount => 'Удалить аккаунт';
@@ -1090,6 +1111,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get slotMyMessagesHint => 'Пузыри ваших сообщений';
 
   @override
+  String get slotTheirMessages => 'Сообщения собеседника';
+
+  @override
+  String get slotTheirMessagesHint => 'Пузыри сообщений других участников';
+
+  @override
   String get slotChatBackground => 'Цвет фона';
 
   @override
@@ -1184,9 +1211,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String pollOption(int n) {
     return 'Вариант $n';
   }
-
-  @override
-  String get pollAddOption => 'Добавить вариант';
 
   @override
   String get pollStart => 'Начать';

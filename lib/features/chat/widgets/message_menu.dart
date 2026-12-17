@@ -236,10 +236,9 @@ class _MenuCard extends StatelessWidget {
                           // The white circle with a plain plus in it (the
                           // icon font's plus has a ring of its own).
                           Material(
-                            color: Colors.white.withAlpha(150),
+                            color: Glass.card(150),
                             shape: CircleBorder(
-                              side: BorderSide(
-                                  color: Colors.white.withAlpha(200)),
+                              side: BorderSide(color: Glass.cardBorder),
                             ),
                             clipBehavior: Clip.antiAlias,
                             child: InkWell(

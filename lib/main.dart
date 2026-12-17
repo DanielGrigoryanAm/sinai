@@ -31,6 +31,7 @@ import 'package:sinai/features/invite/invite_links.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/theme/text_theme.dart';
 import 'package:sinai/theme/theme_store.dart';
+import 'package:sinai/theme/glass_store.dart';
 import 'package:sinai/theme/chat_colors_store.dart';
 import 'package:sinai/theme/chat_wallpaper.dart';
 import 'package:sinai/theme/reaction_style_store.dart';
@@ -120,6 +121,7 @@ void main() async {
   if (hasAccount) await Outbox.instance.load();
   await LocaleStore.instance.load();
   await ThemeStore.instance.load();
+  await GlassStore.instance.load();
   await ChatColorsStore.instance.load();
   await ChatWallpaperStore.instance.load();
   await ReactionStyleStore.instance.load();
@@ -127,8 +129,7 @@ void main() async {
   final signedIn = hasAccount && await OnboardingPrefs.isSignedIn();
   // `--dart-define=SHOW_ONBOARDING=true` (debug only): the onboarding even
   // when signed in, to look at it without signing out.
-  const forceOnboarding =
-      kDebugMode && bool.fromEnvironment('SHOW_ONBOARDING');
+  const forceOnboarding = kDebugMode && bool.fromEnvironment('SHOW_ONBOARDING');
   appRouter = AppRouter(showOnboarding: !signedIn || forceOnboarding);
   toastOverlay = () => appRouter.navigatorKey.currentState?.overlay;
   // sinaisar.app/u/… and /c/… links open the chat.
@@ -149,7 +150,21 @@ void main() async {
   };
 
   registerBlotLicenses();
+  // An iPhone starts the app for a call with no screen; everything above
+  // is what the call needs, and the widgets wait for a screen to fill.
+  if (defaultTargetPlatform == TargetPlatform.iOS) await _screenReady();
   runApp(const MyApp());
+}
+
+Future<void> _screenReady() async {
+  bool empty() =>
+      PlatformDispatcher.instance.implicitView?.physicalSize.isEmpty ?? true;
+  if (!empty()) return;
+  while (empty()) {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+  }
+  // Said at the start, when there was no screen to hear it.
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 }
 
 class MyApp extends StatelessWidget {
@@ -158,7 +173,11 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([ThemeStore.instance, LocaleStore.instance]),
+      listenable: Listenable.merge([
+        ThemeStore.instance,
+        GlassStore.instance,
+        LocaleStore.instance,
+      ]),
       builder: (context, _) => MaterialApp.router(
         locale: LocaleStore.instance.locale,
         supportedLocales: [for (final l in appLanguages) Locale(l.code)],

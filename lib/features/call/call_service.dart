@@ -15,6 +15,7 @@ import 'package:sinai/features/call/call_log.dart';
 import 'package:sinai/features/call/system_call.dart';
 import 'package:sinai/features/chat/widgets/watch_together.dart';
 import 'package:sinai/l10n/l10n.dart';
+import 'package:sinai/notifications/notification_service.dart';
 
 /// Where a call is.
 enum CallPhase {
@@ -204,6 +205,22 @@ class CallService {
   /// Calls answered on the system screen that the app is taking over.
   final _takingSystem = <String>{};
 
+  static bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
+
+  static bool get _onScreen => switch (WidgetsBinding.instance.lifecycleState) {
+        AppLifecycleState.resumed || AppLifecycleState.inactive => true,
+        _ => false,
+      };
+
+  /// iPhones: the call ringing on the system screen, watched from here, so
+  /// that it stops when the caller gives up or another phone answers.
+  String? _systemRing;
+  Timer? _systemRingCheck;
+
+  /// A video call answered while the app wasn't on screen (a locked
+  /// iPhone): the camera opens once it is, and the call is connected.
+  bool _cameraLater = false;
+
   /// The ongoing-call notification and its foreground service (Android),
   /// which keep the microphone and camera on in the background.
   void _ongoing(bool on) => unawaited(_ongoingAsync(on));
@@ -252,6 +269,7 @@ class CallService {
     unawaited(remoteVideo.initialize());
     // The system call screen (app was closed or in the background).
     FlutterCallkitIncoming.onEvent.listen(_onSystemEvent);
+    unawaited(SystemCall.setUp());
     unawaited(_takeAnsweredSystemCall());
   }
 
@@ -260,12 +278,31 @@ class CallService {
   void _onSystemEvent(CallEvent? event) {
     if (event != null && busy) _log('system: ${event.eventName}');
     switch (event) {
+      case CallEventActionCallIncoming(:final callKitParams) when _ios:
+        _watchSystemRing(callKitParams);
+      // Comes for calls long over too: the plugin's timer isn't stopped.
+      case CallEventActionCallTimeout(:final id)
+          when _ios && SystemCall.callId(id).toLowerCase() == _systemRing:
+        _unwatchSystemRing();
+        if (!busy) LiveSocket.instance.closeIfHidden();
+      // The system screen's Mute button, or the echo of ours.
+      case CallEventActionCallToggleMute(:final id, :final isMuted) when _ios:
+        final s = state.value;
+        if (s != null &&
+            SystemCall.callId(id).toLowerCase() == s.id &&
+            s.muted != isMuted) {
+          toggleMute();
+        }
       case CallEventActionCallAccept(:final callKitParams):
         unawaited(_acceptFromSystem(callKitParams));
       case CallEventActionCallDecline(:final callKitParams):
         final id = callKitParams.extra?['callId'];
         if (id == state.value?.id && state.value?.phase == CallPhase.incoming) {
           _end(l10n.declined);
+        }
+        if (_ios) {
+          _unwatchSystemRing();
+          if (!busy) LiveSocket.instance.closeIfHidden();
         }
         unawaited(SystemCall.decline(callKitParams));
       case CallEventActionCallEnded(:final callKitParams):
@@ -288,8 +325,66 @@ class CallService {
           await _acceptFromSystem(c);
           return;
         }
+        // The push started the app, and it still rings.
+        if (_ios && c.extra?['declineToken'] != null) _watchSystemRing(c);
       }
     } catch (_) {}
+  }
+
+  /// An iPhone rings on the system screen. The push that it stopped can't
+  /// be sent there, so while it rings the socket is kept open, even with
+  /// the app closed, and the backend is asked too.
+  void _watchSystemRing(CallKitParams params) {
+    final id = params.extra?['callId'];
+    if (id is! String || id.isEmpty || _systemRing == id) return;
+    // The app had begun to ring by itself: the system screen takes over.
+    if (state.value?.id == id && state.value?.phase == CallPhase.incoming) {
+      _stopRinging();
+      _finish();
+    }
+    _systemRing = id;
+    LiveSocket.instance
+      ..keepOpen = true
+      ..start();
+    _systemRingCheck?.cancel();
+    var asked = 0;
+    _systemRingCheck = Timer.periodic(const Duration(seconds: 3), (timer) {
+      // The backend ends an unanswered call after 45 s.
+      if (_systemRing != id || ++asked > 20) {
+        timer.cancel();
+        return;
+      }
+      unawaited(_checkSystemRing(id));
+    });
+    unawaited(_checkSystemRing(id));
+  }
+
+  Future<void> _checkSystemRing(String id) async {
+    try {
+      final res = await _api.get('/v1/calls/current') as Map<String, dynamic>;
+      final call = res['call'] as Map<String, dynamic>?;
+      if (call?['id'] != id) {
+        await _systemRingOver(id);
+      } else if (call?['status'] != 'ringing') {
+        await _systemRingOver(id, answered: true);
+      }
+    } catch (_) {
+      // Offline, or not signed in yet: asked again.
+    }
+  }
+
+  /// It stopped ringing, not by this phone.
+  Future<void> _systemRingOver(String id, {bool answered = false}) async {
+    if (_systemRing != id) return; // answered or declined here meanwhile
+    _unwatchSystemRing();
+    await SystemCall.stopRinging(id, answered: answered);
+    if (!busy) LiveSocket.instance.closeIfHidden();
+  }
+
+  void _unwatchSystemRing() {
+    _systemRing = null;
+    _systemRingCheck?.cancel();
+    _systemRingCheck = null;
   }
 
   /// Answered on the system screen: the app takes the call over.
@@ -304,15 +399,19 @@ class CallService {
     if (state.value?.id == id && state.value?.phase != CallPhase.incoming) {
       return; // taken already
     }
-    // Answered on a locked phone: the app comes up over the lock screen
-    // first. Hidden behind it, Android wouldn't let it use the microphone
-    // or start its call service.
-    _overLock(true);
-    await _waitVisible();
-    // Out of the Telecom/CallKit call before the microphone opens: inside it
-    // the system owns the sound and the speaker can't be used.
-    _leftSystem.add(id);
-    await SystemCall.end(id);
+    _unwatchSystemRing();
+    if (!_ios) {
+      // Answered on a locked phone: the app comes up over the lock screen
+      // first. Hidden behind it, Android wouldn't let it use the microphone
+      // or start its call service.
+      _overLock(true);
+      await _waitVisible();
+      // Out of the Telecom call before the microphone opens: inside it the
+      // system owns the sound and the speaker can't be used. (On iPhones it
+      // stays CallKit's, see [SystemCall].)
+      _leftSystem.add(id);
+      await SystemCall.end(id);
+    }
     if (state.value?.id != id) {
       if (busy) return;
       _begin(CallState(
@@ -328,7 +427,7 @@ class CallService {
     await accept(fromSystem: true);
     // On a locked phone the camera may have opened while Android still
     // took the app for hidden, and give no picture: open it once more.
-    if (state.value?.camera ?? false) {
+    if (!_ios && (state.value?.camera ?? false)) {
       Future.delayed(const Duration(seconds: 2), _restartCamera);
     }
   }
@@ -348,6 +447,7 @@ class CallService {
       ) as Map<String, dynamic>;
       final call = res['call'] as Map<String, dynamic>;
       _takeIce(res);
+      _ownAudio();
       // At once: the answer may come any moment.
       _begin(CallState(
         id: call['id'] as String,
@@ -397,6 +497,7 @@ class CallService {
     _log('accept${fromSystem ? ' (system screen)' : ''}, socket '
         '${LiveSocket.instance.connected.value ? 'up' : 'down'}');
     _stopRinging();
+    if (!fromSystem) _ownAudio();
     state.value = s.copyWith(phase: CallPhase.connecting);
     try {
       // The caller sends its offer as soon as we answer, over the socket:
@@ -408,7 +509,11 @@ class CallService {
       _takeIce(res);
       await _openMicrophone();
       if (!await _still(s.id)) return;
-      if (s.video) await _openCamera();
+      if (s.video) {
+        // iOS gives no camera to an app that isn't on screen.
+        _cameraLater = _ios && !_onScreen;
+        if (!_cameraLater) await _openCamera();
+      }
       if (!await _still(s.id)) return;
       _ongoing(true);
       await _createConnection();
@@ -426,6 +531,23 @@ class CallService {
           ? l10n.callEnded
           : l10n.couldNotConnect);
     }
+  }
+
+  /// This call isn't CallKit's: WebRTC turns the sound on by itself.
+  void _ownAudio() {
+    if (_ios) unawaited(_native.invokeMethod('ownAudio').catchError((_) {}));
+  }
+
+  Future<void> _openLateCamera() async {
+    final s = state.value;
+    if (!_cameraLater ||
+        s == null ||
+        s.phase != CallPhase.active ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      return;
+    }
+    _cameraLater = false;
+    if (!s.camera) await toggleCamera();
   }
 
   Future<void> _socketUp() async {
@@ -472,6 +594,14 @@ class CallService {
       track.enabled = !muted;
     }
     state.value = s.copyWith(muted: muted);
+    if (_ios) {
+      // The system screen shows it too, when this is its call.
+      unawaited(SystemCall.active(s.id).then((call) async {
+        if (call != null) {
+          await FlutterCallkitIncoming.muteCall(call.id, isMuted: muted);
+        }
+      }).catchError((Object _) {}));
+    }
   }
 
   /// Turns our camera on or off. The first time in a call it offers the
@@ -480,6 +610,7 @@ class CallService {
     final s = state.value;
     if (s == null || s.phase == CallPhase.ended) return;
     _log('camera ${s.camera ? 'off' : 'on'}');
+    _cameraLater = false;
     if (s.camera) {
       // Really closed (not just muted): opened again fresh when turned on,
       // which also brings back a camera Android stopped meanwhile.
@@ -571,6 +702,10 @@ class CallService {
     switch (e.type) {
       case 'call.incoming':
         unawaited(_incoming(data));
+      case 'call.accepted' when _systemRing != null && id == _systemRing:
+        unawaited(_systemRingOver(id!, answered: true));
+      case 'call.ended' when _systemRing != null && id == _systemRing:
+        unawaited(_systemRingOver(id!));
       case 'call.accepted' when id == state.value?.id:
         unawaited(_accepted());
       case 'call.signal' when id == state.value?.id:
@@ -584,7 +719,24 @@ class CallService {
     if (busy) return; // the backend wouldn't ring a busy phone anyway
     // Already ringing on the system screen (the push came first): that
     // screen answers it.
-    if (await SystemCall.active(call['id'] as String) != null) return;
+    final id = call['id'] as String;
+    if (await SystemCall.active(id) != null) return;
+    // An iPhone rings there with the app open too; its push may be a
+    // moment behind. Should it not come, the app rings by itself.
+    if (_ios && await _callToken() != null) {
+      for (var i = 0; i < 8; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        if (busy || _systemRing == id || await SystemCall.active(id) != null) {
+          return;
+        }
+      }
+      // Still ringing after that wait?
+      final res = await _api
+          .get('/v1/calls/current')
+          .catchError((Object _) => null) as Map<String, dynamic>?;
+      final now = res?['call'] as Map<String, dynamic>?;
+      if (now?['id'] != id || now?['status'] != 'ringing') return;
+    }
     if (busy) return;
     _begin(CallState(
       id: call['id'] as String,
@@ -598,9 +750,12 @@ class CallService {
     _startRinging();
   }
 
+  Future<String?> _callToken() =>
+      NotificationService.callToken().catchError((Object _) => null);
+
   /// The phone's own ringtone and a buzz until answered. Android plays the
   /// user's ringtone in a loop (silent mode silences it); iOS has only
-  /// short system sounds here, so one repeats (CallKit will ring properly).
+  /// short system sounds here, so one repeats (only when CallKit doesn't ring).
   void _startRinging() {
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
     if (!ios) unawaited(_native.invokeMethod('start').catchError((_) {}));
@@ -893,6 +1048,7 @@ class CallService {
             connectedAt: call.connectedAt ?? DateTime.now(),
             reconnecting: false,
           );
+          unawaited(_openLateCamera());
         }
       // A network change (Wi-Fi to mobile data, a tunnel): try to find
       // each other again before giving up.
@@ -1187,6 +1343,7 @@ class CallService {
     _giveUp = null;
     _serverLost = false;
     _speakerChosen = false;
+    _cameraLater = false;
     _outgoingIce.clear();
     _pendingRemote.clear();
     _pendingOffer = null;
@@ -1196,7 +1353,11 @@ class CallService {
     _remoteTrack = null;
     _remoteSet = false;
     videoHold.value = false;
-    LiveSocket.instance.keepOpen = false;
+    if (_ios) {
+      LiveSocket.instance.closeIfHidden();
+    } else {
+      LiveSocket.instance.keepOpen = false;
+    }
     await _releaseMedia();
     await Helper.setSpeakerphoneOn(false).catchError((_) {});
   }
@@ -1253,6 +1414,7 @@ class _Lifecycle with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(calls._openLateCamera());
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
       _away = true;

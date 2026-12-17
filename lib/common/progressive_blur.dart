@@ -2,13 +2,15 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:sinai/theme/glass_store.dart';
 
 /// Blurs whatever is behind it, from sharp at the top to fully blurred and
 /// tinted with [color] at the bottom.
 ///
 /// Flutter can't fade a single blur, so stacked bands blur progressively
 /// more of the area towards the bottom, under a color gradient that hides
-/// the band edges.
+/// the band edges. With the glass turned off ([GlassStore]) only the
+/// gradient is drawn.
 class ProgressiveBlur extends StatelessWidget {
   const ProgressiveBlur({
     super.key,
@@ -29,7 +31,12 @@ class ProgressiveBlur extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: GlassStore.instance,
+        builder: (context, glass, _) => _build(glass ? steps : 0),
+      );
+
+  Widget _build(int steps) {
     return IgnorePointer(
       child: Stack(
         fit: StackFit.expand,

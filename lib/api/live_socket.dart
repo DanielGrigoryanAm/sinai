@@ -92,6 +92,18 @@ class LiveSocket {
     connected.value = false;
   }
 
+  /// Closed again after a call that needed it while the app isn't on
+  /// screen; else the user would stay online, and get no pushes.
+  void closeIfHidden() {
+    keepOpen = false;
+    switch (WidgetsBinding.instance.lifecycleState) {
+      case AppLifecycleState.resumed || AppLifecycleState.inactive:
+        break;
+      default:
+        unawaited(stop());
+    }
+  }
+
   /// Tells the others in [chat] that the user is typing; in a direct chat
   /// with [text], what is in the field, which the other person sees live.
   void sendTyping(String chat, {String? text}) => _send({

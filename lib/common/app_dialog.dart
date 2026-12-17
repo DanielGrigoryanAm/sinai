@@ -210,7 +210,8 @@ class DialogButton extends StatelessWidget {
   /// Taller, with bigger text: the main button of a screen.
   final bool large;
 
-  /// A spinner instead of the label; the button doesn't fade meanwhile.
+  /// A spinner in place of the label; the button keeps its size and
+  /// doesn't fade meanwhile.
   final bool loading;
 
   /// After the label (an arrow, say).
@@ -237,6 +238,7 @@ class DialogButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colorTheme;
     final accent = color ?? colors.secondary;
+    final base = Glass.on ? Colors.white.withAlpha(140) : Colors.white;
     final (fill, ink, border) = switch (kind) {
       DialogButtonKind.primary => (accent, Colors.white, null),
       DialogButtonKind.destructive => (_red, Colors.white, null),
@@ -244,17 +246,17 @@ class DialogButton extends StatelessWidget {
       // under a sheet's barrier and the glass, and the text gets lost;
       // a little shows through so they don't glare.
       DialogButtonKind.destructiveSoft => (
-          Color.alphaBlend(_red.withAlpha(34), Colors.white.withAlpha(140)),
+          Color.alphaBlend(_red.withAlpha(34), base),
           _red,
           _red.withAlpha(70),
         ),
       DialogButtonKind.plain => (
-          Colors.white.withAlpha(165),
+          Glass.card(165),
           colors.textPrimary,
-          Colors.white.withAlpha(200),
+          Glass.cardBorder,
         ),
       DialogButtonKind.soft => (
-          Color.alphaBlend(accent.withAlpha(44), Colors.white.withAlpha(140)),
+          Color.alphaBlend(accent.withAlpha(44), base),
           // A shade darker than the accent, to read on the light fill.
           Color.lerp(accent, Colors.black, 0.2)!,
           accent.withAlpha(80),
@@ -266,6 +268,66 @@ class DialogButton extends StatelessWidget {
     final enabled = onPressed != null || loading;
     final filled = kind == DialogButtonKind.primary ||
         kind == DialogButtonKind.destructive;
+    final content = stacked
+        ? Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 4,
+            children: [
+              // A round badge in the accent: the plain
+              // glass stays clear and the action still shows.
+              if (icon != null)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: accent,
+                    boxShadow: [
+                      BoxShadow(
+                        color: accent.withAlpha(70),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: SizedBox.square(
+                    dimension: 32,
+                    child: Icon(icon, size: 17, color: Colors.white),
+                  ),
+                ),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: ink,
+                ),
+              ),
+            ],
+          )
+        : Row(
+            mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 8,
+            children: [
+              if (icon != null) Icon(icon, size: iconSize, color: ink),
+              if (!iconOnly)
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: compact ? 14 : (large ? 17 : 16),
+                      fontWeight: FontWeight.w700,
+                      color: ink,
+                    ),
+                  ),
+                ),
+              if (trailingIcon != null)
+                Icon(trailingIcon, size: iconSize, color: ink),
+            ],
+          );
     final material = Material(
       color: fill,
       shape: RoundedRectangleBorder(
@@ -284,80 +346,27 @@ class DialogButton extends StatelessWidget {
           height: height,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 12),
-            child: loading
-                ? Center(
-                    widthFactor: 1,
-                    child: SizedBox.square(
-                      dimension: iconSize,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        color: ink,
+            // The label keeps its place while loading, unseen: the button
+            // stays the size it was.
+            child: Stack(
+              fit: StackFit.passthrough,
+              alignment: Alignment.center,
+              children: [
+                Opacity(opacity: loading ? 0 : 1, child: content),
+                if (loading)
+                  Positioned.fill(
+                    child: Center(
+                      child: SizedBox.square(
+                        dimension: iconSize,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: ink,
+                        ),
                       ),
                     ),
-                  )
-                : stacked
-                    ? Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 4,
-                        children: [
-                          // A round badge in the accent: the plain
-                          // glass stays clear and the action still shows.
-                          if (icon != null)
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: accent,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: accent.withAlpha(70),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: SizedBox.square(
-                                dimension: 32,
-                                child:
-                                    Icon(icon, size: 17, color: Colors.white),
-                              ),
-                            ),
-                          Text(
-                            label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: ink,
-                            ),
-                          ),
-                        ],
-                      )
-                    : Row(
-                        mainAxisSize:
-                            compact ? MainAxisSize.min : MainAxisSize.max,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 8,
-                        children: [
-                          if (icon != null)
-                            Icon(icon, size: iconSize, color: ink),
-                          if (!iconOnly)
-                            Flexible(
-                              child: Text(
-                                label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: compact ? 14 : (large ? 17 : 16),
-                                  fontWeight: FontWeight.w700,
-                                  color: ink,
-                                ),
-                              ),
-                            ),
-                          if (trailingIcon != null)
-                            Icon(trailingIcon, size: iconSize, color: ink),
-                        ],
-                      ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -417,7 +426,7 @@ class DialogTextField extends StatelessWidget {
     final colors = context.colorTheme;
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
-      borderSide: BorderSide(color: Colors.white.withAlpha(200)),
+      borderSide: BorderSide(color: Glass.cardBorder),
     );
     return TextField(
       controller: controller,
@@ -437,7 +446,7 @@ class DialogTextField extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hint,
         filled: true,
-        fillColor: Colors.white.withAlpha(170),
+        fillColor: Glass.card(170),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: border,
