@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -28,6 +29,11 @@ class CallLayer extends StatelessWidget {
         builder: (context, minimized, child) {
           final folded =
               call != null && minimized && call.phase != CallPhase.incoming;
+          // A video call folds into a small window with the other person's
+          // picture instead of the bar, so they stay in sight.
+          final window =
+              folded && (call.video || call.remoteVideo || call.camera);
+          final bar = folded && !window;
           final statusBar = MediaQuery.paddingOf(context).top;
           return Stack(
             children: [
@@ -35,11 +41,11 @@ class CallLayer extends StatelessWidget {
                 // The bar (status bar included) pushes the app down rather
                 // than cover its top.
                 padding: EdgeInsets.only(
-                  top: folded ? statusBar + _CallBar.height : 0,
+                  top: bar ? statusBar + _CallBar.height : 0,
                 ),
                 child: MediaQuery.removePadding(
                   context: context,
-                  removeTop: folded,
+                  removeTop: bar,
                   // Dark status bar icons for the app's light screens:
                   // the call screen's white ones must not stay after it.
                   // Screens with their own style still set it inside.
@@ -49,7 +55,9 @@ class CallLayer extends StatelessWidget {
                   ),
                 ),
               ),
-              if (folded)
+              if (window)
+                Positioned.fill(child: _CallWindow(call: call))
+              else if (bar)
                 Positioned(
                   top: 0,
                   left: 0,
@@ -385,6 +393,207 @@ class _CallBar extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A video call folded into a small window over the app: the other
+/// person's picture (or photo, while their camera is off), the time, and
+/// mute and end buttons. Dragged anywhere, it settles in the nearest
+/// corner; a tap opens the call again. Above the navigator, like the bar.
+class _CallWindow extends StatefulWidget {
+  const _CallWindow({required this.call});
+
+  final CallState call;
+
+  static const width = 112.0;
+  static const height = 168.0;
+  static const margin = 12.0;
+
+  @override
+  State<_CallWindow> createState() => _CallWindowState();
+}
+
+class _CallWindowState extends State<_CallWindow> {
+  /// The corner it sits in: right/left, top/bottom. Starts top right,
+  /// clear of the chat's field and send button.
+  bool _right = true;
+  bool _top = true;
+
+  /// Where it is while dragged (top-left), null when settled.
+  Offset? _drag;
+
+  Rect _area(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final pad = media.padding;
+    // Above the keyboard, and below the status bar and app bar's top.
+    return Rect.fromLTRB(
+      pad.left + _CallWindow.margin,
+      pad.top + 56,
+      media.size.width - pad.right - _CallWindow.margin,
+      media.size.height -
+          math.max(pad.bottom, media.viewInsets.bottom) -
+          _CallWindow.margin -
+          72,
+    );
+  }
+
+  Offset _corner(Rect area) => Offset(
+        _right ? area.right - _CallWindow.width : area.left,
+        _top ? area.top : area.bottom - _CallWindow.height,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final call = widget.call;
+    final calls = CallService.instance;
+    final area = _area(context);
+    final at = _drag ?? _corner(area);
+    final over = call.phase == CallPhase.ended;
+
+    final Widget picture = call.remoteVideo && !over
+        ? RTCVideoView(
+            calls.remoteVideo,
+            objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+          )
+        : Center(
+            child: ChatAvatar(
+              title: call.peerName,
+              photoUrl: call.peerPhoto,
+              size: 56,
+            ),
+          );
+
+    Widget small(IconData icon, Color color, VoidCallback? onTap) =>
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+            alignment: Alignment.center,
+            child: Icon(icon, color: Colors.white, size: 18),
+          ),
+        );
+
+    return Stack(
+      children: [
+        AnimatedPositioned(
+          duration:
+              _drag == null ? const Duration(milliseconds: 220) : Duration.zero,
+          curve: Curves.easeOutCubic,
+          left: at.dx,
+          top: at.dy,
+          width: _CallWindow.width,
+          height: _CallWindow.height,
+          child: GestureDetector(
+            onTap: () => calls.minimized.value = false,
+            onPanStart: (_) => setState(() => _drag = at),
+            onPanUpdate: (d) => setState(() => _drag = _drag! + d.delta),
+            onPanEnd: (d) {
+              // Thrown or let go: the corner it heads for.
+              final end = _drag! +
+                  d.velocity.pixelsPerSecond * 0.12 +
+                  const Offset(_CallWindow.width, _CallWindow.height) / 2;
+              setState(() {
+                _right = end.dx > area.center.dx;
+                _top = end.dy < area.center.dy;
+                _drag = null;
+              });
+            },
+            child: Material(
+              type: MaterialType.transparency,
+              child: Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: _background,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: over ? _red : Colors.white.withAlpha(60),
+                    width: over ? 2 : 1,
+                  ),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x55000000),
+                      blurRadius: 16,
+                      offset: Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: picture),
+                    // Keeps the time and buttons readable over the picture.
+                    const Positioned.fill(
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Color(0x66000000),
+                                Colors.transparent,
+                                Colors.transparent,
+                                Color(0x88000000),
+                              ],
+                              stops: [0, 0.25, 0.6, 1],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 6,
+                      left: 8,
+                      right: 8,
+                      child: _Ticker(
+                        builder: (context, now) => Text(
+                          _statusText(call, now),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 8,
+                      right: 8,
+                      bottom: 8,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          small(
+                            call.muted
+                                ? Icons.mic_off_rounded
+                                : Icons.mic_rounded,
+                            call.muted
+                                ? Colors.white.withAlpha(110)
+                                : Colors.white.withAlpha(40),
+                            over ? null : calls.toggleMute,
+                          ),
+                          small(
+                            over ? AppIcons.close : Icons.call_end_rounded,
+                            _red,
+                            calls.hangUp,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
