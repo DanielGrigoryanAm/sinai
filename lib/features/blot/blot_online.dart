@@ -382,9 +382,12 @@ class _Lobby extends StatelessWidget {
           ? (room.random ? blotL10n.blotRandomHint : blotL10n.blotPickSeat)
           : blotL10n.blotReadyCount(room.ready.length),
       textAlign: TextAlign.center,
+      maxLines: 3,
+      overflow: TextOverflow.ellipsis,
       style: TextStyle(
         color: Colors.white.withValues(alpha: 0.85),
-        fontSize: 12,
+        fontSize: 13,
+        height: 1.2,
         fontWeight: FontWeight.w700,
       ),
     );
@@ -396,9 +399,15 @@ class _Lobby extends StatelessWidget {
         spacing: 8,
         children: [
           hint,
+          // Four equal shares of the card's width: on a narrow chat the
+          // places shrink rather than run past the card's edge.
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [for (var i = 0; i < 4; i++) place(i)],
+            children: [
+              for (var i = 0; i < 4; i++)
+                Expanded(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: place(i)),
+                ),
+            ],
           ),
         ],
       );
@@ -433,8 +442,10 @@ class _Lobby extends StatelessWidget {
                       ],
                     ),
                     alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 56),
-                    child: FittedBox(fit: BoxFit.scaleDown, child: hint),
+                    // Clear of the side places; long words wrap rather
+                    // than shrink.
+                    padding: const EdgeInsets.symmetric(horizontal: 34),
+                    child: hint,
                   ),
                 ),
                 Positioned(bottom: 0, child: place(0)),

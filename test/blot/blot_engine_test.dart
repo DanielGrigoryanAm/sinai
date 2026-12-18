@@ -112,6 +112,16 @@ void main() {
       expect(legal, cs('9c'));
     });
 
+    test('only lower trumps than the opponent\'s: any card', () {
+      final legal = legalCards(
+        seat: Seat.partner,
+        hand: cs('As 8c 7c'),
+        trick: table([(Seat.me, 'Kh'), (Seat.left, 'Qc')]),
+        trump: Suit.clubs,
+      );
+      expect(legal, cs('As 8c 7c'));
+    });
+
     test('trumps led: higher trump if possible, else any trump', () {
       expect(
         legalCards(
@@ -187,16 +197,30 @@ void main() {
   });
 
   group('bazar', () {
-    test('a bid and three passes make the contract', () {
+    test('three passes give the bidder another word; their pass ends it', () {
       final b = Bazar(first: Seat.left);
       expect(b.say(Seat.left, const CallBid(Bid(8, Suit.spades))), isTrue);
       expect(b.say(Seat.partner, const CallPass()), isTrue);
       expect(b.say(Seat.right, const CallPass()), isTrue);
-      expect(b.over, isFalse);
       expect(b.say(Seat.me, const CallPass()), isTrue);
+      expect(b.over, isFalse);
+      expect(b.turn, Seat.left);
+      expect(b.say(Seat.left, const CallPass()), isTrue);
       expect(b.over, isTrue);
       expect(b.contract!.by, Seat.left);
       expect(b.contract!.multiplier, 1);
+    });
+
+    test('the bidder again: the same number with another trump, or more', () {
+      final b = Bazar(first: Seat.me);
+      b.say(Seat.me, const CallBid(Bid(8, Suit.spades)));
+      for (final s in [Seat.left, Seat.partner, Seat.right]) {
+        b.say(s, const CallPass());
+      }
+      expect(b.say(Seat.me, const CallBid(Bid(8, Suit.spades))), isFalse);
+      expect(b.say(Seat.me, const CallBid(Bid(8, Suit.hearts))), isTrue);
+      expect(b.turn, Seat.left);
+      expect(b.minBid(Seat.left), 9);
     });
 
     test('four passes: no contract', () {
@@ -240,6 +264,15 @@ void main() {
       expect(b.turn, Seat.partner);
       b.say(Seat.partner, const CallPass());
       expect(b.contract!.multiplier, 2);
+    });
+
+    test('contra out of turn, against the opponents only', () {
+      final b = Bazar(first: Seat.me);
+      b.say(Seat.me, const CallBid(Bid(9, Suit.hearts)));
+      expect(b.turn, Seat.left);
+      expect(b.canContra(Seat.partner), isFalse);
+      expect(b.say(Seat.right, const CallContra()), isTrue);
+      expect(b.turn, Seat.me);
     });
 
     test('no contra on the own team', () {

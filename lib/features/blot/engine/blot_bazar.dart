@@ -7,10 +7,14 @@ import 'package:sinai/features/blot/engine/blot_rules.dart';
 /// - A bid names a number from [Bid.min] to [Bid.max] and a trump (or no
 ///   trumps), and must be higher than the bid before it. A capot bid also
 ///   promises every trick and starts at [Bid.capotMin].
-/// - Քուանշ (contra) may be said to the opponents' bid; then only the
-///   bidders' team answers: Սուր (recontra) or pass, and the bazar ends.
-/// - A bid followed by three passes is the contract; four passes with no
-///   bid end the deal without play (deal again).
+/// - When the other three pass on a bid, the bidder speaks again: may
+///   raise it or change its trump (the same number with another trump),
+///   and the round goes on; the bidder's own pass ends the bazar.
+/// - Քուանշ (contra) may be said to the opponents' bid at any moment of
+///   the bazar, not only in turn; then only the bidders' team answers:
+///   Սուր (recontra) or pass, and the bazar ends.
+/// - Four passes in a row end the bazar: with a bid it is the contract,
+///   without one the deal ends without play (deal again).
 
 sealed class BazarCall {
   const BazarCall();
@@ -71,17 +75,18 @@ class Bazar {
   /// null when it may not bid at all.
   int? minBid(Seat seat, {bool capot = false}) {
     if (_over || turn != seat || contraBy != null) return null;
-    final floor = top == null ? Bid.min : top!.value + 1;
+    // One's own bid again: the same number with another trump.
+    final floor = top == null
+        ? Bid.min
+        : topBy == seat
+            ? top!.value
+            : top!.value + 1;
     final min = capot && floor < Bid.capotMin ? Bid.capotMin : floor;
     return min > Bid.max ? null : min;
   }
 
   bool canContra(Seat seat) =>
-      !_over &&
-      turn == seat &&
-      top != null &&
-      contraBy == null &&
-      topBy!.team != seat.team;
+      !_over && top != null && contraBy == null && topBy!.team != seat.team;
 
   bool canRecontra(Seat seat) =>
       !_over &&
@@ -93,7 +98,12 @@ class Bazar {
   bool canCall(Seat seat, BazarCall call) => switch (call) {
         CallPass() => !_over && turn == seat,
         CallBid(:final bid) => bid.value <= Bid.max &&
-            (minBid(seat, capot: bid.capot) ?? Bid.max + 1) <= bid.value,
+            (minBid(seat, capot: bid.capot) ?? Bid.max + 1) <= bid.value &&
+            // The same number again only with another trump or capot.
+            (top == null ||
+                bid.value > top!.value ||
+                bid.trump != top!.trump ||
+                (bid.capot && !top!.capot)),
         CallContra() => canContra(seat),
         CallRecontra() => canRecontra(seat),
       };
@@ -128,7 +138,9 @@ class Bazar {
           break;
         }
         _passesInRow++;
-        if (top == null ? _passesInRow == 4 : _passesInRow == 3) {
+        // After a bid and three passes the turn is the bidder's again;
+        // their pass is the fourth.
+        if (_passesInRow == 4) {
           _finish();
         } else {
           turn = seat.next;

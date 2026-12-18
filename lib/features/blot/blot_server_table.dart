@@ -572,6 +572,15 @@ class BlotServerTable extends BlotTable {
   }
 
   @override
+  void contra() {
+    if (!canContra || _sending) return;
+    myWordDue = false;
+    words[Seat.me] = const BlotWord.contra();
+    _notify();
+    _send({'action': 'call', 'call': BlotTable.encodeCall(const CallContra())});
+  }
+
+  @override
   void play(BlotCard card) {
     if (!canPlay(card)) return;
     final announce = [

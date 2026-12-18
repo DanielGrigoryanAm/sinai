@@ -66,6 +66,22 @@ void main() {
     expect(find.text('120 : 80'), findsOneWidget);
   });
 
+  testWidgets('on a narrow chat the four places stay inside the card',
+      (t) async {
+    for (final mode in ['random', 'pick']) {
+      await t.pumpWidget(_app(SizedBox(
+        width: 230,
+        child: BlotRoomBubble(
+          chatCode: 'TEST01',
+          messageId: 'm1',
+          view: _view(mode: mode, seats: const ['a', '', '', '']),
+        ),
+      )));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(t.takeException(), isNull, reason: mode);
+    }
+  });
+
   testWidgets('an ended room shows the score and nothing to press', (t) async {
     final room = BlotRoom(_view(
       seats: const ['a', 'b', 'c', 'd'],

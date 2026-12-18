@@ -631,7 +631,8 @@ class MessageBubble extends StatelessWidget {
                       child: Builder(builder: (context) {
                         final colors = context.colorTheme;
                         return _Ear(
-                          show: tail,
+                          // A Blot room is a card of its own: no tail.
+                          show: tail && message.blot == null,
                           below: tailBelow,
                           isMe: isMe,
                           color: message.isImage

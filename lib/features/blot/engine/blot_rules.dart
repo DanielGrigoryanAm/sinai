@@ -84,7 +84,8 @@ Seat? trickWinner(List<Played> trick, Suit? trump) {
 /// - follow the suit led; when trumps are led, beat the highest trump on
 ///   the table if you can;
 /// - without the suit, trump, unless the partner takes the trick now;
-///   beat a trump already on the table if you can;
+///   a trump already on the table must be beaten if you can, and when
+///   you cannot, any card will do;
 /// - without either, any card.
 List<BlotCard> legalCards({
   required Seat seat,
@@ -115,6 +116,10 @@ List<BlotCard> legalCards({
   }
   final trumps = hand.where((c) => c.suit == trump).toList();
   if (trumps.isEmpty) return List.of(hand);
+  if (topTrump != null && !trumps.any((c) => c.rank.trumpStrength > topTrump)) {
+    // Only lower trumps than the one on the table: any card.
+    return List.of(hand);
+  }
   return overTrump(trumps);
 }
 

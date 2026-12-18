@@ -350,6 +350,14 @@ class BlotTable extends ChangeNotifier {
     return true;
   }
 
+  /// Քուանշ out of turn: the opponents' bid can be doubled at any
+  /// moment of the bazar, from the button in the middle of the table.
+  void contra() {
+    if (!canContra || _busy) return;
+    myWordDue = false;
+    _call(Seat.me, const CallContra());
+  }
+
   /// The player's word in the bazar.
   void answer(BidAnswer answer) {
     if (!myWordDue || _busy) return;
@@ -380,6 +388,8 @@ class BlotTable extends ChangeNotifier {
           : const CallPass();
     }
     if (b.contraBy != null) return const CallPass();
+    // Its own bid came back round: it stands.
+    if (b.topBy == seat) return const CallPass();
     Suit? best;
     var bestValue = 0;
     for (final suit in Suit.values) {

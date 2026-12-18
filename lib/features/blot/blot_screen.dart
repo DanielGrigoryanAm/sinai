@@ -41,6 +41,11 @@ class _BlotScreenState extends State<BlotScreen>
   );
   Object? _clockFor;
   bool _dialogOpen = false;
+
+  /// Who had said Քուանշ when the bid dialog opened, and whether the
+  /// screen is closing that dialog because the bazar moved on.
+  Seat? _dialogContra;
+  bool _closingDialog = false;
   BlotDeck? _cachedDeck;
 
   @override
@@ -80,6 +85,14 @@ class _BlotScreenState extends State<BlotScreen>
           ..duration = Duration(seconds: t.turn == Seat.me ? 20 : 4)
           ..reverse(from: t.turn == Seat.me ? 0.9 : 1);
       }
+    }
+    // A Քուանշ said out of turn, or the turn gone elsewhere, leaves the
+    // open bid dialog behind: it closes and is asked again if still due.
+    if (_dialogOpen &&
+        !_closingDialog &&
+        (!t.myWordDue || t.contraBy != _dialogContra)) {
+      _closingDialog = true;
+      Navigator.of(context, rootNavigator: true).pop();
     }
     if (t.phase == BlotPhase.bidding && t.myWordDue) {
       // The word just said by the one before stays in sight a moment
@@ -128,15 +141,22 @@ class _BlotScreenState extends State<BlotScreen>
     final t = _table;
     if (_dialogOpen || !mounted || !t.myWordDue) return;
     setState(() => _dialogOpen = true);
+    _dialogContra = t.contraBy;
     final answer = await showBidDialog(
       context,
       current: t.topBid,
       currentBy: t.topBidBy == null ? null : t.players[t.topBidBy]!.name,
+      own: t.topBidBy == Seat.me,
       canContra: t.canContra,
       contraBy: t.contraBy == null ? null : t.players[t.contraBy]!.name,
       lastRound: _lastRound(t),
     );
     if (mounted) setState(() => _dialogOpen = false);
+    if (_closingDialog) {
+      _closingDialog = false;
+      if (mounted) _onTable();
+      return;
+    }
     if (answer != null && mounted) t.answer(answer);
   }
 
@@ -725,6 +745,29 @@ class _BidCenter extends StatelessWidget {
             style: TextStyle(
                 color: dim, fontSize: 13, fontWeight: FontWeight.w600),
           ),
+          // Քուանշ at any moment of the bazar, against the opponents'
+          // bid only (Daniel, 2026-12-18).
+          if (table.canContra)
+            Material(
+              color: const Color(0xFFD32F2F),
+              borderRadius: BorderRadius.circular(999),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(999),
+                onTap: table.contra,
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 22, vertical: 9),
+                  child: Text(
+                    blotL10n.blotContra,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ],
     );

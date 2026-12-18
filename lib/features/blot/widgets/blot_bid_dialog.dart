@@ -112,6 +112,7 @@ Future<BidAnswer?> showBidDialog(
   required Bid? current,
   required String? currentBy,
   required bool canContra,
+  bool own = false,
   String? contraBy,
   List<BazarSaid> lastRound = const [],
 }) =>
@@ -123,6 +124,7 @@ Future<BidAnswer?> showBidDialog(
         current: current,
         currentBy: currentBy,
         canContra: canContra,
+        own: own,
         contraBy: contraBy,
         lastRound: lastRound,
       ),
@@ -134,6 +136,7 @@ class BlotBidDialog extends StatefulWidget {
     required this.current,
     required this.currentBy,
     required this.canContra,
+    this.own = false,
     this.contraBy,
     this.lastRound = const [],
   });
@@ -144,6 +147,10 @@ class BlotBidDialog extends StatefulWidget {
 
   /// The opponents made [current]: it can be doubled.
   final bool canContra;
+
+  /// [current] is the player's own bid, passed on by the other three: it
+  /// may be raised, or said again at the same number with another trump.
+  final bool own;
 
   /// Who doubled our bid: the player may double it again.
   final String? contraBy;
@@ -156,9 +163,11 @@ class BlotBidDialog extends StatefulWidget {
 }
 
 class _BlotBidDialogState extends State<BlotBidDialog> {
-  /// The lowest value above the current bid.
-  late final int _min = math.max(Bid.min, (widget.current?.value ?? 0) + 1);
-  late int _value = _min;
+  /// The lowest value above the current bid (one's own bid: the same
+  /// number, with another trump).
+  late final int _min =
+      math.max(Bid.min, (widget.current?.value ?? 0) + (widget.own ? 0 : 1));
+  late int _value = widget.own ? math.min(_min + 1, Bid.max) : _min;
   bool _capot = false;
   late Suit? _trump = widget.current?.trump ?? Suit.hearts;
 
@@ -176,6 +185,13 @@ class _BlotBidDialogState extends State<BlotBidDialog> {
     final contraBy = widget.contraBy;
     final canBid = _min <= Bid.max;
     final Bid? bid = canBid ? Bid(_value, _trump, capot: _capot) : null;
+    // One's own bid said again unchanged is no bid.
+    final sendable = bid != null &&
+        !(widget.own &&
+            current != null &&
+            bid.value == current.value &&
+            bid.trump == current.trump &&
+            !(bid.capot && !current.capot));
     final primary = palette.inner;
 
     final header = [
@@ -354,7 +370,7 @@ class _BlotBidDialogState extends State<BlotBidDialog> {
       _ActionButton(
         background: primary,
         foreground: Colors.white,
-        onTap: bid == null ? null : () => Navigator.pop(context, BidMade(bid)),
+        onTap: sendable ? () => Navigator.pop(context, BidMade(bid)) : null,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: 8,
