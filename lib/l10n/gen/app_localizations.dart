@@ -1980,6 +1980,90 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get language;
 
+  /// No description provided for @ringtone.
+  ///
+  /// In en, this message translates to:
+  /// **'Call ringtone'**
+  String get ringtone;
+
+  /// No description provided for @ringtoneSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone\'s ringtone'**
+  String get ringtoneSystem;
+
+  /// No description provided for @ringtoneFromPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone\'s ringtones'**
+  String get ringtoneFromPhone;
+
+  /// No description provided for @ringtoneFromFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Own file'**
+  String get ringtoneFromFile;
+
+  /// No description provided for @ringtoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls from S-Kap ring with the melody picked here; the phone\'s other calls keep theirs.'**
+  String get ringtoneHint;
+
+  /// No description provided for @ringtoneIosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On iPhone, calls from S-Kap ring with the ringtone set in Settings → Sounds & Haptics.'**
+  String get ringtoneIosHint;
+
+  /// No description provided for @messageSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Message sound'**
+  String get messageSound;
+
+  /// No description provided for @messageSoundSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone\'s notification sound'**
+  String get messageSoundSystem;
+
+  /// No description provided for @messageSoundFromPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone\'s notification sounds'**
+  String get messageSoundFromPhone;
+
+  /// No description provided for @messageSoundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New messages in S-Kap sound like this; other apps keep their own sounds.'**
+  String get messageSoundHint;
+
+  /// No description provided for @messageSoundIosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New messages in S-Kap sound like this; other apps keep their own sounds. The file is cut to 30 seconds.'**
+  String get messageSoundIosHint;
+
+  /// No description provided for @soundSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound when sending'**
+  String get soundSent;
+
+  /// No description provided for @soundReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound of new messages'**
+  String get soundReceived;
+
+  /// No description provided for @soundTyping.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound when someone types'**
+  String get soundTyping;
+
   /// No description provided for @create.
   ///
   /// In en, this message translates to:

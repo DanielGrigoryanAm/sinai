@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:mime/mime.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:sinai/features/chat/chat_sounds.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/chats_api.dart';
 import 'package:sinai/api/media_url.dart';
@@ -76,6 +77,7 @@ Future<bool> sendFileBytes(
       if (replyTo != null) 'replyTo': replyTo,
     },
   );
+  ChatSounds.instance.messageSent();
   return true;
 }
 

@@ -53,6 +53,21 @@ import flutter_callkit_incoming
       result(board.url?.absoluteString ?? board.string)
     }
 
+    // Short chat sounds (sent, received, typing) from the app's assets, as
+    // system sounds: silent with the Ring/Silent switch, and they leave
+    // the audio session (voice messages, calls, video) alone.
+    let sounds = FlutterMethodChannel(
+      name: "sinai/sounds", binaryMessenger: registrar!.messenger())
+    sounds.setMethodCallHandler { call, result in
+      guard call.method == "play" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      let args = call.arguments as? [String: Any] ?? [:]
+      if let asset = args["asset"] as? String { Self.playChatSound(asset) }
+      result(nil)
+    }
+
     // Calls ring through CallKit (below). The system sound here, which the
     // Dart side repeats, is for when its push doesn't come and the open app
     // rings by itself. Also the proximity sensor during calls (no ringback here yet).
@@ -79,6 +94,22 @@ import flutter_callkit_incoming
         result(nil)
       case "start":
         AudioServicesPlaySystemSound(1005)
+        result(nil)
+      case "importMessageSound":
+        // The message sound of one's own (Profile → Message sound).
+        let path = args["path"] as? String ?? ""
+        DispatchQueue.global(qos: .userInitiated).async {
+          let uri = Self.importMessageSound(from: URL(fileURLWithPath: path))
+          DispatchQueue.main.async { result(uri) }
+        }
+      case "clearMessageSound":
+        try? FileManager.default.removeItem(at: Self.messageSoundURL)
+        result(nil)
+      case "preview":
+        self?.playPreview(args["ringtone"] as? String)
+        result(nil)
+      case "stopPreview":
+        self?.stopPreview()
         result(nil)
       case "stop", "ringback", "stopRingback", "ongoingStart", "ongoingStop", "overLockScreen":
         result(nil)
@@ -314,5 +345,119 @@ extension AppDelegate: CallkitIncomingAppDelegate {
 
   func providerDidReset() {
     systemCalls.removeAll()
+  }
+}
+
+// Chat sounds: one system sound id per asset, made once.
+extension AppDelegate {
+  private static var chatSoundIds: [String: SystemSoundID] = [:]
+
+  static func playChatSound(_ asset: String) {
+    if let id = chatSoundIds[asset] {
+      AudioServicesPlaySystemSound(id)
+      return
+    }
+    let key = FlutterDartProject.lookupKey(forAsset: asset)
+    guard let path = Bundle.main.path(forResource: key, ofType: nil) else { return }
+    var id: SystemSoundID = 0
+    guard AudioServicesCreateSystemSoundID(URL(fileURLWithPath: path) as CFURL, &id) == noErr
+    else { return }
+    chatSoundIds[asset] = id
+    AudioServicesPlaySystemSound(id)
+  }
+}
+
+// The sound of message notifications picked in the profile. iOS plays a
+// push's sound from the app's Library/Sounds; the backend names this file
+// in every push (`skap_message.caf`), and without it iOS plays its own.
+extension AppDelegate {
+  private static var previewPlayer: AVAudioPlayer?
+
+  static var messageSoundURL: URL {
+    let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
+    return library.appendingPathComponent("Sounds/skap_message.caf")
+  }
+
+  /// The picked file as a notification sound: 16-bit PCM in CAF, at most
+  /// 29 s (iOS plays the default sound for longer ones). Its file:// URI,
+  /// or nil when the file can't be read.
+  static func importMessageSound(from source: URL) -> String? {
+    let target = messageSoundURL
+    let temp = target.deletingLastPathComponent().appendingPathComponent("skap_message.tmp.caf")
+    do {
+      try FileManager.default.createDirectory(
+        at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+      try? FileManager.default.removeItem(at: temp)
+      let input = try AVAudioFile(forReading: source)
+      let format = input.processingFormat
+      let channels = min(format.channelCount, 2)
+      guard
+        let pcm = AVAudioFormat(
+          commonFormat: .pcmFormatFloat32, sampleRate: format.sampleRate,
+          channels: channels, interleaved: false)
+      else { return nil }
+      let output = try AVAudioFile(
+        forWriting: temp,
+        settings: [
+          AVFormatIDKey: kAudioFormatLinearPCM,
+          AVSampleRateKey: format.sampleRate,
+          AVNumberOfChannelsKey: channels,
+          AVLinearPCMBitDepthKey: 16,
+          AVLinearPCMIsFloatKey: false,
+          AVLinearPCMIsBigEndianKey: false,
+        ],
+        commonFormat: .pcmFormatFloat32, interleaved: false)
+      let limit = AVAudioFramePosition(format.sampleRate * 29)
+      let fade = AVAudioFramePosition(format.sampleRate * 0.3)
+      let total = min(input.length, limit)
+      var written: AVAudioFramePosition = 0
+      let chunk: AVAudioFrameCount = 8192
+      guard let read = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: chunk),
+        let write = AVAudioPCMBuffer(pcmFormat: pcm, frameCapacity: chunk)
+      else { return nil }
+      while written < total {
+        let want = AVAudioFrameCount(min(AVAudioFramePosition(chunk), total - written))
+        try input.read(into: read, frameCount: want)
+        let n = Int(read.frameLength)
+        if n == 0 { break }
+        write.frameLength = AVAudioFrameCount(n)
+        for c in 0..<Int(channels) {
+          let from = read.floatChannelData![c]
+          let to = write.floatChannelData![c]
+          for i in 0..<n {
+            // A short fade at a cut end, so it doesn't click.
+            let left = total - written - AVAudioFramePosition(i)
+            let gain: Float = input.length > limit && left < fade ? Float(left) / Float(fade) : 1
+            to[i] = from[i] * gain
+          }
+        }
+        try output.write(from: write)
+        written += AVAudioFramePosition(n)
+      }
+      if written == 0 { return nil }
+      try? FileManager.default.removeItem(at: target)
+      try FileManager.default.moveItem(at: temp, to: target)
+      return target.absoluteString
+    } catch {
+      try? FileManager.default.removeItem(at: temp)
+      return nil
+    }
+  }
+
+  /// Plays a picked sound once on the profile's sound screen.
+  func playPreview(_ uri: String?) {
+    stopPreview()
+    guard let uri = uri, let url = URL(string: uri), url.isFileURL,
+      FileManager.default.fileExists(atPath: url.path)
+    else { return }
+    try? AVAudioSession.sharedInstance().setCategory(.playback, options: [.mixWithOthers])
+    try? AVAudioSession.sharedInstance().setActive(true)
+    Self.previewPlayer = try? AVAudioPlayer(contentsOf: url)
+    Self.previewPlayer?.play()
+  }
+
+  func stopPreview() {
+    Self.previewPlayer?.stop()
+    Self.previewPlayer = nil
   }
 }

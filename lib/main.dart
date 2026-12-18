@@ -8,6 +8,8 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:sinai/features/chat/chat_sounds.dart';
+import 'package:sinai/features/call/ringtones.dart';
 import 'package:sinai/features/chat/widgets/alarm_ringer.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/auth_api.dart';
@@ -122,6 +124,9 @@ void main() async {
   await LocaleStore.instance.load();
   await ThemeStore.instance.load();
   await GlassStore.instance.load();
+  await Ringtones.instance.load();
+  await Ringtones.messages.load();
+  await ChatSounds.instance.load();
   await ChatColorsStore.instance.load();
   await ChatWallpaperStore.instance.load();
   await ReactionStyleStore.instance.load();

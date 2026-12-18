@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What FileProvider (authority <app id>.sounds) may hand to the system:
+     the message sound picked from a file, on Android 9 and older. -->
+<paths>
+    <files-path name="sounds" path="sounds/" />
+</paths>

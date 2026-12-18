@@ -1047,6 +1047,52 @@ class AppLocalizationsRu extends AppLocalizations {
   String get language => 'Язык';
 
   @override
+  String get ringtone => 'Мелодия звонка';
+
+  @override
+  String get ringtoneSystem => 'Мелодия телефона';
+
+  @override
+  String get ringtoneFromPhone => 'Из мелодий телефона';
+
+  @override
+  String get ringtoneFromFile => 'Свой файл';
+
+  @override
+  String get ringtoneHint =>
+      'Звонки из S-Kap будут звучать выбранной здесь мелодией, обычные звонки телефона — своей.';
+
+  @override
+  String get ringtoneIosHint =>
+      'На iPhone звонки из S-Kap звучат мелодией, выбранной в Настройки → Звуки, тактильные сигналы.';
+
+  @override
+  String get messageSound => 'Звук сообщений';
+
+  @override
+  String get messageSoundSystem => 'Звук уведомлений телефона';
+
+  @override
+  String get messageSoundFromPhone => 'Из звуков телефона';
+
+  @override
+  String get messageSoundHint =>
+      'Так будут звучать новые сообщения S-Kap, у других приложений звук останется своим.';
+
+  @override
+  String get messageSoundIosHint =>
+      'Так будут звучать новые сообщения S-Kap, у других приложений звук останется своим. Файл обрезается до 30 секунд.';
+
+  @override
+  String get soundSent => 'Звук отправки';
+
+  @override
+  String get soundReceived => 'Звук новых сообщений';
+
+  @override
+  String get soundTyping => 'Звук «печатает»';
+
+  @override
   String get create => 'Создать';
 
   @override

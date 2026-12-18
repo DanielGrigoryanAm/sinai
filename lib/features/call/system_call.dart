@@ -9,6 +9,7 @@ import 'package:flutter_callkit_incoming/entities/entities.dart';
 import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
 import 'package:http/http.dart' as http;
 import 'package:sinai/api/api_config.dart';
+import 'package:sinai/features/call/ringtones.dart';
 import 'package:sinai/features/chat/widgets/alarm_ringer.dart';
 import 'package:sinai/l10n/l10n.dart';
 
@@ -70,7 +71,8 @@ abstract final class SystemCall {
   /// The call id back from a CallKit id.
   static String callId(String uuid) => uuid.replaceAll('-', '');
 
-  /// Rings with the phone's ringtone over everything, even when locked.
+  /// Rings with the chosen melody ([Ringtones]) over everything, even
+  /// when locked.
   static Future<void> showIncoming(Map<String, dynamic> data) async {
     final id = data['callId'] as String?;
     if (id == null) return;
@@ -81,6 +83,7 @@ abstract final class SystemCall {
         : deadline - DateTime.now().millisecondsSinceEpoch;
     if (left < 2000) return; // too late, it's about to be missed
     final name = '${data['callerName'] ?? ''}'.trim();
+    final ringtone = await Ringtones.instance.saved();
     await FlutterCallkitIncoming.showCallkitIncoming(CallKitParams(
       id: uuid(id),
       nameCaller: name.isEmpty ? 'S-Kap' : name,
@@ -109,7 +112,7 @@ abstract final class SystemCall {
       android: AndroidParams(
         isCustomNotification: true,
         isShowLogo: false,
-        ringtonePath: 'system_ringtone_default',
+        ringtonePath: Ringtones.androidPath(ringtone),
         backgroundColor: '#16181F',
         actionColor: '#2FB463',
         textColor: '#FFFFFF',

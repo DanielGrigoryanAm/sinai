@@ -1047,6 +1047,52 @@ class AppLocalizationsHy extends AppLocalizations {
   String get language => 'Լեզու';
 
   @override
+  String get ringtone => 'Զանգի մեղեդի';
+
+  @override
+  String get ringtoneSystem => 'Հեռախոսի մեղեդին';
+
+  @override
+  String get ringtoneFromPhone => 'Հեռախոսի մեղեդիներից';
+
+  @override
+  String get ringtoneFromFile => 'Սեփական ֆայլ';
+
+  @override
+  String get ringtoneHint =>
+      'S-Kap-ի զանգերը կհնչեն այստեղ ընտրված մեղեդով, հեռախոսի սովորական զանգերը՝ իրենցով։';
+
+  @override
+  String get ringtoneIosHint =>
+      'iPhone-ում S-Kap-ի զանգերը հնչում են Կարգավորումներ → Ձայներ բաժնում ընտրված մեղեդով։';
+
+  @override
+  String get messageSound => 'Հաղորդագրությունների ձայն';
+
+  @override
+  String get messageSoundSystem => 'Հեռախոսի ծանուցման ձայն';
+
+  @override
+  String get messageSoundFromPhone => 'Հեռախոսի ձայներից';
+
+  @override
+  String get messageSoundHint =>
+      'S-Kap-ի նոր հաղորդագրությունները կհնչեն այսպես, մյուս հավելվածների ձայնը չի փոխվի։';
+
+  @override
+  String get messageSoundIosHint =>
+      'S-Kap-ի նոր հաղորդագրությունները կհնչեն այսպես, մյուս հավելվածների ձայնը չի փոխվի։ Ֆայլը կտրվում է մինչև 30 վայրկյան։';
+
+  @override
+  String get soundSent => 'Ուղարկելու ձայն';
+
+  @override
+  String get soundReceived => 'Նոր հաղորդագրությունների ձայն';
+
+  @override
+  String get soundTyping => '«Գրում է» ձայն';
+
+  @override
   String get create => 'Ստեղծել';
 
   @override

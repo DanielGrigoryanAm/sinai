@@ -1044,6 +1044,52 @@ class AppLocalizationsIt extends AppLocalizations {
   String get language => 'Lingua';
 
   @override
+  String get ringtone => 'Suoneria';
+
+  @override
+  String get ringtoneSystem => 'Suoneria del telefono';
+
+  @override
+  String get ringtoneFromPhone => 'Suonerie del telefono';
+
+  @override
+  String get ringtoneFromFile => 'File personale';
+
+  @override
+  String get ringtoneHint =>
+      'Le chiamate di S-Kap suoneranno con la melodia scelta qui, le altre chiamate del telefono con la loro.';
+
+  @override
+  String get ringtoneIosHint =>
+      'Su iPhone le chiamate di S-Kap suonano con la suoneria scelta in Impostazioni → Suoni e feedback aptico.';
+
+  @override
+  String get messageSound => 'Suono dei messaggi';
+
+  @override
+  String get messageSoundSystem => 'Suono di notifica del telefono';
+
+  @override
+  String get messageSoundFromPhone => 'Suoni del telefono';
+
+  @override
+  String get messageSoundHint =>
+      'I nuovi messaggi di S-Kap suoneranno così; le altre app mantengono i loro suoni.';
+
+  @override
+  String get messageSoundIosHint =>
+      'I nuovi messaggi di S-Kap suoneranno così; le altre app mantengono i loro suoni. Il file viene tagliato a 30 secondi.';
+
+  @override
+  String get soundSent => 'Suono di invio';
+
+  @override
+  String get soundReceived => 'Suono dei nuovi messaggi';
+
+  @override
+  String get soundTyping => 'Suono quando qualcuno scrive';
+
+  @override
   String get create => 'Crea';
 
   @override

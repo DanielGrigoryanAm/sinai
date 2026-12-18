@@ -6,7 +6,17 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioManager
+import android.app.Activity
+import android.net.Uri
+import android.content.ContentValues
+import android.os.Environment
+import android.provider.MediaStore
+import android.provider.OpenableColumns
+import androidx.core.content.FileProvider
+import java.io.File
+import android.media.SoundPool
 import android.media.ToneGenerator
+import io.flutter.FlutterInjector
 import android.os.PowerManager
 import android.media.Ringtone
 import android.media.RingtoneManager
@@ -19,8 +29,28 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    companion object {
+        private const val PICK_SYSTEM = 7101
+        private const val PICK_FILE = 7102
+    }
+
     /// The ringtone of an incoming call, while it rings.
     private var ringtone: Ringtone? = null
+
+    /// The picked melody played once on the profile's ringtone screen.
+    private var preview: Ringtone? = null
+
+    /// Chat sounds, loaded once each: asset → sound id (0 while loading).
+    private var chatSounds: SoundPool? = null
+    private val chatSoundIds = mutableMapOf<String, Int>()
+    private val chatSoundsReady = mutableSetOf<Int>()
+
+    /// Waits for the system ringtone picker or the file picker.
+    private var pickResult: MethodChannel.Result? = null
+
+    /// What is being picked: "call" (the ringtone) or "message" (the
+    /// sound of message notifications).
+    private var pickKind = "call"
 
     /// The caller's ringback ("tuut… tuut…") while the other phone rings.
     private var ringback: ToneGenerator? = null
@@ -59,21 +89,48 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Short chat sounds (sent, received, typing) from the app's assets,
+        // as notification sounds: quiet when the phone is on silent or
+        // vibrate.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sinai/sounds")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "play") {
+                    playChatSound(call.argument<String>("asset"))
+                    result.success(null)
+                } else result.notImplemented()
+            }
         // What Google Play was given with the install: the site's invite
         // page sends "invite=u/<code>" or "invite=c/<code>"; null if none.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sinai/referrer")
             .setMethodCallHandler { call, result ->
                 if (call.method == "get") installReferrer(result) else result.notImplemented()
             }
-        // Incoming calls ring with the phone's own ringtone, in a loop, at
-        // the ringer's volume (so silent and vibrate modes keep it quiet).
+        // Incoming calls ring with the melody picked in the profile (one of
+        // the phone's ringtones, or the user's own file copied into the
+        // app), else the phone's ringtone; in a loop, at the ringer's
+        // volume (so silent and vibrate modes keep it quiet).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sinai/ringtone")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "start" -> {
-                        startRingtone()
+                        startRingtone(call.argument<String>("ringtone"))
                         result.success(null)
                     }
+                    "preview" -> {
+                        startPreview(call.argument<String>("ringtone"), call.argument<String>("kind"))
+                        result.success(null)
+                    }
+                    "stopPreview" -> {
+                        stopPreview()
+                        result.success(null)
+                    }
+                    "pickSystem" -> pickSystemRingtone(
+                        call.argument<String>("current"),
+                        call.argument<String>("title"),
+                        call.argument<String>("kind") ?: "call",
+                        result,
+                    )
+                    "pickFile" -> pickAudioFile(call.argument<String>("kind") ?: "call", result)
                     "stop" -> {
                         stopRingtone()
                         result.success(null)
@@ -139,9 +196,17 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun startRingtone() {
+    /// The picked melody (content:// or file://), null for the phone's
+    /// own sound.
+    private fun pickedUri(value: String?): Uri? =
+        if (value != null && (value.startsWith("content://") || value.startsWith("file://"))) {
+            Uri.parse(value)
+        } else null
+
+    private fun startRingtone(name: String?) {
         stopRingtone()
-        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) ?: return
+        val uri = pickedUri(name)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) ?: return
         ringtone = RingtoneManager.getRingtone(applicationContext, uri)?.apply {
             audioAttributes = AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
@@ -155,6 +220,237 @@ class MainActivity : FlutterActivity() {
     private fun stopRingtone() {
         ringtone?.stop()
         ringtone = null
+    }
+
+    // Once through, as media (heard even when the ringer is silent).
+    private fun startPreview(value: String?, kind: String?) {
+        stopPreview()
+        val uri = pickedUri(value) ?: RingtoneManager.getDefaultUri(
+            if (kind == "message") RingtoneManager.TYPE_NOTIFICATION else RingtoneManager.TYPE_RINGTONE
+        ) ?: return
+        preview = try {
+            RingtoneManager.getRingtone(applicationContext, uri)?.apply {
+                audioAttributes = AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+                play()
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun stopPreview() {
+        preview?.stop()
+        preview = null
+    }
+
+    // The phone's own ringtone (or notification sound) list, as in its
+    // sound settings. Answers {uri, title}, or null when closed without a
+    // pick.
+    private fun pickSystemRingtone(
+        current: String?,
+        title: String?,
+        kind: String,
+        result: MethodChannel.Result,
+    ) {
+        pickResult?.success(null)
+        pickResult = result
+        pickKind = kind
+        val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+            putExtra(
+                RingtoneManager.EXTRA_RINGTONE_TYPE,
+                if (kind == "message") RingtoneManager.TYPE_NOTIFICATION else RingtoneManager.TYPE_RINGTONE,
+            )
+            putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)
+            putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+            if (title != null) putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, title)
+            if (current != null && current.startsWith("content://")) {
+                putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(current))
+            }
+        }
+        try {
+            startActivityForResult(intent, PICK_SYSTEM)
+        } catch (e: Exception) {
+            pickResult = null
+            result.success(null)
+        }
+    }
+
+    // A sound file of the user's own; copied into the app, so it still
+    // rings when the original is moved or the permission is gone.
+    private fun pickAudioFile(kind: String, result: MethodChannel.Result) {
+        pickResult?.success(null)
+        pickResult = result
+        pickKind = kind
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("audio/*")
+        try {
+            startActivityForResult(intent, PICK_FILE)
+        } catch (e: Exception) {
+            pickResult = null
+            result.success(null)
+        }
+    }
+
+    // The message sound of one's own. The system plays notification
+    // sounds itself, so it must be able to read the file: from Android 10
+    // it goes among the phone's notification sounds (Notifications/S-Kap,
+    // no permission needed for the app's own files); before that it stays
+    // in the app and the system is let read it.
+    private fun copyNotificationSound(source: Uri): Map<String, String>? = try {
+        val name = displayName(source, "sound")
+        val title = name.substringBeforeLast('.')
+        val ext = name.substringAfterLast('.', "").takeIf { it.length in 1..5 } ?: "audio"
+        val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val folder = Environment.DIRECTORY_NOTIFICATIONS + "/S-Kap/"
+            val media = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            // Only one of one's own is kept: the last picked.
+            try {
+                contentResolver.delete(
+                    media, "${MediaStore.MediaColumns.RELATIVE_PATH}=?", arrayOf(folder),
+                )
+            } catch (e: Exception) {
+                // Left from an earlier install: no longer the app's to delete.
+            }
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, "S-Kap $title.$ext")
+                put(MediaStore.MediaColumns.MIME_TYPE, contentResolver.getType(source) ?: "audio/*")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, folder)
+                put(MediaStore.Audio.Media.IS_NOTIFICATION, 1)
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val out = contentResolver.insert(media, values) ?: throw IllegalStateException()
+            try {
+                val copied = contentResolver.openInputStream(source)?.use { input ->
+                    contentResolver.openOutputStream(out)?.use { input.copyTo(it) }
+                }
+                if (copied == null) throw IllegalStateException()
+                contentResolver.update(
+                    out, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null,
+                )
+            } catch (e: Exception) {
+                contentResolver.delete(out, null, null)
+                throw e
+            }
+            out
+        } else {
+            val dir = File(filesDir, "sounds").apply { mkdirs() }
+            dir.listFiles()?.forEach { it.delete() }
+            val file = File(dir, "message_${System.currentTimeMillis()}.$ext")
+            contentResolver.openInputStream(source)?.use { input ->
+                file.outputStream().use { input.copyTo(it) }
+            } ?: throw IllegalStateException()
+            FileProvider.getUriForFile(this, "$packageName.sounds", file).also {
+                grantUriPermission("com.android.systemui", it, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                grantUriPermission("android", it, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        }
+        mapOf("uri" to uri.toString(), "title" to title)
+    } catch (e: Exception) {
+        null
+    }
+
+    private fun playChatSound(asset: String?) {
+        if (asset == null) return
+        val pool = chatSounds ?: SoundPool.Builder()
+            .setMaxStreams(2)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            .build()
+            .also { pool ->
+                chatSounds = pool
+                pool.setOnLoadCompleteListener { p, id, status ->
+                    if (status != 0) return@setOnLoadCompleteListener
+                    chatSoundsReady.add(id)
+                    // The first time a sound is asked for, it plays once loaded.
+                    p.play(id, 1f, 1f, 1, 0, 1f)
+                }
+            }
+        val known = chatSoundIds[asset]
+        if (known != null) {
+            if (known in chatSoundsReady) pool.play(known, 1f, 1f, 1, 0, 1f)
+            return
+        }
+        try {
+            val key = FlutterInjector.instance().flutterLoader().getLookupKeyForAsset(asset)
+            assets.openFd(key).use { chatSoundIds[asset] = pool.load(it, 1) }
+        } catch (e: Exception) {
+            // Missing or compressed asset: no sound.
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != PICK_SYSTEM && requestCode != PICK_FILE) return
+        val result = pickResult ?: return
+        pickResult = null
+        if (resultCode != Activity.RESULT_OK || data == null) {
+            result.success(null)
+            return
+        }
+        if (requestCode == PICK_SYSTEM) {
+            val uri: Uri? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+            }
+            if (uri == null) {
+                result.success(null)
+                return
+            }
+            val title = try {
+                RingtoneManager.getRingtone(applicationContext, uri)?.getTitle(applicationContext)
+            } catch (e: Exception) {
+                null
+            }
+            result.success(mapOf("uri" to uri.toString(), "title" to (title ?: "")))
+            return
+        }
+        val picked = data.data
+        if (picked == null) {
+            result.success(null)
+            return
+        }
+        val kind = pickKind
+        Thread {
+            val copied = if (kind == "message") copyNotificationSound(picked) else copyRingtone(picked)
+            runOnUiThread { result.success(copied) }
+        }.start()
+    }
+
+    private fun displayName(source: Uri, fallback: String): String = try {
+        contentResolver.query(
+            source, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null,
+        )?.use { if (it.moveToFirst()) it.getString(0) else null } ?: fallback
+    } catch (e: Exception) {
+        fallback
+    }
+
+    private fun copyRingtone(source: Uri): Map<String, String>? = try {
+        val name = displayName(source, "ringtone")
+        val dir = File(filesDir, "ringtones").apply { mkdirs() }
+        // Only one file of one's own is kept: the last picked.
+        dir.listFiles()?.forEach { it.delete() }
+        val ext = name.substringAfterLast('.', "").takeIf { it.length in 1..5 } ?: "audio"
+        val out = File(dir, "own_${System.currentTimeMillis()}.$ext")
+        val copied = contentResolver.openInputStream(source)?.use { input ->
+            out.outputStream().use { input.copyTo(it) }
+        }
+        if (copied == null) null else mapOf(
+            "uri" to Uri.fromFile(out).toString(),
+            "title" to name.substringBeforeLast('.'),
+        )
+    } catch (e: Exception) {
+        null
     }
 
     // The network's usual ringback tone, on the call's own audio (the
@@ -208,6 +504,9 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         OngoingCallService.stop(this)
         stopRingtone()
+        stopPreview()
+        chatSounds?.release()
+        chatSounds = null
         stopRingback()
         setProximity(false)
         super.onDestroy()

@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sinai/features/chat/chat_sounds.dart';
 import 'package:sinai/common/glass_switch.dart';
 import 'package:sinai/common/app_sheet.dart';
 import 'package:sinai/common/profile_cover.dart';
@@ -22,6 +23,8 @@ import 'package:sinai/features/chat/widgets/notch_menu.dart';
 import 'package:sinai/common/settings_section.dart';
 import 'package:sinai/features/settings/app_colors_screen.dart';
 import 'package:sinai/features/settings/language_screen.dart';
+import 'package:sinai/features/settings/ringtone_screen.dart';
+import 'package:sinai/features/call/ringtones.dart';
 import 'package:sinai/features/safety/blocked_people_screen.dart';
 import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
@@ -444,6 +447,34 @@ class _ProfileViewState extends State<_ProfileView> {
                                   ),
                                 ),
                                 child: Text(l10n.language),
+                              ),
+                              _SoundRow(
+                                store: Ringtones.instance,
+                                icon: Icons.music_note_rounded,
+                                label: l10n.ringtone,
+                              ),
+                              _SoundRow(
+                                store: Ringtones.messages,
+                                icon: Icons.notifications_active_rounded,
+                                label: l10n.messageSound,
+                              ),
+                              _SoundSwitch(
+                                flag: ChatSounds.instance.sent,
+                                set: ChatSounds.instance.setSent,
+                                icon: Icons.north_east_rounded,
+                                label: l10n.soundSent,
+                              ),
+                              _SoundSwitch(
+                                flag: ChatSounds.instance.received,
+                                set: ChatSounds.instance.setReceived,
+                                icon: Icons.south_west_rounded,
+                                label: l10n.soundReceived,
+                              ),
+                              _SoundSwitch(
+                                flag: ChatSounds.instance.typing,
+                                set: ChatSounds.instance.setTyping,
+                                icon: Icons.keyboard_rounded,
+                                label: l10n.soundTyping,
                               ),
                             ],
                           ),
@@ -891,4 +922,78 @@ class _AboutRowState extends State<_AboutRow> {
       ),
     );
   }
+}
+
+/// A sound picked in the profile (the call ringtone, the message sound):
+/// its name, and a tap opens [RingtoneScreen].
+class _SoundRow extends StatelessWidget {
+  const _SoundRow({
+    required this.store,
+    required this.icon,
+    required this.label,
+  });
+
+  final Ringtones store;
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorTheme;
+    final text = context.textTheme;
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) => SettingsRow(
+        leading: Icon(icon),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 130),
+              child: Text(
+                store.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.bodySmall.copyWith(color: colors.textSecondary),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Icon(AppIcons.arrowRight, size: 18, color: colors.textSecondary),
+          ],
+        ),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => RingtoneScreen(store: store),
+          ),
+        ),
+        child: Text(label),
+      ),
+    );
+  }
+}
+
+/// A chat sound on or off ([ChatSounds]); turning it on plays it once.
+class _SoundSwitch extends StatelessWidget {
+  const _SoundSwitch({
+    required this.flag,
+    required this.set,
+    required this.icon,
+    required this.label,
+  });
+
+  final ValueNotifier<bool> flag;
+  final Future<void> Function(bool) set;
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+        valueListenable: flag,
+        builder: (context, on, _) => SettingsRow(
+          leading: Icon(icon),
+          onTap: () => set(!on),
+          trailing: GlassSwitch(value: on, onChanged: set),
+          child: Text(label),
+        ),
+      );
 }

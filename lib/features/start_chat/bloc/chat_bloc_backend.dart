@@ -431,6 +431,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
   /// the outbox: now, or when the internet is back.
   Future<void> _beSend(SendMessageEvent event, Emitter<ChatState> emit) async {
     final code = event.chatCode.toUpperCase();
+    ChatSounds.instance.messageSent();
     final localId = _outbox.newLocalId();
     await _outbox.add(OutboxOp(
       id: localId,
@@ -455,6 +456,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
     Emitter<ChatState> emit,
   ) async {
     final code = event.chatCode.toUpperCase();
+    ChatSounds.instance.messageSent();
     try {
       // Decoded only for the size, so every client reserves the right
       // space before the picture loads.
@@ -489,6 +491,7 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
     Emitter<ChatState> emit,
   ) async {
     final code = event.chatCode.toUpperCase();
+    ChatSounds.instance.messageSent();
     final recording = File(event.filePath);
     try {
       final localId = _outbox.newLocalId();
@@ -670,6 +673,9 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
     }
 
     if (e.type == 'typing' && e.chat != null) {
+      if (e.chat == _openCode && !_typingInList.containsKey(e.chat)) {
+        ChatSounds.instance.startedTyping();
+      }
       _showTyping(e.chat!, e.data);
       _emitChatsList(emit);
       return;
@@ -682,6 +688,16 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
       _emitChatsList(emit);
     }
     if (e.type == 'typing.stop') return;
+
+    // Someone else's message: a short sound, unless its chat is muted (or
+    // hidden, so not in the list).
+    if (e.type == 'message.created' &&
+        e.chat != null &&
+        e.data is Map &&
+        (e.data as Map)['senderId'] != me &&
+        _summaries.any((c) => c.code.toUpperCase() == e.chat && !c.muted)) {
+      ChatSounds.instance.messageReceived();
+    }
 
     // The list follows anything that changes a chat's row.
     if (e.type.startsWith('message.') ||

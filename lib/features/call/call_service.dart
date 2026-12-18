@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_callkit_incoming/entities/entities.dart';
 import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:sinai/features/call/ringtones.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/api_config.dart';
 import 'package:sinai/api/chats_api.dart';
@@ -770,7 +771,11 @@ class CallService {
   /// short system sounds here, so one repeats (only when CallKit doesn't ring).
   void _startRinging() {
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
-    if (!ios) unawaited(_native.invokeMethod('start').catchError((_) {}));
+    if (!ios) {
+      unawaited(_native.invokeMethod('start', {
+        'ringtone': Ringtones.instance.value,
+      }).catchError((_) {}));
+    }
     var tick = 0;
     void beat() {
       HapticFeedback.heavyImpact();

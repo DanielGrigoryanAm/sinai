@@ -24,6 +24,13 @@ class MessageNotifications {
   static bool _ready = false;
 
   static const _channel = 'messages';
+
+  /// The channel of a message sound picked in the profile, and its sound:
+  /// a channel's sound can't change once made, so each pick gets a new
+  /// channel and the last one goes ([useSound]). None: [_channel], with
+  /// the phone's notification sound.
+  static const _soundChannelKey = 'message_sound_channel';
+  static const _soundUriKey = 'message_sound_uri';
   static const _replyAction = 'reply';
   static const _readAction = 'read';
 
@@ -116,6 +123,8 @@ class MessageNotifications {
     final token = data['replyToken'] as String?;
 
     final title = chatName.isNotEmpty ? chatName : (sender ?? '');
+    final soundChannel = await prefs.getString(_soundChannelKey);
+    final soundUri = await prefs.getString(_soundUriKey);
     await _plugin.show(
       id: 0,
       title: title,
@@ -124,8 +133,13 @@ class MessageNotifications {
           jsonEncode({'chatCode': code, 'chatName': chatName, 'token': token}),
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          _channel,
+          soundChannel ?? _channel,
           strings.messages,
+          // Made by [useSound] already; this is for Android 7, which has
+          // no channels.
+          sound: soundChannel == null || soundUri == null
+              ? null
+              : UriAndroidNotificationSound(soundUri),
           icon: 'ic_notification',
           color: const Color(0xFF0ABAB5),
           importance: Importance.high,
@@ -162,6 +176,39 @@ class MessageNotifications {
         ),
       ),
     );
+  }
+
+  /// The message sound picked in the profile ([uri], or `system` for the
+  /// phone's own): a new notification channel with it, the last one
+  /// removed. Android only; iPhones play the file the push names.
+  static Future<void> useSound(String uri, String title) async {
+    if (!_android) return;
+    try {
+      await _init();
+      final android = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      final prefs = SharedPreferencesAsync();
+      final old = await prefs.getString(_soundChannelKey);
+      if (old != null) await android?.deleteNotificationChannel(channelId: old);
+      if (!uri.startsWith('content://') && !uri.startsWith('file://')) {
+        await prefs.remove(_soundChannelKey);
+        await prefs.remove(_soundUriKey);
+        return;
+      }
+      final id = 'messages_${DateTime.now().millisecondsSinceEpoch}';
+      final strings = await _strings();
+      await android?.createNotificationChannel(AndroidNotificationChannel(
+        id,
+        title.isEmpty ? strings.messages : '${strings.messages} · $title',
+        importance: Importance.high,
+        playSound: true,
+        sound: UriAndroidNotificationSound(uri),
+      ));
+      await prefs.setString(_soundChannelKey, id);
+      await prefs.setString(_soundUriKey, uri);
+    } catch (e) {
+      debugPrint('Could not set the message sound: $e');
+    }
   }
 
   /// Reply or Mark as read, from the notification: straight to the
