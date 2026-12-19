@@ -21,6 +21,10 @@ import 'package:sinai/router/app_router.dart';
 /// `assetlinks.json` on the site); without the app the site's page sends
 /// to Google Play with the link in the install referrer, which the app
 /// reads on its first start, so the chat opens after install + sign-in.
+/// iPhones open them in the app too (Universal Links,
+/// `apple-app-site-association`); without it the page copies the link
+/// before sending to the App Store, and the first start reads it from the
+/// clipboard.
 class InviteLinks {
   InviteLinks._();
 
@@ -44,6 +48,12 @@ class InviteLinks {
   /// The waiting link came from the install referrer.
   bool _fromReferrer = false;
 
+  /// The pasteboard, read natively (AppDelegate).
+  static const _clipboard = MethodChannel('sinai/clipboard');
+
+  /// Set once the first start on an iPhone looked at the clipboard.
+  static const _clipboardDoneKey = 'clipboardInviteDone';
+
   /// Starts listening; a link that opened the app comes first.
   void start(AppRouter router) {
     _router = router;
@@ -53,6 +63,30 @@ class InviteLinks {
     // Signed in later (onboarding, or the session came back online).
     AuthApi.instance.current.addListener(run);
     unawaited(_checkReferrer());
+    unawaited(_checkClipboard());
+  }
+
+  /// First start on an iPhone: an invite page copied its link before
+  /// sending to the App Store. Looked at once (the first one asks to allow
+  /// pasting, and only when it holds a web address).
+  Future<void> _checkClipboard() async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_clipboardDoneKey) ?? false) return;
+    await prefs.setBool(_clipboardDoneKey, true);
+    // A link that opened the app comes first.
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    if (_pending != null) return;
+    String? text;
+    try {
+      text = await _clipboard.invokeMethod<String>('inviteLink');
+    } catch (e) {
+      debugPrint('Clipboard invite failed: $e');
+      return;
+    }
+    final uri = text == null ? null : Uri.tryParse(text.trim());
+    if (uri == null || _pending != null) return;
+    _take(uri);
   }
 
   /// Installed from an invite page: Google Play kept "invite=u/<code>"

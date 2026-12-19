@@ -45,6 +45,28 @@ import flutter_callkit_incoming
     let channel = FlutterMethodChannel(
       name: "sinai/clipboard", binaryMessenger: registrar!.messenger())
     channel.setMethodCallHandler { call, result in
+      if call.method == "inviteLink" {
+        // Installed from an invite page, which copied its link: read the
+        // pasteboard only when it holds a web address, so nobody else is
+        // asked to allow pasting.
+        let board = UIPasteboard.general
+        guard board.hasURLs || board.hasStrings else {
+          result(nil)
+          return
+        }
+        board.detectPatterns(for: [\UIPasteboard.DetectedValues.probableWebURL]) { found in
+          DispatchQueue.main.async {
+            guard case .success(let patterns) = found, patterns.contains(\UIPasteboard.DetectedValues.probableWebURL)
+            else {
+              result(nil)
+              return
+            }
+            let text = board.url?.absoluteString ?? board.string
+            result(text?.contains("sinaisar.app/") == true ? text : nil)
+          }
+        }
+        return
+      }
       guard call.method == "link" else {
         result(FlutterMethodNotImplemented)
         return
