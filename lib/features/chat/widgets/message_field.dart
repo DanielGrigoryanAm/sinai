@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:typed_data';
-import 'package:wakelock_plus/wakelock_plus.dart';
+import 'package:sinai/common/screen_awake.dart';
 import 'package:sinai/common/attach_menu.dart';
 import 'package:sinai/common/app_icons.dart';
 import 'package:sinai/common/chat_avatar.dart';
@@ -83,7 +83,7 @@ class _MessageFieldState extends State<MessageField> {
       _recorder.cancel();
       // Only its own hold: a call holds videos too.
       videoHold.value = false;
-      WakelockPlus.disable();
+      ScreenAwake.release('recording');
     }
     _recorder.dispose();
     super.dispose();
@@ -126,7 +126,7 @@ class _MessageFieldState extends State<MessageField> {
 
       if (!mounted) return;
       // The screen stays on while recording, however long it takes.
-      WakelockPlus.enable();
+      ScreenAwake.hold('recording');
       _recordingTime
         ..reset()
         ..start();
@@ -143,7 +143,7 @@ class _MessageFieldState extends State<MessageField> {
 
   void _stopRecordingTimer() {
     videoHold.value = false;
-    WakelockPlus.disable();
+    ScreenAwake.release('recording');
     _recordingTicker?.cancel();
     _recordingTicker = null;
     _levelSubscription?.cancel();

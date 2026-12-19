@@ -136,10 +136,21 @@ class _TickerState extends State<_Ticker> {
   Widget build(BuildContext context) => widget.builder(context, DateTime.now());
 }
 
-class _CallScreen extends StatelessWidget {
+class _CallScreen extends StatefulWidget {
   const _CallScreen({required this.call});
 
   final CallState call;
+
+  @override
+  State<_CallScreen> createState() => _CallScreenState();
+}
+
+class _CallScreenState extends State<_CallScreen> {
+  /// The buttons at the bottom hidden by a tap on the video, so it can be
+  /// seen whole; another tap brings them back.
+  bool _buttonsHidden = false;
+
+  CallState get call => widget.call;
 
   @override
   Widget build(BuildContext context) {
@@ -165,110 +176,151 @@ class _CallScreen extends StatelessWidget {
               )
             : null;
 
+    // Only over a picture, and only while the call goes on: ringing and
+    // its end always show their buttons.
+    final canHide = backdrop != null &&
+        call.phase != CallPhase.incoming &&
+        call.phase != CallPhase.ended;
+    final hidden = _buttonsHidden && canHide;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Material(
         color: _background,
-        child: Stack(
-          children: [
-            if (backdrop != null) ...[
-              Positioned.fill(child: backdrop),
-              // Keeps the name and buttons readable over the picture.
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.black.withAlpha(120),
-                          Colors.transparent,
-                          Colors.transparent,
-                          Colors.black.withAlpha(150),
-                        ],
-                        stops: const [0, 0.25, 0.65, 1],
+        child: GestureDetector(
+          // A tap on the picture, not on a button: hides or shows them.
+          behavior: HitTestBehavior.translucent,
+          onTap: canHide
+              ? () => setState(() => _buttonsHidden = !_buttonsHidden)
+              : null,
+          child: Stack(
+            children: [
+              if (backdrop != null) ...[
+                Positioned.fill(child: backdrop),
+                // Keeps the name readable over the picture.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.black.withAlpha(120),
+                            Colors.transparent,
+                          ],
+                          stops: const [0, 0.25],
+                        ),
                       ),
                     ),
                   ),
+                ),
+                // And the buttons; goes with them.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: AnimatedOpacity(
+                      opacity: hidden ? 0 : 1,
+                      duration: const Duration(milliseconds: 200),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              Colors.black.withAlpha(150),
+                            ],
+                            stops: const [0.65, 1],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              if (theirs && ours)
+                Positioned(
+                  top: padding.top + 12,
+                  right: 16,
+                  width: 104,
+                  height: 148,
+                  child: GestureDetector(
+                    onTap: calls.flipCamera,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: RTCVideoView(
+                        calls.localVideo,
+                        mirror: call.frontCamera,
+                        objectFit:
+                            RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+                      ),
+                    ),
+                  ),
+                ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                    24, padding.top + 8, 24, padding.bottom + 32),
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: call.phase == CallPhase.incoming || over
+                          ? const SizedBox(height: 44)
+                          : _RoundButton(
+                              icon: Icons.keyboard_arrow_down_rounded,
+                              size: 44,
+                              color: Colors.white.withAlpha(24),
+                              onTap: () => calls.minimized.value = true,
+                            ),
+                    ),
+                    if (backdrop == null) ...[
+                      const Spacer(flex: 2),
+                      ChatAvatar(
+                        title: call.peerName,
+                        photoUrl: call.peerPhoto,
+                        size: 112,
+                      ),
+                      const SizedBox(height: 20),
+                    ] else
+                      const SizedBox(height: 4),
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: backdrop == null ? 26 : 22,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    _Ticker(
+                      builder: (context, now) => Text(
+                        _statusText(call, now),
+                        style: TextStyle(
+                          color: Colors.white.withAlpha(190),
+                          fontSize: 16,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                    const Spacer(flex: 3),
+                    if (call.phase == CallPhase.incoming)
+                      _incomingButtons(calls)
+                    else
+                      IgnorePointer(
+                        ignoring: hidden,
+                        child: AnimatedOpacity(
+                          opacity: hidden ? 0 : 1,
+                          duration: const Duration(milliseconds: 200),
+                          child: _callButtons(calls, over),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ],
-            if (theirs && ours)
-              Positioned(
-                top: padding.top + 12,
-                right: 16,
-                width: 104,
-                height: 148,
-                child: GestureDetector(
-                  onTap: calls.flipCamera,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: RTCVideoView(
-                      calls.localVideo,
-                      mirror: call.frontCamera,
-                      objectFit:
-                          RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
-                    ),
-                  ),
-                ),
-              ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                  24, padding.top + 8, 24, padding.bottom + 32),
-              child: Column(
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: call.phase == CallPhase.incoming || over
-                        ? const SizedBox(height: 44)
-                        : _RoundButton(
-                            icon: Icons.keyboard_arrow_down_rounded,
-                            size: 44,
-                            color: Colors.white.withAlpha(24),
-                            onTap: () => calls.minimized.value = true,
-                          ),
-                  ),
-                  if (backdrop == null) ...[
-                    const Spacer(flex: 2),
-                    ChatAvatar(
-                      title: call.peerName,
-                      photoUrl: call.peerPhoto,
-                      size: 112,
-                    ),
-                    const SizedBox(height: 20),
-                  ] else
-                    const SizedBox(height: 4),
-                  Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: backdrop == null ? 26 : 22,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  _Ticker(
-                    builder: (context, now) => Text(
-                      _statusText(call, now),
-                      style: TextStyle(
-                        color: Colors.white.withAlpha(190),
-                        fontSize: 16,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ),
-                  const Spacer(flex: 3),
-                  if (call.phase == CallPhase.incoming)
-                    _incomingButtons(calls)
-                  else
-                    _callButtons(calls, over),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_callkit_incoming/entities/entities.dart';
 import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:sinai/common/screen_awake.dart';
 import 'package:sinai/features/call/ringtones.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/api_config.dart';
@@ -133,7 +134,20 @@ class CallState {
 /// may); later it is only switched on and off, and a `media` signal tells
 /// the other side to show the video or the photo.
 class CallService {
-  CallService([ApiClient? api]) : _api = api ?? ApiClient.instance;
+  CallService([ApiClient? api]) : _api = api ?? ApiClient.instance {
+    state.addListener(_keepScreenOn);
+  }
+
+  /// The screen stays on through a video call (pictures on either side),
+  /// from ringing to the end; a voice call leaves it to the phone (and
+  /// the proximity sensor at the ear).
+  void _keepScreenOn() {
+    final call = state.value;
+    final on = call != null &&
+        call.phase != CallPhase.ended &&
+        (call.video || call.camera || call.remoteVideo);
+    on ? ScreenAwake.hold('call') : ScreenAwake.release('call');
+  }
 
   static final instance = CallService();
 

@@ -42,8 +42,8 @@ void main() {
     expect(window, findsOneWidget);
     // The app stays usable around it.
     expect(find.text('chats').hitTestable(), findsOneWidget);
-    final box = tester.getRect(find.ancestor(
-        of: window, matching: find.byType(AnimatedPositioned)));
+    final box = tester.getRect(
+        find.ancestor(of: window, matching: find.byType(AnimatedPositioned)));
     expect(box.width, 112);
     expect(box.right, greaterThan(700)); // top right of an 800 px screen
 
@@ -74,5 +74,36 @@ void main() {
     await tester.pump();
     expect(find.byIcon(Icons.call_end_rounded), findsNothing);
     expect(find.textContaining('Ann'), findsOneWidget);
+  });
+
+  testWidgets('a tap on the video hides the buttons, another brings them',
+      (tester) async {
+    calls.state.value = CallState(
+      id: '1',
+      chat: 'ABCDEF',
+      peerName: 'Ann',
+      video: true,
+      outgoing: true,
+      phase: CallPhase.active,
+      connectedAt: DateTime.now(),
+      remoteVideo: true,
+    );
+    await tester.pumpWidget(app());
+    await tester.pump();
+    final end = find.byIcon(Icons.call_end_rounded);
+    double opacity() => tester
+        .widget<AnimatedOpacity>(
+            find.ancestor(of: end, matching: find.byType(AnimatedOpacity)))
+        .opacity;
+    expect(opacity(), 1);
+
+    await tester.tapAt(const Offset(400, 300));
+    await tester.pumpAndSettle();
+    expect(opacity(), 0);
+    // Hidden buttons don't take taps: this one brings them back.
+    await tester.tapAt(tester.getCenter(end));
+    await tester.pumpAndSettle();
+    expect(opacity(), 1);
+    expect(calls.state.value, isNotNull);
   });
 }
