@@ -32,6 +32,10 @@ class MainActivity : FlutterActivity() {
     companion object {
         private const val PICK_SYSTEM = 7101
         private const val PICK_FILE = 7102
+
+        /// The newest MainActivity. Normally the only one; see "isLatest".
+        @Volatile
+        private var latest: java.lang.ref.WeakReference<MainActivity>? = null
     }
 
     /// The ringtone of an incoming call, while it rings.
@@ -59,6 +63,7 @@ class MainActivity : FlutterActivity() {
     private var proximity: PowerManager.WakeLock? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        latest = java.lang.ref.WeakReference(this)
         // Opened by answering on the incoming-call screen (maybe on a locked
         // phone): over the lock screen at once, before Flutter even starts.
         if (answeredCall(intent)) overLockScreen(true)
@@ -112,6 +117,9 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sinai/ringtone")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    // Whether this is the newest MainActivity: an older one
+                    // still alive (in another task) leaves calls to it.
+                    "isLatest" -> result.success(latest?.get() === this)
                     "start" -> {
                         startRingtone(call.argument<String>("ringtone"))
                         result.success(null)

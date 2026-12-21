@@ -71,6 +71,18 @@ abstract final class SystemCall {
   /// The call id back from a CallKit id.
   static String callId(String uuid) => uuid.replaceAll('-', '');
 
+  /// Android: whether this app screen is the newest one. An older one may
+  /// still be alive in another task (opened before answering on the call
+  /// screen brought up a new one); it leaves the call to the newest.
+  static Future<bool> isLatestScreen() async {
+    if (_ios) return true;
+    try {
+      return await _native.invokeMethod<bool>('isLatest') ?? true;
+    } catch (_) {
+      return true;
+    }
+  }
+
   /// Rings with the chosen melody ([Ringtones]) over everything, even
   /// when locked.
   static Future<void> showIncoming(Map<String, dynamic> data) async {

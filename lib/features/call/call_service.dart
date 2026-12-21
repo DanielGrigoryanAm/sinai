@@ -433,6 +433,15 @@ class CallService {
       // or start its call service.
       _overLock(true);
       await _waitVisible();
+      // Another app screen opened for the answer takes the call: an older
+      // one, still alive in the background, answering too would be turned
+      // away by the backend and end the call on its side (2026-12-21).
+      if (!_onScreen && !await SystemCall.isLatestScreen()) {
+        debugPrint('Answered call $id left to the newer app screen');
+        _takingSystem.remove(id);
+        if (!busy) _overLock(false);
+        return;
+      }
       // Out of the Telecom call before the microphone opens: inside it the
       // system owns the sound and the speaker can't be used. (On iPhones it
       // stays CallKit's, see [SystemCall].)
