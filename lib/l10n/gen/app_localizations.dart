@@ -555,7 +555,7 @@ abstract class AppLocalizations {
   /// No description provided for @switchAccountMessage.
   ///
   /// In en, this message translates to:
-  /// **'This {what} already belongs to another S-Kap account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.'**
+  /// **'This {what} already belongs to another SKap account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.'**
   String switchAccountMessage(String what);
 
   /// No description provided for @couldNotSignIn.
@@ -585,7 +585,7 @@ abstract class AppLocalizations {
   /// No description provided for @versionNoLongerWorks.
   ///
   /// In en, this message translates to:
-  /// **'This version of S-Kap no longer works. Update the app to keep chatting.'**
+  /// **'This version of SKap no longer works. Update the app to keep chatting.'**
   String get versionNoLongerWorks;
 
   /// No description provided for @previewHi.
@@ -1143,13 +1143,13 @@ abstract class AppLocalizations {
   /// No description provided for @sharePersonText.
   ///
   /// In en, this message translates to:
-  /// **'Message me in S-Kap: {link}'**
+  /// **'Message me in SKap: {link}'**
   String sharePersonText(String link);
 
   /// No description provided for @shareChatText.
   ///
   /// In en, this message translates to:
-  /// **'Join my chat \"{name}\" in S-Kap: {link}'**
+  /// **'Join my chat \"{name}\" in SKap: {link}'**
   String shareChatText(String name, String link);
 
   /// No description provided for @chatReady.
@@ -1647,7 +1647,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcome.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to S-Kap'**
+  /// **'Welcome to SKap'**
   String get welcome;
 
   /// No description provided for @onboardingText.
@@ -1689,13 +1689,13 @@ abstract class AppLocalizations {
   /// No description provided for @googleInUseMessage.
   ///
   /// In en, this message translates to:
-  /// **'This Google account already belongs to another S-Kap account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.'**
+  /// **'This Google account already belongs to another SKap account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.'**
   String get googleInUseMessage;
 
   /// No description provided for @errUseGoogle.
   ///
   /// In en, this message translates to:
-  /// **'This email already has an S-Kap account. Sign in with Google'**
+  /// **'This email already has an SKap account. Sign in with Google'**
   String get errUseGoogle;
 
   /// No description provided for @couldNotOpenChat.
@@ -2007,13 +2007,13 @@ abstract class AppLocalizations {
   /// No description provided for @ringtoneHint.
   ///
   /// In en, this message translates to:
-  /// **'Calls from S-Kap ring with the melody picked here; the phone\'s other calls keep theirs.'**
+  /// **'Calls from SKap ring with the melody picked here; the phone\'s other calls keep theirs.'**
   String get ringtoneHint;
 
   /// No description provided for @ringtoneIosHint.
   ///
   /// In en, this message translates to:
-  /// **'On iPhone, calls from S-Kap ring with the ringtone set in Settings → Sounds & Haptics.'**
+  /// **'On iPhone, calls from SKap ring with the ringtone set in Settings → Sounds & Haptics.'**
   String get ringtoneIosHint;
 
   /// No description provided for @messageSound.
@@ -2037,13 +2037,13 @@ abstract class AppLocalizations {
   /// No description provided for @messageSoundHint.
   ///
   /// In en, this message translates to:
-  /// **'New messages in S-Kap sound like this; other apps keep their own sounds.'**
+  /// **'New messages in SKap sound like this; other apps keep their own sounds.'**
   String get messageSoundHint;
 
   /// No description provided for @messageSoundIosHint.
   ///
   /// In en, this message translates to:
-  /// **'New messages in S-Kap sound like this; other apps keep their own sounds. The file is cut to 30 seconds.'**
+  /// **'New messages in SKap sound like this; other apps keep their own sounds. The file is cut to 30 seconds.'**
   String get messageSoundIosHint;
 
   /// No description provided for @soundSent.
@@ -2277,13 +2277,13 @@ abstract class AppLocalizations {
   /// No description provided for @scanQrHint.
   ///
   /// In en, this message translates to:
-  /// **'Point the camera at a S-Kap QR code'**
+  /// **'Point the camera at an SKap QR code'**
   String get scanQrHint;
 
   /// No description provided for @notSinaiQr.
   ///
   /// In en, this message translates to:
-  /// **'That\'s not a S-Kap code'**
+  /// **'That\'s not an SKap code'**
   String get notSinaiQr;
 
   /// No description provided for @ownQrCode.

@@ -177,7 +177,7 @@ class CallkitSoundPlayerManager(private val context: Context) {
             return getDefaultRingtoneUri(useSystemDefault = true)
         }
 
-        // S-Kap: a melody the user picked, from the phone's ringtones
+        // SKap: a melody the user picked, from the phone's ringtones
         // (content://) or their own file copied into the app (file://).
         if (fileName.startsWith("content://") || fileName.startsWith("file://")) {
             return Uri.parse(fileName)

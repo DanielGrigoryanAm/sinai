@@ -6,7 +6,7 @@
 Chats that open with a code. Share photos and voice messages, call, plan together, and play chess without leaving the conversation.
 
 ### Description
-S-Kap is a messenger for the people you choose. Create a chat, share its code, and start talking. No phone number needed.
+SKap is a messenger for the people you choose. Create a chat, share its code, and start talking. No phone number needed.
 
 CHATS BY CODE
 • Every chat has its own code: send it as a link or show it as a QR code
@@ -49,7 +49,7 @@ messenger,chat,group,private,voice,video,call,chess,checkers,games,poll,todo,fri
 Чаты, которые открываются по коду. Делитесь фото и голосовыми, звоните, планируйте вместе и играйте в шахматы прямо в переписке.
 
 ### Description
-S-Kap — мессенджер для тех, кого выбираете вы. Создайте чат, отправьте его код и начните общаться. Номер телефона не нужен.
+SKap — мессенджер для тех, кого выбираете вы. Создайте чат, отправьте его код и начните общаться. Номер телефона не нужен.
 
 ЧАТЫ ПО КОДУ
 • У каждого чата свой код: отправьте его ссылкой или покажите как QR-код

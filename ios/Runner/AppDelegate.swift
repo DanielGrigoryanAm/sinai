@@ -222,9 +222,9 @@ extension AppDelegate: PKPushRegistryDelegate {
     let left = deadline / 1000 - Date().timeIntervalSince1970
 
     let call = flutter_callkit_incoming.Data(
-      id: uuid.uuidString.lowercased(), nameCaller: name.isEmpty ? "S-Kap" : name,
-      handle: "S-Kap", type: video ? 1 : 0)
-    call.appName = "S-Kap"
+      id: uuid.uuidString.lowercased(), nameCaller: name.isEmpty ? "SKap" : name,
+      handle: "SKap", type: video ? 1 : 0)
+    call.appName = "SKap"
     call.iconName = ""
     call.duration = Int(max(1, min(left, 60)) * 1000)
     call.supportsHolding = false

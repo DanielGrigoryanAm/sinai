@@ -240,7 +240,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String switchAccountMessage(String what) {
-    return 'Este $what ya pertenece a otra cuenta de S-Kap. Al iniciar sesión con ella, reemplazará tu cuenta actual en este teléfono y sus chats dejarán de estar disponibles aquí.';
+    return 'Este $what ya pertenece a otra cuenta de SKap. Al iniciar sesión con ella, reemplazará tu cuenta actual en este teléfono y sus chats dejarán de estar disponibles aquí.';
   }
 
   @override
@@ -257,7 +257,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get versionNoLongerWorks =>
-      'Esta versión de S-Kap ya no funciona. Actualiza la app para seguir chateando.';
+      'Esta versión de SKap ya no funciona. Actualiza la app para seguir chateando.';
 
   @override
   String get previewHi => '¡Hola! ¿Qué tal?';
@@ -579,12 +579,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String sharePersonText(String link) {
-    return 'Escríbeme en S-Kap: $link';
+    return 'Escríbeme en SKap: $link';
   }
 
   @override
   String shareChatText(String name, String link) {
-    return 'Únete a mi chat \"$name\" en S-Kap: $link';
+    return 'Únete a mi chat \"$name\" en SKap: $link';
   }
 
   @override
@@ -852,7 +852,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get resendCode => 'Reenviar código';
 
   @override
-  String get welcome => 'Bienvenido a S-Kap';
+  String get welcome => 'Bienvenido an SKap';
 
   @override
   String get onboardingText =>
@@ -876,11 +876,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get googleInUseMessage =>
-      'Esta cuenta de Google ya pertenece a otra cuenta de S-Kap. Al iniciar sesión con ella, reemplazará tu cuenta actual en este teléfono y sus chats dejarán de estar disponibles aquí.';
+      'Esta cuenta de Google ya pertenece a otra cuenta de SKap. Al iniciar sesión con ella, reemplazará tu cuenta actual en este teléfono y sus chats dejarán de estar disponibles aquí.';
 
   @override
   String get errUseGoogle =>
-      'Este correo ya tiene una cuenta de S-Kap. Inicia sesión con Google';
+      'Este correo ya tiene una cuenta de SKap. Inicia sesión con Google';
 
   @override
   String get couldNotOpenChat => 'No se pudo abrir el chat';
@@ -1054,11 +1054,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ringtoneHint =>
-      'Las llamadas de S-Kap sonarán con la melodía elegida aquí; las demás llamadas del teléfono, con la suya.';
+      'Las llamadas de SKap sonarán con la melodía elegida aquí; las demás llamadas del teléfono, con la suya.';
 
   @override
   String get ringtoneIosHint =>
-      'En el iPhone, las llamadas de S-Kap suenan con el tono elegido en Ajustes → Sonidos y vibraciones.';
+      'En el iPhone, las llamadas de SKap suenan con el tono elegido en Ajustes → Sonidos y vibraciones.';
 
   @override
   String get messageSound => 'Sonido de mensajes';
@@ -1071,11 +1071,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get messageSoundHint =>
-      'Los mensajes nuevos de S-Kap sonarán así; las demás apps mantienen sus sonidos.';
+      'Los mensajes nuevos de SKap sonarán así; las demás apps mantienen sus sonidos.';
 
   @override
   String get messageSoundIosHint =>
-      'Los mensajes nuevos de S-Kap sonarán así; las demás apps mantienen sus sonidos. El archivo se recorta a 30 segundos.';
+      'Los mensajes nuevos de SKap sonarán así; las demás apps mantienen sus sonidos. El archivo se recorta a 30 segundos.';
 
   @override
   String get soundSent => 'Sonido al enviar';
@@ -1196,10 +1196,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get scanQr => 'Escanear QR';
 
   @override
-  String get scanQrHint => 'Apunta la cámara a un código QR de S-Kap';
+  String get scanQrHint => 'Apunta la cámara a un código QR de SKap';
 
   @override
-  String get notSinaiQr => 'Ese no es un código de S-Kap';
+  String get notSinaiQr => 'Ese no es un código de SKap';
 
   @override
   String get ownQrCode => 'Ese es tu propio código';

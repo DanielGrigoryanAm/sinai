@@ -1,4 +1,4 @@
-# S-Kap (repo `sinai`) — Flutter messenger
+# SKap (repo `sinai`) — Flutter messenger
 
 Chats joined by a 6-letter code, with photos, voice, reactions, games
 (chess, checkers, tic-tac-toe) and YouTube watched together. Android and

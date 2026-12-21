@@ -193,7 +193,7 @@ Future<void> showSystemAlarm(Map<String, dynamic> data) async {
         : timer
             ? l10n.alarmTimeUp
             : l10n.alarm,
-    appName: 'S-Kap',
+    appName: 'SKap',
     handle: [
       timer ? l10n.timer : l10n.alarm,
       if (chatName.isNotEmpty) chatName,

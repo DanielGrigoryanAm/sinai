@@ -98,8 +98,8 @@ abstract final class SystemCall {
     final ringtone = await Ringtones.instance.saved();
     await FlutterCallkitIncoming.showCallkitIncoming(CallKitParams(
       id: uuid(id),
-      nameCaller: name.isEmpty ? 'S-Kap' : name,
-      appName: 'S-Kap',
+      nameCaller: name.isEmpty ? 'SKap' : name,
+      appName: 'SKap',
       handle: video ? l10n.videoCall : l10n.call,
       type: video ? 1 : 0,
       duration: left,

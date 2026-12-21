@@ -240,7 +240,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String switchAccountMessage(String what) {
-    return 'Այս $what-ն արդեն պատկանում է S-Kap-ի մեկ այլ հաշվի։ Դրանով մուտք գործելը կփոխարինի ձեր ներկայիս հաշիվն այս հեռախոսում, և դրա զրույցներն այստեղ այլևս հասանելի չեն լինի։';
+    return 'Այս $what-ն արդեն պատկանում է SKap-ի մեկ այլ հաշվի։ Դրանով մուտք գործելը կփոխարինի ձեր ներկայիս հաշիվն այս հեռախոսում, և դրա զրույցներն այստեղ այլևս հասանելի չեն լինի։';
   }
 
   @override
@@ -257,7 +257,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get versionNoLongerWorks =>
-      'S-Kap-ի այս տարբերակն այլևս չի աշխատում։ Թարմացրեք հավելվածը՝ զրուցելը շարունակելու համար։';
+      'SKap-ի այս տարբերակն այլևս չի աշխատում։ Թարմացրեք հավելվածը՝ զրուցելը շարունակելու համար։';
 
   @override
   String get previewHi => 'Բարև։ Ինչպե՞ս ես';
@@ -583,12 +583,12 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String sharePersonText(String link) {
-    return 'Գրիր ինձ S-Kap-ում՝ $link';
+    return 'Գրիր ինձ SKap-ում՝ $link';
   }
 
   @override
   String shareChatText(String name, String link) {
-    return 'Միացիր իմ «$name» զրույցին S-Kap-ում՝ $link';
+    return 'Միացիր իմ «$name» զրույցին SKap-ում՝ $link';
   }
 
   @override
@@ -860,7 +860,7 @@ class AppLocalizationsHy extends AppLocalizations {
   String get resendCode => 'Կրկին ուղարկել կոդը';
 
   @override
-  String get welcome => 'Բարի գալուստ S-Kap';
+  String get welcome => 'Բարի գալուստ SKap';
 
   @override
   String get onboardingText =>
@@ -884,11 +884,11 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get googleInUseMessage =>
-      'Այս Google հաշիվն արդեն պատկանում է S-Kap-ի մեկ այլ հաշվի։ Դրանով մուտք գործելը կփոխարինի ձեր ներկայիս հաշիվն այս հեռախոսում, և դրա զրույցներն այստեղ այլևս հասանելի չեն լինի։';
+      'Այս Google հաշիվն արդեն պատկանում է SKap-ի մեկ այլ հաշվի։ Դրանով մուտք գործելը կփոխարինի ձեր ներկայիս հաշիվն այս հեռախոսում, և դրա զրույցներն այստեղ այլևս հասանելի չեն լինի։';
 
   @override
   String get errUseGoogle =>
-      'Այս էլ. հասցեով արդեն կա S-Kap հաշիվ։ Մուտք գործեք Google-ով';
+      'Այս էլ. հասցեով արդեն կա SKap հաշիվ։ Մուտք գործեք Google-ով';
 
   @override
   String get couldNotOpenChat => 'Չհաջողվեց բացել զրույցը';
@@ -1060,11 +1060,11 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get ringtoneHint =>
-      'S-Kap-ի զանգերը կհնչեն այստեղ ընտրված մեղեդով, հեռախոսի սովորական զանգերը՝ իրենցով։';
+      'SKap-ի զանգերը կհնչեն այստեղ ընտրված մեղեդով, հեռախոսի սովորական զանգերը՝ իրենցով։';
 
   @override
   String get ringtoneIosHint =>
-      'iPhone-ում S-Kap-ի զանգերը հնչում են Կարգավորումներ → Ձայներ բաժնում ընտրված մեղեդով։';
+      'iPhone-ում SKap-ի զանգերը հնչում են Կարգավորումներ → Ձայներ բաժնում ընտրված մեղեդով։';
 
   @override
   String get messageSound => 'Հաղորդագրությունների ձայն';
@@ -1077,11 +1077,11 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get messageSoundHint =>
-      'S-Kap-ի նոր հաղորդագրությունները կհնչեն այսպես, մյուս հավելվածների ձայնը չի փոխվի։';
+      'SKap-ի նոր հաղորդագրությունները կհնչեն այսպես, մյուս հավելվածների ձայնը չի փոխվի։';
 
   @override
   String get messageSoundIosHint =>
-      'S-Kap-ի նոր հաղորդագրությունները կհնչեն այսպես, մյուս հավելվածների ձայնը չի փոխվի։ Ֆայլը կտրվում է մինչև 30 վայրկյան։';
+      'SKap-ի նոր հաղորդագրությունները կհնչեն այսպես, մյուս հավելվածների ձայնը չի փոխվի։ Ֆայլը կտրվում է մինչև 30 վայրկյան։';
 
   @override
   String get soundSent => 'Ուղարկելու ձայն';
@@ -1207,10 +1207,10 @@ class AppLocalizationsHy extends AppLocalizations {
   String get scanQr => 'Սկանավորել QR';
 
   @override
-  String get scanQrHint => 'Ուղղեք տեսախցիկը S-Kap-ի QR կոդին';
+  String get scanQrHint => 'Ուղղեք տեսախցիկը SKap-ի QR կոդին';
 
   @override
-  String get notSinaiQr => 'Սա S-Kap-ի կոդ չէ';
+  String get notSinaiQr => 'Սա SKap-ի կոդ չէ';
 
   @override
   String get ownQrCode => 'Սա ձեր սեփական կոդն է';

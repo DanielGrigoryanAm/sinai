@@ -240,7 +240,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String switchAccountMessage(String what) {
-    return 'Этот $what уже привязан к другому аккаунту S-Kap. Если войти в него, он заменит ваш текущий аккаунт на этом телефоне, и его чаты здесь больше не будут доступны.';
+    return 'Этот $what уже привязан к другому аккаунту SKap. Если войти в него, он заменит ваш текущий аккаунт на этом телефоне, и его чаты здесь больше не будут доступны.';
   }
 
   @override
@@ -257,7 +257,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get versionNoLongerWorks =>
-      'Эта версия S-Kap больше не работает. Обновите приложение, чтобы продолжить общение.';
+      'Эта версия SKap больше не работает. Обновите приложение, чтобы продолжить общение.';
 
   @override
   String get previewHi => 'Привет! Как дела?';
@@ -583,12 +583,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String sharePersonText(String link) {
-    return 'Напиши мне в S-Kap: $link';
+    return 'Напиши мне в SKap: $link';
   }
 
   @override
   String shareChatText(String name, String link) {
-    return 'Заходи в мой чат «$name» в S-Kap: $link';
+    return 'Заходи в мой чат «$name» в SKap: $link';
   }
 
   @override
@@ -857,7 +857,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resendCode => 'Отправить код ещё раз';
 
   @override
-  String get welcome => 'Добро пожаловать в S-Kap';
+  String get welcome => 'Добро пожаловать в SKap';
 
   @override
   String get onboardingText =>
@@ -881,11 +881,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get googleInUseMessage =>
-      'Этот аккаунт Google уже привязан к другому аккаунту S-Kap. Если войти в него, он заменит ваш текущий аккаунт на этом телефоне, и его чаты здесь больше не будут доступны.';
+      'Этот аккаунт Google уже привязан к другому аккаунту SKap. Если войти в него, он заменит ваш текущий аккаунт на этом телефоне, и его чаты здесь больше не будут доступны.';
 
   @override
   String get errUseGoogle =>
-      'С этой почтой уже есть аккаунт S-Kap. Войдите через Google';
+      'С этой почтой уже есть аккаунт SKap. Войдите через Google';
 
   @override
   String get couldNotOpenChat => 'Не удалось открыть чат';
@@ -1060,11 +1060,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ringtoneHint =>
-      'Звонки из S-Kap будут звучать выбранной здесь мелодией, обычные звонки телефона — своей.';
+      'Звонки из SKap будут звучать выбранной здесь мелодией, обычные звонки телефона — своей.';
 
   @override
   String get ringtoneIosHint =>
-      'На iPhone звонки из S-Kap звучат мелодией, выбранной в Настройки → Звуки, тактильные сигналы.';
+      'На iPhone звонки из SKap звучат мелодией, выбранной в Настройки → Звуки, тактильные сигналы.';
 
   @override
   String get messageSound => 'Звук сообщений';
@@ -1077,11 +1077,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get messageSoundHint =>
-      'Так будут звучать новые сообщения S-Kap, у других приложений звук останется своим.';
+      'Так будут звучать новые сообщения SKap, у других приложений звук останется своим.';
 
   @override
   String get messageSoundIosHint =>
-      'Так будут звучать новые сообщения S-Kap, у других приложений звук останется своим. Файл обрезается до 30 секунд.';
+      'Так будут звучать новые сообщения SKap, у других приложений звук останется своим. Файл обрезается до 30 секунд.';
 
   @override
   String get soundSent => 'Звук отправки';
@@ -1202,10 +1202,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scanQr => 'Сканировать QR';
 
   @override
-  String get scanQrHint => 'Наведите камеру на QR-код S-Kap';
+  String get scanQrHint => 'Наведите камеру на QR-код SKap';
 
   @override
-  String get notSinaiQr => 'Это не код S-Kap';
+  String get notSinaiQr => 'Это не код SKap';
 
   @override
   String get ownQrCode => 'Это ваш собственный код';

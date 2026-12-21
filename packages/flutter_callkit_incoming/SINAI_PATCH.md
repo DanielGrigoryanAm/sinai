@@ -1,4 +1,4 @@
-# flutter_callkit_incoming 3.1.6, patched for S-Kap
+# flutter_callkit_incoming 3.1.6, patched for SKap
 
 A copy of the pub.dev package (MIT, see LICENSE) with two changes:
 

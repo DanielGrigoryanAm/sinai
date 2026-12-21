@@ -305,7 +305,7 @@ class MainActivity : FlutterActivity() {
 
     // The message sound of one's own. The system plays notification
     // sounds itself, so it must be able to read the file: from Android 10
-    // it goes among the phone's notification sounds (Notifications/S-Kap,
+    // it goes among the phone's notification sounds (Notifications/S-Kap, the folder named before the app became SKap,
     // no permission needed for the app's own files); before that it stays
     // in the app and the system is let read it.
     private fun copyNotificationSound(source: Uri): Map<String, String>? = try {
@@ -324,7 +324,7 @@ class MainActivity : FlutterActivity() {
                 // Left from an earlier install: no longer the app's to delete.
             }
             val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, "S-Kap $title.$ext")
+                put(MediaStore.MediaColumns.DISPLAY_NAME, "SKap $title.$ext")
                 put(MediaStore.MediaColumns.MIME_TYPE, contentResolver.getType(source) ?: "audio/*")
                 put(MediaStore.MediaColumns.RELATIVE_PATH, folder)
                 put(MediaStore.Audio.Media.IS_NOTIFICATION, 1)

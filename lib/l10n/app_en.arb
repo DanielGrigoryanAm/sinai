@@ -81,7 +81,7 @@
   "waitStillSending": "Wait a moment, it is still sending",
   "googleNotSetUp": "Google sign-in is not set up for this app yet",
   "switchAccountTitle": "Switch account?",
-  "switchAccountMessage": "This {what} already belongs to another S-Kap account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.",
+  "switchAccountMessage": "This {what} already belongs to another SKap account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.",
   "@switchAccountMessage": {
     "placeholders": {
       "what": {
@@ -93,7 +93,7 @@
   "newVersionAvailable": "A new version is available",
   "update": "Update",
   "updateRequired": "Update required",
-  "versionNoLongerWorks": "This version of S-Kap no longer works. Update the app to keep chatting.",
+  "versionNoLongerWorks": "This version of SKap no longer works. Update the app to keep chatting.",
   "previewHi": "Hi! How are you?",
   "previewGreat": "Great, thanks! 😊",
   "googleDidNotConfirm": "Google did not confirm the account",
@@ -287,7 +287,7 @@
       }
     }
   },
-  "sharePersonText": "Message me in S-Kap: {link}",
+  "sharePersonText": "Message me in SKap: {link}",
   "@sharePersonText": {
     "placeholders": {
       "link": {
@@ -295,7 +295,7 @@
       }
     }
   },
-  "shareChatText": "Join my chat \"{name}\" in S-Kap: {link}",
+  "shareChatText": "Join my chat \"{name}\" in SKap: {link}",
   "@shareChatText": {
     "placeholders": {
       "name": {
@@ -416,7 +416,7 @@
     }
   },
   "resendCode": "Resend code",
-  "welcome": "Welcome to S-Kap",
+  "welcome": "Welcome to SKap",
   "onboardingText": "Sign in to start. Your name and chats stay with your account, on any phone.",
   "onboardingHeadline": "Chats you join\nwith a six-letter code",
   "@onboardingHeadline": {"description": "Big text on the first screen, under the app icon drawn as a drop of water"},
@@ -425,8 +425,8 @@
   "continueWithGoogle": "Continue with Google",
   "continueWithApple": "Continue with Apple",
   "addGoogleAccount": "Add a Google account",
-  "googleInUseMessage": "This Google account already belongs to another S-Kap account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.",
-  "errUseGoogle": "This email already has an S-Kap account. Sign in with Google",
+  "googleInUseMessage": "This Google account already belongs to another SKap account. Signing in to it replaces your current account on this phone, and its chats will no longer be available here.",
+  "errUseGoogle": "This email already has an SKap account. Sign in with Google",
   "couldNotOpenChat": "Could not open the chat",
   "noOneHasCode": "No one has this code. Check it and try again.",
   "message": "Message",
@@ -516,13 +516,13 @@
   "ringtoneSystem": "Phone's ringtone",
   "ringtoneFromPhone": "Phone's ringtones",
   "ringtoneFromFile": "Own file",
-  "ringtoneHint": "Calls from S-Kap ring with the melody picked here; the phone's other calls keep theirs.",
-  "ringtoneIosHint": "On iPhone, calls from S-Kap ring with the ringtone set in Settings → Sounds & Haptics.",
+  "ringtoneHint": "Calls from SKap ring with the melody picked here; the phone's other calls keep theirs.",
+  "ringtoneIosHint": "On iPhone, calls from SKap ring with the ringtone set in Settings → Sounds & Haptics.",
   "messageSound": "Message sound",
   "messageSoundSystem": "Phone's notification sound",
   "messageSoundFromPhone": "Phone's notification sounds",
-  "messageSoundHint": "New messages in S-Kap sound like this; other apps keep their own sounds.",
-  "messageSoundIosHint": "New messages in S-Kap sound like this; other apps keep their own sounds. The file is cut to 30 seconds.",
+  "messageSoundHint": "New messages in SKap sound like this; other apps keep their own sounds.",
+  "messageSoundIosHint": "New messages in SKap sound like this; other apps keep their own sounds. The file is cut to 30 seconds.",
   "soundSent": "Sound when sending",
   "soundReceived": "Sound of new messages",
   "soundTyping": "Sound when someone types",
@@ -575,8 +575,8 @@
   "tryAgain": "Try again",
   "watchingYouTube": "Watching YouTube",
   "scanQr": "Scan QR code",
-  "scanQrHint": "Point the camera at a S-Kap QR code",
-  "notSinaiQr": "That's not a S-Kap code",
+  "scanQrHint": "Point the camera at an SKap QR code",
+  "notSinaiQr": "That's not an SKap code",
   "ownQrCode": "That's your own code",
   "noCameraForQr": "No access to the camera. Allow it in the phone's settings.",
   "qrCode": "QR code",

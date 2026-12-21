@@ -1,11 +1,11 @@
 {
-    "name": "S-Kap",
-    "short_name": "S-Kap",
+    "name": "SKap",
+    "short_name": "SKap",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "S-Kap: chats you join with a code.",
+    "description": "SKap: chats you join with a code.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -9,7 +9,7 @@ import android.graphics.drawable.GradientDrawable;
 object AppUtils {
     fun getAppIntent(context: Context, action: String? = null, data: Bundle? = null): Intent? {
         val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.cloneFilter()
-        // S-Kap: NEW_TASK, so the app's own task (its MainActivity, found by
+        // SKap: NEW_TASK, so the app's own task (its MainActivity, found by
         // component) is brought up. Without it the app opened from
         // TransparentActivity's task, as a second MainActivity with a second
         // Flutter engine beside the first, and both took the call.
