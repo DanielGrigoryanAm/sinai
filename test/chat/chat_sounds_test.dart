@@ -20,18 +20,19 @@ void main() {
         .handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   });
 
-  test('sent and received on, typing off by default', () async {
+  test('all off by default', () async {
     SharedPreferences.setMockInitialValues({});
     final s = ChatSounds.instance;
     await s.load();
     s.messageSent();
+    s.messageReceived();
     s.startedTyping();
     await Future<void>.delayed(Duration.zero);
-    expect(played, [ChatSounds.sendAsset]);
+    expect(played, isEmpty);
   });
 
   test('a burst of messages sounds once', () async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'sound_received': true});
     final s = ChatSounds.instance;
     await s.load();
     s.messageReceived();
@@ -42,7 +43,7 @@ void main() {
   });
 
   test('turned off stays quiet; turned on plays once', () async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'sound_sent': true});
     final s = ChatSounds.instance;
     await s.load();
     await s.setSent(false);
@@ -54,7 +55,7 @@ void main() {
   });
 
   test('silent while the app is in the background', () async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'sound_sent': true});
     await ChatSounds.instance.load();
     WidgetsBinding.instance
         .handleAppLifecycleStateChanged(AppLifecycleState.paused);

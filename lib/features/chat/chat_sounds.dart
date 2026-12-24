@@ -23,8 +23,10 @@ class ChatSounds {
   static const receiveAsset = 'assets/sounds/receive.wav';
   static const typingAsset = 'assets/sounds/typing.wav';
 
-  final sent = ValueNotifier<bool>(true);
-  final received = ValueNotifier<bool>(true);
+  // All off until turned on in Profile → Appearance: the app stays as
+  // quiet as it was before these sounds came.
+  final sent = ValueNotifier<bool>(false);
+  final received = ValueNotifier<bool>(false);
   final typing = ValueNotifier<bool>(false);
 
   static const _sentKey = 'sound_sent';
@@ -35,8 +37,8 @@ class ChatSounds {
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
-    sent.value = prefs.getBool(_sentKey) ?? true;
-    received.value = prefs.getBool(_receivedKey) ?? true;
+    sent.value = prefs.getBool(_sentKey) ?? false;
+    received.value = prefs.getBool(_receivedKey) ?? false;
     typing.value = prefs.getBool(_typingKey) ?? false;
   }
 
