@@ -116,6 +116,15 @@ class _ChatHeaderState extends State<ChatHeader> {
           constraints.maxHeight / 2 - top - 105 - 48,
         )
         .clamp(120.0, double.infinity);
+    // Pulled larger, a board grows to the notch's full width, as long as
+    // some of the chat still shows under it.
+    final boardMax = math.max(
+      chessSize,
+      math.min(
+        width - 2 * (NotchShape.fillet + _notchInset),
+        constraints.maxHeight - top - 105 - 48 - 140,
+      ),
+    );
     // Battleship's cells are tapped, so its field takes the notch's whole
     // width, as long as the screen above the keyboard has room for it.
     final seaSize = math
@@ -161,13 +170,16 @@ class _ChatHeaderState extends State<ChatHeader> {
             guest: widget.guest,
             narrowWidth: width - 2 * (EdgeTab.width + 6),
             wide: ChatGames.shown(_chat).isWide,
+            boardResizable: ChatGames.shown(_chat) != ChatGameType.sea,
             top: 0,
             onTap: onInfo,
-            board: (_, actions) => ChatGames(
+            board: (_, actions, scale) => ChatGames(
               chatCode: widget.chatCode,
               chat: _chat,
               chessSize: chessSize,
               seaSize: seaSize,
+              maxSize: boardMax,
+              scale: scale,
               actions: actions,
             ),
             boardHasActions: ChatGames.showsActions(_chat),
@@ -349,6 +361,7 @@ class _Notch extends StatefulWidget {
     required this.top,
     required this.narrowWidth,
     required this.wide,
+    this.boardResizable = false,
     required this.board,
     this.boardHasActions = false,
     required this.onStartGame,
@@ -393,11 +406,16 @@ class _Notch extends StatefulWidget {
   /// The board needs the full width: the notch spreads out while showing it.
   final bool wide;
 
+  /// The board shown can be pulled larger and pushed smaller (chess,
+  /// checkers, tic-tac-toe; not battleship, already at full width).
+  final bool boardResizable;
+
   /// Shown under the name while the notch is pulled far down; armed once
   /// it's pulled far enough that letting go starts a game. [actions] are
   /// the restart and cancel icons, for a board that wants them in its own
-  /// row (battleship's placing) and says so with [boardHasActions].
-  final Widget Function(bool armed, List<Widget> actions) board;
+  /// row (battleship's placing) and says so with [boardHasActions];
+  /// [scale] its size from smallest (0) to the notch's full width (1).
+  final Widget Function(bool armed, List<Widget> actions, double scale) board;
 
   /// The board shows the restart and cancel icons itself.
   final bool boardHasActions;
@@ -477,6 +495,15 @@ class _NotchState extends State<_Notch>
       _onWatchRequest();
       _onBoardRequest();
     });
+    if (!_boardScaleLoaded) {
+      SharedPreferences.getInstance().then((prefs) {
+        _boardScaleLoaded = true;
+        final saved = prefs.getDouble(_boardScaleKey);
+        if (saved != null && mounted && !_resizing) {
+          setState(() => _boardScale = saved.clamp(0.0, 1.0));
+        }
+      });
+    }
     if (_savedOpen == null) {
       SharedPreferences.getInstance().then((prefs) {
         _savedOpen = prefs.getBool(_prefKey) ?? false;
@@ -516,6 +543,23 @@ class _NotchState extends State<_Notch>
   static const _boardPeek = 30.0;
 
   bool _showBoard = false;
+
+  /// The board's size, 0 smallest to 1 the notch's full width: pulling
+  /// down with the board open grows it, pushing up shrinks it. Kept for
+  /// all chats and between launches; bigger than the smallest at first.
+  static double _boardScale = 0.5;
+  static bool _boardScaleLoaded = false;
+  static const _boardScaleKey = 'chat_board_scale';
+
+  /// Finger travel from the smallest board to the biggest.
+  static const _boardResizeDistance = 260.0;
+
+  /// This gesture resizes the open board instead of pulling the notch.
+  bool _resizing = false;
+
+  /// While resizing: the finger's place on the way from the smallest
+  /// board (0) to the biggest ([_boardResizeDistance]); goes past both.
+  double _resizePos = 0;
 
   /// A game was started here and its board hasn't come yet.
   bool _starting = false;
@@ -594,6 +638,12 @@ class _NotchState extends State<_Notch>
   void _start(DragStartDetails _) {
     _gestureDy = 0;
     _stepBack = _open.value >= 1 && (_showBoard || _showMenu || _showWatch);
+    _resizing = _open.value >= 1 &&
+        _showBoard &&
+        !_showWatch &&
+        !widget.gameTaken &&
+        widget.boardResizable;
+    _resizePos = _boardScale * _boardResizeDistance;
     _open.stop();
     holdStretch();
     _drag = _open.value * _openDistance + travelFor(pull);
@@ -611,8 +661,50 @@ class _NotchState extends State<_Notch>
 
   bool get _pullingToFullscreen => _showWatch && widget.watching;
 
+  /// Grows or shrinks the open board with the finger. Past the biggest
+  /// the notch stretches as usual; pushed on past the smallest, the board
+  /// folds away as before.
+  void _resize(double dy) {
+    final was = _boardScale;
+    _resizePos += dy;
+    final scale = (_resizePos / _boardResizeDistance).clamp(0.0, 1.0);
+    if (_resizePos < -30) {
+      // Pushed on past the smallest: folds the board away.
+      HapticFeedback.selectionClick();
+      _resizing = false;
+      _drag = _openDistance;
+      setState(() {
+        _boardScale = scale;
+        _showBoard = false;
+        _showMenu = false;
+        _menuAll = false;
+      });
+      _saveBoardScale();
+      _syncHop();
+      return;
+    }
+    // A tick on reaching either end.
+    if ((was < 1 && scale >= 1) || (was > 0 && scale <= 0)) {
+      HapticFeedback.selectionClick();
+    }
+    setState(() {
+      _boardScale = scale;
+      pull = stretchFor(math.max(0, _resizePos - _boardResizeDistance));
+    });
+  }
+
+  void _saveBoardScale() {
+    final scale = _boardScale;
+    SharedPreferences.getInstance()
+        .then((p) => p.setDouble(_boardScaleKey, scale));
+  }
+
   void _update(DragUpdateDetails details) {
     if (_gestureSpent) return;
+    if (_resizing) {
+      _resize(details.delta.dy);
+      return;
+    }
     // Stepping back never closes the notch itself, however long the swipe.
     _drag = math.max(_stepBack ? _openDistance : 0, _drag + details.delta.dy);
     _gestureDy += details.delta.dy;
@@ -654,6 +746,14 @@ class _NotchState extends State<_Notch>
   void _release([DragEndDetails? details]) {
     if (_gestureSpent) {
       _gestureSpent = false;
+      return;
+    }
+    if (_resizing) {
+      _resizing = false;
+      _drag = 0;
+      if (pull > 0) springBack();
+      setState(() {});
+      _saveBoardScale();
       return;
     }
     _drag = 0;
@@ -879,7 +979,8 @@ class _NotchState extends State<_Notch>
     final menuShown = !watchShown && (_showMenu || boardShown || peeking);
     final notch = ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: (boardShown && widget.wide) || watchShown
+        // Tic-tac-toe pulled larger needs the full width too.
+        maxWidth: (boardShown && (widget.wide || _boardScale > 0)) || watchShown
             ? double.infinity
             : widget.narrowWidth,
       ),
@@ -921,7 +1022,11 @@ class _NotchState extends State<_Notch>
                             // menu opening), this one snaps to it, and
                             // centred that made everything jump.
                             child: AnimatedSize(
-                              duration: const Duration(milliseconds: 250),
+                              // Follows the finger while the board is
+                              // being resized, rather than trailing it.
+                              duration: _resizing
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 250),
                               curve: Curves.easeOutCubic,
                               alignment: Alignment.topCenter,
                               // The one side margin for everything in the
@@ -966,6 +1071,7 @@ class _NotchState extends State<_Notch>
                                                       widget.board(
                                                         pull > _boardPull,
                                                         _actionIcons(),
+                                                        _boardScale,
                                                       ),
                                                       // Always under a
                                                       // game in play.

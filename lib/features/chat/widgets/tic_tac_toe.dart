@@ -131,10 +131,16 @@ class TicTacToeBoard extends StatelessWidget {
     required this.chatCode,
     this.game,
     this.armed = false,
+    this.size = minSize,
   });
 
   final String chatCode;
   final TicTacToe? game;
+
+  /// The board's side; [minSize] is the smallest it gets.
+  final double size;
+
+  static const minSize = _cell * 3;
 
   /// Pulled far enough that letting go starts a new game.
   final bool armed;
@@ -193,8 +199,8 @@ class TicTacToeBoard extends StatelessWidget {
           // An opaque card: the chat behind the notch must not show
           // through the board.
           Container(
-            width: _cell * 3,
-            height: _cell * 3,
+            width: size,
+            height: size,
             decoration: BoxDecoration(
               color: colors.backgroundSecondary,
               borderRadius: BorderRadius.circular(10),
@@ -211,6 +217,8 @@ class TicTacToeBoard extends StatelessWidget {
                     highlighted: game.line?.contains(i) ?? false,
                     right: i % 3 < 2,
                     bottom: i < 6,
+                    // The marks grow with the board.
+                    markSize: 22 * size / minSize,
                     onTap: game.isTurnOf(uid) && game.board[i] == ''
                         ? () =>
                             TicTacToe.move(chatCode, game, i).catchError((_) {})
@@ -237,9 +245,11 @@ class _Cell extends StatelessWidget {
     required this.highlighted,
     required this.right,
     required this.bottom,
+    required this.markSize,
     required this.onTap,
   });
 
+  final double markSize;
   final String mark;
   final bool highlighted;
   final bool right;
@@ -268,11 +278,11 @@ class _Cell extends StatelessWidget {
           curve: Curves.easeOutBack,
           // The cross is the app's icon, not a letter.
           child: mark == 'x'
-              ? Icon(AppIcons.close, size: 22, color: colors.textPrimary)
+              ? Icon(AppIcons.close, size: markSize, color: colors.textPrimary)
               : Text(
                   mark == 'o' ? '◯' : '',
                   style: TextStyle(
-                    fontSize: 22,
+                    fontSize: markSize,
                     fontWeight: FontWeight.w600,
                     color: colors.secondary,
                   ),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:sinai/features/blot/blot_server_table.dart';
 import 'package:sinai/features/chat/widgets/checkers_game.dart';
@@ -79,6 +81,8 @@ class ChatGames extends StatelessWidget {
     required this.chat,
     required this.chessSize,
     required this.seaSize,
+    this.maxSize = 0,
+    this.scale = 0,
     this.actions = const [],
   });
 
@@ -87,7 +91,19 @@ class ChatGames extends StatelessWidget {
   /// The chat document's data.
   final Map<String, dynamic>? chat;
 
+  /// Chess and checkers at their smallest.
   final double chessSize;
+
+  /// The biggest a board gets when pulled larger: the notch's full width.
+  final double maxSize;
+
+  /// Where the board's size sits between its smallest (0) and [maxSize]
+  /// (1); chess, checkers and tic-tac-toe follow it, battleship doesn't.
+  final double scale;
+
+  /// [max] defaults to [maxSize].
+  double _sized(double min, [double? max]) =>
+      min + (math.max(min, max ?? maxSize) - min) * scale.clamp(0.0, 1.0);
 
   /// Battleship's field: its cells are tapped, so it is bigger.
   final double seaSize;
@@ -216,12 +232,16 @@ class ChatGames extends StatelessWidget {
     // can still be seen.
     Widget? board;
     if (type == ChatGameType.chess && chess != null) {
-      board = ChessBoardView(chatCode: chatCode, game: chess, size: chessSize);
+      board = ChessBoardView(
+        chatCode: chatCode,
+        game: chess,
+        size: _sized(chessSize),
+      );
     } else if (type == ChatGameType.checkers && checkers != null) {
       board = CheckersBoardView(
         chatCode: chatCode,
         game: checkers,
-        size: chessSize,
+        size: _sized(chessSize),
       );
     } else if (type == ChatGameType.sea && sea != null) {
       final members = chat?['members'];
@@ -237,7 +257,15 @@ class ChatGames extends StatelessWidget {
         },
       );
     } else if (type == ChatGameType.ticTacToe && ttt != null) {
-      board = TicTacToeBoard(chatCode: chatCode, game: ttt);
+      board = TicTacToeBoard(
+        chatCode: chatCode,
+        game: ttt,
+        // Three cells look odd at full width: it grows only halfway.
+        size: _sized(
+          TicTacToeBoard.minSize,
+          (TicTacToeBoard.minSize + maxSize) / 2,
+        ),
+      );
     }
 
     return Padding(
