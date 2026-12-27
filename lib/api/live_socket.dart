@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/api_config.dart';
+import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 /// Something that happened on the backend: a new message, a reaction, a
@@ -50,6 +51,19 @@ class LiveSocket {
   /// How often a newer access token is looked for, to send it over the
   /// socket; the backend gives a token two minutes after it runs out.
   static const _renewEvery = Duration(minutes: 1);
+
+  /// The socket pings the backend this often and closes itself when a
+  /// pong doesn't come before the next ping. Without it a connection that
+  /// died quietly (the backend restarted behind its proxy, the phone
+  /// changed networks) looks open forever, and nothing comes over it.
+  static const _pingEvery = Duration(seconds: 20);
+
+  /// A handshake that hangs gives up after this and tries again.
+  static const _connectTimeout = Duration(seconds: 15);
+
+  /// Bumped by every connection attempt and by [stop]: callbacks of an
+  /// older attempt or socket see it changed and do nothing.
+  int _generation = 0;
   int _failures = 0;
   bool _wanted = false;
   bool _everConnected = false;
@@ -74,9 +88,17 @@ class LiveSocket {
     WidgetsBinding.instance.addObserver(_LifecycleObserver(this));
   }
 
-  /// Opens the connection and keeps it open until [stop].
+  /// Opens the connection and keeps it open until [stop]. Called again
+  /// while it is down (e.g. back from the background), it tries at once
+  /// instead of waiting out the pause between tries.
   void start() {
-    if (_wanted) return;
+    if (_wanted) {
+      if (!connected.value) {
+        _failures = 0;
+        _connect();
+      }
+      return;
+    }
     _wanted = true;
     _connect();
   }
@@ -84,12 +106,15 @@ class LiveSocket {
   /// Closes it, e.g. on sign-out.
   Future<void> stop() async {
     _wanted = false;
+    _generation++;
     _retry?.cancel();
     _renew?.cancel();
-    await _subscription?.cancel();
-    await _channel?.sink.close();
+    final subscription = _subscription, channel = _channel;
+    _subscription = null;
     _channel = null;
     connected.value = false;
+    await subscription?.cancel();
+    await channel?.sink.close();
   }
 
   /// Closed again after a call that needed it while the app isn't on
@@ -120,20 +145,34 @@ class LiveSocket {
     if (connected.value) _channel?.sink.add(jsonEncode(message));
   }
 
+  /// One try. A newer try or [stop] makes this one stale: it then closes
+  /// what it opened and leaves the rest to the newer one. Whatever goes
+  /// wrong, even getting the token, ends in another try.
   Future<void> _connect() async {
     if (!_wanted) return;
-    final token = await _api.accessToken();
-    if (token == null) {
-      _scheduleRetry();
-      return;
-    }
+    _retry?.cancel();
+    final generation = ++_generation;
+    bool current() => _wanted && generation == _generation;
     try {
-      final channel = WebSocketChannel.connect(ApiConfig.socketUri(token));
+      final token = await _api.accessToken();
+      if (!current()) return;
+      if (token == null) {
+        _scheduleRetry();
+        return;
+      }
+      final channel = IOWebSocketChannel.connect(
+        ApiConfig.socketUri(token),
+        pingInterval: _pingEvery,
+        connectTimeout: _connectTimeout,
+      );
       await channel.ready;
-      if (!_wanted) {
+      if (!current()) {
         channel.sink.close();
         return;
       }
+      // A socket of an earlier try that is somehow still open.
+      _subscription?.cancel();
+      _channel?.sink.close();
       _channel = channel;
       _sentToken = token;
       _renew?.cancel();
@@ -144,15 +183,19 @@ class LiveSocket {
         _events.add(const LiveEvent(LiveEvent.reconnected, null, null));
       }
       _everConnected = true;
+      void closed() {
+        if (generation == _generation) _onClosed(channel.closeCode);
+      }
+
       _subscription = channel.stream.listen(
         _onMessage,
-        onDone: () => _onClosed(channel.closeCode),
-        onError: (_) => _onClosed(channel.closeCode),
+        onDone: closed,
+        onError: (_) => closed(),
         cancelOnError: true,
       );
     } catch (e) {
       debugPrint('Live socket: could not connect: $e');
-      _scheduleRetry();
+      if (current()) _scheduleRetry();
     }
   }
 
@@ -172,16 +215,23 @@ class LiveSocket {
   /// Sends the current access token when it is newer than the one the
   /// socket has, so the backend keeps the socket open.
   Future<void> _sendFreshToken() async {
-    final token = await _api.accessToken();
+    final String? token;
+    try {
+      token = await _api.accessToken();
+    } catch (_) {
+      return; // Offline: the next minute tries again.
+    }
     if (token == null || token == _sentToken || !connected.value) return;
     _channel?.sink.add(jsonEncode({'type': 'auth', 'token': token}));
     _sentToken = token;
   }
 
   void _onClosed(int? code) {
+    debugPrint('Live socket: closed ($code)');
     _renew?.cancel();
     connected.value = false;
     _channel = null;
+    _subscription = null;
     if (code == _tokenExpired) {
       // Not a network problem: come back at once with a fresh token.
       _failures = 0;
