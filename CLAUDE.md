@@ -47,6 +47,10 @@ next" or before a bigger feature). Backend: `../sinai-go` (its own
     clock sync), `WatchStore` (PATCH `{watch}`), one player per chat moved
     between notch and `WatchFullscreen` by GlobalKey (no reload),
     `videoHold` (pause while recording voice), end → rewind + pause.
+  - `widgets/youtube_search_sheet.dart` — search of all YouTube
+    (`api/youtube_api.dart`, 100 a day for everyone);
+    `youtube_site_screen.dart` — YouTube's own site in a web view, no
+    limit. A video picked in either starts with `watchTogether`.
   - `widgets/link_player.dart` — YouTube/Vimeo player inside a message.
   - `widgets/message_bubble.dart`, `message_field.dart` (voice recording),
     `reactions.dart`, `message_menu.dart`, `forward.dart`.

@@ -858,12 +858,6 @@ abstract class AppLocalizations {
   /// **'Could not start the video'**
   String get couldNotStartVideo;
 
-  /// No description provided for @tapToPasteYoutube.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to paste a YouTube link'**
-  String get tapToPasteYoutube;
-
   /// No description provided for @exitFullScreen.
   ///
   /// In en, this message translates to:
@@ -3713,6 +3707,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shown only when its secret word is typed in the chats search'**
   String get hiddenChatHint;
+
+  /// No description provided for @searchYoutube.
+  ///
+  /// In en, this message translates to:
+  /// **'Search YouTube'**
+  String get searchYoutube;
+
+  /// No description provided for @searchYoutubeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type what to find and press Search on the keyboard'**
+  String get searchYoutubeHint;
+
+  /// No description provided for @continueOnYoutube.
+  ///
+  /// In en, this message translates to:
+  /// **'Continuing on YouTube'**
+  String get continueOnYoutube;
+
+  /// No description provided for @openYoutube.
+  ///
+  /// In en, this message translates to:
+  /// **'Open YouTube'**
+  String get openYoutube;
+
+  /// No description provided for @videoOnlyOnYoutube.
+  ///
+  /// In en, this message translates to:
+  /// **'This video can only be watched on YouTube'**
+  String get videoOnlyOnYoutube;
+
+  /// No description provided for @liveNow.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE'**
+  String get liveNow;
+
+  /// No description provided for @youtubeSite.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube'**
+  String get youtubeSite;
 }
 
 class _AppLocalizationsDelegate

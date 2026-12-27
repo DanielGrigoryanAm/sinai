@@ -205,7 +205,6 @@
   },
   "copyYoutubeFirst": "Copy a YouTube link first",
   "couldNotStartVideo": "Could not start the video",
-  "tapToPasteYoutube": "Tap to paste a YouTube link",
   "exitFullScreen": "Exit full screen",
   "stopWatching": "Stop watching",
   "tapToJoin": "Tap to join",
@@ -841,5 +840,12 @@
   "chatUnhidden": "The chat is back in your list",
   "couldNotHideChat": "Couldn't change the chat",
   "hiddenChat": "Hidden",
-  "hiddenChatHint": "Shown only when its secret word is typed in the chats search"
+  "hiddenChatHint": "Shown only when its secret word is typed in the chats search",
+  "searchYoutube": "Search YouTube",
+  "searchYoutubeHint": "Type what to find and press Search on the keyboard",
+  "continueOnYoutube": "Continuing on YouTube",
+  "openYoutube": "Open YouTube",
+  "videoOnlyOnYoutube": "This video can only be watched on YouTube",
+  "liveNow": "LIVE",
+  "youtubeSite": "YouTube"
 }

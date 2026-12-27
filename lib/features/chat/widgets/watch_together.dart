@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/chat_watch.dart';
 import 'package:sinai/common/app_icons.dart';
+import 'package:sinai/features/chat/widgets/youtube_search_sheet.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 import 'package:sinai/l10n/l10n.dart';
@@ -20,6 +21,13 @@ String? youtubeId(String text) {
     caseSensitive: false,
   ).firstMatch(text);
   return match?.group(1);
+}
+
+/// A video's time as YouTube writes it: 4:05, or 1:32:05 past an hour.
+String videoTime(int seconds) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  final h = seconds ~/ 3600, m = seconds ~/ 60 % 60, s = two(seconds % 60);
+  return h > 0 ? '$h:${two(m)}:$s' : '$m:$s';
 }
 
 /// What a chat is watching together: a video, whether it plays, and where
@@ -133,7 +141,7 @@ GlobalKey<_WatchPlayerState> _playerKey(String chat, String videoId) {
   return key;
 }
 
-/// The notch's YouTube panel: a link to paste, or the shared player.
+/// The notch's YouTube panel: the ways to start a video, or the shared player.
 class WatchPanel extends StatelessWidget {
   const WatchPanel({
     super.key,
@@ -154,7 +162,10 @@ class WatchPanel extends StatelessWidget {
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 250),
         child: state == null
-            ? _LinkField(key: const ValueKey('link'), chatCode: chatCode)
+            ? WatchStartButtons(
+                key: const ValueKey('start'),
+                chatCode: chatCode,
+              )
             : _WatchPlayer(
                 key: _playerKey(chatCode, state.videoId),
                 chatCode: chatCode,
@@ -180,39 +191,111 @@ Future<String?> _clipboardLink() async {
   return (await Clipboard.getData(Clipboard.kTextPlain))?.text;
 }
 
-/// Where a YouTube link goes, when the chat watches nothing (the notch
-/// panel after a video stops).
-class _LinkField extends StatelessWidget {
-  const _LinkField({super.key, required this.chatCode});
+/// The ways to start a video, when the chat watches nothing: paste a
+/// copied link, or search YouTube. Under the YouTube icon of the notch's
+/// menu, and in the notch's panel after a video stops.
+class WatchStartButtons extends StatelessWidget {
+  const WatchStartButtons({super.key, required this.chatCode, this.onStarted});
 
   final String chatCode;
+
+  /// The pasted video started for everyone (a found one asks for the
+  /// player itself, see [watchTogether]).
+  final VoidCallback? onStarted;
 
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
-        child: WatchLinkButton(chatCode: chatCode),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _PasteLinkButton(chatCode: chatCode, onStarted: onStarted),
+            _StartButton(
+              icon: AppIcons.search,
+              label: l10n.search,
+              color: const Color(0xFFF08A24),
+              onTap: () => showYoutubeSearch(context, chatCode),
+            ),
+          ],
+        ),
       );
 }
 
-/// The paste button with its caption: a round button the size of the
-/// notch menu's icons. The clipboard is read only when the user taps it:
-/// reading it unasked makes iOS ask permission every time.
-class WatchLinkButton extends StatefulWidget {
-  const WatchLinkButton({super.key, required this.chatCode, this.onStarted});
+/// A round button the size of the notch menu's icons, its name under it.
+class _StartButton extends StatelessWidget {
+  const _StartButton({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+    this.busy = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: busy ? null : onTap,
+        child: SizedBox(
+          // Two fill a line of four icons.
+          width: 84,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Color.alphaBlend(color.withAlpha(32), Colors.white),
+                ),
+                child: busy
+                    ? SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: color,
+                        ),
+                      )
+                    : Icon(icon, size: 20, color: color),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: context.colorTheme.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+/// Starts the copied link. The clipboard is read only when the user taps
+/// it: reading it unasked makes iOS ask permission every time.
+class _PasteLinkButton extends StatefulWidget {
+  const _PasteLinkButton({required this.chatCode, this.onStarted});
 
   final String chatCode;
-
-  /// The video started for everyone.
   final VoidCallback? onStarted;
 
   @override
-  State<WatchLinkButton> createState() => _WatchLinkButtonState();
+  State<_PasteLinkButton> createState() => _PasteLinkButtonState();
 }
 
-class _WatchLinkButtonState extends State<WatchLinkButton> {
+class _PasteLinkButtonState extends State<_PasteLinkButton> {
   bool _busy = false;
-
-  static const _red = Color(0xFFFF0000);
 
   /// Usually the link was just copied in the YouTube app: reads it and
   /// starts it for everyone.
@@ -238,45 +321,13 @@ class _WatchLinkButtonState extends State<WatchLinkButton> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final colors = context.colorTheme;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Tooltip(
-          message: l10n.paste,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _busy ? null : _paste,
-            child: Container(
-              width: 38,
-              height: 38,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: _red.withAlpha(32),
-              ),
-              child: _busy
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: _red,
-                      ),
-                    )
-                  : const Icon(AppIcons.copy, size: 20, color: _red),
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          l10n.tapToPasteYoutube,
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12, color: colors.textSecondary),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => _StartButton(
+        icon: AppIcons.copy,
+        label: l10n.paste,
+        color: const Color(0xFFFF0000),
+        busy: _busy,
+        onTap: _paste,
+      );
 }
 
 /// The shared player. YouTube's own controls are hidden: play, pause and
@@ -509,11 +560,7 @@ class _WatchPlayerState extends State<_WatchPlayer> {
     super.dispose();
   }
 
-  static String _time(double s) {
-    final t = s.isFinite ? s.floor() : 0;
-    final m = t ~/ 60, sec = (t % 60).toString().padLeft(2, '0');
-    return '$m:$sec';
-  }
+  static String _time(double s) => videoTime(s.isFinite ? s.floor() : 0);
 
   /// The seek bar with the times on its sides.
   Widget _seekBar(Color text) {
@@ -617,6 +664,25 @@ class _WatchPlayerState extends State<_WatchPlayer> {
     ];
   }
 
+  /// Another video instead of this one: the notch's menu, with the search
+  /// under YouTube, isn't there while the chat watches something. By the
+  /// seek bar, as the row of buttons has no room for it in the narrowest player.
+  Widget _searchButton(Color text) => Tooltip(
+        message: l10n.search,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => showYoutubeSearch(context, widget.chatCode),
+          child: SizedBox(
+            width: 34,
+            height: 40,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Icon(AppIcons.search, size: 20, color: text),
+            ),
+          ),
+        ),
+      );
+
   Widget _closeButton(Color text) => widget.fullscreen
       ? IconButton(
           padding: EdgeInsets.zero,
@@ -650,7 +716,12 @@ class _WatchPlayerState extends State<_WatchPlayer> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _seekBar(text),
+        Row(
+          children: [
+            Expanded(child: _seekBar(text)),
+            _searchButton(text),
+          ],
+        ),
         // The play buttons in the middle; the sides shrink rather than
         // overflow when the player is narrow.
         Row(

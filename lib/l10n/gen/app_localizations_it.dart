@@ -428,9 +428,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get couldNotStartVideo => 'Impossibile avviare il video';
 
   @override
-  String get tapToPasteYoutube => 'Tocca per incollare un link di YouTube';
-
-  @override
   String get exitFullScreen => 'Esci da schermo intero';
 
   @override
@@ -2000,4 +1997,27 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get hiddenChatHint =>
       'Visibile solo scrivendo la parola segreta nella ricerca delle chat';
+
+  @override
+  String get searchYoutube => 'Cerca su YouTube';
+
+  @override
+  String get searchYoutubeHint =>
+      'Scrivi cosa cercare e premi Cerca sulla tastiera';
+
+  @override
+  String get continueOnYoutube => 'Continuiamo su YouTube';
+
+  @override
+  String get openYoutube => 'Apri YouTube';
+
+  @override
+  String get videoOnlyOnYoutube =>
+      'Questo video si può guardare solo su YouTube';
+
+  @override
+  String get liveNow => 'LIVE';
+
+  @override
+  String get youtubeSite => 'YouTube';
 }

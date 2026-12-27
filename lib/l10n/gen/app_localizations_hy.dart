@@ -429,9 +429,6 @@ class AppLocalizationsHy extends AppLocalizations {
   String get couldNotStartVideo => 'Չհաջողվեց միացնել տեսանյութը';
 
   @override
-  String get tapToPasteYoutube => 'Հպեք՝ YouTube-ի հղումը տեղադրելու համար';
-
-  @override
   String get exitFullScreen => 'Դուրս գալ լիաէկրան ռեժիմից';
 
   @override
@@ -2007,4 +2004,27 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get hiddenChatHint =>
       'Երևում է միայն զրույցների որոնման մեջ գաղտնի բառը մուտքագրելիս';
+
+  @override
+  String get searchYoutube => 'Որոնել YouTube-ում';
+
+  @override
+  String get searchYoutubeHint =>
+      'Գրեք, թե ինչ գտնել, և սեղմեք «Որոնել» ստեղնաշարի վրա';
+
+  @override
+  String get continueOnYoutube => 'Շարունակում ենք YouTube-ում';
+
+  @override
+  String get openYoutube => 'Բացել YouTube-ը';
+
+  @override
+  String get videoOnlyOnYoutube =>
+      'Այս տեսանյութը կարելի է դիտել միայն YouTube-ում';
+
+  @override
+  String get liveNow => 'ՈՒՂԻՂ';
+
+  @override
+  String get youtubeSite => 'YouTube';
 }

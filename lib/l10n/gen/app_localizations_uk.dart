@@ -431,10 +431,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get couldNotStartVideo => 'Не вдалося запустити відео';
 
   @override
-  String get tapToPasteYoutube =>
-      'Торкніться, щоб вставити посилання на YouTube';
-
-  @override
   String get exitFullScreen => 'Вийти з повноекранного режиму';
 
   @override
@@ -2006,4 +2002,26 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get hiddenChatHint => 'Видно лише за секретним словом у пошуку чатів';
+
+  @override
+  String get searchYoutube => 'Пошук на YouTube';
+
+  @override
+  String get searchYoutubeHint =>
+      'Напишіть, що знайти, і натисніть «Пошук» на клавіатурі';
+
+  @override
+  String get continueOnYoutube => 'Продовжуємо на YouTube';
+
+  @override
+  String get openYoutube => 'Відкрити YouTube';
+
+  @override
+  String get videoOnlyOnYoutube => 'Це відео можна дивитися лише на YouTube';
+
+  @override
+  String get liveNow => 'ЕФІР';
+
+  @override
+  String get youtubeSite => 'YouTube';
 }

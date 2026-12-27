@@ -1132,11 +1132,11 @@ class _NotchState extends State<_Notch>
                                                     ],
                                                   ),
                                                 ),
-                                          // Paste under the icons; the
+                                          // Paste and search under the icons; the
                                           // player once it starts.
                                           youtubeRow: widget.watching
                                               ? null
-                                              : WatchLinkButton(
+                                              : WatchStartButtons(
                                                   chatCode: widget.chatCode,
                                                   onStarted: _openWatch,
                                                 ),

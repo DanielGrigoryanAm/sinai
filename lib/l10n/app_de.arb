@@ -125,7 +125,6 @@
   "lastSeenOn": "zuletzt online am {date}",
   "copyYoutubeFirst": "Kopiere zuerst einen YouTube-Link",
   "couldNotStartVideo": "Video konnte nicht gestartet werden",
-  "tapToPasteYoutube": "Tippe, um einen YouTube-Link einzufügen",
   "exitFullScreen": "Vollbild beenden",
   "stopWatching": "Zuschauen beenden",
   "tapToJoin": "Tippe zum Beitreten",
@@ -601,5 +600,12 @@
   "chatUnhidden": "Der Chat ist wieder in deiner Liste",
   "couldNotHideChat": "Chat konnte nicht geändert werden",
   "hiddenChat": "Verborgen",
-  "hiddenChatHint": "Nur sichtbar, wenn das geheime Wort in der Chatsuche eingegeben wird"
+  "hiddenChatHint": "Nur sichtbar, wenn das geheime Wort in der Chatsuche eingegeben wird",
+  "searchYoutube": "YouTube durchsuchen",
+  "searchYoutubeHint": "Suchbegriff eingeben und auf der Tastatur „Suchen“ drücken",
+  "continueOnYoutube": "Weiter auf YouTube",
+  "openYoutube": "YouTube öffnen",
+  "videoOnlyOnYoutube": "Dieses Video läuft nur auf YouTube",
+  "liveNow": "LIVE",
+  "youtubeSite": "YouTube"
 }

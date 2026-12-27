@@ -125,7 +125,6 @@
   "lastSeenOn": "был(а) {date}",
   "copyYoutubeFirst": "Сначала скопируйте ссылку на YouTube",
   "couldNotStartVideo": "Не удалось запустить видео",
-  "tapToPasteYoutube": "Нажмите, чтобы вставить ссылку на YouTube",
   "exitFullScreen": "Выйти из полноэкранного режима",
   "stopWatching": "Закончить просмотр",
   "tapToJoin": "Нажмите, чтобы присоединиться",
@@ -601,5 +600,12 @@
   "chatUnhidden": "Чат снова в списке",
   "couldNotHideChat": "Не удалось изменить чат",
   "hiddenChat": "Скрыт",
-  "hiddenChatHint": "Виден только по секретному слову в поиске чатов"
+  "hiddenChatHint": "Виден только по секретному слову в поиске чатов",
+  "searchYoutube": "Поиск на YouTube",
+  "searchYoutubeHint": "Напишите, что найти, и нажмите «Поиск» на клавиатуре",
+  "continueOnYoutube": "Продолжаем на YouTube",
+  "openYoutube": "Открыть YouTube",
+  "videoOnlyOnYoutube": "Это видео можно смотреть только на YouTube",
+  "liveNow": "ЭФИР",
+  "youtubeSite": "YouTube"
 }

@@ -125,7 +125,6 @@
   "lastSeenOn": "був(ла) {date}",
   "copyYoutubeFirst": "Спершу скопіюйте посилання на YouTube",
   "couldNotStartVideo": "Не вдалося запустити відео",
-  "tapToPasteYoutube": "Торкніться, щоб вставити посилання на YouTube",
   "exitFullScreen": "Вийти з повноекранного режиму",
   "stopWatching": "Завершити перегляд",
   "tapToJoin": "Торкніться, щоб приєднатися",
@@ -601,5 +600,12 @@
   "chatUnhidden": "Чат знову у списку",
   "couldNotHideChat": "Не вдалося змінити чат",
   "hiddenChat": "Прихований",
-  "hiddenChatHint": "Видно лише за секретним словом у пошуку чатів"
+  "hiddenChatHint": "Видно лише за секретним словом у пошуку чатів",
+  "searchYoutube": "Пошук на YouTube",
+  "searchYoutubeHint": "Напишіть, що знайти, і натисніть «Пошук» на клавіатурі",
+  "continueOnYoutube": "Продовжуємо на YouTube",
+  "openYoutube": "Відкрити YouTube",
+  "videoOnlyOnYoutube": "Це відео можна дивитися лише на YouTube",
+  "liveNow": "ЕФІР",
+  "youtubeSite": "YouTube"
 }

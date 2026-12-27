@@ -18,6 +18,7 @@ class RoundField extends StatefulWidget {
     this.icon = AppIcons.search,
     this.autofocus = false,
     this.onChanged,
+    this.onSubmitted,
     this.inputFormatters,
     this.textCapitalization = TextCapitalization.none,
     this.textInputAction = TextInputAction.search,
@@ -30,6 +31,7 @@ class RoundField extends StatefulWidget {
   final IconData icon;
   final bool autofocus;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
   final List<TextInputFormatter>? inputFormatters;
   final TextCapitalization textCapitalization;
   final TextInputAction textInputAction;
@@ -104,6 +106,7 @@ class _RoundFieldState extends State<RoundField> {
               inputFormatters: widget.inputFormatters,
               style: text.bodyLarge,
               onChanged: widget.onChanged,
+              onSubmitted: widget.onSubmitted,
               decoration: InputDecoration(
                 isDense: true,
                 hintText: widget.hintText,

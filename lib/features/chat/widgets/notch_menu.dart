@@ -55,7 +55,7 @@ class _Item {
 /// Games and YouTube open a row under the first line and push the rest
 /// down: a row of
 /// games (chess, tic-tac-toe, checkers, battleship; a game starts when picked), or
-/// YouTube's paste button while the chat watches nothing (the player when
+/// YouTube's buttons (paste a link, search) while the chat watches nothing (the player when
 /// it does). The pinned messages and the timer open one at a time under
 /// all the lines, so no icon moves for them; opening any of these, a row or a game's board closes whatever else is
 /// open. Tapping an icon again folds it back.
@@ -121,7 +121,7 @@ class NotchMenu extends StatefulWidget {
   /// The chat's timer or alarm, as wide as a line of four.
   final Widget Function(double width) alarmPanel;
 
-  /// The row under the icons for YouTube (the paste button); null while
+  /// The row under the icons for YouTube (paste a link, search); null while
   /// the chat watches a video, so YouTube opens it instead.
   final Widget? youtubeRow;
 

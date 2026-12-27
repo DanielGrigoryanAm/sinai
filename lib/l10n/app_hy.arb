@@ -125,7 +125,6 @@
   "lastSeenOn": "եղել է {date}",
   "copyYoutubeFirst": "Նախ պատճենեք YouTube-ի հղումը",
   "couldNotStartVideo": "Չհաջողվեց միացնել տեսանյութը",
-  "tapToPasteYoutube": "Հպեք՝ YouTube-ի հղումը տեղադրելու համար",
   "exitFullScreen": "Դուրս գալ լիաէկրան ռեժիմից",
   "stopWatching": "Դադարեցնել դիտումը",
   "tapToJoin": "Հպեք՝ միանալու համար",
@@ -601,5 +600,12 @@
   "chatUnhidden": "Զրույցը կրկին ցանկում է",
   "couldNotHideChat": "Չհաջողվեց փոխել զրույցը",
   "hiddenChat": "Թաքցված",
-  "hiddenChatHint": "Երևում է միայն զրույցների որոնման մեջ գաղտնի բառը մուտքագրելիս"
+  "hiddenChatHint": "Երևում է միայն զրույցների որոնման մեջ գաղտնի բառը մուտքագրելիս",
+  "searchYoutube": "Որոնել YouTube-ում",
+  "searchYoutubeHint": "Գրեք, թե ինչ գտնել, և սեղմեք «Որոնել» ստեղնաշարի վրա",
+  "continueOnYoutube": "Շարունակում ենք YouTube-ում",
+  "openYoutube": "Բացել YouTube-ը",
+  "videoOnlyOnYoutube": "Այս տեսանյութը կարելի է դիտել միայն YouTube-ում",
+  "liveNow": "ՈՒՂԻՂ",
+  "youtubeSite": "YouTube"
 }
