@@ -900,6 +900,36 @@ abstract class AppLocalizations {
   /// **'Pull down for full screen'**
   String get pullForFullScreen;
 
+  /// No description provided for @back10Seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Back 10 seconds'**
+  String get back10Seconds;
+
+  /// No description provided for @forward10Seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward 10 seconds'**
+  String get forward10Seconds;
+
+  /// No description provided for @playbackSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed'**
+  String get playbackSpeed;
+
+  /// No description provided for @subtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles'**
+  String get subtitles;
+
+  /// No description provided for @noSubtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'This video has no subtitles'**
+  String get noSubtitles;
+
   /// No description provided for @reply.
   ///
   /// In en, this message translates to:
@@ -3245,12 +3275,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t send it'**
   String get couldNotShare;
-
-  /// No description provided for @playbackSpeed.
-  ///
-  /// In en, this message translates to:
-  /// **'Playback speed'**
-  String get playbackSpeed;
 
   /// No description provided for @select.
   ///

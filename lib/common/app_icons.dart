@@ -22,6 +22,11 @@ abstract final class AppIcons {
   static const owner = Icons.star_rounded;
   static const description = Icons.notes_rounded;
   static const chatSettings = Icons.tune_rounded;
+  // The shared YouTube player's buttons.
+  static const replay10 = Icons.replay_10_rounded;
+  static const forward10 = Icons.forward_10_rounded;
+  static const subtitlesOn = Icons.closed_caption_rounded;
+  static const subtitlesOff = Icons.closed_caption_off_outlined;
   static const trash = IconData(0xf32d, fontFamily: 'UiconsThin');
   static const edit = IconData(0xeda0, fontFamily: 'UiconsThin');
   static const copy = IconData(0xe53d, fontFamily: 'UiconsThin');

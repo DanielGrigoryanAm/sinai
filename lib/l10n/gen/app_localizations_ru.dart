@@ -451,6 +451,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pullForFullScreen => 'Потяните вниз для полного экрана';
 
   @override
+  String get back10Seconds => 'Назад на 10 секунд';
+
+  @override
+  String get forward10Seconds => 'Вперёд на 10 секунд';
+
+  @override
+  String get playbackSpeed => 'Скорость воспроизведения';
+
+  @override
+  String get subtitles => 'Субтитры';
+
+  @override
+  String get noSubtitles => 'У этого видео нет субтитров';
+
+  @override
   String get reply => 'Ответить';
 
   @override
@@ -1730,9 +1745,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get couldNotShare => 'Не удалось отправить';
-
-  @override
-  String get playbackSpeed => 'Скорость воспроизведения';
 
   @override
   String get select => 'Выбрать';

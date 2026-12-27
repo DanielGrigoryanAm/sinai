@@ -450,6 +450,21 @@ class AppLocalizationsHy extends AppLocalizations {
   String get pullForFullScreen => 'Քաշեք ներքև՝ լիաէկրանի համար';
 
   @override
+  String get back10Seconds => '10 վայրկյան հետ';
+
+  @override
+  String get forward10Seconds => '10 վայրկյան առաջ';
+
+  @override
+  String get playbackSpeed => 'Նվագարկման արագություն';
+
+  @override
+  String get subtitles => 'Ենթագրեր';
+
+  @override
+  String get noSubtitles => 'Այս տեսանյութը ենթագրեր չունի';
+
+  @override
   String get reply => 'Պատասխանել';
 
   @override
@@ -1735,9 +1750,6 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get couldNotShare => 'Չհաջողվեց ուղարկել';
-
-  @override
-  String get playbackSpeed => 'Նվագարկման արագություն';
 
   @override
   String get select => 'Ընտրել';

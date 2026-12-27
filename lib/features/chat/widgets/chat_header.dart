@@ -189,6 +189,7 @@ class _ChatHeaderState extends State<ChatHeader> {
               width: width,
             ),
             watchWidth: chessSize,
+            watchMaxWidth: width - 2 * (NotchShape.fillet + _notchInset),
             alarmPanel: (width) => AlarmPanel(
               chatCode: widget.chatCode,
               chat: _chat,
@@ -367,6 +368,7 @@ class _Notch extends StatefulWidget {
     required this.onStartGame,
     required this.watchPanel,
     required this.watchWidth,
+    required this.watchMaxWidth,
     required this.pinnedPanel,
     required this.alarmPanel,
     required this.chat,
@@ -426,6 +428,9 @@ class _Notch extends StatefulWidget {
   /// The YouTube panel: a link to paste, or the shared player.
   final Widget Function(double width) watchPanel;
   final double watchWidth;
+
+  /// The video pulled to its biggest: the notch's full width.
+  final double watchMaxWidth;
 
   /// The chat's pinned messages, shown in the menu under their icon.
   final Widget Function(double width) pinnedPanel;
@@ -499,8 +504,12 @@ class _NotchState extends State<_Notch>
       SharedPreferences.getInstance().then((prefs) {
         _boardScaleLoaded = true;
         final saved = prefs.getDouble(_boardScaleKey);
-        if (saved != null && mounted && !_resizing) {
-          setState(() => _boardScale = saved.clamp(0.0, 1.0));
+        final savedWatch = prefs.getDouble(_watchScaleKey);
+        if (mounted && !_resizing) {
+          setState(() {
+            if (saved != null) _boardScale = saved.clamp(0.0, 1.0);
+            if (savedWatch != null) _watchScale = savedWatch.clamp(0.0, 1.0);
+          });
         }
       });
     }
@@ -550,6 +559,24 @@ class _NotchState extends State<_Notch>
   static double _boardScale = 0.5;
   static bool _boardScaleLoaded = false;
   static const _boardScaleKey = 'chat_board_scale';
+
+  /// The video's size the same way, 0 the old width to 1 the notch's full
+  /// width. Pulled on past the biggest, it goes full screen.
+  static double _watchScale = 0;
+  static const _watchScaleKey = 'chat_watch_scale';
+
+  /// This resize is the video's, not a board's.
+  bool _resizingWatch = false;
+
+  double get _scale => _resizingWatch ? _watchScale : _boardScale;
+
+  /// Finger travel from smallest to biggest. The video's follows how much
+  /// it can grow: with no room (the video already at full width) the
+  /// pull goes straight to the full screen bar.
+  double get _resizeDistance => _resizingWatch
+      ? ((widget.watchMaxWidth - widget.watchWidth) * 1.5)
+          .clamp(1.0, _boardResizeDistance)
+      : _boardResizeDistance;
 
   /// Finger travel from the smallest board to the biggest.
   static const _boardResizeDistance = 260.0;
@@ -638,12 +665,14 @@ class _NotchState extends State<_Notch>
   void _start(DragStartDetails _) {
     _gestureDy = 0;
     _stepBack = _open.value >= 1 && (_showBoard || _showMenu || _showWatch);
-    _resizing = _open.value >= 1 &&
-        _showBoard &&
-        !_showWatch &&
-        !widget.gameTaken &&
-        widget.boardResizable;
-    _resizePos = _boardScale * _boardResizeDistance;
+    _resizingWatch = _open.value >= 1 && _showWatch && widget.watching;
+    _resizing = _resizingWatch ||
+        (_open.value >= 1 &&
+            _showBoard &&
+            !_showWatch &&
+            !widget.gameTaken &&
+            widget.boardResizable);
+    _resizePos = _scale * _resizeDistance;
     _open.stop();
     holdStretch();
     _drag = _open.value * _openDistance + travelFor(pull);
@@ -661,23 +690,25 @@ class _NotchState extends State<_Notch>
 
   bool get _pullingToFullscreen => _showWatch && widget.watching;
 
-  /// Grows or shrinks the open board with the finger. Past the biggest
-  /// the notch stretches as usual; pushed on past the smallest, the board
-  /// folds away as before.
+  /// Grows or shrinks the open board or video with the finger. Past the
+  /// biggest the notch stretches as usual (the video then fills the "pull
+  /// for full screen" bar); pushed on past the smallest, it folds away as
+  /// before.
   void _resize(double dy) {
-    final was = _boardScale;
+    final was = _scale;
     _resizePos += dy;
-    final scale = (_resizePos / _boardResizeDistance).clamp(0.0, 1.0);
+    final scale = (_resizePos / _resizeDistance).clamp(0.0, 1.0);
     if (_resizePos < -30) {
       // Pushed on past the smallest: folds the board away.
       HapticFeedback.selectionClick();
       _resizing = false;
       _drag = _openDistance;
       setState(() {
-        _boardScale = scale;
+        _setScale(scale);
         _showBoard = false;
         _showMenu = false;
         _menuAll = false;
+        _showWatch = false;
       });
       _saveBoardScale();
       _syncHop();
@@ -688,15 +719,34 @@ class _NotchState extends State<_Notch>
       HapticFeedback.selectionClick();
     }
     setState(() {
-      _boardScale = scale;
-      pull = stretchFor(math.max(0, _resizePos - _boardResizeDistance));
+      _setScale(scale);
+      pull = stretchFor(math.max(0, _resizePos - _resizeDistance));
     });
+    // The video at its biggest, the bar filled: full screen right away.
+    if (_resizingWatch && pull >= _fullscreenPull) {
+      _gestureSpent = true;
+      _resizing = false;
+      HapticFeedback.mediumImpact();
+      _drag = 0;
+      springBack();
+      _saveBoardScale();
+      _openFullscreen();
+    }
   }
 
+  void _setScale(double scale) {
+    if (_resizingWatch) {
+      _watchScale = scale;
+    } else {
+      _boardScale = scale;
+    }
+  }
+
+  /// Saves the size just changed, board's or video's.
   void _saveBoardScale() {
-    final scale = _boardScale;
-    SharedPreferences.getInstance()
-        .then((p) => p.setDouble(_boardScaleKey, scale));
+    final key = _resizingWatch ? _watchScaleKey : _boardScaleKey;
+    final scale = _scale;
+    SharedPreferences.getInstance().then((p) => p.setDouble(key, scale));
   }
 
   void _update(DragUpdateDetails details) {
@@ -1104,7 +1154,13 @@ class _NotchState extends State<_Notch>
                                         behavior: HitTestBehavior.opaque,
                                         onTap: () {},
                                         child: widget.watchPanel(
-                                          widget.watchWidth,
+                                          widget.watchWidth +
+                                              (math.max(
+                                                        widget.watchWidth,
+                                                        widget.watchMaxWidth,
+                                                      ) -
+                                                      widget.watchWidth) *
+                                                  _watchScale,
                                         ),
                                       ),
                                   ],

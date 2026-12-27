@@ -449,6 +449,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pullForFullScreen => 'Trascina giù per lo schermo intero';
 
   @override
+  String get back10Seconds => 'Indietro di 10 secondi';
+
+  @override
+  String get forward10Seconds => 'Avanti di 10 secondi';
+
+  @override
+  String get playbackSpeed => 'Velocità di riproduzione';
+
+  @override
+  String get subtitles => 'Sottotitoli';
+
+  @override
+  String get noSubtitles => 'Questo video non ha sottotitoli';
+
+  @override
   String get reply => 'Rispondi';
 
   @override
@@ -1727,9 +1742,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get couldNotShare => 'Invio non riuscito';
-
-  @override
-  String get playbackSpeed => 'Velocità di riproduzione';
 
   @override
   String get select => 'Seleziona';

@@ -453,6 +453,21 @@ class AppLocalizationsUk extends AppLocalizations {
   String get pullForFullScreen => 'Потягніть униз для повного екрана';
 
   @override
+  String get back10Seconds => 'Назад на 10 секунд';
+
+  @override
+  String get forward10Seconds => 'Уперед на 10 секунд';
+
+  @override
+  String get playbackSpeed => 'Швидкість відтворення';
+
+  @override
+  String get subtitles => 'Субтитри';
+
+  @override
+  String get noSubtitles => 'Це відео не має субтитрів';
+
+  @override
   String get reply => 'Відповісти';
 
   @override
@@ -1731,9 +1746,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get couldNotShare => 'Не вдалося надіслати';
-
-  @override
-  String get playbackSpeed => 'Швидкість відтворення';
 
   @override
   String get select => 'Вибрати';

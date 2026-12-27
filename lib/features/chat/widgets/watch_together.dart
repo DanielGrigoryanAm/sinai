@@ -31,10 +31,14 @@ class WatchState {
     required this.position,
     required this.at,
     required this.serverOffset,
+    this.rate = 1,
   });
 
   final String videoId;
   final bool playing;
+
+  /// Playback speed, the same for everyone: 1 normal.
+  final double rate;
 
   /// Seconds into the video at [at].
   final double position;
@@ -58,6 +62,7 @@ class WatchState {
       playing: watch['playing'] == true,
       position: (watch['position'] as num?)?.toDouble() ?? 0,
       at: (watch['at'] as num?)?.toInt() ?? 0,
+      rate: ((watch['rate'] as num?)?.toDouble() ?? 1).clamp(0.25, 2.0),
       serverOffset: serverTime == null || receivedAt == null
           ? 0
           : serverTime - receivedAt,
@@ -68,7 +73,7 @@ class WatchState {
   double get now {
     if (!playing) return position;
     final serverNow = DateTime.now().millisecondsSinceEpoch + serverOffset;
-    return position + math.max(0, serverNow - at) / 1000;
+    return position + math.max(0, serverNow - at) / 1000 * rate;
   }
 }
 
@@ -81,14 +86,20 @@ abstract final class WatchStore {
     required String videoId,
     required bool playing,
     required double position,
+    double rate = 1,
   }) =>
       ApiClient.instance.patch(_path(chat), {
         'watch': {
           'videoId': videoId,
           'playing': playing,
           'position': position,
+          // Left out at normal speed: servers before speeds refuse it.
+          if (rate != 1) 'rate': rate,
         },
       });
+
+  /// The speeds offered, in the order a tap steps through them.
+  static const rates = [1.0, 1.25, 1.5, 2.0, 0.5, 0.75];
 
   /// Ends watching for everyone.
   static Future<void> stop(String chat) =>
@@ -293,7 +304,7 @@ class _WatchPlayer extends StatefulWidget {
 
 class _WatchPlayerState extends State<_WatchPlayer> {
   late final YoutubePlayerController _player = YoutubePlayerController(
-    params: const YoutubePlayerParams(
+    params: YoutubePlayerParams(
       // Taps on the video don't reach YouTube: they would pause it for
       // this phone only, out of step with everyone.
       pointerEvents: PointerEvents.none,
@@ -301,8 +312,15 @@ class _WatchPlayerState extends State<_WatchPlayer> {
       showFullscreenButton: false,
       strictRelatedVideos: true,
       playsInline: true,
+      // Subtitles are off until this phone turns them on, see
+      // [_toggleCaptions], then in the app's language when there is one.
+      enableCaption: false,
+      captionLanguage: LocaleStore.instance.locale.languageCode,
     ),
   );
+
+  /// This phone shows subtitles (each phone picks for itself).
+  bool _captions = false;
 
   /// Keeps the video's web view as the player moves between layouts.
   final _view = GlobalKey();
@@ -393,13 +411,21 @@ class _WatchPlayerState extends State<_WatchPlayer> {
     if (s.playing && _player.value.playerState == PlayerState.playing) {
       if (_needsTap) setState(() => _needsTap = false);
     }
+    if (_player.value.playbackRate != s.rate) {
+      await _player.setPlaybackRate(s.rate);
+    }
   }
 
-  Future<void> _send({required bool playing, required double position}) =>
+  Future<void> _send({
+    required bool playing,
+    required double position,
+    double? rate,
+  }) =>
       WatchStore.set(widget.chatCode,
               videoId: widget.state.videoId,
               playing: playing,
-              position: position)
+              position: position,
+              rate: rate ?? widget.state.rate)
           .catchError((Object e) => debugPrint('Watch update failed: $e'));
 
   void _togglePlay() {
@@ -418,7 +444,60 @@ class _WatchPlayerState extends State<_WatchPlayer> {
   void _seek(double to) {
     final position = to.clamp(0, _duration > 0 ? _duration : to).toDouble();
     _player.seekTo(seconds: position, allowSeekAhead: true);
+    setState(() => _seconds = position);
     _send(playing: widget.state.playing, position: position);
+  }
+
+  /// Ten seconds back or forward, as YouTube's double tap.
+  void _skip(double by) => _seek(math.max(0, _seconds + by));
+
+  /// The next speed, for everyone, from where the video is now.
+  void _nextRate() {
+    const rates = WatchStore.rates;
+    final i = rates.indexOf(widget.state.rate);
+    final rate = rates[(i + 1) % rates.length];
+    _player.setPlaybackRate(rate);
+    _send(playing: widget.state.playing, position: _seconds, rate: rate);
+  }
+
+  /// Turns YouTube's subtitles on or off on this phone: the track in the
+  /// app's language if the video has one, else its first. Videos without
+  /// any say so.
+  Future<void> _toggleCaptions() async {
+    final web = _player.webViewController;
+    if (_captions) {
+      setState(() => _captions = false);
+      await web.runJavaScript("player.unloadModule('captions');");
+      return;
+    }
+    setState(() => _captions = true);
+    await web.runJavaScript("player.loadModule('captions');");
+    final lang = LocaleStore.instance.locale.languageCode;
+    // The track list comes a moment after the module loads.
+    for (var i = 0; i < 6; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      if (!mounted || !_captions) return;
+      final Object found;
+      try {
+        found = await web.runJavaScriptReturningResult(
+          "(function(l){var t=player.getOption('captions','tracklist')||[];"
+          "if(!t.length)return 0;"
+          "var m=t.filter(function(x){return (x.languageCode||'')"
+          ".indexOf(l)==0;})[0]||t[0];"
+          "player.setOption('captions','track',"
+          "{languageCode:m.languageCode});return t.length;})('$lang')",
+        );
+      } catch (_) {
+        continue;
+      }
+      if ((num.tryParse(found.toString().replaceAll('"', '')) ?? 0) > 0) {
+        return;
+      }
+    }
+    if (!mounted || !_captions) return;
+    setState(() => _captions = false);
+    await web.runJavaScript("player.unloadModule('captions');");
+    showToast(l10n.noSubtitles);
   }
 
   @override
@@ -436,17 +515,11 @@ class _WatchPlayerState extends State<_WatchPlayer> {
     return '$m:$sec';
   }
 
-  Widget _controls(Color text) {
-    final playing = widget.state.playing;
+  /// The seek bar with the times on its sides.
+  Widget _seekBar(Color text) {
     final shown = _seeking ?? _seconds;
     return Row(
       children: [
-        IconButton(
-          visualDensity: VisualDensity.compact,
-          tooltip: playing ? l10n.pause : l10n.play,
-          onPressed: _togglePlay,
-          icon: PlayPauseIcon(playing: playing, color: text),
-        ),
         Text(_time(shown), style: TextStyle(fontSize: 12, color: text)),
         Expanded(
           child: SliderTheme(
@@ -469,21 +542,140 @@ class _WatchPlayerState extends State<_WatchPlayer> {
           ),
         ),
         Text(_time(_duration), style: TextStyle(fontSize: 12, color: text)),
-        if (widget.fullscreen)
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            tooltip: l10n.exitFullScreen,
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(AppIcons.close, size: 18, color: text),
-          )
-        else
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            tooltip: l10n.stopWatching,
-            onPressed: () =>
-                WatchStore.stop(widget.chatCode).catchError((Object _) {}),
-            icon: Icon(AppIcons.close, size: 18, color: text),
+      ],
+    );
+  }
+
+  /// Every button under the video takes this, so the row fits the
+  /// notch's narrowest player.
+  static const _button = BoxConstraints.tightFor(width: 40, height: 40);
+
+  /// Back 10 s, play/pause, forward 10 s.
+  List<Widget> _playButtons(Color text) {
+    final playing = widget.state.playing;
+    return [
+      IconButton(
+        padding: EdgeInsets.zero,
+        constraints: _button,
+        tooltip: l10n.back10Seconds,
+        onPressed: () => _skip(-10),
+        icon: Icon(AppIcons.replay10, size: 24, color: text),
+      ),
+      IconButton(
+        padding: EdgeInsets.zero,
+        constraints: _button,
+        tooltip: playing ? l10n.pause : l10n.play,
+        onPressed: _togglePlay,
+        icon: PlayPauseIcon(playing: playing, color: text, size: 22),
+      ),
+      IconButton(
+        padding: EdgeInsets.zero,
+        constraints: _button,
+        tooltip: l10n.forward10Seconds,
+        onPressed: () => _skip(10),
+        icon: Icon(AppIcons.forward10, size: 24, color: text),
+      ),
+    ];
+  }
+
+  /// The speed (tap for the next one) and the subtitles switch.
+  List<Widget> _optionButtons(Color text) {
+    final rate = widget.state.rate;
+    final label = '${rate == rate.roundToDouble() ? rate.toInt() : rate}×';
+    return [
+      Tooltip(
+        message: l10n.playbackSpeed,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _nextRate,
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: rate == 1 ? text : const Color(0xFFFF0000),
+              ),
+            ),
           ),
+        ),
+      ),
+      IconButton(
+        padding: EdgeInsets.zero,
+        constraints: _button,
+        tooltip: l10n.subtitles,
+        onPressed: _toggleCaptions,
+        icon: Icon(
+          _captions ? AppIcons.subtitlesOn : AppIcons.subtitlesOff,
+          size: 22,
+          color: _captions ? const Color(0xFFFF0000) : text,
+        ),
+      ),
+    ];
+  }
+
+  Widget _closeButton(Color text) => widget.fullscreen
+      ? IconButton(
+          padding: EdgeInsets.zero,
+          constraints: _button,
+          tooltip: l10n.exitFullScreen,
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: Icon(AppIcons.close, size: 18, color: text),
+        )
+      : IconButton(
+          padding: EdgeInsets.zero,
+          constraints: _button,
+          tooltip: l10n.stopWatching,
+          onPressed: () =>
+              WatchStore.stop(widget.chatCode).catchError((Object _) {}),
+          icon: Icon(AppIcons.close, size: 18, color: text),
+        );
+
+  /// Under the video: the seek bar, then the buttons, the play ones in
+  /// the middle. Sideways, where height is short, all in one row.
+  Widget _controls(Color text) {
+    if (widget.fullscreen) {
+      return Row(
+        children: [
+          ..._playButtons(text),
+          Expanded(child: _seekBar(text)),
+          ..._optionButtons(text),
+          _closeButton(text),
+        ],
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _seekBar(text),
+        // The play buttons in the middle; the sides shrink rather than
+        // overflow when the player is narrow.
+        Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(children: _optionButtons(text)),
+                ),
+              ),
+            ),
+            ..._playButtons(text),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: _closeButton(text),
+                ),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
