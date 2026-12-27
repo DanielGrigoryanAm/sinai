@@ -144,7 +144,7 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     "ringback" -> {
-                        startRingback()
+                        startRingback(call.argument<Boolean>("speaker") ?: false)
                         result.success(null)
                     }
                     "stopRingback" -> {
@@ -461,12 +461,17 @@ class MainActivity : FlutterActivity() {
         null
     }
 
-    // The network's usual ringback tone, on the call's own audio (the
-    // earpiece, or the speaker in a video call), until stopped.
-    private fun startRingback() {
+    // The network's usual ringback tone until stopped: at the earpiece on
+    // the call's own audio, or loud from the speaker when Speaker is on.
+    // A tone already playing doesn't follow the call's route when it
+    // changes, so the app starts it again with each press of Speaker; and
+    // the call's own stream isn't sure to reach the speaker before the
+    // other side answers, so on the speaker it plays as media.
+    private fun startRingback(speaker: Boolean) {
         stopRingback()
+        val stream = if (speaker) AudioManager.STREAM_MUSIC else AudioManager.STREAM_VOICE_CALL
         ringback = try {
-            ToneGenerator(AudioManager.STREAM_VOICE_CALL, 70).apply {
+            ToneGenerator(stream, 70).apply {
                 startTone(ToneGenerator.TONE_SUP_RINGTONE)
             }
         } catch (e: RuntimeException) {

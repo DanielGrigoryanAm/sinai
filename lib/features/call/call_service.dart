@@ -212,6 +212,9 @@ class CallService {
   /// `AppDelegate.swift`).
   static const _native = MethodChannel('sinai/ringtone');
   bool _ringback = false;
+
+  /// Where the ringback is playing: from the speaker or at the ear.
+  bool _ringbackSpeaker = false;
   bool _proximity = false;
 
   /// Calls answered on the system screen and then let go of there.
@@ -1320,6 +1323,15 @@ class CallService {
         _ => l10n.callEnded,
       };
 
+  /// The ringback from where the call's sound goes now: the speaker when
+  /// it is on (a video call starts there), else the earpiece.
+  void _startRingback() {
+    _ringbackSpeaker = state.value?.speaker ?? false;
+    unawaited(_native.invokeMethod('ringback', {
+      'speaker': _ringbackSpeaker,
+    }).catchError((_) {}));
+  }
+
   /// Ringback for the caller while it rings; the screen goes dark at the
   /// ear in a voice call (not on the speaker or with the camera on).
   void _followState() {
@@ -1327,9 +1339,19 @@ class CallService {
     final ringback = s != null && s.outgoing && s.phase == CallPhase.outgoing;
     if (ringback != _ringback) {
       _ringback = ringback;
-      unawaited(_native
-          .invokeMethod(ringback ? 'ringback' : 'stopRingback')
-          .catchError((_) {}));
+      if (ringback) {
+        _startRingback();
+      } else {
+        unawaited(_native.invokeMethod('stopRingback').catchError((_) {}));
+      }
+    } else if (ringback && s.speaker != _ringbackSpeaker) {
+      // Speaker pressed (or a video call moving to it) while it rings: a
+      // tone already playing doesn't follow, so it starts again where the
+      // sound goes now, once the new route has taken.
+      _ringbackSpeaker = s.speaker;
+      Future<void>.delayed(const Duration(milliseconds: 300), () {
+        if (_ringback) _startRingback();
+      });
     }
     final proximity = s != null &&
         !s.speaker &&
