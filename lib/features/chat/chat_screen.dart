@@ -40,6 +40,7 @@ import 'package:sinai/features/chat/widgets/message_bubble.dart';
 import 'package:sinai/features/chat/widgets/message_field.dart';
 import 'package:sinai/features/chat/widgets/message_menu.dart';
 import 'package:sinai/features/chat/widgets/message_search_screen.dart';
+import 'package:sinai/features/chat/widgets/seen_by.dart';
 import 'package:sinai/features/chat/widgets/voice_player.dart';
 import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 import 'package:sinai/notifications/message_notifications.dart';
@@ -462,6 +463,21 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     return m is Map ? m['photoUrl'] as String? : null;
   }
 
+  /// Who of a group's members read up to which message (see
+  /// [readersByMessage]); null in a direct chat, whose checks say it, and
+  /// for a guest. People who left or whom the user blocked are not shown.
+  Map<String, List<String>>? _readers(MessagesLoaded state) {
+    final members = _chat?['members'] as Map?;
+    if (widget.guest || members == null || _chat?['direct'] != false) {
+      return null;
+    }
+    return readersByMessage(state.messages, {
+      for (final e in state.readAt.entries)
+        if (members.containsKey(e.key) && !_blocked.contains(e.key))
+          e.key: e.value,
+    });
+  }
+
   bool get _selecting => _selected.isNotEmpty;
 
   void _toggleSelected(ChatMessage message) {
@@ -654,6 +670,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
     if (previous is! MessagesLoaded) return true;
     return !identical(previous.messages, current.messages) ||
         previous.seenAt != current.seenAt ||
+        !mapEquals(previous.readAt, current.readAt) ||
         previous.isLoadingMore != current.isLoadingMore;
   }
 
@@ -770,6 +787,7 @@ class _ChatScreenViewState extends State<ChatScreenView> {
 
                         final messages = state.messages;
                         final myId = currentUserId();
+                        final readers = _readers(state);
 
                         // Reversed, so the newest message stays pinned to the
                         // bottom and older pages load above without moving
@@ -986,6 +1004,16 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                               ),
                                     ),
                                   )),
+                                  if (readers != null)
+                                    SeenByRow(people: [
+                                      for (final id in readers[message.id] ??
+                                          const <String>[])
+                                        (
+                                          name:
+                                              _memberNames[id] ?? l10n.someone,
+                                          photoUrl: _memberPhoto(id),
+                                        ),
+                                    ]),
                                 ],
                               ),
                             );

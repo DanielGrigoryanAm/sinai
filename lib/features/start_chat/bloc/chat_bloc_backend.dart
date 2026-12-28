@@ -74,6 +74,10 @@ mixin _BackendChats on Bloc<ChatEvent, ChatState> {
     emit(MessagesLoaded(
       _openMessages,
       seenAt: seen,
+      readAt: {
+        for (final e in _othersRead.entries)
+          if (e.key != me) e.key: e.value,
+      },
       hasMore: _more,
       isLoadingMore: _loadingMore,
       isSendingImage:

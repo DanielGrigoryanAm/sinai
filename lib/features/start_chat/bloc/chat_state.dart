@@ -46,6 +46,9 @@ class MessagesLoaded extends ChatState {
   /// sent up to this moment have been seen. Null when nobody else has.
   final DateTime? seenAt;
 
+  /// When each other participant last read the chat, by user id.
+  final Map<String, DateTime> readAt;
+
   /// Whether older messages exist beyond the loaded ones.
   final bool hasMore;
   final bool isLoadingMore;
@@ -56,6 +59,7 @@ class MessagesLoaded extends ChatState {
   const MessagesLoaded(
     this.messages, {
     this.seenAt,
+    this.readAt = const {},
     this.hasMore = false,
     this.isLoadingMore = false,
     this.isSendingImage = false,
@@ -65,6 +69,7 @@ class MessagesLoaded extends ChatState {
   List<Object> get props => [
         messages,
         seenAt ?? 0,
+        readAt,
         hasMore,
         isLoadingMore,
         isSendingImage,
