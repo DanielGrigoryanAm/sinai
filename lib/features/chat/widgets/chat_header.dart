@@ -18,6 +18,8 @@ import 'package:sinai/features/chat/widgets/edge_tab.dart';
 import 'package:sinai/features/chat/widgets/notch_extras.dart';
 import 'package:sinai/features/chat/widgets/notch_menu.dart';
 import 'package:sinai/features/chat/widgets/watch_together.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/api/chat_watch.dart';
@@ -878,10 +880,16 @@ class _NotchState extends State<_Notch>
   Future<void> _openFullscreen() async {
     // The player moves to full screen in the same frame the notch lets go.
     setState(() => _showWatch = false);
+    ChatBloc? bloc;
+    try {
+      bloc = context.read<ChatBloc>();
+    } catch (_) {}
     await WatchFullscreen.open(
       context,
       widget.chatCode,
       chat: widget.chat,
+      bloc: bloc,
+      canWrite: !widget.guest,
       onHandBack: () {
         if (mounted) setState(() => _showWatch = widget.watching);
       },

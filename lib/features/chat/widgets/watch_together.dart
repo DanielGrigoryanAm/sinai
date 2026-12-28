@@ -8,7 +8,9 @@ import 'package:flutter/services.dart';
 import 'package:sinai/api/api_client.dart';
 import 'package:sinai/api/chat_watch.dart';
 import 'package:sinai/common/app_icons.dart';
+import 'package:sinai/features/chat/widgets/watch_chat.dart';
 import 'package:sinai/features/chat/widgets/youtube_search_sheet.dart';
+import 'package:sinai/features/start_chat/bloc/chat_bloc.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 import 'package:sinai/l10n/l10n.dart';
@@ -382,7 +384,8 @@ class _WatchPlayerState extends State<_WatchPlayer> {
   double _duration = 0;
 
   /// The player refused to start on its own (phones need a tap for sound).
-  bool _needsTap = false;
+  /// The phone wouldn't start the video by itself: "Tap to join".
+  final _needsTap = ValueNotifier(false);
 
   /// The state whose end this phone already reported.
   int? _endedAt;
@@ -453,14 +456,14 @@ class _WatchPlayerState extends State<_WatchPlayer> {
         if (mounted && widget.state.playing) {
           final stuck = _player.value.playerState != PlayerState.playing &&
               _player.value.playerState != PlayerState.buffering;
-          if (stuck != _needsTap) setState(() => _needsTap = stuck);
+          _needsTap.value = stuck;
         }
       });
     } else if (!s.playing && player == PlayerState.playing) {
       await _player.pauseVideo();
     }
     if (s.playing && _player.value.playerState == PlayerState.playing) {
-      if (_needsTap) setState(() => _needsTap = false);
+      _needsTap.value = false;
     }
     if (_player.value.playbackRate != s.rate) {
       await _player.setPlaybackRate(s.rate);
@@ -557,6 +560,7 @@ class _WatchPlayerState extends State<_WatchPlayer> {
     _progress?.cancel();
     _drift?.cancel();
     _player.close();
+    _needsTap.dispose();
     super.dispose();
   }
 
@@ -751,39 +755,51 @@ class _WatchPlayerState extends State<_WatchPlayer> {
     );
   }
 
-  Widget _video() => Stack(
-        alignment: Alignment.center,
+  /// The video. On phones the plugin draws it in the app's overlay, above
+  /// every screen, so anything laid over it must go in through
+  /// `controlsBuilder`: put beside it in a Stack, it would stay under it.
+  Widget _video() => YoutubePlayer(
+        key: _view,
+        controller: _player,
+        aspectRatio: 16 / 9,
+        // Full screen is ours (WatchFullscreen), with our controls.
+        autoFullScreen: false,
+        enableFullScreenOnVerticalDrag: false,
+        controlsBuilder: (context, _) => _onVideo(),
+      );
+
+  /// Over the video: "Tap to join" when the phone wants a tap.
+  Widget _onVideo() => Stack(
+        fit: StackFit.expand,
         children: [
-          YoutubePlayer(
-            key: _view,
-            controller: _player,
-            aspectRatio: 16 / 9,
-            // Full screen is ours (WatchFullscreen), with our controls.
-            autoFullScreen: false,
-            enableFullScreenOnVerticalDrag: false,
-          ),
-          if (_needsTap)
-            GestureDetector(
-              onTap: () {
-                _player.playVideo();
-                setState(() => _needsTap = false);
-              },
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.black.withAlpha(170),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  l10n.tapToJoin,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
+          ValueListenableBuilder<bool>(
+            valueListenable: _needsTap,
+            builder: (context, needsTap, _) => !needsTap
+                ? const SizedBox.shrink()
+                : Center(
+                    child: GestureDetector(
+                      onTap: () {
+                        _player.playVideo();
+                        _needsTap.value = false;
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withAlpha(170),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          l10n.tapToJoin,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ),
+          ),
         ],
       );
 
@@ -826,9 +842,17 @@ class WatchFullscreen extends StatefulWidget {
     required this.chatCode,
     required this.initial,
     required this.onHandBack,
+    this.bloc,
+    this.canWrite = true,
   });
 
   final String chatCode;
+
+  /// The chat's messages, for the chat beside the video; none, no chat.
+  final ChatBloc? bloc;
+
+  /// Whether the chat there has a field (a guest only reads).
+  final bool canWrite;
 
   /// The chat as the notch last saw it, so the player moves over at once
   /// instead of waiting for the chat to load.
@@ -845,6 +869,8 @@ class WatchFullscreen extends StatefulWidget {
     String chatCode, {
     required Map<String, dynamic>? chat,
     required VoidCallback onHandBack,
+    ChatBloc? bloc,
+    bool canWrite = true,
   }) =>
       Navigator.of(context).push(PageRouteBuilder<void>(
         opaque: false,
@@ -854,6 +880,8 @@ class WatchFullscreen extends StatefulWidget {
           chatCode: chatCode,
           initial: chat,
           onHandBack: onHandBack,
+          bloc: bloc,
+          canWrite: canWrite,
         ),
         // The black screen fades in and the video grows into it.
         transitionsBuilder: (_, animation, __, child) {
@@ -881,6 +909,99 @@ class _WatchFullscreenState extends State<WatchFullscreen> {
 
   bool _leaving = false;
 
+  late final WatchChat? _talk = widget.bloc == null
+      ? null
+      : WatchChat(widget.bloc!, onChange: () {
+          if (mounted) setState(() {});
+        });
+
+  /// The chat button and the newest message, in the screen's top corners.
+  /// The plugin draws the video in the app's overlay above every screen,
+  /// so they go in an overlay entry of their own, above it.
+  OverlayEntry? _corners;
+
+  void _showCorners() {
+    final talk = _talk;
+    if (talk == null || _corners != null || !mounted || _leaving) return;
+    _corners = OverlayEntry(
+      builder: (context) => ListenableBuilder(
+        listenable: talk,
+        builder: (context, _) {
+          final pad = MediaQuery.paddingOf(context);
+          // Into the corners: the side insets are for the camera cutout,
+          // which sits in the middle of the side, not at the top.
+          // Material: outside a screen, text has no style of its own and
+          // shows the yellow "unstyled" underline.
+          return Material(
+            type: MaterialType.transparency,
+            child: Stack(
+              children: [
+                Positioned(
+                  top: math.max(8, pad.top) + 12,
+                  left: math.max(14, pad.left - 40) + 12,
+                  child: _chatToast(talk),
+                ),
+                if (!talk.panel)
+                  Positioned(
+                    top: math.max(6, pad.top) + 12,
+                    right: math.max(8, pad.right - 44) + 12,
+                    child: _chatButton(talk),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    Overlay.of(context, rootOverlay: true).insert(_corners!);
+  }
+
+  void _hideCorners() {
+    _corners?.remove();
+    _corners?.dispose();
+    _corners = null;
+  }
+
+  /// At the screen's top right corner: the chat button with its count.
+  /// Hidden while the chat is open (it has its own close).
+  Widget _chatButton(WatchChat talk) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.white.withAlpha(30),
+          shape: BoxShape.circle,
+        ),
+        child: WatchChatButton(
+          unread: talk.unread,
+          open: talk.panel,
+          onPressed: talk.togglePanel,
+        ),
+      );
+
+  /// At the screen's top left corner: the newest message for a moment.
+  Widget _chatToast(WatchChat talk) {
+    final toast = talk.toast;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: SlideTransition(
+          position: Tween(
+            begin: const Offset(0, -0.4),
+            end: Offset.zero,
+          ).animate(animation),
+          child: child,
+        ),
+      ),
+      child: toast == null
+          ? const SizedBox.shrink()
+          : WatchChatToast(
+              key: ValueKey(toast.id),
+              message: toast,
+              onTap: talk.togglePanel,
+              onDismiss: talk.dismissToast,
+            ),
+    );
+  }
+
   /// The player went back to the notch; only black is left here.
   bool _handedBack = false;
 
@@ -902,6 +1023,8 @@ class _WatchFullscreenState extends State<WatchFullscreen> {
         DeviceOrientation.landscapeLeft,
         DeviceOrientation.landscapeRight,
       ]);
+      // Once turned: in the corners of the sideways screen.
+      Future.delayed(const Duration(milliseconds: 400), _showCorners);
     });
   }
 
@@ -909,6 +1032,7 @@ class _WatchFullscreenState extends State<WatchFullscreen> {
   Future<void> _leave() async {
     if (_leaving) return;
     _leaving = true;
+    _hideCorners();
     await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     await Future<void>.delayed(const Duration(milliseconds: 350));
@@ -919,6 +1043,8 @@ class _WatchFullscreenState extends State<WatchFullscreen> {
 
   @override
   void dispose() {
+    _hideCorners();
+    _talk?.dispose();
     if (!_handedBack) widget.onHandBack();
     // Back to portrait, as the rest of the app; freeing all orientations
     // here would turn the screen sideways again for a moment.
@@ -954,12 +1080,33 @@ class _WatchFullscreenState extends State<WatchFullscreen> {
                 child: CircularProgressIndicator(color: Colors.white),
               );
             }
-            return _WatchPlayer(
-              key: _playerKey(widget.chatCode, state.videoId),
-              chatCode: widget.chatCode,
-              state: state,
-              width: MediaQuery.sizeOf(context).width,
-              fullscreen: true,
+            final talk = _talk;
+            final player = LayoutBuilder(
+              builder: (context, box) => _WatchPlayer(
+                key: _playerKey(widget.chatCode, state.videoId),
+                chatCode: widget.chatCode,
+                state: state,
+                width: box.maxWidth,
+                fullscreen: true,
+              ),
+            );
+            if (talk == null) return player;
+            final screen = MediaQuery.sizeOf(context).width;
+            // The chat beside the video, not over it.
+            return Row(
+              children: [
+                Expanded(child: player),
+                if (talk.panel)
+                  SizedBox(
+                    width: (screen * 0.36).clamp(240.0, 360.0),
+                    child: WatchChatPanel(
+                      bloc: talk.bloc,
+                      chatCode: widget.chatCode,
+                      canWrite: widget.canWrite,
+                      onClose: talk.togglePanel,
+                    ),
+                  ),
+              ],
             );
           },
         ),
