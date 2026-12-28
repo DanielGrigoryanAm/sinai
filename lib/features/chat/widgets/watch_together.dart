@@ -134,6 +134,10 @@ Future<void> watchTogether(String chat, String videoId) async {
 /// than built anew there: a new one would load the video from the start.
 final _players = <String, (String, GlobalKey<_WatchPlayerState>)>{};
 
+/// The chat's player, wherever it is shown now.
+_WatchPlayerState? _livePlayer(String chat) =>
+    _players[chat.toUpperCase()]?.$2.currentState;
+
 GlobalKey<_WatchPlayerState> _playerKey(String chat, String videoId) {
   final code = chat.toUpperCase();
   final known = _players[code];
@@ -387,6 +391,35 @@ class _WatchPlayerState extends State<_WatchPlayer> {
   /// The phone wouldn't start the video by itself: "Tap to join".
   final _needsTap = ValueNotifier(false);
 
+  /// Our cover over the video until it first shows a frame: black, the
+  /// video's picture and, when it is to play, a small spinner. Instead of
+  /// the web view's empty page and YouTube's own title screen.
+  final _cover = ValueNotifier(true);
+  StreamSubscription<YoutubePlayerValue>? _coverWatch;
+
+  /// Black over the video while it moves between the notch and full
+  /// screen, so the move and the turn of the screen aren't seen.
+  final _curtain = ValueNotifier(false);
+  Timer? _curtainTimer;
+
+  /// Fades the video to black; done once it is black.
+  Future<void> curtainIn() async {
+    _curtainTimer?.cancel();
+    if (_curtain.value) return;
+    _curtain.value = true;
+    await Future<void>.delayed(_curtainFade);
+  }
+
+  /// Fades the video back in after [delay].
+  void curtainOut([Duration delay = Duration.zero]) {
+    _curtainTimer?.cancel();
+    _curtainTimer = Timer(delay, () {
+      if (mounted) _curtain.value = false;
+    });
+  }
+
+  static const _curtainFade = Duration(milliseconds: 200);
+
   /// The state whose end this phone already reported.
   int? _endedAt;
 
@@ -408,6 +441,15 @@ class _WatchPlayerState extends State<_WatchPlayer> {
     });
     _drift = Timer.periodic(const Duration(seconds: 2), (_) => _follow());
     videoHold.addListener(_onHold);
+    _coverWatch = _player.stream.listen((v) {
+      final shown = v.playerState == PlayerState.playing ||
+          v.playerState == PlayerState.paused ||
+          v.playerState == PlayerState.ended;
+      if (shown) {
+        _cover.value = false;
+        _coverWatch?.cancel();
+      }
+    });
   }
 
   /// Paused only here while held; back in step with the chat after.
@@ -417,6 +459,12 @@ class _WatchPlayerState extends State<_WatchPlayer> {
   void didUpdateWidget(_WatchPlayer old) {
     super.didUpdateWidget(old);
     if (old.state.at != widget.state.at) _follow();
+    // Moved between the notch and full screen (it came black): shown
+    // again once the screen has turned, or the full screen faded away.
+    if (old.fullscreen != widget.fullscreen) {
+      _curtain.value = true;
+      curtainOut(Duration(milliseconds: widget.fullscreen ? 800 : 380));
+    }
   }
 
   /// Brings the player to the chat's state: playing or paused, and at the
@@ -561,6 +609,10 @@ class _WatchPlayerState extends State<_WatchPlayer> {
     _drift?.cancel();
     _player.close();
     _needsTap.dispose();
+    _coverWatch?.cancel();
+    _cover.dispose();
+    _curtainTimer?.cancel();
+    _curtain.dispose();
     super.dispose();
   }
 
@@ -765,13 +817,27 @@ class _WatchPlayerState extends State<_WatchPlayer> {
         // Full screen is ours (WatchFullscreen), with our controls.
         autoFullScreen: false,
         enableFullScreenOnVerticalDrag: false,
+        // Not the theme's pale surface while the page loads.
+        backgroundColor: Colors.black,
         controlsBuilder: (context, _) => _onVideo(),
       );
 
-  /// Over the video: "Tap to join" when the phone wants a tap.
+  /// Over the video: our cover while it loads, "Tap to join" when the
+  /// phone wants a tap, and the curtain for moves.
   Widget _onVideo() => Stack(
         fit: StackFit.expand,
         children: [
+          ValueListenableBuilder<bool>(
+            valueListenable: _cover,
+            builder: (context, covered, _) => IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: covered ? 1 : 0,
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.easeOut,
+                child: _coverPicture(),
+              ),
+            ),
+          ),
           ValueListenableBuilder<bool>(
             valueListenable: _needsTap,
             builder: (context, needsTap, _) => !needsTap
@@ -800,6 +866,52 @@ class _WatchPlayerState extends State<_WatchPlayer> {
                     ),
                   ),
           ),
+          ValueListenableBuilder<bool>(
+            valueListenable: _curtain,
+            builder: (context, black, _) => IgnorePointer(
+              ignoring: !black,
+              child: AnimatedOpacity(
+                opacity: black ? 1 : 0,
+                duration: _curtainFade,
+                child: const ColoredBox(color: Colors.black),
+              ),
+            ),
+          ),
+        ],
+      );
+
+  /// Black, the video's picture fading in as it arrives (the same one the
+  /// plugin shows first, so it is loaded once), a spinner when it plays.
+  Widget _coverPicture() => Stack(
+        fit: StackFit.expand,
+        children: [
+          const ColoredBox(color: Colors.black),
+          Image.network(
+            YoutubePlayerController.getThumbnail(
+              videoId: widget.state.videoId,
+              quality: ThumbnailQuality.high,
+            ),
+            fit: BoxFit.cover,
+            frameBuilder: (_, child, frame, sync) => sync
+                ? child
+                : AnimatedOpacity(
+                    opacity: frame == null ? 0 : 1,
+                    duration: const Duration(milliseconds: 250),
+                    child: child,
+                  ),
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+          if (widget.state.playing)
+            const Center(
+              child: SizedBox(
+                width: 26,
+                height: 26,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: Colors.white,
+                ),
+              ),
+            ),
         ],
       );
 
@@ -841,12 +953,17 @@ class WatchFullscreen extends StatefulWidget {
     super.key,
     required this.chatCode,
     required this.initial,
+    required this.onTakeOver,
     required this.onHandBack,
     this.bloc,
     this.canWrite = true,
   });
 
   final String chatCode;
+
+  /// Called once the black screen is in, in the frame it takes the player:
+  /// the caller stops showing its own then.
+  final VoidCallback onTakeOver;
 
   /// The chat's messages, for the chat beside the video; none, no chat.
   final ChatBloc? bloc;
@@ -862,43 +979,39 @@ class WatchFullscreen extends StatefulWidget {
   /// so the notch takes it back without it being rebuilt.
   final VoidCallback onHandBack;
 
-  /// Opens it. The caller must stop showing its own player in the same
-  /// frame, and show it again in [onHandBack].
+  /// Opens it: the small video fades to black, the black screen fades in
+  /// over the chat, takes the player ([onTakeOver]: the caller stops
+  /// showing its own in that frame) and turns sideways, then the video
+  /// fades in. Leaving goes the same way back, ending in [onHandBack].
   static Future<void> open(
     BuildContext context,
     String chatCode, {
     required Map<String, dynamic>? chat,
+    required VoidCallback onTakeOver,
     required VoidCallback onHandBack,
     ChatBloc? bloc,
     bool canWrite = true,
-  }) =>
-      Navigator.of(context).push(PageRouteBuilder<void>(
-        opaque: false,
-        transitionDuration: const Duration(milliseconds: 420),
-        reverseTransitionDuration: const Duration(milliseconds: 320),
-        pageBuilder: (_, __, ___) => WatchFullscreen(
-          chatCode: chatCode,
-          initial: chat,
-          onHandBack: onHandBack,
-          bloc: bloc,
-          canWrite: canWrite,
-        ),
-        // The black screen fades in and the video grows into it.
-        transitionsBuilder: (_, animation, __, child) {
-          final curved = CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-            reverseCurve: Curves.easeInCubic,
-          );
-          return FadeTransition(
-            opacity: curved,
-            child: ScaleTransition(
-              scale: Tween(begin: 0.88, end: 1.0).animate(curved),
-              child: child,
-            ),
-          );
-        },
-      ));
+  }) async {
+    final navigator = Navigator.of(context);
+    await _livePlayer(chatCode)?.curtainIn();
+    await navigator.push(PageRouteBuilder<void>(
+      opaque: false,
+      transitionDuration: const Duration(milliseconds: 300),
+      reverseTransitionDuration: const Duration(milliseconds: 300),
+      pageBuilder: (_, __, ___) => WatchFullscreen(
+        chatCode: chatCode,
+        initial: chat,
+        onTakeOver: onTakeOver,
+        onHandBack: onHandBack,
+        bloc: bloc,
+        canWrite: canWrite,
+      ),
+      transitionsBuilder: (_, animation, __, child) => FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+        child: child,
+      ),
+    ));
+  }
 
   @override
   State<WatchFullscreen> createState() => _WatchFullscreenState();
@@ -1002,11 +1115,38 @@ class _WatchFullscreenState extends State<WatchFullscreen> {
     );
   }
 
+  /// The player is here (taken once the black screen is in).
+  bool _taken = false;
+  Animation<double>? _routeIn;
+
+  void _takeOver() {
+    if (_taken || _leaving || !mounted) return;
+    setState(() => _taken = true);
+    widget.onTakeOver();
+  }
+
+  void _onRouteIn(AnimationStatus status) {
+    if (status == AnimationStatus.completed) _takeOver();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_routeIn != null) return;
+    _routeIn = ModalRoute.of(context)?.animation;
+    final route = _routeIn;
+    if (route == null || route.isCompleted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _takeOver());
+    } else {
+      route.addStatusListener(_onRouteIn);
+    }
+  }
+
   /// The player went back to the notch; only black is left here.
   bool _handedBack = false;
 
   void _handBack() {
-    if (_handedBack) return;
+    if (_handedBack || !_taken) return;
     setState(() => _handedBack = true);
     widget.onHandBack();
   }
@@ -1033,6 +1173,7 @@ class _WatchFullscreenState extends State<WatchFullscreen> {
     if (_leaving) return;
     _leaving = true;
     _hideCorners();
+    await _livePlayer(widget.chatCode)?.curtainIn();
     await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     await Future<void>.delayed(const Duration(milliseconds: 350));
@@ -1043,9 +1184,12 @@ class _WatchFullscreenState extends State<WatchFullscreen> {
 
   @override
   void dispose() {
+    _routeIn?.removeStatusListener(_onRouteIn);
     _hideCorners();
     _talk?.dispose();
     if (!_handedBack) widget.onHandBack();
+    // Left before taking the player: the notch's is still black.
+    if (!_taken) _livePlayer(widget.chatCode)?.curtainOut();
     // Back to portrait, as the rest of the app; freeing all orientations
     // here would turn the screen sideways again for a moment.
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
@@ -1074,7 +1218,7 @@ class _WatchFullscreenState extends State<WatchFullscreen> {
                 if (mounted) _leave();
               });
             }
-            if (_handedBack) return const SizedBox.expand();
+            if (_handedBack || !_taken) return const SizedBox.expand();
             if (state == null) {
               return const Center(
                 child: CircularProgressIndicator(color: Colors.white),

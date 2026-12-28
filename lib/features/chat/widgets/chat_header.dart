@@ -878,8 +878,6 @@ class _NotchState extends State<_Notch>
   /// The video on the whole screen, sideways. The small player closes
   /// meanwhile, so the sound doesn't play twice, and comes back after.
   Future<void> _openFullscreen() async {
-    // The player moves to full screen in the same frame the notch lets go.
-    setState(() => _showWatch = false);
     ChatBloc? bloc;
     try {
       bloc = context.read<ChatBloc>();
@@ -890,6 +888,10 @@ class _NotchState extends State<_Notch>
       chat: widget.chat,
       bloc: bloc,
       canWrite: !widget.guest,
+      // The player moves to full screen in the same frame the notch lets go.
+      onTakeOver: () {
+        if (mounted) setState(() => _showWatch = false);
+      },
       onHandBack: () {
         if (mounted) setState(() => _showWatch = widget.watching);
       },
