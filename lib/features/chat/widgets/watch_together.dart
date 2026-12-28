@@ -126,9 +126,15 @@ final watchOpenRequests = ValueNotifier<String?>(null);
 
 /// Starts watching [videoId] in [chat] for everyone and opens the player.
 Future<void> watchTogether(String chat, String videoId) async {
+  _startedHere.add('${chat.toUpperCase()}/$videoId');
   await WatchStore.set(chat, videoId: videoId, playing: true, position: 0);
   watchOpenRequests.value = chat.toUpperCase();
 }
+
+/// Videos this phone started (chat/videoId) whose player hasn't shown a
+/// frame yet: once it does, the chat's clock starts from 0:00 again, so
+/// the seconds the player took to load don't cut off the start.
+final _startedHere = <String>{};
 
 /// One player per chat, moved between the notch and full screen rather
 /// than built anew there: a new one would load the video from the start.
@@ -448,8 +454,21 @@ class _WatchPlayerState extends State<_WatchPlayer> {
       if (shown) {
         _cover.value = false;
         _coverWatch?.cancel();
+        _restartIfStartedHere();
       }
     });
+  }
+
+  /// The first frame of a video this phone started: everyone from 0:00,
+  /// unless someone has moved it since (paused, seeked).
+  void _restartIfStartedHere() {
+    final s = widget.state;
+    final started =
+        _startedHere.remove('${widget.chatCode.toUpperCase()}/${s.videoId}');
+    if (!started || !s.playing || s.position != 0 || s.now > 30) return;
+    _player.seekTo(seconds: 0, allowSeekAhead: true);
+    if (mounted) setState(() => _seconds = 0);
+    _send(playing: true, position: 0).catchError((Object _) {});
   }
 
   /// Paused only here while held; back in step with the chat after.
@@ -502,8 +521,12 @@ class _WatchPlayerState extends State<_WatchPlayer> {
       // Still not playing after asking: the phone wants a tap.
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted && widget.state.playing) {
-          final stuck = _player.value.playerState != PlayerState.playing &&
-              _player.value.playerState != PlayerState.buffering;
+          // Not while the player page is still loading (unknown): that
+          // is our spinner's time, not a tap's.
+          final state = _player.value.playerState;
+          final stuck = state != PlayerState.playing &&
+              state != PlayerState.buffering &&
+              state != PlayerState.unknown;
           _needsTap.value = stuck;
         }
       });
@@ -759,7 +782,9 @@ class _WatchPlayerState extends State<_WatchPlayer> {
   /// Under the video: the seek bar, then the buttons, the play ones in
   /// the middle. Sideways, where height is short, all in one row.
   Widget _controls(Color text) {
-    if (widget.fullscreen) {
+    // One row needs about 400: narrower (a moment while the screen
+    // turns), the notch's two rows, which shrink rather than overflow.
+    if (widget.fullscreen && widget.width >= 400) {
       return Row(
         children: [
           ..._playButtons(text),
@@ -817,8 +842,11 @@ class _WatchPlayerState extends State<_WatchPlayer> {
         // Full screen is ours (WatchFullscreen), with our controls.
         autoFullScreen: false,
         enableFullScreenOnVerticalDrag: false,
-        // Not the theme's pale surface while the page loads.
-        backgroundColor: Colors.black,
+        // Clear, not the theme's pale surface: the plugin's own loading
+        // layer lies above ours and, until the player page answers (some
+        // seconds), has no picture, only this color. Our cover under it
+        // shows the picture and the spinner meanwhile.
+        backgroundColor: Colors.transparent,
         controlsBuilder: (context, _) => _onVideo(),
       );
 
@@ -1171,7 +1199,8 @@ class _WatchFullscreenState extends State<WatchFullscreen> {
   /// Turns upright first, then fades back to the chat.
   Future<void> _leave() async {
     if (_leaving) return;
-    _leaving = true;
+    // The chat panel goes first: upright, it would leave the video no room.
+    setState(() => _leaving = true);
     _hideCorners();
     await _livePlayer(widget.chatCode)?.curtainIn();
     await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
@@ -1235,22 +1264,30 @@ class _WatchFullscreenState extends State<WatchFullscreen> {
               ),
             );
             if (talk == null) return player;
-            final screen = MediaQuery.sizeOf(context).width;
-            // The chat beside the video, not over it.
-            return Row(
-              children: [
-                Expanded(child: player),
-                if (talk.panel)
-                  SizedBox(
-                    width: (screen * 0.36).clamp(240.0, 360.0),
-                    child: WatchChatPanel(
-                      bloc: talk.bloc,
-                      chatCode: widget.chatCode,
-                      canWrite: widget.canWrite,
-                      onClose: talk.togglePanel,
-                    ),
-                  ),
-              ],
+            // The chat beside the video, not over it; only sideways and
+            // with room left for the video (not while turning upright).
+            return LayoutBuilder(
+              builder: (context, box) {
+                final side = (box.maxWidth * 0.36).clamp(240.0, 360.0);
+                final room = !_leaving &&
+                    box.maxWidth > box.maxHeight &&
+                    box.maxWidth - side >= 400;
+                return Row(
+                  children: [
+                    Expanded(child: player),
+                    if (talk.panel && room)
+                      SizedBox(
+                        width: side,
+                        child: WatchChatPanel(
+                          bloc: talk.bloc,
+                          chatCode: widget.chatCode,
+                          canWrite: widget.canWrite,
+                          onClose: talk.togglePanel,
+                        ),
+                      ),
+                  ],
+                );
+              },
             );
           },
         ),

@@ -651,6 +651,14 @@ class _NotchState extends State<_Notch>
       _showBoard = false;
       _showMenu = true;
     }
+    if (oldWidget.watching && !widget.watching && _showWatch) {
+      // The video stopped (the close button, here or on another phone):
+      // back to the chat's name and activity, as on opening the chat, not
+      // to the ways to start one, nor folded to the droplet.
+      _showWatch = false;
+      _showMenu = false;
+      _settle(true);
+    }
     _syncHop();
   }
 
