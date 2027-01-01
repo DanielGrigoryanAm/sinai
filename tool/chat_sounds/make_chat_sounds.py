@@ -140,9 +140,48 @@ def typing_dots():
 
 # --- drop: the + button tears off the edge ---------------------------------
 def drop_plip():
-    a = sine_sweep(520, 1500, 0.13, 1.6) * env(int(R * 0.13), 0.003, 0.045)
-    b = sine_sweep(900, 2100, 0.09, 1.4) * env(int(R * 0.09), 0.002, 0.025)
+    a = sine_sweep(440, 1270, 0.13, 1.6) * env(int(R * 0.13), 0.003, 0.045)
+    b = sine_sweep(760, 1780, 0.09, 1.4) * env(int(R * 0.09), 0.002, 0.025)
     return place([(0, a), (0.085, 0.35 * b)], 0.22)
+
+
+# --- drop-land: it melts into the edge; each a drop, unlike "drop" ----------
+def bubble(f0, f1, sec, decay):
+    # a drop under water: the tone stays, then bends up as it closes
+    return sine_sweep(f0, f1, sec, 3) * env(int(R * sec), 0.002, decay)
+
+
+def land_double():
+    # two small drops one after the other, the second lower: "plip-plop"
+    return place([(0, 0.7 * bubble(1250, 1700, 0.07, 0.018)),
+                  (0.085, bubble(780, 1150, 0.12, 0.03))], 0.24)
+
+
+def land_cave():
+    # a drop falling in a cave: the tick of the water, the drop, two echoes
+    tick = bandish(noise(0.01, 7), 2000, 6000) * env(int(R * 0.01), 0.0005, 0.002)
+    tick /= np.abs(tick).max()
+    one = place([(0, 0.25 * tick), (0.018, bubble(980, 1500, 0.13, 0.032))], 0.16)
+    return place([(0, one), (0.13, 0.3 * one), (0.26, 0.1 * one)], 0.45)
+
+
+def land_splash():
+    # a small splash: a breath of water and tiny bubbles in it
+    sec = 0.3
+    water = bandish(noise(sec, 11), 700, 3200) * env(int(R * sec), 0.012, 0.06)
+    water /= np.abs(water).max()
+    parts = [(0, 0.6 * water)]
+    for at, f in ((0.02, 700), (0.07, 1050), (0.12, 850)):
+        b = sine_sweep(f, f * 1.25, 0.06) * env(int(R * 0.06), 0.003, 0.014)
+        parts.append((at, 0.45 * b))
+    return place(parts, 0.32)
+
+
+def land_bubble():
+    # one of the splash's bubbles alone, a little longer (Daniel: one drop,
+    # no water noise)
+    sec = 0.12
+    return sine_sweep(1000, 1300, sec) * env(int(R * sec), 0.003, 0.022)
 
 
 SOUNDS = {
@@ -158,6 +197,10 @@ SOUNDS = {
     "typing-2-keys": typing_keys,
     "typing-3-dots": typing_dots,
     "drop": drop_plip,
+    "drop_land-1-double": land_double,
+    "drop_land-2-cave": land_cave,
+    "drop_land-3-splash": land_splash,
+    "drop_land-4-bubble": land_bubble,
 }
 
 

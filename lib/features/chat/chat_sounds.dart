@@ -23,6 +23,7 @@ class ChatSounds {
   static const receiveAsset = 'assets/sounds/receive.wav';
   static const typingAsset = 'assets/sounds/typing.wav';
   static const dropAsset = 'assets/sounds/drop.wav';
+  static const landAsset = 'assets/sounds/drop_land.wav';
 
   // All off until turned on in Profile → Appearance: the app stays as
   // quiet as it was before these sounds came.
@@ -80,6 +81,10 @@ class ChatSounds {
   /// The chats list's + button tore off the screen edge. Has no switch of
   /// its own: it answers the user's own touch.
   void drop() => _play(dropAsset);
+
+  /// The same button melted into the edge again: one small
+  /// bubble.
+  void dropLanded() => _play(landAsset);
 
   static bool get _busy =>
       CallService.instance.busy ||

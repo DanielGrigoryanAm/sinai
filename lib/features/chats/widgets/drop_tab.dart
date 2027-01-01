@@ -7,10 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:sinai/features/chat/chat_sounds.dart';
 import 'package:sinai/features/chat/widgets/edge_tab.dart';
 
-/// A tab on the left or right screen edge, looking like an [EdgeTab], that
-/// can be moved: held for half a second it swells, tears off the edge as a
-/// drop of water (vibration, and a drop's sound) and follows the finger;
-/// let go, it flies to the nearer side edge and melts into it.
+/// A tab on the left or right screen edge, like an [EdgeTab] but round
+/// and flowing into the edge with a curve both above and below, that can be moved: held for half a second, or pulled at once, it tears off the
+/// edge as a drop of water (vibration, and a drop's sound) and follows the
+/// finger; let go, it flies to the nearer side edge and melts into it with
+/// a sound of its own.
 ///
 /// Fills its parent; only the tab itself takes touches.
 class DropTab extends StatefulWidget {
@@ -40,7 +41,7 @@ class DropTab extends StatefulWidget {
   final String label;
   final VoidCallback onTap;
 
-  /// Held long enough: it is about to tear off.
+  /// Held long enough or pulled: it is about to tear off.
   final VoidCallback onLift;
 
   /// Let go: its new place. The parent gives it back as [side] and
@@ -49,11 +50,10 @@ class DropTab extends StatefulWidget {
 
   final Widget child;
 
-  /// The tab's size without the curve, and how far from the edge the
-  /// middle of its icon is.
-  static const width = 62.0;
-  static const height = 54.0;
-  static const centreFromEdge = (width - 6) / 2;
+  /// The tab's height without the curves, and how far from the edge its
+  /// centre (the middle of its icon) is.
+  static const height = 57.0;
+  static const centreFromEdge = 29.5;
 
   @override
   State<DropTab> createState() => _DropTabState();
@@ -66,7 +66,7 @@ enum _Phase {
   /// A finger is on it: it swells.
   press,
 
-  /// Held long enough: pulling away, a neck still joins it to the edge.
+  /// Held long enough or pulled: coming away, a neck still joins it to the edge.
   pull,
 
   /// Torn off, under the finger.
@@ -96,6 +96,13 @@ class _DropTabState extends State<DropTab> with SingleTickerProviderStateMixin {
   /// Where the finger wants the centre, and where it was when touched.
   Offset _finger = Offset.zero;
   Offset _grabbed = Offset.zero;
+
+  /// Where on the screen the finger came down.
+  Offset _down = Offset.zero;
+
+  /// Thrown: let go far from the edge before the neck broke. It still
+  /// tears off, then flies to its new place.
+  bool _thrown = false;
 
   /// The edge it is joined to, or flies to.
   late EdgeSide _side = widget.side;
@@ -150,15 +157,16 @@ class _DropTabState extends State<DropTab> with SingleTickerProviderStateMixin {
     if (_phase == _Phase.press) _phase = _Phase.home;
   }
 
-  void _lift(LongPressStartDetails _) {
+  void _lift() {
     HapticFeedback.heavyImpact();
     widget.onLift();
+    _thrown = false;
     _grabbed = _finger = _c;
     _start(_attached ? _Phase.pull : _Phase.drag);
   }
 
-  void _move(LongPressMoveUpdateDetails details) {
-    final to = _grabbed + details.offsetFromOrigin;
+  void _move(Offset global) {
+    final to = _grabbed + (global - _down);
     const room = _r + 12;
     _finger = Offset(
       to.dx.clamp(room, math.max(room, _width - room)),
@@ -166,13 +174,24 @@ class _DropTabState extends State<DropTab> with SingleTickerProviderStateMixin {
     );
   }
 
+  /// The edge nearer to the finger.
+  EdgeSide get _nearer =>
+      _finger.dx < _width / 2 ? EdgeSide.left : EdgeSide.right;
+
   void _drop() {
-    if (_phase != _Phase.pull && _phase != _Phase.drag) return;
-    _phase = _Phase.home;
-    // Still on its neck: it goes back into the same edge.
-    if (!_attached) {
-      _side = _finger.dx < _width / 2 ? EdgeSide.left : EdgeSide.right;
+    if (_phase == _Phase.pull) {
+      if (_fromEdge(_side, _finger.dx) > DropShapes.tearAt) {
+        _thrown = true;
+        widget.onPlaced(_nearer, _finger.dy);
+        return;
+      }
+      // Still on its neck and hardly moved: back into the same edge.
+    } else if (_phase == _Phase.drag) {
+      _side = _nearer;
+    } else {
+      return;
     }
+    _phase = _Phase.home;
     widget.onPlaced(_side, _finger.dy);
   }
 
@@ -197,7 +216,12 @@ class _DropTabState extends State<DropTab> with SingleTickerProviderStateMixin {
     final (Offset to, double k, double damping) = switch (_phase) {
       _Phase.press => (Offset(atEdge(_rest + 12 * _hold), home.dy), 300, 26),
       _Phase.pull => (
-          Offset(atEdge(DropShapes.tearAt + 10), _finger.dy),
+          // A quick pull takes it along faster.
+          Offset(
+            atEdge(_fromEdge(_side, _finger.dx)
+                .clamp(DropShapes.tearAt + 10, 200.0)),
+            _finger.dy,
+          ),
           200,
           20
         ),
@@ -233,13 +257,14 @@ class _DropTabState extends State<DropTab> with SingleTickerProviderStateMixin {
     final d = _fromEdge(_side, _c.dx);
     if (_phase == _Phase.pull && d >= DropShapes.tearAt) {
       // The neck breaks.
-      _phase = _Phase.drag;
+      _phase = _thrown ? _Phase.home : _Phase.drag;
       _attached = false;
       _melt = 0;
       _tail = 1;
       _bulge = 26;
       _tornFrom = _side;
       _tornY = _c.dy;
+      if (_thrown) _side = _nearer;
       _stretch = Offset.zero;
       _stretchV = const Offset(5, 0);
       ChatSounds.instance.drop();
@@ -250,6 +275,7 @@ class _DropTabState extends State<DropTab> with SingleTickerProviderStateMixin {
         _tail = 0;
         _stretch = _stretchV = Offset.zero;
         HapticFeedback.lightImpact();
+        ChatSounds.instance.dropLanded();
       } else if (_attached &&
           _melt > 0.995 &&
           _neck == 1 &&
@@ -262,14 +288,11 @@ class _DropTabState extends State<DropTab> with SingleTickerProviderStateMixin {
   }
 
   /// [outline] (distance from the edge, height from the centre) on the
-  /// screen. The curve of the resting tab is below on the right edge and
-  /// above on the left one, as with every [EdgeTab].
+  /// screen.
   Path _onScreen(List<Offset> outline, EdgeSide side, double y) => Path()
     ..addPolygon([
       for (final p in outline)
-        side == EdgeSide.left
-            ? Offset(p.dx, y - p.dy)
-            : Offset(_width - p.dx, y + p.dy),
+        Offset(side == EdgeSide.left ? p.dx : _width - p.dx, y + p.dy),
     ], true);
 
   Path _dropPath() {
@@ -341,6 +364,7 @@ class _DropTabState extends State<DropTab> with SingleTickerProviderStateMixin {
                   button: true,
                   label: widget.label,
                   child: Listener(
+                    onPointerDown: (e) => _down = e.position,
                     // The system took the touch away (a call, a gesture).
                     onPointerCancel: (_) => _drop(),
                     child: GestureDetector(
@@ -351,9 +375,16 @@ class _DropTabState extends State<DropTab> with SingleTickerProviderStateMixin {
                         _pressOver();
                         widget.onTap();
                       },
-                      onLongPressStart: _lift,
-                      onLongPressMoveUpdate: _move,
+                      onLongPressStart: (_) => _lift(),
+                      onLongPressMoveUpdate: (d) => _move(d.globalPosition),
                       onLongPressEnd: (_) => _drop(),
+                      // Pulled at once, without waiting.
+                      onPanStart: (d) {
+                        _lift();
+                        _move(d.globalPosition);
+                      },
+                      onPanUpdate: (d) => _move(d.globalPosition),
+                      onPanEnd: (_) => _drop(),
                       child: glass(
                         path,
                         box,
@@ -387,7 +418,7 @@ class _DropTabState extends State<DropTab> with SingleTickerProviderStateMixin {
 /// (distance from the edge, height from the centre), from the edge above
 /// round to the edge below, all equally long so one turns into another.
 abstract final class DropShapes {
-  static const radius = 28.0;
+  static const radius = 29.5;
 
   /// The neck breaks with the centre this far from the edge.
   static const tearAt = 84.0;
@@ -407,19 +438,22 @@ abstract final class DropShapes {
     ];
   }
 
-  /// [EdgeTabShape] turned to have the edge on its left and the curve
-  /// below; wider as its centre goes away from the edge.
+  /// The resting tab: round about its centre, [d] from the edge, with a
+  /// curve into the edge above and below.
   static List<Offset> _tab(double d) {
     const h = DropTab.height / 2;
     const f = EdgeTab.fillet;
-    const r = 18.0;
-    final w = math.max(r + f, DropTab.width + (d - DropTab.centreFromEdge));
+    final centre = Offset(math.max(f, d), 0);
     return _sample(Path()
-      ..moveTo(0, -h)
-      ..lineTo(w - r, -h)
-      ..quadraticBezierTo(w, -h, w, -h + r)
-      ..lineTo(w, h - r)
-      ..quadraticBezierTo(w, h, w - r, h)
+      ..moveTo(0, -h - f)
+      ..quadraticBezierTo(0, -h, f, -h)
+      ..lineTo(centre.dx, -h)
+      ..arcTo(
+        Rect.fromCircle(center: centre, radius: h),
+        -math.pi / 2,
+        math.pi,
+        false,
+      )
       ..lineTo(f, h)
       ..quadraticBezierTo(0, h, 0, h + f));
   }

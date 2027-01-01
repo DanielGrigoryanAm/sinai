@@ -86,13 +86,14 @@ void main() {
     });
   }
 
-  testWidgets('at rest it is the old tab, and a tap is a tap', (tester) async {
+  testWidgets('at rest it is a tab on the edge, and a tap is a tap',
+      (tester) async {
     var taps = 0;
     await show(tester, onTap: () => taps++);
     final box = tab(tester);
     expect(box.right, moreOrLessEquals(400, epsilon: 0.1));
-    expect(box.width, moreOrLessEquals(62, epsilon: 0.2));
-    expect(box.height, moreOrLessEquals(70, epsilon: 0.2));
+    expect(box.width, moreOrLessEquals(58, epsilon: 0.2));
+    expect(box.height, moreOrLessEquals(89, epsilon: 0.2));
     await tester.tap(find.byKey(const ValueKey('drop')));
     await tester.pumpAndSettle();
     expect(taps, 1);
@@ -130,7 +131,7 @@ void main() {
 
     final box = tab(tester);
     expect(box.left, moreOrLessEquals(0, epsilon: 0.1));
-    expect(box.width, moreOrLessEquals(62, epsilon: 0.2));
+    expect(box.width, moreOrLessEquals(58, epsilon: 0.2));
     expect(PlusPlace.instance.value.side, EdgeSide.left);
     expect(
         PlusPlace.instance.value.height, moreOrLessEquals(0.4, epsilon: .03));
@@ -152,5 +153,57 @@ void main() {
     await tester.pumpAndSettle();
     expect(tab(tester).right, moreOrLessEquals(400, epsilon: 0.1));
     expect(calls, isEmpty);
+  });
+
+  testWidgets('pulled at once, it tears off without waiting', (tester) async {
+    await show(tester);
+    final gesture = await tester.startGesture(const Offset(372, 700));
+    for (var i = 1; i <= 20; i++) {
+      await gesture.moveTo(Offset(372 - 8.0 * i, 700 - 15.0 * i));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    // 320 ms: a long press would not have come yet.
+    expect(calls, ['haptic', ChatSounds.dropAsset]);
+    await tester.pump(const Duration(milliseconds: 16));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(tab(tester).right, moreOrLessEquals(400, epsilon: 0.1));
+    expect(PlusPlace.instance.value.side, EdgeSide.right);
+    expect(
+        PlusPlace.instance.value.height, moreOrLessEquals(0.5, epsilon: .03));
+  });
+
+  testWidgets('pulled along the edge, it moves there', (tester) async {
+    await show(tester);
+    final gesture = await tester.startGesture(const Offset(372, 700));
+    for (var i = 1; i <= 20; i++) {
+      await gesture.moveTo(Offset(372, 700 - 15.0 * i));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(calls, ['haptic', ChatSounds.dropAsset]);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(tab(tester).right, moreOrLessEquals(400, epsilon: 0.1));
+    expect(
+        PlusPlace.instance.value.height, moreOrLessEquals(0.5, epsilon: .03));
+  });
+
+  testWidgets('thrown quickly, it still reaches the other edge',
+      (tester) async {
+    await show(tester);
+    final gesture = await tester.startGesture(const Offset(372, 700));
+    for (var i = 1; i <= 3; i++) {
+      await gesture.moveTo(Offset(372 - 90.0 * i, 700 - 100.0 * i));
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    await gesture.up();
+    expect(calls, ['haptic']);
+    await tester.pumpAndSettle();
+    expect(calls,
+        ['haptic', ChatSounds.dropAsset, 'haptic', ChatSounds.landAsset]);
+    expect(tab(tester).left, moreOrLessEquals(0, epsilon: 0.1));
+    expect(PlusPlace.instance.value.side, EdgeSide.left);
+    expect(
+        PlusPlace.instance.value.height, moreOrLessEquals(0.5, epsilon: .03));
   });
 }

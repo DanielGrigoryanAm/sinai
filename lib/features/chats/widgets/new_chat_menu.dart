@@ -89,7 +89,7 @@ class NewChatMenu extends StatelessWidget {
       builder: (context, constraints) => ValueListenableBuilder(
         valueListenable: PlusPlace.instance,
         builder: (context, place, _) {
-          // The room of the + button's centre, its curve counted.
+          // The room of the + button's centre, its curves counted.
           const half = _tabHeight / 2 + EdgeTab.fillet;
           final minY = top + half;
           double lowest(double bottom) =>
