@@ -138,6 +138,13 @@ def typing_dots():
     return place(a, 0.6)
 
 
+# --- drop: the + button tears off the edge ---------------------------------
+def drop_plip():
+    a = sine_sweep(520, 1500, 0.13, 1.6) * env(int(R * 0.13), 0.003, 0.045)
+    b = sine_sweep(900, 2100, 0.09, 1.4) * env(int(R * 0.09), 0.002, 0.025)
+    return place([(0, a), (0.085, 0.35 * b)], 0.22)
+
+
 SOUNDS = {
     "send-1-whoosh": send_whoosh,
     "send-2-pop": send_pop,
@@ -150,6 +157,7 @@ SOUNDS = {
     "typing-1-soft-note": typing_soft,
     "typing-2-keys": typing_keys,
     "typing-3-dots": typing_dots,
+    "drop": drop_plip,
 }
 
 

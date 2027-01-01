@@ -474,14 +474,18 @@ class _ChatsScreenState extends State<ChatsScreen>
                       ),
                     ),
                   ),
-                  // The + tab out of the right edge, over the dimming.
-                  Positioned(
-                    right: 0,
-                    bottom: MediaQuery.paddingOf(context).bottom +
-                        NewChatMenu.bottomGap,
+                  // The + tab out of a side edge, where the user has put it,
+                  // over the dimming.
+                  Positioned.fill(
                     child: NewChatMenu(
                       animation: _menu,
                       onToggle: _toggleMenu,
+                      onLift: _menu.reverse,
+                      top: MediaQuery.paddingOf(context).top +
+                          ChatHeader.tabsBottom +
+                          EdgeTab.fillet,
+                      screenBottom: MediaQuery.sizeOf(context).height -
+                          MediaQuery.viewPaddingOf(context).bottom,
                       actions: [
                         // Any code: a group's or a person's.
                         NewChatAction(
