@@ -81,6 +81,9 @@ next" or before a bigger feature). Backend: `../sinai-go` (its own
 
 - Commit only when asked; branch `development`; end commit messages with
   the Co-Authored-By line. Push only when asked.
+- Releases only through `tool/release.sh` (`docs/RELEASE.md`), only when asked:
+  «выпусти» = `bump`, release notes in 7 languages, `test` (Play internal +
+  TestFlight); «в продакшен» = `submit --yes`. Never `submit` on «выпусти».
 - Don't build/run the simulator unless asked; `flutter analyze` is enough.
   When running against the production backend, **never** send messages or
   start games in real chats — use the test chat "Test YouTube"
@@ -105,4 +108,5 @@ next" or before a bigger feature). Backend: `../sinai-go` (its own
 flutter analyze lib
 flutter build apk --release            # build/app/outputs/flutter-apk/app-release.apk
 flutter build ios --simulator --debug  # then launch build/ios/iphonesimulator/Runner.app
+tool/release.sh                        # store releases, see docs/RELEASE.md
 ```
