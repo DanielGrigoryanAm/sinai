@@ -3,7 +3,8 @@
 Всё делает `tool/release.sh`. Обычно запускает его Claude по вашему слову:
 
 - **«выпусти»** — новая сборка в Google Play (внутреннее тестирование) и TestFlight;
-- **«в продакшен»** — эта же сборка на проверку в App Store и Google Play.
+- **«в продакшен»** — эта же сборка на проверку в Google Play. В App Store релиз
+  запускает Даниэль сам, в App Store Connect, из сборки в TestFlight.
 
 ## Ключи (один раз)
 
@@ -30,8 +31,9 @@ mkdir -p ~/.skap-release && chmod 700 ~/.skap-release
 
 ### 2. App Store Connect — `AuthKey_….p8` и `issuer_id.txt`
 
-Нужен только для «в продакшен» и `status`. В TestFlight сборка уходит через
-ваш аккаунт в Xcode.
+**Сейчас не используется** (решение от 2027-01-02): релиз iOS запускается
+вручную, а в TestFlight сборка уходит через аккаунт в Xcode. Ключ нужен, только
+если отправлять на проверку в App Store тоже скриптом.
 
 1. [App Store Connect](https://appstoreconnect.apple.com): **Users and Access →
    Integrations → App Store Connect API → Team Keys**. Если доступа к API ещё
@@ -69,8 +71,10 @@ Google Play и App Store. Если ключ утёк, удалите его в �
 3. Закоммитить код приложения: незакоммиченный скрипт не выпускает.
 4. `tool/release.sh test` — проверки, сборка, загрузка в оба тестовых канала.
 5. Проверить на телефоне.
-6. `tool/release.sh submit --yes` — на проверку в оба магазина. После одобрения
-   версия выходит сама и сразу для всех.
+6. `tool/release.sh submit android --yes` — на проверку в Google Play. После
+   одобрения версия выходит сама и сразу для всех.
+7. iOS: в App Store Connect создать версию, выбрать сборку, вставить «Что нового»
+   из `release_notes.json` и отправить на проверку.
 
 К командам `build`, `upload`, `test`, `submit` можно добавить `android` или
 `ios`. Если загрузился только один магазин, повторите `upload` для второго.

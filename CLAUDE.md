@@ -83,7 +83,8 @@ next" or before a bigger feature). Backend: `../sinai-go` (its own
   the Co-Authored-By line. Push only when asked.
 - Releases only through `tool/release.sh` (`docs/RELEASE.md`), only when asked:
   «выпусти» = `bump`, release notes in 7 languages, `test` (Play internal +
-  TestFlight); «в продакшен» = `submit --yes`. Never `submit` on «выпусти».
+  TestFlight); «в продакшен» = `submit android --yes` (Daniel
+  releases iOS himself in App Store Connect; give him the notes). Never `submit` on «выпусти».
 - Don't build/run the simulator unless asked; `flutter analyze` is enough.
   When running against the production backend, **never** send messages or
   start games in real chats — use the test chat "Test YouTube"
