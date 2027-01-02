@@ -870,6 +870,11 @@ class _ChatScreenViewState extends State<ChatScreenView> {
                                     child: MessageBubble(
                                       message: message,
                                       chatCode: widget.chatCode,
+                                      chatPhotos: () => [
+                                        for (final m in messages.reversed)
+                                          if (m.isImage && !m.isLocal)
+                                            m.imageUrl!,
+                                      ],
                                       isMe: isMe,
                                       reactionChips: ReactionStyleStore.instance
                                           .chips(widget.chatCode),

@@ -80,7 +80,12 @@ class _ChatMediaScreenState extends State<ChatMediaScreen> {
           return GestureDetector(
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => ImageViewerScreen(imageUrl: url),
+                builder: (_) => ImageViewerScreen(
+                  imageUrl: url,
+                  photos: [
+                    for (final item in items) item['imageUrl'] as String,
+                  ],
+                ),
               ),
             ),
             child: CachedNetworkImage(

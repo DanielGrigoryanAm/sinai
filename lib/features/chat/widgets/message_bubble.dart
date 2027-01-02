@@ -21,6 +21,7 @@ import 'package:sinai/features/chat/widgets/voice_player.dart';
 import 'package:sinai/theme/app_typography_extension.dart';
 import 'package:sinai/theme/color_theme.dart';
 import 'package:sinai/common/app_icons.dart';
+import 'package:sinai/api/chats_api.dart';
 import 'package:sinai/api/media_url.dart';
 import 'package:sinai/features/chat/widgets/watch_together.dart';
 import 'package:sinai/l10n/l10n.dart';
@@ -32,6 +33,7 @@ class MessageBubble extends StatelessWidget {
     super.key,
     required this.message,
     this.chatCode,
+    this.chatPhotos,
     required this.isMe,
     required this.startsGroup,
     this.isSeen = false,
@@ -90,6 +92,10 @@ class MessageBubble extends StatelessWidget {
 
   /// The chat the message is in, for a blot room's moves.
   final String? chatCode;
+
+  /// The photos loaded in the chat, newest first, to swipe through from
+  /// this one.
+  final List<String> Function()? chatPhotos;
 
   /// A poll's option was voted for (null takes the vote back).
   final Future<void> Function(int? option)? onVote;
@@ -351,7 +357,13 @@ class MessageBubble extends StatelessWidget {
     return GestureDetector(
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => ImageViewerScreen(imageUrl: imageUrl),
+          builder: (_) => ImageViewerScreen(
+            imageUrl: imageUrl,
+            photos: chatPhotos?.call() ?? const [],
+            loadAll: chatPhotos == null || chatCode == null
+                ? null
+                : () => ChatsApi.instance.photoUrls(chatCode!),
+          ),
         ),
       ),
       child: Container(

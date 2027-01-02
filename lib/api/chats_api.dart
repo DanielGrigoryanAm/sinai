@@ -444,6 +444,12 @@ class ChatsApi {
     return [for (final raw in list) message(raw as Map<String, dynamic>)];
   }
 
+  /// The chat's photos, newest first.
+  Future<List<String>> photoUrls(String code) async => [
+        for (final m in await media(code, 'image'))
+          if (m.isImage) m.imageUrl!,
+      ];
+
   /// Messages whose text contains [query], newest first.
   Future<List<ChatMessage>> search(String code, String query) async {
     final list = await _api.get(
